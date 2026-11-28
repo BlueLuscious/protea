@@ -1,9 +1,9 @@
 # Protea Web Example
 
-This local page connects Button, Modal, Select, Sidebar, Switch and Tabs to native HTML.
+This local page connects Accordion, Button, Modal, Select, Sidebar, Switch and Tabs to native HTML.
 Checking also supplies an independent checkbox. A simulated export projects an application-owned
 measurement through native progress and text. The page's
-[import map](index.html) maps the six family specifiers to their files under
+[import map](index.html) maps the family specifiers to their files under
 `packages/components/dist/api/families/` and `@luscious-garden/protea-components/capabilities`
 to the built capability aggregate. The Core root supplies the page scope.
 
@@ -194,6 +194,21 @@ The connection reads the initial measurement and projects later notifications in
 `<progress>` and the visible count. Repeated reports produce no update. Reaching the total makes
 **Finish export** available, and a separate Button activation reports the application result.
 
+## Try the FAQ accordion
+
+1. Reload the page. The three answers under **Frequently asked questions** start closed.
+2. Click **When is the export complete?** to open its answer.
+3. Reload, use Tab to focus the first question and press Enter. Press Tab to reach the
+   second question and press Enter again. The first answer closes and the second opens.
+   Focus stays on the second question.
+4. Press Space to close the second answer. All three answers are closed again. Tab and
+   Shift+Tab move through the question buttons in page order.
+
+Each question heading contains a native button whose `aria-controls` identifies its answer.
+The host forwards one activation through Button and updates `aria-expanded` and `hidden`
+from one committed Accordion state. The independent Details section retains its own state.
+[Accordion family](../../docs/en/packages/components/components/accordion/index.md).
+
 ## Connection ownership
 
 The example's [Button binding](button.mjs) reflects model availability in a native button's
@@ -239,6 +254,11 @@ its DOM listeners and selection subscription. Detach stops event forwarding and
 model projection while preserving the model and the last rendered markup. The caller can still
 request selection on the model and attach another view. Failed setup invalidates acquired
 callbacks before attempting their releases.
+
+The FAQ case owns its Accordion and three Buttons. Its [native connection](accordion.mjs)
+borrows those models and owns one group subscription, the Button action subscriptions and
+the native Button bindings. The case detaches the connection before disposing its models.
+Detach keeps the last projection, and disposal emits no synthetic close.
 
 The page scope owns the connections and model instances it creates. It releases the connections
 and disposes those instances when setup fails or the page leaves without entering the

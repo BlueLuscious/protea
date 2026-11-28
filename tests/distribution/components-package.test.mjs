@@ -85,7 +85,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     }
     const emittedCapabilities = await readdir(join(installed, "dist", "api", "capabilities"), { withFileTypes: true });
     assert.deepEqual(emittedCapabilities.map((entry) => entry.name).sort(), [
-      "activation.api", "checking.api", "index", "opening.api", "progress.api",
+      "activation.api", "checking.api", "exclusive-opening.api", "index", "opening.api", "progress.api",
     ].flatMap((name) => [`${name}.d.ts`, `${name}.js`]).sort());
     for (const entry of emittedCapabilities) {
       assert.equal(entry.isSymbolicLink(), false);
@@ -108,8 +108,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
         fileURLToPath(import.meta.resolve("@luscious-garden/protea-core")),
       );
       assert.deepEqual(Object.keys(components).sort(), [
-        "Activation", "Button", "Checking", "Modal", "Opening", "Progress", "Select", "Sidebar", "Switch", "Tabs",
-        "activatableResultStatuses", "capabilityRejectionReasons", "checkableResultStatuses", "openableResultStatuses",
+        "Accordion", "Activation", "Button", "Checking", "ExclusiveOpening", "Modal", "Opening", "Progress",
+        "Select", "Sidebar", "Switch", "Tabs", "activatableResultStatuses", "capabilityRejectionReasons",
+        "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "openableResultStatuses",
         "progressibleResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
       assert.equal(typeof components.Activation.create, "function");
@@ -119,6 +120,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(typeof components.Switch.create, "function");
       assert.deepEqual(components.openableResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
       assert.deepEqual(components.checkableResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
+      assert.deepEqual(components.exclusiveOpenableGroupResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
       assert.deepEqual(components.progressibleResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
       assert.deepEqual(components.activatableResultStatuses, { activated: "activated", rejected: "rejected" });
       assert.deepEqual(components.capabilityRejectionReasons, { disposed: "disposed", busy: "busy", denied: "denied" });
@@ -126,8 +128,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const capabilities = await import("@luscious-garden/protea-components/capabilities");
       assert.deepEqual(Object.keys(capabilities).sort(), [
-        "Activation", "Checking", "Opening", "Progress", "activatableResultStatuses", "capabilityRejectionReasons",
-        "checkableResultStatuses", "openableResultStatuses", "progressibleResultStatuses",
+        "Activation", "Checking", "ExclusiveOpening", "Opening", "Progress", "activatableResultStatuses",
+        "capabilityRejectionReasons", "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses",
+        "openableResultStatuses", "progressibleResultStatuses",
       ]);
       for (const name of Object.keys(capabilities)) {
         assert.equal(capabilities[name], components[name]);
@@ -137,6 +140,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       for (const [name, expected] of [
         ["activation", ["Activation", "activatableResultStatuses"]],
         ["checking", ["Checking", "checkableResultStatuses"]],
+        ["exclusive-opening", ["ExclusiveOpening", "exclusiveOpenableGroupResultStatuses"]],
         ["opening", ["Opening", "openableResultStatuses"]],
         ["progress", ["Progress", "progressibleResultStatuses"]],
       ]) {
@@ -152,18 +156,22 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const activation = capabilityEntries.activation.Activation.create(capabilityScope);
       const opening = capabilityEntries.opening.Opening.create(capabilityScope, { control: "internal" });
       const checking = capabilityEntries.checking.Checking.create(capabilityScope, { control: "internal" });
+      const group = capabilityEntries["exclusive-opening"].ExclusiveOpening.create(capabilityScope, { memberKeys: ["details"] });
       const progress = capabilityEntries.progress.Progress.create(capabilityScope, { total: 2 });
       assert.deepEqual(activation.activate(), { status: "activated" });
       assert.deepEqual(opening.open(), { status: "changed" });
       assert.equal(checking.isChecked, false);
       assert.deepEqual(checking.requestChecked(true), { status: "changed" });
       assert.equal(opening.isOpen, true);
+      assert.deepEqual(group.requestOpen("details", true), { status: "changed" });
+      assert.equal(group.openKey, "details");
       assert.deepEqual(progress.report(2), { status: "changed" });
       assert.equal(progress.value, 2);
       capabilityScope.dispose();
       assert.deepEqual(activation.activate(), { status: "rejected", reason: "disposed" });
       assert.deepEqual(opening.close(), { status: "rejected", reason: "disposed" });
       assert.deepEqual(checking.requestChecked(false), { status: "rejected", reason: "disposed" });
+      assert.deepEqual(group.requestOpen("details", false), { status: "rejected", reason: "disposed" });
       assert.deepEqual(progress.report(1), { status: "rejected", reason: "disposed" });
 
       const button = components.Button.create({ initialDisabled: true });
@@ -312,6 +320,26 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(directTabs.lifecycle, "active");
       directTabs.dispose();
 
+      const accordionEntry = await import("@luscious-garden/protea-components/accordion");
+      const accordionDefinitions = await import("@luscious-garden/protea-components/definitions/accordion");
+      assert.deepEqual(Object.keys(accordionEntry), ["Accordion"]);
+      assert.deepEqual(Object.keys(accordionDefinitions), ["AccordionDefinition"]);
+      const accordionDefinition = accordionDefinitions.AccordionDefinition;
+      assert.equal(accordionEntry.Accordion, components.Accordion);
+      assert.equal(accordionDefinition, accordionEntry.Accordion.definition);
+      assert.equal(Object.isFrozen(accordionDefinition), true);
+      assert.equal(Object.isFrozen(accordionDefinition.identity), true);
+      assert.deepEqual(accordionDefinition.identity, { namespace: "protea", name: "accordion" });
+      const accordionOptions = { sectionKeys: ["first", "second"] };
+      const convenientAccordion = accordionEntry.Accordion.create(accordionOptions);
+      const directAccordion = Component.create(accordionDefinition, { ...accordionOptions, initialOpenKey: "first" });
+      assert.equal(convenientAccordion.openKey, null);
+      assert.equal(directAccordion.openKey, "first");
+      assert.equal(convenientAccordion.definition, directAccordion.definition);
+      convenientAccordion.dispose();
+      assert.equal(directAccordion.lifecycle, "active");
+      directAccordion.dispose();
+
       await assert.rejects(import("@luscious-garden/protea-components/definitions"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       for (const suffix of [
         "api", "capabilities/openable", "components", "components/button", "components/modal",
@@ -335,6 +363,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "dist/components/select/definitions/select.definition.js", "dist/components/select/runtime/select.component.js",
         "components/tabs", "components/tabs/definitions/tabs.definition", "api/families/tabs.api",
         "dist/components/tabs/definitions/tabs.definition.js", "dist/components/tabs/runtime/tabs.component.js",
+        "exclusive-opening", "capabilities/accordion", "capabilities/exclusive-openable-group",
+        "dist/api/capabilities/exclusive-opening.api.js",
+        "dist/capabilities/exclusive-openable-group/runtime/exclusive-openable-group.js",
+        "dist/components/accordion/definitions/accordion.definition.js",
       ]) {
         await assert.rejects(import("@luscious-garden/protea-components/" + suffix), { code: "ERR_MODULE_NOT_FOUND" });
       }

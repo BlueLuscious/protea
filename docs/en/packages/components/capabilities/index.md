@@ -1,6 +1,6 @@
 # Reusable Capabilities
 
-Status: **Portable activation, opening, checking and determinate progress runtimes**
+Status: **Portable activation, individual and exclusive opening, checking and determinate progress runtimes**
 
 Capabilities supply narrow behaviour to a model and borrow a [ComponentScope](../../core/component/index.md)
 for lifetime and release registration. Each capability retains its own state and registrations.
@@ -14,6 +14,7 @@ contracts. The Components root also exposes these values and types.
 | --- | --- |
 | [Activatable](activatable/index.md) | Discrete action acceptance, guards and observation. |
 | [Checkable](checkable/index.md) | Checked state, authority, changes and request results. |
+| [ExclusiveOpenableGroup](exclusive-openable-group/index.md) | Fixed member keys, one open member or none, requests and observation. |
 | [Openable](openable/index.md) | Logical opening, state authority, changes and request results. |
 | [Progressible](progressible/index.md) | Accepted measurements, a fixed total, report results and change observation. |
 | [Shared](shared/index.md) | Rejection vocabulary and observation release contracts. |
@@ -21,7 +22,8 @@ contracts. The Components root also exposes these values and types.
 ## Construction and composition
 
 `Activation.create(scope, options?)`, `Opening.create(scope, options)`,
-`Checking.create(scope, options)` and `Progress.create(scope, options)` require an active
+`Checking.create(scope, options)`, `Progress.create(scope, options)` and
+`ExclusiveOpening.create(scope, options)` require an active
 conforming `ComponentScope`. The caller retains disposal authority. A capability borrows the
 scope for terminal observation and cleanup registration. See the
 [API guide](../api/index.md#contracts-and-values) for their public contracts.
@@ -82,14 +84,16 @@ capability replacement, reparenting, detach operation or independent capability 
 ## Results and named vocabularies
 
 Each capability owns an immutable runtime vocabulary and derives its status type from that
-authority. `openableResultStatuses`, `checkableResultStatuses` and `progressibleResultStatuses` each
-contain `changed`, `unchanged` and `rejected`. `activatableResultStatuses` contains `activated`
+authority. `openableResultStatuses`, `checkableResultStatuses`, `progressibleResultStatuses` and
+`exclusiveOpenableGroupResultStatuses` contain `changed`, `unchanged` and `rejected`.
+`activatableResultStatuses` contains `activated`
 and `rejected`.
 Results preserve branch-specific status members, including the required reason on rejection.
 
 Rejected results use the [shared rejection vocabulary](shared/index.md#rejection-reasons).
 
-Requests and progress reports check disposed before busy, then their operation-specific conditions.
+Requests, including exclusive opening, and progress reports check disposed before busy, then
+their operation-specific conditions.
 A satisfied state target is considered after those first checks. Occupation lasts through guard and
 source calls, commitment and notification delivery, including source-driven delivery. A reentrant
 request or report on the same occupied capability returns `rejected` with `busy` without queuing work.
@@ -103,6 +107,7 @@ Unexpected exceptions are not members of the result unions and do not establish 
 ## Subscriptions and synchronous delivery
 
 Opening and checked-change subscribers receive previous/current booleans for one effective transition.
+Exclusive-group subscribers receive previous/current member keys, with `null` for no open member.
 Progress change subscribers receive numeric previous/current readings. Activation subscribers receive
 acceptance without a universal payload. Rejected and unchanged operations produce no change
 notification. Their results carry those distinctions.
@@ -131,7 +136,8 @@ successful synchronous release. Repeated disposal does not retry failures.
 Opening and Checking preserve their last observed values at finalisation. Finalisation retires
 the capability's source registration while the borrowed source retains its value and unrelated
 registrations. The progress capability retains its accepted value and fixed total. Observers
-receive effective changes or accepted actions during the active lifetime.
+receive effective changes or accepted actions during the active lifetime. Exclusive groups retain
+their captured membership and last open key without a synthetic close.
 
 An application subscription on another model remains application-owned even if its target ends.
 The application must release its own connection; target disposal cannot remove records owned by

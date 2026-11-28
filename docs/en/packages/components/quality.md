@@ -13,6 +13,7 @@ This page owns conformance evidence for `@luscious-garden/protea-components`. Th
 | [Opening](../../../../tests/runtime/openable.test.mjs), [activation](../../../../tests/runtime/activatable.test.mjs) and [composition](../../../../tests/runtime/capability-composition.test.mjs) | State authority, request results, observations, reentrancy, failed setup, and independent or explicitly shared capability state. | [Capabilities](capabilities/index.md). |
 | [Checking and Switch runtime](../../../../tests/runtime/checkable.test.mjs) | Direct capability creation and both Switch entry points, internal and external control, checked-state observation, refusal, reentrancy, failed setup and disposal. | [Checking](capabilities/checkable/index.md) and [Switch](components/switch/index.md). |
 | [Progress runtime](../../../../tests/runtime/progressible.test.mjs) | Captured fixed totals, initial values, report validation, fractional and decreasing measurements, repeats, observation, reentrancy, failed setup and disposal. | [Progressible](capabilities/progressible/index.md). |
+| [Exclusive group and Accordion runtime](../../../../tests/runtime/exclusive-openable-group.test.mjs) | Captured keys, initial opening, atomic replacement, repeated and stale close requests, validation, observation, reentrancy, cleanup and family composition through both construction routes. | [ExclusiveOpening](capabilities/exclusive-openable-group/index.md) and [Accordion](components/accordion/index.md). |
 | [Button runtime](../../../../tests/runtime/button.test.mjs) | Independent lifetime, availability, activation, listener changes and terminal behaviour through `Button.create`. | [Button](components/button/index.md). |
 | [Modal runtime](../../../../tests/runtime/modal.test.mjs) | Shared definition and independent instances, internal and external opening authority, failed setup, terminal projection and application-owned Button collaboration. | [Modal](components/modal/index.md). |
 | [Select runtime](../../../../tests/runtime/select.test.mjs) | Both creation routes, captured options, selection authority, request results, change delivery, protocol failures and independent cleanup. | [Select](components/select/index.md). |
@@ -30,17 +31,19 @@ The [capability fixture](../../../../tests/distribution/capability-consumer.test
 aggregate and individual imports, authority modes, request results, vocabularies and scope ownership.
 It also checks determinate progress configuration, readings and report outcomes.
 The [family fixture](../../../../tests/distribution/family-consumer.test.ts) checks both construction
-routes for Button, Modal, Select, Sidebar, Switch and Tabs. It checks named subpath imports, inferred options
+routes for Accordion, Button, Modal, Select, Sidebar, Switch and Tabs. It checks named subpath imports, inferred options
 and instance methods, definition and lifetime contracts, capability-specific results and the
 public family surfaces.
 
-The [web example](../../../../examples/web/README.md) owns the browser cases for the six family
+The [web example](../../../../examples/web/README.md) owns the browser cases for the seven family
 imports and their use with native controls. Its
 [Tabs checks](../../../../examples/web/README.md#try-the-note-panels) cover manual activation,
 focus-only navigation and panel projection. Browser interaction and connection teardown require
 separate host evidence from the portable model gate.
 The [sample export](../../../../examples/web/README.md#try-the-sample-export) consumes a `Progressible`
 while keeping work finalisation with the application.
+The [text-only FAQ](../../../../examples/web/README.md#try-the-faq-accordion) projects
+Accordion's committed group state through native header buttons.
 
 The [root tooling commands](../../tooling/index.md#installation-and-commands) run the checks in
 the pinned contributor environment. Portable model checks establish lifecycle and behaviour

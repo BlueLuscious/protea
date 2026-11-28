@@ -24,10 +24,12 @@ a lateral region model with changeable logical presence.
 a two-state model with local checked state or an application-owned authority.
 [`Tabs.create(options)`](docs/en/packages/components/components/tabs/index.md) selects a local tab
 and its associated logical panel from a fixed set.
+[`Accordion.create(options)`](docs/en/packages/components/components/accordion/index.md) constructs
+fixed sections with exclusive opening and allows all sections to close.
 The [Progress capability](docs/en/packages/components/capabilities/progressible/index.md) retains
 validated measurements against a fixed total and publishes effective changes.
-The [local web example](examples/web/README.md) connects Button, Modal, Select, Sidebar, Switch
-and Tabs to native HTML, including a page-owned theme preference and manual note-panel selection.
+The [local web example](examples/web/README.md) connects Accordion, Button, Modal, Select, Sidebar,
+Switch and Tabs to native HTML, including a page-owned theme preference and manual note-panel selection.
 The [integration guide](docs/en/project/integration-boundaries.md) describes host responsibilities
 and prospective adapters.
 

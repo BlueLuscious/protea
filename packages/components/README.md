@@ -5,9 +5,12 @@ Private portable component families and capabilities for Protea.
 ## Current surface
 
 `@luscious-garden/protea-components` exposes the family and capability APIs at its public root.
-Import a single family through `/button`, `/modal`, `/select`, `/sidebar`, `/switch` or `/tabs`
+Import a single family through `/accordion`, `/button`, `/modal`, `/select`, `/sidebar`, `/switch` or `/tabs`
 on the same package.
 The corresponding `/definitions/<family>` entry exports its prepared definition by name.
+`Accordion.create(options)` creates fixed sections with one open section or none. Its
+`Accordion.definition` is the same value as the named `AccordionDefinition` from
+`/definitions/accordion` and supports explicit Core construction.
 `Button.create()` creates a Button with an independent lifetime, observable availability and
 activation. The named `ButtonDefinition` is the same value as `Button.definition` and works
 with `Component.create(ButtonDefinition, options)`.
@@ -22,13 +25,15 @@ control. Its prepared definition is available as `Switch.definition`.
 `Tabs.create(options)` creates a local selection model with fixed tab-to-panel associations.
 Its prepared definition is available as `Tabs.definition`.
 
-Import `Opening`, `Checking`, `Activation` and `Progress` together from `/capabilities` on the
-same package. Their individual entries are `/capabilities/opening`, `/capabilities/checking`,
-`/capabilities/activation` and `/capabilities/progress`. They add portable behaviour to a supplied
-active Core scope.
+Import `Opening`, `Checking`, `Activation`, `ExclusiveOpening` and `Progress` together from
+`/capabilities` on the same package. Their individual entries are `/capabilities/opening`,
+`/capabilities/checking`, `/capabilities/activation`, `/capabilities/exclusive-opening` and
+`/capabilities/progress`. They add portable behaviour to a supplied active Core scope.
 Opening and Checking can use internal state or a borrowed synchronous state authority.
 Activation reports action acceptance. [Progress](../../docs/en/packages/components/capabilities/progressible/index.md)
 retains a validated measurement against a fixed total and publishes effective changes.
+[ExclusiveOpening](../../docs/en/packages/components/capabilities/exclusive-openable-group/index.md)
+retains one open member key or none over a fixed set and commits replacements atomically.
 
 The [package guide](../../docs/en/packages/components/index.md) maps public responsibilities.
 The [API guide](../../docs/en/packages/components/api/index.md) shows both construction entries.

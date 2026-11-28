@@ -1,6 +1,6 @@
 # Component Direction
 
-Status: **Portable Button, Modal, Select, Sidebar, Switch, Tabs and capability runtimes**
+Status: **Portable Accordion, Button, Modal, Select, Sidebar, Switch, Tabs and capability runtimes**
 
 Protea develops original component families before selecting variants. Its
 [family modules](../packages/components/components/index.md) live in Components. The package
@@ -9,6 +9,11 @@ Shared family implementation still needs concrete state, behaviour and consumers
 layer is chosen.
 
 ## Families and independent axes
+
+An [Accordion](../packages/components/components/accordion/index.md) owns an independent lifetime
+and composes ExclusiveOpening for one open section or none. It exposes fixed section keys and
+delegates state and requests to the capability. The host associates those keys with headings,
+controls and panels.
 
 A [Button](../packages/components/components/button/index.md) combines owned lifetime, observable
 application-set availability and discrete activation. The reviewed
@@ -49,7 +54,7 @@ These concepts distinguish product responsibilities without requiring matching c
 | --- | --- |
 | Component | An individual model with a defined purpose and contract; the [foundation](../packages/core/component/index.md) owns identity and lifetime. |
 | Family and variant | Related purposes and justified behavioural/structural differences; their actual component owner selects obligations and composition. |
-| Capability | A narrow reusable behaviour. The [capability guides](../packages/components/capabilities/index.md) own activation, opening, checking, determinate progress and their resource boundaries. |
+| Capability | A narrow reusable behaviour. The [capability guides](../packages/components/capabilities/index.md) own activation, individual and exclusive opening, checking, determinate progress and their resource boundaries. |
 | Behaviour and controller | Behaviour is promised observable meaning. A controller is a possible implementation mechanism needing real responsibility, state and consumers; the two terms do not require parallel abstractions. |
 | Manager and coordination | A manager may own justified scoped membership/lookup. Family/application coordination policy uses public operations; neither automatically owns member state or lifetime. |
 | Part | A composition role with explicitly selected representation, retention, borrowing, replacement and cleanup. |

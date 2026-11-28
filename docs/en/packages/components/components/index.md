@@ -1,6 +1,6 @@
 # Component Families
 
-Status: **Portable Button, Modal, Select, Sidebar, Switch and Tabs runtimes**
+Status: **Portable Accordion, Button, Modal, Select, Sidebar, Switch and Tabs runtimes**
 
 The built-in families live under `src/components/<family>/` in [Components](../index.md).
 Each family owns its state, operations and composition. Core supplies
@@ -8,6 +8,7 @@ portable lifetime and definition-based construction.
 
 | Guide | Responsibility |
 | --- | --- |
+| [Accordion](accordion/index.md) | Incorporated definition, fixed sections and one open section or none through ExclusiveOpening. |
 | [Button](button/index.md) | Incorporated definition, active instances, availability and activation. |
 | [Modal](modal/index.md) | Incorporated definition, dialogue lifetime and explicit opening authority. |
 | [Select](select/index.md) | Incorporated definition, fixed ordered options and application-owned single selection. |
@@ -30,6 +31,8 @@ The Modal and Sidebar recipes delegate opening to `Opening`. The Switch recipe d
 state to `Checking`. Select owns its selection requests and observations while the application
 controls the selected value. Tabs owns local selection and associates the active tab with a
 logical panel. Core assembles each public instance.
+The Accordion recipe delegates exclusive section opening to `ExclusiveOpening`, preserving
+one effective group state.
 The Button implementation follows
 [Garden's symbol and role naming](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#symbols-and-files).
 
@@ -62,7 +65,7 @@ cleanup or accessible host behaviour.
 
 ## Construction contracts and factories
 
-`ButtonApi`, `ModalApi`, `SelectApi`, `SidebarApi`, `SwitchApi` and `TabsApi` describe each family's creation
+`AccordionApi`, `ButtonApi`, `ModalApi`, `SelectApi`, `SidebarApi`, `SwitchApi` and `TabsApi` describe each family's creation
 operation and its prepared definition. Each `create` operation delegates to Core with that
 definition. Each family guide owns its parameter, result and lifetime relationships.
 
@@ -79,6 +82,7 @@ The reviewed cases and responsibility map are:
 
 | Case or requirement | Contract owner and decision |
 | --- | --- |
+| A FAQ permits one open section or all sections closed. | [Accordion](accordion/index.md) composes Core lifetime with a single [exclusive group](../capabilities/exclusive-openable-group/index.md). Header and panel elements belong to the host. |
 | A Save control becomes enabled and accepts a discrete action. | [Button](button/index.md) owns observable availability and combines `ComponentInstance` with `Activatable`. |
 | A dialogue is opened and closed, including an application-controlled source. | [Modal](modal/index.md) combines `ComponentInstance` with `Openable`. The model owns lifetime, and a future host supplies actual modality. |
 | A user requests one value from a fixed ordered set. | [Select](select/index.md) captures the options and observes the application's effective choice. |

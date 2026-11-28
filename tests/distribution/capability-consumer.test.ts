@@ -2,17 +2,20 @@ import { Scope, type ComponentLifetime } from "@luscious-garden/protea-core";
 import {
   Activation,
   Checking,
+  ExclusiveOpening,
   Opening,
   Progress,
   activatableResultStatuses,
   capabilityRejectionReasons,
   checkableResultStatuses,
+  exclusiveOpenableGroupResultStatuses,
   openableResultStatuses,
   progressibleResultStatuses,
 } from "@luscious-garden/protea-components";
 import * as capabilityEntries from "@luscious-garden/protea-components/capabilities";
 import * as activationEntry from "@luscious-garden/protea-components/capabilities/activation";
 import * as checkingEntry from "@luscious-garden/protea-components/capabilities/checking";
+import * as exclusiveOpeningEntry from "@luscious-garden/protea-components/capabilities/exclusive-opening";
 import * as openingEntry from "@luscious-garden/protea-components/capabilities/opening";
 import * as progressEntry from "@luscious-garden/protea-components/capabilities/progress";
 import type {
@@ -30,6 +33,12 @@ import type {
   CheckableResultType,
   CheckedStateAuthority,
   CheckingApi,
+  ExclusiveOpenableGroup,
+  ExclusiveOpenableGroupChangeType,
+  ExclusiveOpenableGroupOptionsType,
+  ExclusiveOpenableGroupResultStatusType,
+  ExclusiveOpenableGroupResultType,
+  ExclusiveOpeningApi,
   Openable,
   OpenableChangeType,
   OpeningApi,
@@ -361,3 +370,64 @@ function consumeProgress(): void {
 }
 
 void consumeProgress;
+
+function consumeExclusiveOpening(): void {
+  const rootApi: ExclusiveOpeningApi = ExclusiveOpening;
+  const aggregateApi: capabilityEntries.ExclusiveOpeningApi = capabilityEntries.ExclusiveOpening;
+  const leafApi: exclusiveOpeningEntry.ExclusiveOpeningApi = exclusiveOpeningEntry.ExclusiveOpening;
+  const options: ExclusiveOpenableGroupOptionsType = { memberKeys: ["first", "second"] as const };
+  const aggregateOptions: capabilityEntries.ExclusiveOpenableGroupOptionsType = options;
+  const leafOptions: exclusiveOpeningEntry.ExclusiveOpenableGroupOptionsType = { ...aggregateOptions, initialOpenKey: "first" };
+  const rootGroup: ExclusiveOpenableGroup = rootApi.create(scope, options);
+  const aggregateGroup: capabilityEntries.ExclusiveOpenableGroup = aggregateApi.create(scope, aggregateOptions);
+  const leafGroup: exclusiveOpeningEntry.ExclusiveOpenableGroup = leafApi.create(scope, leafOptions);
+  const result: ExclusiveOpenableGroupResultType = rootGroup.requestOpen("second", true);
+  const aggregateResult: capabilityEntries.ExclusiveOpenableGroupResultType = aggregateGroup.requestOpen("second", true);
+  const leafResult: exclusiveOpeningEntry.ExclusiveOpenableGroupResultType = leafGroup.requestOpen("first", false);
+  const status: ExclusiveOpenableGroupResultStatusType = exclusiveOpenableGroupResultStatuses.changed;
+  const aggregateStatus: capabilityEntries.ExclusiveOpenableGroupResultStatusType =
+    capabilityEntries.exclusiveOpenableGroupResultStatuses.unchanged;
+  const leafStatus: exclusiveOpeningEntry.ExclusiveOpenableGroupResultStatusType =
+    exclusiveOpeningEntry.exclusiveOpenableGroupResultStatuses.rejected;
+  const release: CapabilityUnsubscribeType = rootGroup.subscribeOpenChange((change) => {
+    const rootChange: ExclusiveOpenableGroupChangeType = change;
+    const aggregateChange: capabilityEntries.ExclusiveOpenableGroupChangeType = rootChange;
+    const leafChange: exclusiveOpeningEntry.ExclusiveOpenableGroupChangeType = aggregateChange;
+    const keys: [string | null, string | null] = [leafChange.previous, leafChange.current];
+    // @ts-expect-error A committed snapshot has readonly keys.
+    change.current = null;
+    void keys;
+  });
+  release();
+
+  if (result.status === "rejected") {
+    const reason: "busy" | "disposed" = result.reason;
+    void reason;
+  } else {
+    // @ts-expect-error An accepted result has no rejection reason.
+    result.reason;
+  }
+  const openKey: string | null = rootGroup.openKey;
+  void [openKey, aggregateResult, leafResult, status, aggregateStatus, leafStatus];
+
+  // @ts-expect-error Creation requires member keys.
+  ExclusiveOpening.create(scope, {});
+  // @ts-expect-error Only omission selects an initially closed group.
+  ExclusiveOpening.create(scope, { memberKeys: ["first"], initialOpenKey: undefined });
+  // @ts-expect-error A supplied initial key must be a string.
+  ExclusiveOpening.create(scope, { memberKeys: ["first"], initialOpenKey: null });
+  // @ts-expect-error A lifetime without cleanup registration cannot own the group.
+  ExclusiveOpening.create(minimumComponent, options);
+  // @ts-expect-error Requests require an explicit boolean target.
+  rootGroup.requestOpen("first");
+  // @ts-expect-error Captured keys cannot be changed by consumers.
+  rootGroup.memberKeys.push("third");
+  // @ts-expect-error The effective key is readonly.
+  rootGroup.openKey = "first";
+  // @ts-expect-error The group borrows its lifetime.
+  rootGroup.dispose();
+  // @ts-expect-error ExclusiveOpenableGroup is a public contract with no exported runtime value.
+  exclusiveOpeningEntry.ExclusiveOpenableGroup;
+}
+
+void consumeExclusiveOpening;
