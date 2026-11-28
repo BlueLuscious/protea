@@ -184,15 +184,15 @@ page reloads, independently of Tabs, help and theme.
 4. Activate **Finish export**. The status becomes **Export complete** and the
    button becomes disabled. The measurement stays at **3 of 3**. Reload to start another run.
 
-The [sample export operation](sample-export.mjs) owns the fixed total, processed count and
-finalisation result. It commits an increasing integer report in `0..3` and reports no change
-for a repeat. A non-number throws `TypeError`. A non-finite, fractional, out-of-range or
-decreasing count throws `RangeError` before commitment. These are policies for this simulated run.
+The [native connection](export-progress.mjs) uses `Progress` to create a scoped
+`Progressible` with a fixed total of three. The capability validates the measurement range
+and publishes effective changes. The [sample export operation](sample-export.mjs) reports
+integer counts that never decrease and owns the result of finalisation.
+[Progressible capability](../../docs/en/packages/components/capabilities/progressible/index.md).
 
-The [native connection](export-progress.mjs) projects accepted changes into the labelled
-`<progress>` and visible count. Repeated reports skip projection. The host shows application status
-separately. Reaching the total permits finalisation, and the next action reports its result. Measurement
-handling stays private to the example. Components supplies the existing Button for the action.
+The connection reads the initial measurement and projects later notifications into the labelled
+`<progress>` and the visible count. Repeated reports produce no update. Reaching the total makes
+**Finish export** available, and a separate Button activation reports the application result.
 
 ## Connection ownership
 
@@ -215,9 +215,10 @@ the help Switch supplies both from its existing instance. Each connection owns o
 and scope. Ending the checkbox case releases its connection and finalises its scope independently
 of the other cases.
 
-The Sample export case owns a local scope, its Button and the activation and native
-connections. Ending the case releases those connections and disposes its Button while
-preserving the last rendering and leaving the other examples available.
+The sample export case owns the scope borrowed by its progress capability. It registers its
+measurement subscription, Button, activation subscription and native connection with that scope.
+Ending the case releases those resources. The host retains the last rendering and the other
+examples retain their own lifetimes.
 
 Each binding borrows a live model and returns an idempotent detach function. Detach attempts
 to release its DOM listeners and model subscription. A detached view stops receiving model

@@ -16,6 +16,7 @@ an active scope from the caller. Each family instance receives its own scope fro
 | `ActivationApi` | `Activation.create(scope, options?)` | `Activatable`, bound to the borrowed scope. |
 | `CheckingApi` | `Checking.create(scope, options)` | `Checkable`, bound to the borrowed scope and selected state authority. |
 | `OpeningApi` | `Opening.create(scope, options)` | `Openable`, bound to the borrowed scope and selected authority. |
+| `ProgressApi` | `Progress.create(scope, options)` | `Progressible`, bound to the borrowed scope with a fixed total and accepted value. |
 | `ButtonApi` | `Button.definition` | The prepared definition shared by all built-in Button instances. |
 | `ButtonApi` | `Button.create(options?)` | A fresh `ButtonInstance` using that definition. |
 | `ModalApi` | `Modal.definition` | The prepared definition shared by all built-in Modal instances. |
@@ -70,6 +71,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `Checking`
 - `Modal`
 - `Opening`
+- `Progress`
 - `Select`
 - `Sidebar`
 - `Switch`
@@ -78,6 +80,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `capabilityRejectionReasons`
 - `checkableResultStatuses`
 - `openableResultStatuses`
+- `progressibleResultStatuses`
 - `selectResultStatuses`
 - `tabsResultStatuses`
 
@@ -120,6 +123,7 @@ and their contracts.
 | `/capabilities/activation` | `Activation`, `activatableResultStatuses` | `ActivationApi`, `Activatable`, `ActivatableOptionsType`, `ActivatableResultStatusType`, `ActivatableResultType` |
 | `/capabilities/checking` | `Checking`, `checkableResultStatuses` | `CheckingApi`, `Checkable`, `CheckedStateAuthority`, `CheckableChangeType`, `CheckableOptionsType`, `CheckableResultStatusType`, `CheckableResultType` |
 | `/capabilities/opening` | `Opening`, `openableResultStatuses` | `OpeningApi`, `Openable`, `OpenStateAuthority`, `OpenableChangeType`, `OpenableOptionsType`, `OpenableResultStatusType`, `OpenableResultType` |
+| `/capabilities/progress` | `Progress`, `progressibleResultStatuses` | `ProgressApi`, `Progressible`, `ProgressibleOptionsType`, `ProgressibleChangeType`, `ProgressibleResultStatusType`, `ProgressibleResultType` |
 
 The `/capabilities` entry collects these exports and adds `capabilityRejectionReasons`,
 `CapabilityRejectionReasonType` and `CapabilityUnsubscribeType`. A factory or vocabulary

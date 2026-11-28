@@ -30,7 +30,7 @@ responsibilities.
 | Page | Owns |
 | --- | --- |
 | [API](api/index.md) | Family and capability construction, usage and public package entries. |
-| [Capabilities](capabilities/index.md) | Activation, opening and checking over a borrowed lifetime. |
+| [Capabilities](capabilities/index.md) | Activation, opening, checking and determinate progress over a borrowed lifetime. |
 | [Component Families](components/index.md) | Button, Modal, Select, Sidebar, Switch and Tabs behaviour and contracts. |
 | [Shared Runtime](shared/index.md) | Listener registration and delivery across families and capabilities. |
 | [Quality](quality.md) | Runtime, declaration and packed-consumer evidence. |
