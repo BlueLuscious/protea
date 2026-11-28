@@ -1,5 +1,6 @@
-import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
+import type { ComponentScope } from "@luscious-garden/protea-core";
 import { capabilityRejectionReasons } from "../../shared/constants/capability-rejection-reasons.constant.js";
+import { CapabilityLifetime } from "../../shared/runtime/capability-lifetime.js";
 import type { CapabilityRejectionReasonType } from "../../shared/types/capability-rejection-reason.type.js";
 import type { CapabilityUnsubscribeType } from "../../shared/types/capability-unsubscribe.type.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
@@ -12,18 +13,12 @@ import type { ActivatableResultType } from "../types/activatable-result.type.js"
  * @description Implements independent activation requests within one borrowed component lifetime.
  */
 export class Activatable implements ActivatableContract {
-  /** @description The borrowed lifetime and cleanup owner. */
-  readonly #scope: ComponentScope;
-
+  /** @description The capability's eligibility within its borrowed scope. */
+  readonly #lifetime: CapabilityLifetime;
   /** @description The guard reference captured during construction, when configured. */
   readonly #canActivate: (() => boolean) | undefined;
-
   /** @description Owned registrations observing accepted activations without a payload. */
   readonly #listeners: ObservationListeners<[]>;
-
-  /** @description Whether this capability has invalidated its owned work. */
-  #released = false;
-
   /** @description Whether a request is evaluating its guard or notifying observers. */
   #busy = false;
 
@@ -34,10 +29,7 @@ export class Activatable implements ActivatableContract {
    * @param options - Optional guard captured without invocation.
    */
   constructor(scope: ComponentScope, options?: ActivatableOptionsType) {
-    if (scope === null || (typeof scope !== "object" && typeof scope !== "function") ||
-      scope.lifecycle !== componentLifecycleStates.active || typeof scope.addCleanup !== "function") {
-      throw new TypeError("Activation requires an active component scope.");
-    }
+    this.#lifetime = new CapabilityLifetime(scope, "Activation");
 
     if (options !== undefined && (options === null || typeof options !== "object" || Array.isArray(options))) {
       throw new TypeError("Activation options must be an object.");
@@ -49,18 +41,17 @@ export class Activatable implements ActivatableContract {
       throw new TypeError("An activation guard must be a function.");
     }
 
-    this.#scope = scope;
     this.#canActivate = canActivate;
-    this.#listeners = new ObservationListeners<[]>(() => this.#isActive());
+    this.#listeners = new ObservationListeners<[]>(() => this.#lifetime.isActive);
 
     try {
-      if (!this.#isActive()) {
+      if (!this.#lifetime.isActive) {
         throw new Error("The component scope ended during activation setup.");
       }
 
       scope.addCleanup(() => this.#release());
 
-      if (!this.#isActive()) {
+      if (!this.#lifetime.isActive) {
         throw new Error("The component scope ended during activation setup.");
       }
     } catch (error) {
@@ -75,7 +66,7 @@ export class Activatable implements ActivatableContract {
    * @returns An activated outcome or an expected refusal.
    */
   activate(): ActivatableResultType {
-    if (!this.#isActive()) {
+    if (!this.#lifetime.isActive) {
       return this.#reject(capabilityRejectionReasons.disposed);
     }
 
@@ -93,7 +84,7 @@ export class Activatable implements ActivatableContract {
         throw new TypeError("An activation guard must return a boolean synchronously.");
       }
 
-      if (!this.#isActive()) {
+      if (!this.#lifetime.isActive) {
         return this.#reject(capabilityRejectionReasons.disposed);
       }
 
@@ -118,14 +109,6 @@ export class Activatable implements ActivatableContract {
   }
 
   /**
-   * @description Checks both logical invalidation and the borrowed scope's current lifetime.
-   * @returns Whether this capability can still perform or register work.
-   */
-  #isActive(): boolean {
-    return !this.#released && this.#scope.lifecycle === componentLifecycleStates.active;
-  }
-
-  /**
    * @description Forms an expected refusal without accepting or notifying an activation.
    * @param reason - The eligibility condition preventing acceptance.
    * @returns A rejected request outcome carrying that reason.
@@ -139,7 +122,7 @@ export class Activatable implements ActivatableContract {
    * @returns No value.
    */
   #release(): void {
-    this.#released = true;
+    this.#lifetime.invalidate();
     this.#listeners.clear();
   }
 }

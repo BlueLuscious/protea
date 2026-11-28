@@ -1,6 +1,7 @@
-import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
+import type { ComponentScope } from "@luscious-garden/protea-core";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
 import { capabilityRejectionReasons } from "../../shared/constants/capability-rejection-reasons.constant.js";
+import { CapabilityLifetime } from "../../shared/runtime/capability-lifetime.js";
 import type { CapabilityUnsubscribeType } from "../../shared/types/capability-unsubscribe.type.js";
 import { progressibleResultStatuses } from "../constants/progressible-result-statuses.constant.js";
 import type { Progressible as ProgressibleContract } from "../contracts/progressible.contract.js";
@@ -10,16 +11,14 @@ import type { ProgressibleResultType } from "../types/progressible-result.type.j
 
 /** @description Retains one fixed-range measurement and publishes its effective changes. */
 export class Progressible implements ProgressibleContract {
-  /** @description The borrowed lifetime and cleanup owner. */
-  readonly #scope: ComponentScope;
+  /** @description The capability's eligibility within its borrowed scope. */
+  readonly #lifetime: CapabilityLifetime;
   /** @description Independent registrations for effective progress changes. */
   readonly #listeners: ObservationListeners<[ProgressibleChangeType]>;
   /** @description The captured upper bound of the measurement. */
   readonly #total: number;
   /** @description The last accepted measurement. */
   #value: number;
-  /** @description Whether this capability still accepts work. */
-  #alive = true;
   /** @description Whether a change is being delivered. */
   #busy = false;
 
@@ -29,30 +28,29 @@ export class Progressible implements ProgressibleContract {
    * @param options - The fixed total and optional initial measurement.
    */
   constructor(scope: ComponentScope, options: ProgressibleOptionsType) {
-    if (scope === null || (typeof scope !== "object" && typeof scope !== "function") ||
-      scope.lifecycle !== componentLifecycleStates.active || typeof scope.addCleanup !== "function") {
-      throw new TypeError("Progress requires an active component scope.");
-    }
+    this.#lifetime = new CapabilityLifetime(scope, "Progress");
+
     if (options === null || typeof options !== "object") {
       throw new TypeError("Progress requires measurement options.");
     }
 
     const total = options.total;
+
     if (typeof total !== "number") {
       throw new TypeError("The progress total must be a number.");
     }
+
     if (!Number.isFinite(total) || total <= 0) {
       throw new RangeError("The progress total must be finite and greater than zero.");
     }
 
     this.#total = total;
     this.#value = this.#validateValue("initialValue" in options ? options.initialValue : 0);
-    this.#scope = scope;
-    this.#listeners = new ObservationListeners(() => this.#isActive());
+    this.#listeners = new ObservationListeners(() => this.#lifetime.isActive);
 
     try {
       scope.addCleanup(() => this.#release());
-      if (!this.#isActive()) {
+      if (!this.#lifetime.isActive) {
         throw new Error("The progress owner ended during setup.");
       }
     } catch (error) {
@@ -83,21 +81,24 @@ export class Progressible implements ProgressibleContract {
    * @returns A changed, unchanged or rejected outcome.
    */
   report(value: number): ProgressibleResultType {
-    if (!this.#isActive()) {
+    if (!this.#lifetime.isActive) {
       return { status: progressibleResultStatuses.rejected, reason: capabilityRejectionReasons.disposed };
     }
+
     if (this.#busy) {
       return { status: progressibleResultStatuses.rejected, reason: capabilityRejectionReasons.busy };
     }
 
     const current = this.#validateValue(value);
     const previous = this.#value;
+
     if (current === previous) {
       return { status: progressibleResultStatuses.unchanged };
     }
 
     this.#busy = true;
     this.#value = current;
+
     try {
       this.#listeners.deliver(Object.freeze({ previous, current }));
       return { status: progressibleResultStatuses.changed };
@@ -124,18 +125,12 @@ export class Progressible implements ProgressibleContract {
     if (typeof value !== "number") {
       throw new TypeError("The progress value must be a number.");
     }
+
     if (!Number.isFinite(value) || value < 0 || value > this.#total) {
       throw new RangeError("The progress value must be finite and between zero and the total.");
     }
-    return value === 0 ? 0 : value;
-  }
 
-  /**
-   * @description Checks whether this capability can accept work or deliver observations.
-   * @returns Whether the capability and its borrowed scope are active.
-   */
-  #isActive(): boolean {
-    return this.#alive && this.#scope.lifecycle === componentLifecycleStates.active;
+    return value === 0 ? 0 : value;
   }
 
   /**
@@ -143,7 +138,7 @@ export class Progressible implements ProgressibleContract {
    * @returns No value.
    */
   #release(): void {
-    this.#alive = false;
+    this.#lifetime.invalidate();
     this.#listeners.clear();
   }
 }

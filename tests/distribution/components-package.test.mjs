@@ -91,6 +91,12 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(entry.isSymbolicLink(), false);
       assert.equal(entry.isFile(), true);
     }
+    for (const root of [packageRoot, installed]) {
+      for (const extension of ["js", "d.ts"]) {
+        const lifetimeModule = await lstat(join(root, "dist", "capabilities", "shared", "runtime", `capability-lifetime.${extension}`));
+        assert.equal(lifetimeModule.isFile(), true);
+      }
+    }
     assert.deepEqual(manifest.dependencies, { "@luscious-garden/protea-core": coreManifest.version });
     assert.equal(manifest.peerDependencies, undefined);
     assert.equal(manifest.optionalDependencies, undefined);
@@ -366,6 +372,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "exclusive-opening", "capabilities/accordion", "capabilities/exclusive-openable-group",
         "dist/api/capabilities/exclusive-opening.api.js",
         "dist/capabilities/exclusive-openable-group/runtime/exclusive-openable-group.js",
+        "capability-lifetime", "capabilities/capability-lifetime", "capabilities/shared/runtime/capability-lifetime",
+        "dist/capabilities/shared/runtime/capability-lifetime.js",
         "dist/components/accordion/definitions/accordion.definition.js",
       ]) {
         await assert.rejects(import("@luscious-garden/protea-components/" + suffix), { code: "ERR_MODULE_NOT_FOUND" });

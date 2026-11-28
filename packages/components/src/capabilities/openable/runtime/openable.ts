@@ -1,6 +1,7 @@
-import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
+import type { ComponentScope } from "@luscious-garden/protea-core";
 import { capabilityRejectionReasons } from "../../shared/constants/capability-rejection-reasons.constant.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
+import { CapabilityLifetime } from "../../shared/runtime/capability-lifetime.js";
 import type { CapabilityUnsubscribeType } from "../../shared/types/capability-unsubscribe.type.js";
 import type { Openable as OpenableContract } from "../contracts/openable.contract.js";
 import type { OpenStateAuthority } from "../contracts/open-state-authority.contract.js";
@@ -11,8 +12,8 @@ import type { OpenableResultType } from "../types/openable-result.type.js";
 
 /** @description Implements internal opening or a live projection of one borrowed authority. */
 export class Openable implements OpenableContract {
-  /** @description The fixed borrowed lifetime and cleanup owner. */
-  readonly #scope: ComponentScope;
+  /** @description The capability's eligibility within its borrowed scope. */
+  readonly #lifetime: CapabilityLifetime;
   /** @description Observation registrations guarded by both setup and owner lifetime. */
   readonly #listeners: ObservationListeners<[OpenableChangeType]>;
   /** @description The internal state or last externally observed value. */
@@ -23,8 +24,6 @@ export class Openable implements OpenableContract {
   #requestOpen: OpenStateAuthority["requestOpen"] | undefined;
   /** @description The one owned source-registration release, when supplied. */
   #sourceRelease: CapabilityUnsubscribeType | undefined;
-  /** @description Whether this construction attempt may still perform logical work. */
-  #alive = true;
   /** @description Capability-local occupation during a request or source delivery. */
   #busy = false;
   /** @description The target of a pending external request, distinct from its source state. */
@@ -39,17 +38,13 @@ export class Openable implements OpenableContract {
    * @param options - The fixed initial state or borrowed synchronous authority.
    */
   constructor(scope: ComponentScope, options: OpenableOptionsType) {
-    if (scope === null || (typeof scope !== "object" && typeof scope !== "function") ||
-      scope.lifecycle !== componentLifecycleStates.active || typeof scope.addCleanup !== "function") {
-      throw new TypeError("Opening requires an active component scope.");
-    }
+    this.#lifetime = new CapabilityLifetime(scope, "Opening");
 
     if (options === null || typeof options !== "object") {
       throw new TypeError("Opening requires explicit authority options.");
     }
 
-    this.#scope = scope;
-    this.#listeners = new ObservationListeners(() => this.#isActive());
+    this.#listeners = new ObservationListeners(() => this.#lifetime.isActive);
     let subscribe: OpenStateAuthority["subscribeOpenChange"] | undefined;
 
     const control = options.control;
@@ -91,7 +86,7 @@ export class Openable implements OpenableContract {
     try {
       scope.addCleanup(() => this.#release());
 
-      if (!this.#isActive()) {
+      if (!this.#lifetime.isActive) {
         throw new Error("The opening owner ended during setup.");
       }
 
@@ -100,7 +95,7 @@ export class Openable implements OpenableContract {
       if (authority !== undefined && subscribe !== undefined) {
         this.#readAuthority(authority);
 
-        if (!this.#isActive()) {
+        if (!this.#lifetime.isActive) {
           throw new Error("The opening owner ended during its initial source reading.");
         }
 
@@ -110,7 +105,7 @@ export class Openable implements OpenableContract {
           throw new TypeError("The opening authority must return a subscription release.");
         }
 
-        if (!this.#isActive()) {
+        if (!this.#lifetime.isActive) {
           release();
           throw new Error("The opening owner ended during source setup.");
         }
@@ -119,7 +114,7 @@ export class Openable implements OpenableContract {
         this.#readAuthority(authority);
       }
 
-      if (!this.#isActive()) {
+      if (!this.#lifetime.isActive) {
         throw new Error("The opening owner ended before setup completed.");
       }
     } catch (error) {
@@ -140,7 +135,7 @@ export class Openable implements OpenableContract {
   get isOpen(): boolean {
     const authority = this.#authority;
 
-    if (!this.#isActive() || authority === undefined) {
+    if (!this.#lifetime.isActive || authority === undefined) {
       return this.#value;
     }
 
@@ -173,20 +168,12 @@ export class Openable implements OpenableContract {
   }
 
   /**
-   * @description Checks local invalidation and the public owner's terminal state.
-   * @returns Whether this capability may still work or deliver callbacks.
-   */
-  #isActive(): boolean {
-    return this.#alive && this.#scope.lifecycle === componentLifecycleStates.active;
-  }
-
-  /**
    * @description Captures a live observation without introducing another writable state owner.
    * @param value - The observed internal or external committed value.
    * @returns No value.
    */
   #observe(value: boolean): void {
-    if (this.#isActive()) {
+    if (this.#lifetime.isActive) {
       this.#value = value;
 
       if (this.#requestedTarget === value) {
@@ -217,7 +204,7 @@ export class Openable implements OpenableContract {
    * @returns No value.
    */
   #receive(change: OpenableChangeType): void {
-    if (!this.#isActive()) {
+    if (!this.#lifetime.isActive) {
       return;
     }
 
@@ -241,7 +228,7 @@ export class Openable implements OpenableContract {
         throw new TypeError("An opening change must describe opposite boolean states.");
       }
 
-      if (!this.#isActive()) {
+      if (!this.#lifetime.isActive) {
         return;
       }
 
@@ -258,7 +245,7 @@ export class Openable implements OpenableContract {
    * @returns A changed, unchanged or expected rejected result.
    */
   #request(target: boolean): OpenableResultType {
-    if (!this.#isActive()) {
+    if (!this.#lifetime.isActive) {
       return { status: openableResultStatuses.rejected, reason: capabilityRejectionReasons.disposed };
     }
 
@@ -271,7 +258,7 @@ export class Openable implements OpenableContract {
     try {
       const previous = this.isOpen;
 
-      if (!this.#isActive()) {
+      if (!this.#lifetime.isActive) {
         return { status: openableResultStatuses.rejected, reason: capabilityRejectionReasons.disposed };
       }
 
@@ -302,7 +289,7 @@ export class Openable implements OpenableContract {
         return { status: openableResultStatuses.changed };
       }
 
-      if (!this.#isActive()) {
+      if (!this.#lifetime.isActive) {
         return { status: openableResultStatuses.rejected, reason: capabilityRejectionReasons.disposed };
       }
 
@@ -316,7 +303,7 @@ export class Openable implements OpenableContract {
         return { status: openableResultStatuses.changed };
       }
 
-      if (!this.#isActive()) {
+      if (!this.#lifetime.isActive) {
         return { status: openableResultStatuses.rejected, reason: capabilityRejectionReasons.disposed };
       }
 
@@ -333,11 +320,10 @@ export class Openable implements OpenableContract {
    * @returns No value, unless its owned source release fails.
    */
   #release(): void {
-    if (!this.#alive) {
+    if (!this.#lifetime.invalidate()) {
       return;
     }
 
-    this.#alive = false;
     this.#listeners.clear();
     const release = this.#sourceRelease;
     this.#sourceRelease = undefined;

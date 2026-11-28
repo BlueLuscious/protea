@@ -29,3 +29,16 @@ describes request precedence and the effect of unexpected failures.
 after finalisation. The caller owns the release obligation. The source retains its own lifetime,
 and other registrations, including repeat registrations of the same listener, remain independent.
 The [shared observation runtime](../../shared/index.md#runtime) owns in-package delivery behaviour.
+
+## Private capability lifetime
+
+[CapabilityLifetime](../../../../../../packages/components/src/capabilities/shared/runtime/capability-lifetime.ts)
+serves the five capability runtimes above. It checks the borrowed scope's active lifecycle and
+callable cleanup registration before capability options are read. While locally valid, it reads
+the scope's current lifecycle to determine whether that attempt may still work.
+
+Each capability invalidates its local attempt once before releasing owned resources. That
+transition remains available after Core marks the scope terminal. Cleanup registration,
+failed-setup recovery and resource release stay with each capability. Core owns scope disposal
+and execution of registered cleanup. The helper retains only the borrowed scope and local
+validity, while `ObservationListeners` continues to own delivery.

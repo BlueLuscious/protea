@@ -8,13 +8,37 @@ test("capabilities compose through public operations and explicit lifetime owner
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Scope } from "@luscious-garden/protea-core";
-        import { Activation, Opening } from "@luscious-garden/protea-components";
+        import { Activation, Checking, ExclusiveOpening, Opening, Progress } from "@luscious-garden/protea-components";
         ${source}
       `], consumer);
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");
     }
+
+    await context.test("validates the borrowed scope before reading capability options", () => {
+      check(`
+        const disposed = {
+          lifecycle: "disposed",
+          get addCleanup() { throw new Error("Cleanup was read after terminal lifecycle."); },
+        };
+        const invalidRegistration = { lifecycle: "active", addCleanup: null };
+        for (const [factory, option] of [
+          [Activation, "canActivate"],
+          [Checking, "control"],
+          [ExclusiveOpening, "memberKeys"],
+          [Opening, "control"],
+          [Progress, "total"],
+        ]) {
+          const options = {
+            get [option]() { throw new Error("Options were read before validating the scope."); },
+          };
+          for (const scope of [null, disposed, invalidRegistration]) {
+            assert.throws(() => factory.create(scope, options), TypeError);
+          }
+        }
+      `);
+    });
 
     await context.test("one lifetime does not share request occupation or opening state", () => {
       check(`
