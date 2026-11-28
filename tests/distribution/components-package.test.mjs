@@ -85,7 +85,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     }
     const emittedCapabilities = await readdir(join(installed, "dist", "api", "capabilities"), { withFileTypes: true });
     assert.deepEqual(emittedCapabilities.map((entry) => entry.name).sort(), [
-      "activation.api", "checking.api", "index", "opening.api",
+      "activation.api", "checking.api", "index", "opening.api", "progress.api",
     ].flatMap((name) => [`${name}.d.ts`, `${name}.js`]).sort());
     for (const entry of emittedCapabilities) {
       assert.equal(entry.isSymbolicLink(), false);
@@ -108,24 +108,26 @@ test("packed Components borrows the installed Core and exposes only the implemen
         fileURLToPath(import.meta.resolve("@luscious-garden/protea-core")),
       );
       assert.deepEqual(Object.keys(components).sort(), [
-        "Activation", "Button", "Checking", "Modal", "Opening", "Select", "Sidebar", "Switch", "Tabs",
+        "Activation", "Button", "Checking", "Modal", "Opening", "Progress", "Select", "Sidebar", "Switch", "Tabs",
         "activatableResultStatuses", "capabilityRejectionReasons", "checkableResultStatuses", "openableResultStatuses",
-        "selectResultStatuses", "tabsResultStatuses",
+        "progressibleResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
       assert.equal(typeof components.Activation.create, "function");
       assert.equal(typeof components.Checking.create, "function");
       assert.equal(typeof components.Opening.create, "function");
+      assert.equal(typeof components.Progress.create, "function");
       assert.equal(typeof components.Switch.create, "function");
       assert.deepEqual(components.openableResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
       assert.deepEqual(components.checkableResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
+      assert.deepEqual(components.progressibleResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
       assert.deepEqual(components.activatableResultStatuses, { activated: "activated", rejected: "rejected" });
       assert.deepEqual(components.capabilityRejectionReasons, { disposed: "disposed", busy: "busy", denied: "denied" });
       for (const value of Object.values(components)) { assert.equal(Object.isFrozen(value), true); }
 
       const capabilities = await import("@luscious-garden/protea-components/capabilities");
       assert.deepEqual(Object.keys(capabilities).sort(), [
-        "Activation", "Checking", "Opening", "activatableResultStatuses", "capabilityRejectionReasons",
-        "checkableResultStatuses", "openableResultStatuses",
+        "Activation", "Checking", "Opening", "Progress", "activatableResultStatuses", "capabilityRejectionReasons",
+        "checkableResultStatuses", "openableResultStatuses", "progressibleResultStatuses",
       ]);
       for (const name of Object.keys(capabilities)) {
         assert.equal(capabilities[name], components[name]);
@@ -136,6 +138,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         ["activation", ["Activation", "activatableResultStatuses"]],
         ["checking", ["Checking", "checkableResultStatuses"]],
         ["opening", ["Opening", "openableResultStatuses"]],
+        ["progress", ["Progress", "progressibleResultStatuses"]],
       ]) {
         const entry = await import("@luscious-garden/protea-components/capabilities/" + name);
         assert.deepEqual(Object.keys(entry).sort(), expected);
@@ -149,15 +152,19 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const activation = capabilityEntries.activation.Activation.create(capabilityScope);
       const opening = capabilityEntries.opening.Opening.create(capabilityScope, { control: "internal" });
       const checking = capabilityEntries.checking.Checking.create(capabilityScope, { control: "internal" });
+      const progress = capabilityEntries.progress.Progress.create(capabilityScope, { total: 2 });
       assert.deepEqual(activation.activate(), { status: "activated" });
       assert.deepEqual(opening.open(), { status: "changed" });
       assert.equal(checking.isChecked, false);
       assert.deepEqual(checking.requestChecked(true), { status: "changed" });
       assert.equal(opening.isOpen, true);
+      assert.deepEqual(progress.report(2), { status: "changed" });
+      assert.equal(progress.value, 2);
       capabilityScope.dispose();
       assert.deepEqual(activation.activate(), { status: "rejected", reason: "disposed" });
       assert.deepEqual(opening.close(), { status: "rejected", reason: "disposed" });
       assert.deepEqual(checking.requestChecked(false), { status: "rejected", reason: "disposed" });
+      assert.deepEqual(progress.report(1), { status: "rejected", reason: "disposed" });
 
       const button = components.Button.create({ initialDisabled: true });
       const explicit = Component.create(components.Button.definition, { initialDisabled: true });
@@ -313,6 +320,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "dist/capabilities/openable/runtime/internal/openable-surface.js",
         "dist/shared/runtime/observation-listeners.js", "dist/components/button/runtime/button.component.js",
         "definitions/unknown", "instances/button", "button/runtime", "unknown", "opening", "checking", "activation",
+        "progress", "definitions/progress", "capabilities/progressing",
+        "dist/api/capabilities/progress.api.js", "dist/capabilities/progressible/runtime/progressible.js",
         "api/button.api", "components/button/definitions/button.definition",
         "api/families/button.api", "dist/api/families/button.api.js",
         "capabilities/shared", "capabilities/index", "capabilities/index.js", "capabilities/activation.api",

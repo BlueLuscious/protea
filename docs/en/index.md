@@ -30,6 +30,8 @@ own the reviewed development workflow and contracts.
 [Switch](packages/components/components/switch/index.md) and
 [Tabs](packages/components/components/tabs/index.md) have incorporated definitions and portable
 runtimes.
+The [Progress capability](packages/components/capabilities/progressible/index.md) retains accepted
+measurements under a fixed total, independently of task outcome and presentation.
 [Component direction](project/component-direction.md) records vocabulary, original-family boundaries
 and independent Sidebar axes.
 [Integration boundaries](project/integration-boundaries.md) own future hosts and optional providers.

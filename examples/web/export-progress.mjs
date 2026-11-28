@@ -1,5 +1,6 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
 import { Button } from "@luscious-garden/protea-components/button";
+import { Progress } from "@luscious-garden/protea-components/capabilities";
 import { bindButton } from "./button.mjs";
 import { SampleExport } from "./sample-export.mjs";
 
@@ -22,25 +23,32 @@ export function mountSampleExport(lifetime) {
   const scope = Scope.create();
   lifetime.addCleanup(scope.dispose);
 
-  const sample = new SampleExport();
+  const measurement = Progress.create(scope, { total: 3 });
+  const sample = new SampleExport(measurement);
   const button = Button.create();
   scope.addCleanup(button.dispose);
 
-  function projectMeasurement() {
-    const { value, total } = sample;
+  function projectMeasurement(value) {
     progress.value = value;
-    count.textContent = `${value} of ${total}`;
+    count.textContent = `${value} of ${measurement.total}`;
   }
 
-  function projectStage() {
+  function projectStage(value) {
     if (sample.isComplete) {
       status.value = "Export complete";
       button.setDisabled(true);
-    } else if (sample.value === sample.total) {
+    } else if (value === measurement.total) {
       control.textContent = "Finish export";
       status.value = "Export status: Ready to finish";
     } else if (status.value !== "Export status: Processing records") {
       status.value = "Export status: Processing records";
+    }
+  }
+
+  function projectAdvance({ current }) {
+    if (scope.lifecycle === componentLifecycleStates.active) {
+      projectMeasurement(current);
+      projectStage(current);
     }
   }
 
@@ -49,16 +57,17 @@ export function mountSampleExport(lifetime) {
       return;
     }
 
-    if (sample.value === sample.total) {
+    if (measurement.value === measurement.total) {
       sample.finish();
-    } else if (sample.reportProcessed(sample.value + 1)) {
-      projectMeasurement();
+      projectStage(measurement.value);
+    } else {
+      sample.reportProcessed(measurement.value + 1);
     }
-    projectStage();
   }
 
-  progress.max = sample.total;
-  projectMeasurement();
+  progress.max = measurement.total;
+  projectMeasurement(measurement.value);
+  scope.addCleanup(measurement.subscribeProgressChange(projectAdvance));
   scope.addCleanup(button.subscribeActivation(advanceExport));
   scope.addCleanup(bindButton(control, button));
 }

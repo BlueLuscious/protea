@@ -1,6 +1,6 @@
 # Reusable Capabilities
 
-Status: **Portable activation, opening and checking runtimes**
+Status: **Portable activation, opening, checking and determinate progress runtimes**
 
 Capabilities supply narrow behaviour to a model and borrow a [ComponentScope](../../core/component/index.md)
 for lifetime and release registration. Each capability retains its own state and registrations.
@@ -15,14 +15,16 @@ contracts. The Components root also exposes these values and types.
 | [Activatable](activatable/index.md) | Discrete action acceptance, guards and observation. |
 | [Checkable](checkable/index.md) | Checked state, authority, changes and request results. |
 | [Openable](openable/index.md) | Logical opening, state authority, changes and request results. |
+| [Progressible](progressible/index.md) | Accepted measurements, a fixed total, report results and change observation. |
 | [Shared](shared/index.md) | Rejection vocabulary and observation release contracts. |
 
 ## Construction and composition
 
-`Activation.create(scope, options?)`, `Opening.create(scope, options)` and
-`Checking.create(scope, options)` require an active conforming `ComponentScope`. The caller
-retains disposal authority. A capability borrows the scope for terminal observation and cleanup
-registration. See the [API guide](../api/index.md#contracts-and-values) for their public contracts.
+`Activation.create(scope, options?)`, `Opening.create(scope, options)`,
+`Checking.create(scope, options)` and `Progress.create(scope, options)` require an active
+conforming `ComponentScope`. The caller retains disposal authority. A capability borrows the
+scope for terminal observation and cleanup registration. See the
+[API guide](../api/index.md#contracts-and-values) for their public contracts.
 
 Creation captures selected configuration values, the external authority reference where used
 and configured callback references. Mutating the original options object does not reconfigure a
@@ -80,16 +82,17 @@ capability replacement, reparenting, detach operation or independent capability 
 ## Results and named vocabularies
 
 Each capability owns an immutable runtime vocabulary and derives its status type from that
-authority. `openableResultStatuses` and `checkableResultStatuses` each contain `changed`,
-`unchanged` and `rejected`. `activatableResultStatuses` contains `activated` and `rejected`.
+authority. `openableResultStatuses`, `checkableResultStatuses` and `progressibleResultStatuses` each
+contain `changed`, `unchanged` and `rejected`. `activatableResultStatuses` contains `activated`
+and `rejected`.
 Results preserve branch-specific status members, including the required reason on rejection.
 
 Rejected results use the [shared rejection vocabulary](shared/index.md#rejection-reasons).
 
-Public requests check disposed before busy, then their operation-specific conditions. A satisfied
-state target is considered after those first checks. Occupation lasts through guard/source calls,
-commitment and notification delivery, including source-driven delivery. A reentrant public
-request on the same occupied capability returns `rejected` with `busy` without queuing work.
+Requests and progress reports check disposed before busy, then their operation-specific conditions.
+A satisfied state target is considered after those first checks. Occupation lasts through guard and
+source calls, commitment and notification delivery, including source-driven delivery. A reentrant
+request or report on the same occupied capability returns `rejected` with `busy` without queuing work.
 An external-source callback can still project a commitment during a pending request.
 
 Separate instances and capabilities have no implicit common busy flag or mutable state. A
@@ -100,9 +103,9 @@ Unexpected exceptions are not members of the result unions and do not establish 
 ## Subscriptions and synchronous delivery
 
 Opening and checked-change subscribers receive previous/current booleans for one effective transition.
-Activation subscribers receive acceptance without a universal payload. Neither notification
-reports rejected or unchanged requests as effective changes. Their operation results carry
-those distinctions.
+Progress change subscribers receive numeric previous/current readings. Activation subscribers receive
+acceptance without a universal payload. Rejected and unchanged operations produce no change
+notification. Their results carry those distinctions.
 
 Capabilities use the [shared observation runtime](../shared/index.md#runtime) for
 independent registrations, ordered delivery and terminal checks. Conforming external authorities
@@ -127,7 +130,8 @@ successful synchronous release. Repeated disposal does not retry failures.
 
 Opening and Checking preserve their last observed values at finalisation. Finalisation retires
 the capability's source registration while the borrowed source retains its value and unrelated
-registrations. Observers receive effective changes or accepted actions during the active lifetime.
+registrations. The progress capability retains its accepted value and fixed total. Observers
+receive effective changes or accepted actions during the active lifetime.
 
 An application subscription on another model remains application-owned even if its target ends.
 The application must release its own connection; target disposal cannot remove records owned by
@@ -141,9 +145,10 @@ or automatically retry activation from that exception. The
 
 ## Evidence and limits
 
-Runtime regressions must exercise both control modes, refusals, repeats, independent/shared
-instances, guard rechecks, nested requests, subscription mutation, callback failures, disposal
-during requests/delivery and partial setup. Public type and distribution consumers independently
+Runtime regressions exercise each capability's selected state and input validation, repeats,
+independent instances, nested operations, subscription mutation, callback failures, disposal
+during delivery and partial setup. Authority modes, shared sources, refusals and guard rechecks
+apply where those contracts are supported. Public type and distribution consumers independently
 check declarations, choices and actual exports. The [tooling guide](../../../tooling/index.md)
 owns actual commands and coverage; local, hosted and publication evidence remain distinct.
 

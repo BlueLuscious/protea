@@ -49,7 +49,7 @@ These concepts distinguish product responsibilities without requiring matching c
 | --- | --- |
 | Component | An individual model with a defined purpose and contract; the [foundation](../packages/core/component/index.md) owns identity and lifetime. |
 | Family and variant | Related purposes and justified behavioural/structural differences; their actual component owner selects obligations and composition. |
-| Capability | A narrow reusable behaviour. The [capability guides](../packages/components/capabilities/index.md) own activation, opening, checking and their resource boundaries. |
+| Capability | A narrow reusable behaviour. The [capability guides](../packages/components/capabilities/index.md) own activation, opening, checking, determinate progress and their resource boundaries. |
 | Behaviour and controller | Behaviour is promised observable meaning. A controller is a possible implementation mechanism needing real responsibility, state and consumers; the two terms do not require parallel abstractions. |
 | Manager and coordination | A manager may own justified scoped membership/lookup. Family/application coordination policy uses public operations; neither automatically owns member state or lifetime. |
 | Part | A composition role with explicitly selected representation, retention, borrowing, replacement and cleanup. |

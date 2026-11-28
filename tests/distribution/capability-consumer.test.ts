@@ -3,15 +3,18 @@ import {
   Activation,
   Checking,
   Opening,
+  Progress,
   activatableResultStatuses,
   capabilityRejectionReasons,
   checkableResultStatuses,
   openableResultStatuses,
+  progressibleResultStatuses,
 } from "@luscious-garden/protea-components";
 import * as capabilityEntries from "@luscious-garden/protea-components/capabilities";
 import * as activationEntry from "@luscious-garden/protea-components/capabilities/activation";
 import * as checkingEntry from "@luscious-garden/protea-components/capabilities/checking";
 import * as openingEntry from "@luscious-garden/protea-components/capabilities/opening";
+import * as progressEntry from "@luscious-garden/protea-components/capabilities/progress";
 import type {
   Activatable,
   ActivationApi,
@@ -34,6 +37,12 @@ import type {
   OpenableResultStatusType,
   OpenableResultType,
   OpenStateAuthority,
+  ProgressApi,
+  Progressible,
+  ProgressibleChangeType,
+  ProgressibleOptionsType,
+  ProgressibleResultStatusType,
+  ProgressibleResultType,
 } from "@luscious-garden/protea-components";
 
 declare const authority: OpenStateAuthority;
@@ -296,3 +305,59 @@ function consumeCapabilityEntries(openAuthority: OpenStateAuthority, checkedAuth
 }
 
 void consumeCapabilityEntries;
+
+function consumeProgress(): void {
+  const rootApi: ProgressApi = Progress;
+  const aggregateApi: capabilityEntries.ProgressApi = capabilityEntries.Progress;
+  const leafApi: progressEntry.ProgressApi = progressEntry.Progress;
+  const options: ProgressibleOptionsType = { total: 2, initialValue: 0.5 };
+  const aggregateOptions: capabilityEntries.ProgressibleOptionsType = options;
+  const leafOptions: progressEntry.ProgressibleOptionsType = aggregateOptions;
+  const progress: Progressible = rootApi.create(scope, options);
+  const aggregateProgress: capabilityEntries.Progressible = aggregateApi.create(scope, aggregateOptions);
+  const leafProgress: progressEntry.Progressible = leafApi.create(scope, leafOptions);
+  const result: ProgressibleResultType = progress.report(1);
+  const aggregateResult: capabilityEntries.ProgressibleResultType = aggregateProgress.report(1);
+  const leafResult: progressEntry.ProgressibleResultType = leafProgress.report(1);
+  const status: ProgressibleResultStatusType = progressibleResultStatuses.changed;
+  const aggregateStatus: capabilityEntries.ProgressibleResultStatusType = capabilityEntries.progressibleResultStatuses.unchanged;
+  const leafStatus: progressEntry.ProgressibleResultStatusType = progressEntry.progressibleResultStatuses.rejected;
+  const release: CapabilityUnsubscribeType = progress.subscribeProgressChange((change) => {
+    const rootChange: ProgressibleChangeType = change;
+    const aggregateChange: capabilityEntries.ProgressibleChangeType = rootChange;
+    const leafChange: progressEntry.ProgressibleChangeType = aggregateChange;
+    const readings: [number, number] = [leafChange.previous, leafChange.current];
+    // @ts-expect-error Observers cannot change captured readings.
+    change.current = 2;
+    void readings;
+  });
+  release();
+
+  if (result.status === "rejected") {
+    const reason: "busy" | "disposed" = result.reason;
+    void reason;
+  } else {
+    // @ts-expect-error A successful result has no refusal reason.
+    result.reason;
+  }
+  void [progress.total, progress.value, aggregateResult, leafResult, status, aggregateStatus, leafStatus];
+
+  // @ts-expect-error Progress requires a captured total.
+  Progress.create(scope, {});
+  // @ts-expect-error Explicit undefined is not an initial value.
+  Progress.create(scope, { total: 2, initialValue: undefined });
+  // @ts-expect-error Construction borrows a scope, which owns cleanup registration.
+  Progress.create(minimumComponent, options);
+  // @ts-expect-error Reports accept numeric samples.
+  progress.report("1");
+  // @ts-expect-error The captured total cannot be assigned.
+  progress.total = 3;
+  // @ts-expect-error Reports are the only way to propose a new measured value.
+  progress.value = 1;
+  // @ts-expect-error The capability cannot finalise its borrowed scope.
+  progress.dispose();
+  // @ts-expect-error Progressible is a public contract with no exported runtime value.
+  progressEntry.Progressible;
+}
+
+void consumeProgress;

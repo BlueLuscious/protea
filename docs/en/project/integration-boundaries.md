@@ -4,8 +4,8 @@ Status: **Local web example and prospective integration boundaries**
 
 This guide owns Protea's optional integration responsibilities. The portable
 [Core package](../packages/core/index.md) provides definition-based construction, lifetime and
-cleanup. [Components](../packages/components/index.md) provides the Opening, Activation and
-Checking capabilities and the Button, Modal, Select, Sidebar, Switch and Tabs families.
+cleanup. [Components](../packages/components/index.md) provides the Opening, Activation, Checking
+and Progress capabilities and the Button, Modal, Select, Sidebar, Switch and Tabs families.
 [Component direction](component-direction.md) describes family and variant boundaries.
 The [local web example](../../../examples/web/README.md) connects these families to native HTML
 through their public contracts. Its behaviour is scoped to the example page. The
@@ -27,6 +27,9 @@ consumer needs to install those bindings through a public API and can verify the
 interaction and connection lifetime.
 The [theme case](../../../examples/web/README.md#try-theme-selection) keeps theme resolution with
 the application and browser projection with the host.
+The [sample export](../../../examples/web/README.md#try-the-sample-export) reports measurements
+to a `Progressible`. The application owns work and finalisation. The host projects the measurement
+and separate export status.
 
 Core and Components stay independent of concrete host runtimes, styles, icon providers and
 motion engines. Each integration documents its supported environments and provides host
