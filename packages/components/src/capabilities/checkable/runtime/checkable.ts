@@ -1,6 +1,7 @@
-import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
+import type { ComponentScope } from "@luscious-garden/protea-core";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
 import { capabilityRejectionReasons } from "../../shared/constants/capability-rejection-reasons.constant.js";
+import { CapabilityLifetime } from "../../shared/runtime/capability-lifetime.js";
 import type { CapabilityRejectionReasonType } from "../../shared/types/capability-rejection-reason.type.js";
 import type { CapabilityUnsubscribeType } from "../../shared/types/capability-unsubscribe.type.js";
 import { checkableResultStatuses } from "../constants/checkable-result-statuses.constant.js";
@@ -12,8 +13,8 @@ import type { CheckableResultType } from "../types/checkable-result.type.js";
 
 /** @description Owns checked state or projects one borrowed authority within a fixed lifetime. */
 export class Checkable implements CheckableContract {
-  /** @description The borrowed lifetime and cleanup owner. */
-  readonly #scope: ComponentScope;
+  /** @description The capability's eligibility within its borrowed scope. */
+  readonly #lifetime: CapabilityLifetime;
   /** @description Independent observations of effective checked changes. */
   readonly #listeners: ObservationListeners<[CheckableChangeType]>;
   /** @description The internal value or last observed external value. */
@@ -24,8 +25,6 @@ export class Checkable implements CheckableContract {
   #requestFromAuthority: CheckedStateAuthority["requestChecked"] | undefined;
   /** @description The release for the registration acquired from the external source. */
   #sourceRelease: CapabilityUnsubscribeType | undefined;
-  /** @description Whether this capability still owns active work. */
-  #alive = true;
   /** @description Whether a request or change delivery is in progress. */
   #busy = false;
   /** @description The target of the current delegated request, if any. */
@@ -39,30 +38,29 @@ export class Checkable implements CheckableContract {
    * @param options - The initial internal value or external authority.
    */
   constructor(scope: ComponentScope, options: CheckableOptionsType) {
-    if (scope === null || (typeof scope !== "object" && typeof scope !== "function") ||
-      scope.lifecycle !== componentLifecycleStates.active || typeof scope.addCleanup !== "function") {
-      throw new TypeError("Checking requires an active component scope.");
-    }
+    this.#lifetime = new CapabilityLifetime(scope, "Checking");
 
     if (options === null || typeof options !== "object") {
       throw new TypeError("Checking requires explicit authority options.");
     }
 
-    this.#scope = scope;
-    this.#listeners = new ObservationListeners(() => this.#isActive());
+    this.#listeners = new ObservationListeners(() => this.#lifetime.isActive);
     const subscribe = this.#captureOptions(options);
 
     try {
       scope.addCleanup(() => this.#release());
-      if (!this.#isActive()) {
+
+      if (!this.#lifetime.isActive) {
         throw new Error("The checking owner ended during setup.");
       }
 
       const authority = this.#authority;
+
       if (authority !== undefined && subscribe !== undefined) {
         this.#connectAuthority(authority, subscribe);
       }
-      if (!this.#isActive()) {
+
+      if (!this.#lifetime.isActive) {
         throw new Error("The checking owner ended before setup completed.");
       }
     } catch (error) {
@@ -81,7 +79,7 @@ export class Checkable implements CheckableContract {
    */
   get isChecked(): boolean {
     const authority = this.#authority;
-    return authority !== undefined && this.#isActive() ? this.#readAuthority(authority) : this.#value;
+    return authority !== undefined && this.#lifetime.isActive ? this.#readAuthority(authority) : this.#value;
   }
 
   /**
@@ -90,12 +88,14 @@ export class Checkable implements CheckableContract {
    * @returns A changed, unchanged or rejected outcome.
    */
   requestChecked(nextChecked: boolean): CheckableResultType {
-    if (!this.#isActive()) {
+    if (!this.#lifetime.isActive) {
       return this.#reject(capabilityRejectionReasons.disposed);
     }
+
     if (this.#busy) {
       return this.#reject(capabilityRejectionReasons.busy);
     }
+
     if (typeof nextChecked !== "boolean") {
       throw new TypeError("The requested checked value must be a boolean.");
     }
@@ -103,15 +103,18 @@ export class Checkable implements CheckableContract {
     this.#busy = true;
     try {
       const previous = this.isChecked;
-      if (!this.#isActive()) {
+
+      if (!this.#lifetime.isActive) {
         return this.#reject(capabilityRejectionReasons.disposed);
       }
+
       if (previous === nextChecked) {
         return { status: checkableResultStatuses.unchanged };
       }
 
       const authority = this.#authority;
       const request = this.#requestFromAuthority;
+
       if (authority !== undefined && request !== undefined) {
         return this.#delegate(nextChecked, authority, request);
       }
@@ -141,14 +144,18 @@ export class Checkable implements CheckableContract {
    */
   #captureOptions(options: CheckableOptionsType): CheckedStateAuthority["subscribeCheckedChange"] | undefined {
     const control = options.control;
+
     if (control === "internal") {
       if ("authority" in options) {
         throw new TypeError("Internal checking cannot supply an external authority.");
       }
+
       const initialChecked = "initialChecked" in options ? options.initialChecked : false;
+
       if (typeof initialChecked !== "boolean") {
         throw new TypeError("Initial checked state must be a boolean.");
       }
+
       this.#value = initialChecked;
       return undefined;
     }
@@ -156,19 +163,24 @@ export class Checkable implements CheckableContract {
     if (control !== "external") {
       throw new TypeError("Checking control must be internal or external.");
     }
+
     if ("initialChecked" in options) {
       throw new TypeError("External checking cannot supply a second initial state.");
     }
+
     const authority = options.authority;
+
     if (authority === null || (typeof authority !== "object" && typeof authority !== "function")) {
       throw new TypeError("External checking requires a synchronous authority.");
     }
 
     const request = authority.requestChecked;
     const subscribe = authority.subscribeCheckedChange;
+
     if (typeof request !== "function" || typeof subscribe !== "function") {
       throw new TypeError("The checked authority must provide requests and subscription.");
     }
+
     this.#authority = authority;
     this.#requestFromAuthority = request;
     return subscribe;
@@ -182,18 +194,22 @@ export class Checkable implements CheckableContract {
    */
   #connectAuthority(authority: CheckedStateAuthority, subscribe: CheckedStateAuthority["subscribeCheckedChange"]): void {
     this.#readAuthority(authority);
-    if (!this.#isActive()) {
+
+    if (!this.#lifetime.isActive) {
       throw new Error("The checking owner ended during its initial source reading.");
     }
 
     const release = subscribe.call(authority, (change) => this.#receive(change));
+
     if (typeof release !== "function") {
       throw new TypeError("The checked authority must return a subscription release.");
     }
-    if (!this.#isActive()) {
+
+    if (!this.#lifetime.isActive) {
       release();
       throw new Error("The checking owner ended during source setup.");
     }
+
     this.#sourceRelease = release;
     this.#readAuthority(authority);
   }
@@ -212,26 +228,33 @@ export class Checkable implements CheckableContract {
   ): CheckableResultType {
     this.#requestedTarget = nextChecked;
     const accepted = request.call(authority, nextChecked);
+
     if (typeof accepted !== "boolean") {
       throw new TypeError("The checked authority must return a boolean request outcome.");
     }
+
     if (accepted && this.#observedCommit) {
       return { status: checkableResultStatuses.changed };
     }
-    if (!this.#isActive()) {
+
+    if (!this.#lifetime.isActive) {
       return this.#reject(capabilityRejectionReasons.disposed);
     }
+
     if (!accepted) {
       return this.#reject(capabilityRejectionReasons.denied);
     }
 
     this.#readAuthority(authority);
+
     if (this.#observedCommit) {
       return { status: checkableResultStatuses.changed };
     }
-    if (!this.#isActive()) {
+
+    if (!this.#lifetime.isActive) {
       return this.#reject(capabilityRejectionReasons.disposed);
     }
+
     throw new Error("The checked authority did not commit its accepted target.");
   }
 
@@ -242,9 +265,11 @@ export class Checkable implements CheckableContract {
    */
   #readAuthority(authority: CheckedStateAuthority): boolean {
     const value = authority.isChecked;
+
     if (typeof value !== "boolean") {
       throw new TypeError("The checked authority must expose boolean state.");
     }
+
     this.#observe(value);
     return this.#value;
   }
@@ -255,19 +280,24 @@ export class Checkable implements CheckableContract {
    * @returns No value.
    */
   #receive(change: CheckableChangeType): void {
-    if (!this.#isActive()) {
+    if (!this.#lifetime.isActive) {
       return;
     }
+
     const wasBusy = this.#busy;
     this.#busy = true;
+
     try {
       if (change === null || typeof change !== "object") {
         throw new TypeError("A checked change must describe opposite boolean states.");
       }
+
       const { previous, current } = change;
+
       if (typeof previous !== "boolean" || typeof current !== "boolean" || previous === current) {
         throw new TypeError("A checked change must describe opposite boolean states.");
       }
+
       this.#deliver(current);
     } finally {
       this.#busy = wasBusy;
@@ -292,20 +322,12 @@ export class Checkable implements CheckableContract {
    * @returns No value.
    */
   #observe(value: boolean): void {
-    if (this.#isActive()) {
+    if (this.#lifetime.isActive) {
       this.#value = value;
       if (this.#requestedTarget === value) {
         this.#observedCommit = true;
       }
     }
-  }
-
-  /**
-   * @description Checks both logical invalidation and the borrowed owner's lifetime.
-   * @returns Whether this capability may work or deliver.
-   */
-  #isActive(): boolean {
-    return this.#alive && this.#scope.lifecycle === componentLifecycleStates.active;
   }
 
   /**
@@ -322,10 +344,9 @@ export class Checkable implements CheckableContract {
    * @returns No value.
    */
   #release(): void {
-    if (!this.#alive) {
+    if (!this.#lifetime.invalidate()) {
       return;
     }
-    this.#alive = false;
     this.#listeners.clear();
     const release = this.#sourceRelease;
     this.#sourceRelease = undefined;
