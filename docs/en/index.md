@@ -23,6 +23,7 @@ The [component guide](packages/core/component/index.md) owns logical lifetime an
 [capability guides](packages/components/capabilities/index.md) own composition, requests, state
 authority, outcomes and observations. Its [families](packages/components/components/index.md)
 own the reviewed development workflow and contracts.
+[Accordion](packages/components/components/accordion/index.md),
 [Button](packages/components/components/button/index.md),
 [Modal](packages/components/components/modal/index.md),
 [Select](packages/components/components/select/index.md),
@@ -30,6 +31,8 @@ own the reviewed development workflow and contracts.
 [Switch](packages/components/components/switch/index.md) and
 [Tabs](packages/components/components/tabs/index.md) have incorporated definitions and portable
 runtimes.
+The [exclusive-opening capability](packages/components/capabilities/exclusive-openable-group/index.md)
+owns one open member or none over a fixed set, with coherent change observation.
 The [Progress capability](packages/components/capabilities/progressible/index.md) retains accepted
 measurements under a fixed total, independently of task outcome and presentation.
 [Component direction](project/component-direction.md) records vocabulary, original-family boundaries

@@ -16,6 +16,7 @@
         "imports": {
           "@luscious-garden/protea-core": "../../packages/core/dist/index.js",
           "@luscious-garden/protea-components": "../../packages/components/dist/index.js",
+          "@luscious-garden/protea-components/accordion": "../../packages/components/dist/api/families/accordion.api.js",
           "@luscious-garden/protea-components/button": "../../packages/components/dist/api/families/button.api.js",
           "@luscious-garden/protea-components/capabilities": "../../packages/components/dist/api/capabilities/index.js",
           "@luscious-garden/protea-components/modal": "../../packages/components/dist/api/families/modal.api.js",
@@ -117,6 +118,28 @@
       </p>
       <p><output id="export-status" aria-atomic="true">Export status: Ready</output></p>
       <button id="export-action" type="button">Process next record</button>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <h3>
+        <button id="faq-progress-control" type="button" aria-controls="faq-progress-panel" aria-expanded="false">
+          When is the export complete?
+        </button>
+      </h3>
+      <p id="faq-progress-panel" hidden>Processing all three records enables Finish export. That action completes the export.</p>
+      <h3>
+        <button id="faq-review-control" type="button" aria-controls="faq-review-panel" aria-expanded="false">
+          Does switching note panels reset the review checkbox?
+        </button>
+      </h3>
+      <p id="faq-review-panel" hidden>The checkbox keeps its value when you switch between Preview and History.</p>
+      <h3>
+        <button id="faq-restart-control" type="button" aria-controls="faq-restart-panel" aria-expanded="false">
+          How do I start another run?
+        </button>
+      </h3>
+      <p id="faq-restart-panel" hidden>Reload the page to start a new export and reset the example controls.</p>
     </section>
   </body>
 </html>

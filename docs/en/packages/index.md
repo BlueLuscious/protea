@@ -5,7 +5,7 @@ Status: **Private Core and Components packages**
 | Package | Current responsibility |
 | --- | --- |
 | [Core](core/index.md) | Portable definitions and instances, standalone scopes, lifetime and cleanup. |
-| [Components](components/index.md) | Built-in Button, Modal, Select, Sidebar, Switch and Tabs with reusable activation, opening, checking and determinate progress. |
+| [Components](components/index.md) | Built-in Accordion, Button, Modal, Select, Sidebar, Switch and Tabs with reusable activation, individual and exclusive opening, checking and determinate progress. |
 
 Components depends on the public Core root. Core has no runtime dependencies. Both packages
 emit ES2022 ESM and declarations. Core exposes its foundation at the root. Components exposes

@@ -1,7 +1,10 @@
 import * as core from "@luscious-garden/protea-core";
 import { Component, type ComponentInstance, type ComponentLifetime } from "@luscious-garden/protea-core";
-import { Button, Modal, Select, Sidebar, Switch, Tabs, selectResultStatuses, tabsResultStatuses } from "@luscious-garden/protea-components";
+import { Accordion, Button, Modal, Select, Sidebar, Switch, Tabs, selectResultStatuses, tabsResultStatuses } from "@luscious-garden/protea-components";
 import type {
+  AccordionApi,
+  AccordionInstance,
+  AccordionOptionsType,
   Activatable,
   ActivatableResultType,
   ButtonApi,
@@ -13,6 +16,8 @@ import type {
   Checkable,
   CheckableResultType,
   CheckedStateAuthority,
+  ExclusiveOpenableGroupChangeType,
+  ExclusiveOpenableGroupResultType,
   ModalApi,
   ModalInstance,
   ModalOptionsType,
@@ -41,6 +46,12 @@ import type {
   TabsResultStatusType,
   TabsResultType,
 } from "@luscious-garden/protea-components";
+import {
+  Accordion as SubpathAccordion,
+  type AccordionApi as SubpathAccordionApi,
+  type AccordionInstance as SubpathAccordionInstance,
+  type AccordionOptionsType as SubpathAccordionOptionsType,
+} from "@luscious-garden/protea-components/accordion";
 import {
   Button as SubpathButton,
   type ButtonApi as SubpathButtonApi,
@@ -89,6 +100,7 @@ import {
   type TabsResultStatusType as SubpathTabsResultStatusType,
   type TabsResultType as SubpathTabsResultType,
 } from "@luscious-garden/protea-components/tabs";
+import { AccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion";
 import { ButtonDefinition } from "@luscious-garden/protea-components/definitions/button";
 import { ModalDefinition } from "@luscious-garden/protea-components/definitions/modal";
 import { SidebarDefinition } from "@luscious-garden/protea-components/definitions/sidebar";
@@ -98,6 +110,10 @@ import { TabsDefinition } from "@luscious-garden/protea-components/definitions/t
 
 // @ts-expect-error Named definitions are available through their explicit routes, not the root.
 import { ButtonDefinition as RootButtonDefinition } from "@luscious-garden/protea-components";
+// @ts-expect-error AccordionDefinition is available through its definition route.
+import { AccordionDefinition as RootAccordionDefinition } from "@luscious-garden/protea-components";
+// @ts-expect-error The family entry exposes Accordion and its contracts.
+import { AccordionDefinition as FamilyAccordionDefinition } from "@luscious-garden/protea-components/accordion";
 // @ts-expect-error TabsDefinition is available through its definition route, not the root.
 import { TabsDefinition as RootTabsDefinition } from "@luscious-garden/protea-components";
 // @ts-expect-error A definition route exposes its definition rather than the construction API.
@@ -106,7 +122,10 @@ import { Modal as DefinitionModal } from "@luscious-garden/protea-components/def
 import { SidebarDefinition as FamilySidebarDefinition } from "@luscious-garden/protea-components/sidebar";
 // @ts-expect-error Authored definition source paths remain internal to the package.
 import { SwitchDefinition as InternalSwitchDefinition } from "@luscious-garden/protea-components/components/switch/definitions/switch.definition";
-void [RootButtonDefinition, RootTabsDefinition, DefinitionModal, FamilySidebarDefinition, InternalSwitchDefinition];
+void [
+  RootButtonDefinition, RootAccordionDefinition, FamilyAccordionDefinition, RootTabsDefinition,
+  DefinitionModal, FamilySidebarDefinition, InternalSwitchDefinition,
+];
 // @ts-expect-error The reserved definitions aggregate remains unavailable.
 import * as DefinitionsAggregate from "@luscious-garden/protea-components/definitions";
 // @ts-expect-error The family pattern does not expose the opening capability API.
@@ -120,6 +139,42 @@ void [DefinitionsAggregate, SubpathOpening, SubpathChecking, SubpathActivation];
 // @ts-expect-error Internal family implementation modules are not public TypeScript entrypoints.
 import { ButtonComponent } from "@luscious-garden/protea-components/dist/components/button/runtime/button.component.js";
 void ButtonComponent;
+
+function consumeAccordion(): void {
+  const api: AccordionApi = Accordion;
+  const subpathApi: SubpathAccordionApi = SubpathAccordion;
+  const options: AccordionOptionsType = { sectionKeys: ["one", "two"] as const };
+  const subpathOptions: SubpathAccordionOptionsType = { ...options, initialOpenKey: "one" };
+  const accordion: AccordionInstance = api.create(options);
+  const subpathInstance: SubpathAccordionInstance = subpathApi.create(subpathOptions);
+  const direct: AccordionInstance = Component.create(AccordionDefinition, options);
+  const lifetime: ComponentLifetime = direct;
+  const definition: typeof AccordionDefinition = subpathInstance.definition;
+  const openKey: string | null = accordion.openKey;
+  const sectionKeys: readonly string[] = direct.sectionKeys;
+  const result: ExclusiveOpenableGroupResultType = direct.requestOpen("two", true);
+  const release: CapabilityUnsubscribeType = accordion.subscribeOpenChange((change: ExclusiveOpenableGroupChangeType) => {
+    void [change.previous, change.current];
+  });
+  release();
+  lifetime.dispose();
+  void [definition, openKey, sectionKeys, result];
+
+  // @ts-expect-error Accordion construction requires section keys.
+  Accordion.create({});
+  // @ts-expect-error The public family names the captured keys sectionKeys.
+  Accordion.create({ memberKeys: ["one"] });
+  // @ts-expect-error The definition route requires the same options as the family.
+  Component.create(AccordionDefinition, { sectionKeys: ["one"], initialOpenKey: undefined });
+  // @ts-expect-error Captured section keys cannot be mutated.
+  accordion.sectionKeys.push("three");
+  // @ts-expect-error Requests own changes to the effective key.
+  accordion.openKey = "one";
+  // @ts-expect-error The family does not expose the capability's membership name.
+  accordion.memberKeys;
+}
+
+void consumeAccordion;
 
 function consumeFamilies(authority: OpenStateAuthority): void {
   const construction: ButtonApi = Button;
