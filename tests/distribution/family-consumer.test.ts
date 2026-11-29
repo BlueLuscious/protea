@@ -136,9 +136,15 @@ import { Checking as SubpathChecking } from "@luscious-garden/protea-components/
 import { Activation as SubpathActivation } from "@luscious-garden/protea-components/activation";
 void [DefinitionsAggregate, SubpathOpening, SubpathChecking, SubpathActivation];
 
-// @ts-expect-error Internal family implementation modules are not public TypeScript entrypoints.
-import { ButtonComponent } from "@luscious-garden/protea-components/dist/components/button/runtime/button.component.js";
-void ButtonComponent;
+// @ts-expect-error The Button model module is private.
+import * as ButtonRuntime from "@luscious-garden/protea-components/dist/components/button/runtime/button.model.js";
+// @ts-expect-error The Modal model module is private.
+import * as ModalRuntime from "@luscious-garden/protea-components/dist/components/modal/runtime/modal.model.js";
+// @ts-expect-error The Button surface contract module is private.
+import * as ButtonSurface from "@luscious-garden/protea-components/dist/components/button/contracts/internal/button-surface.contract.js";
+// @ts-expect-error The Modal surface contract module is private.
+import * as ModalSurface from "@luscious-garden/protea-components/dist/components/modal/contracts/internal/modal-surface.contract.js";
+void [ButtonRuntime, ModalRuntime, ButtonSurface, ModalSurface];
 
 function consumeAccordion(): void {
   const api: AccordionApi = Accordion;

@@ -1,7 +1,8 @@
 import type { OpenableOptionsType } from "../../../capabilities/opening/openable/types/openable-options.type.js";
 
 /**
- * @description The fixed logical opening authority selected for one Modal's lifetime.
- * @remarks Reuses Openable's internal/external choices without adding a host-modality policy.
+ * @description Configures the fixed control mode for a Modal's logical opening.
+ * @remarks Internal control starts closed when its initial value is omitted. External control
+ * borrows the supplied state authority.
  */
 export type ModalOptionsType = OpenableOptionsType;

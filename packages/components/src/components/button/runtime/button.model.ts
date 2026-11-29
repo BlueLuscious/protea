@@ -4,13 +4,12 @@ import type { Activatable } from "../../../capabilities/activatable/contracts/ac
 import type { ActivatableResultType } from "../../../capabilities/activatable/types/activatable-result.type.js";
 import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
-import type { IButtonSurface } from "../contracts/internal/button-surface.contract.js";
 import type { ButtonDisabledChangeType } from "../types/button-disabled-change.type.js";
 import type { ButtonOptionsType } from "../types/button-options.type.js";
 
-/** @description Implements a discrete action with private lifetime and observable availability. */
-export class ButtonComponent implements IButtonSurface {
-  /** @description The private lifetime and cleanup owner supplied by Core. */
+/** @description The internal Button model that owns availability and delegates activation. */
+export class ButtonModel {
+  /** @description The Core-owned scope used for lifetime checks and cleanup registration. */
   readonly #scope: ComponentScope;
 
   /** @description Activation bound to this model's lifetime and current disabled policy. */
@@ -26,10 +25,11 @@ export class ButtonComponent implements IButtonSurface {
   #notifyingDisabled = false;
 
   /**
-   * @description Captures availability and composes activation on the new instance's scope.
-   * @remarks Configuration is validated before acquiring Button resources. Core owns failure cleanup.
-   * @param scope - The fresh scope assigned to this instance by Core.
-   * @param options - Optional initial availability, captured without retaining the options object.
+   * @description Initialises the Button model on the supplied scope.
+   * @remarks Validates availability before registering cleanup. Activation reads the current
+   * disabled state through its guard.
+   * @param scope - The active scope supplied by Core for this instance.
+   * @param options - The initial availability configuration. Omission or undefined starts enabled.
    */
   constructor(scope: ComponentScope, options?: ButtonOptionsType) {
     if (options !== undefined && (options === null || typeof options !== "object" || Array.isArray(options))) {

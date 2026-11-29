@@ -35,9 +35,8 @@ options later. A supplied source must satisfy the complete
 [synchronous authority protocol](../../capabilities/opening/openable/index.md#external-authority-protocol).
 
 Each creation returns a new active model with a private Core scope. Its caller owns disposal.
-`Opening.create` borrows that scope. The
-[Modal recipe](../../../../../../packages/components/src/components/modal/definitions/modal.definition.ts) exposes the Openable
-operations directly on the instance and keeps the capability and cleanup registration private.
+`Opening.create` borrows that scope. The [runtime](#runtime) exposes the Openable operations
+directly on the instance and keeps the capability and cleanup registration private.
 Supplied authorities and borrowed Modal references retain their original lifetime ownership.
 
 Failed construction invalidates the attempt's work, finalises its newly owned lifetime and
@@ -45,6 +44,22 @@ reports an error. Cleanup attempts all required owned releases and preserves
 supplied authorities, other models and unrelated registrations. The
 [capability setup rules](../../capabilities/index.md#failed-setup) own acquired-connection and
 late-release obligations.
+
+## Runtime
+
+The [Modal definition](../../../../../../packages/components/src/components/modal/definitions/modal.definition.ts)
+contains a typed inline `setup` returning
+[IModalSurface](../../../../../../packages/components/src/components/modal/contracts/internal/modal-surface.contract.ts),
+which extends `Openable` with the same current members. Setup receives Core's fresh scope and
+the required authority options, then creates a
+[ModalModel](../../../../../../packages/components/src/components/modal/runtime/modal.model.ts).
+
+`ModalModel` retains the capability returned by `Opening.create` in its readonly `opening`
+member. The definition returns the shared
+[Openable surface projection](../../../../../../packages/components/src/capabilities/opening/openable/runtime/internal/openable-surface.ts)
+of that capability, preserving live reads and bound operations. Opening retains its existing
+state and authority rules. Core assembles the flat public instance and owns its definition,
+lifecycle and finalisation. The model class remains private to Components.
 
 ## Opening, results and observation
 

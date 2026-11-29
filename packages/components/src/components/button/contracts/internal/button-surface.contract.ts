@@ -3,21 +3,21 @@ import type { CapabilityUnsubscribeType } from "../../../../shared/types/capabil
 import type { ButtonDisabledChangeType } from "../../types/button-disabled-change.type.js";
 
 /**
- * @description The activation and observable availability members supplied by the Button recipe.
- * @remarks Activation follows Activatable, with disabled requests denied after lifetime/busy checks.
- * Its private scope and capability are not exposed. See
- * [Button](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/components/button/index.md).
+ * @description The flat Button surface for observable availability and activation.
+ * @remarks The activation capability checks lifetime and occupation before consulting availability.
+ * A disabled Button denies an otherwise eligible request.
+ * @see [Button activation](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/components/button/index.md#activation-and-input)
  */
 export interface IButtonSurface extends Activatable {
   /** @description The current disabled policy, retaining its last value after finalisation. */
   readonly isDisabled: boolean;
 
   /**
-   * @description Commits the disabled policy and synchronously notifies effective changes.
-   * @remarks Invalid, terminal or reentrant writes during disabled delivery throw before mutation.
-   * Idle unchanged writes do nothing. Observer failures are thrown after eligible delivery,
-   * without rolling back commitment; disposal cancels remaining callbacks.
-   * @param disabled - The application's next availability policy.
+   * @description Updates disabled state and synchronously notifies observers of effective changes.
+   * @remarks Invalid writes, writes after disposal and writes during availability delivery throw.
+   * An active, idle repeat has no effect. Observer failures propagate after eligible callbacks
+   * and preserve the committed state. Disposal cancels remaining callbacks.
+   * @param disabled - Whether the Button should deny activation.
    * @returns No value.
    */
   setDisabled(disabled: boolean): void;
@@ -27,7 +27,7 @@ export interface IButtonSurface extends Activatable {
    * @remarks Registrations are independent and synchronous; terminal registration throws.
    * Delivery uses registration order, defers additions and skips registrations released before
    * their turn. Callbacks are borrowed, and unsubscribe remains idempotent after finalisation.
-   * @param listener - Observer of frozen, opposite-direction disabled snapshots.
+   * @param listener - Borrowed observer of the previous and committed disabled values.
    * @returns An idempotent release for only this registration.
    */
   subscribeDisabledChange(listener: (change: ButtonDisabledChangeType) => void): CapabilityUnsubscribeType;

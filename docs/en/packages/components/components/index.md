@@ -25,15 +25,37 @@ from their owners in `src/capabilities/` and `src/api/capabilities/`. The packag
 The API contracts live in `src/api/contracts/`. Each family owns its prepared definition under
 `definitions/` and its instance and data contracts under `contracts/` and `types/`.
 
-Concrete family implementation classes use the Component role. `ButtonComponent` in
-`runtime/button.component.ts` owns the family behaviour that the Button recipe delegates to.
-The Modal and Sidebar recipes delegate opening to `Opening`. The Switch recipe delegates checked
+### Family construction convention
+
+Use the following layout when adding a family or bringing its construction into this convention.
+Paths are relative to `src/components/<family>/`.
+
+| File | Responsibility |
+| --- | --- |
+| `definitions/<family>.definition.ts` | Declares the identity and typed inline `setup`. Setup creates the model on Core's scope and returns the flat surface. |
+| `runtime/<family>.model.ts` | Owns family-specific state and rules or composes capabilities that provide them. |
+| `contracts/internal/<family>-surface.contract.ts` | Declares the family members projected by setup, including the capability contracts it exposes. |
+
+Keep getters live and bind operations to their model or capability receiver. Core adds the common
+instance members and owns scope creation and finalisation. Write JSDoc in parallel for equivalent
+roles across families and describe differences where their contracts diverge. Review this layout
+when a concrete family requirement or measured cost warrants a different arrangement.
+See the [Core surface rules](../../core/component/runtime/index.md#flat-public-surface) and
+[Garden's JSDoc requirements](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#jsdoc-requirements).
+
+[Modal](modal/index.md#runtime) and [Button](button/index.md#runtime) use this layout.
+`ModalModel` holds an Opening capability. The Modal definition projects its members as
+`IModalSurface`. `ButtonModel` owns availability and composes Activation. The Button definition
+projects those members as `IButtonSurface`.
+
+The remaining families retain their existing recipes and implementation organisation.
+The Sidebar recipe delegates opening to `Opening`. The Switch recipe delegates checked
 state to `Checking`. Select owns its selection requests and observations while the application
 controls the selected value. Tabs owns local selection and associates the active tab with a
 logical panel. Core assembles each public instance.
 The Accordion recipe delegates exclusive section opening to `ExclusiveOpening`, preserving
 one effective group state.
-The Button implementation follows
+The family models follow
 [Garden's symbol and role naming](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#symbols-and-files).
 
 The [Components API guide](../api/index.md#package-exports) lists the public root and the available

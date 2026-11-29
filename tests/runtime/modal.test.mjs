@@ -33,6 +33,11 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
           assert.equal(model.lifecycle, "active");
           assert.equal(model.isOpen, true);
           assert.equal(Object.isSealed(model), true);
+          const descriptor = Object.getOwnPropertyDescriptor(model, "isOpen");
+          assert.equal(typeof descriptor.get, "function");
+          assert.equal(descriptor.set, undefined);
+          assert.equal(descriptor.enumerable, true);
+          assert.equal(descriptor.configurable, false);
           assert.deepEqual(Object.keys(model).sort(), [
             "close", "definition", "dispose", "isOpen", "lifecycle", "open", "subscribeOpenChange",
           ]);
