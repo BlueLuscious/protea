@@ -1,9 +1,9 @@
-import type { CapabilityUnsubscribeType } from "../../shared/types/capability-unsubscribe.type.js";
+import type { CapabilityUnsubscribeType } from "../../../../shared/types/capability-unsubscribe.type.js";
 import type { OpenableChangeType } from "../types/openable-change.type.js";
 
 /**
  * @description A borrowed synchronous owner of logical opening state.
- * @see [External authority](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/capabilities/openable/index.md).
+ * @see [External authority](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/capabilities/opening/openable/index.md).
  */
 export interface OpenStateAuthority {
   /** @description The current authoritative openness; reading does not subscribe. */

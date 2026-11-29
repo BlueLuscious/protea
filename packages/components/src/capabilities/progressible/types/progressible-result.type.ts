@@ -1,4 +1,4 @@
-import type { capabilityRejectionReasons } from "../../shared/constants/capability-rejection-reasons.constant.js";
+import type { capabilityRejectionReasons } from "../../../shared/constants/capability-rejection-reasons.constant.js";
 import type { progressibleResultStatuses } from "../constants/progressible-result-statuses.constant.js";
 
 /**

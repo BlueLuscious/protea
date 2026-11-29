@@ -10,13 +10,13 @@ The Components root and `@luscious-garden/protea-components/sidebar` export the 
 `Sidebar` object and the family types `SidebarApi`, `SidebarInstance` and
 `SidebarOptionsType`. `SidebarInstance` composes
 [ComponentInstance](../../../core/component/index.md) and
-[Openable](../../capabilities/openable/index.md). Production source and generated declarations
+[Openable](../../capabilities/opening/openable/index.md). Production source and generated declarations
 own the signatures.
 
 ## Supported cases and independent axes
 
 Model-owned opening and a borrowed synchronous application authority both support changeable
-presence. Their request and observation rules come from [Openable](../../capabilities/openable/index.md).
+presence. Their request and observation rules come from [Openable](../../capabilities/opening/openable/index.md).
 Starting open sets the initial logical state in internal mode. An external authority can refuse a
 request under its own policy. A permanently present region falls outside this contract and needs
 its own capability and construction decision.
@@ -47,7 +47,7 @@ The internal `initialOpen` value must be a boolean when present. Excluded proper
 omitted entirely. The model captures the selected configuration and the source and callback
 references at creation. Later mutations to the options object leave those selections intact.
 The source must satisfy the
-[external authority protocol](../../capabilities/openable/index.md#external-authority-protocol),
+[external authority protocol](../../capabilities/opening/openable/index.md#external-authority-protocol),
 including synchronous commitment, notification and refusal without queued work.
 
 Each successful creation returns a new active model with a private Core scope. The caller owns
@@ -67,7 +67,7 @@ release handles and opaque failures without external rollback.
 target satisfaction. A satisfied idle request returns `unchanged`, a commitment returns
 `changed`, and a live source refusal returns `rejected` with reason `denied`.
 
-The [opening guide](../../capabilities/openable/index.md#results-and-request-ordering) owns exact
+The [opening guide](../../capabilities/opening/openable/index.md#results-and-request-ordering) owns exact
 outcomes. The [shared observation rules](../../capabilities/index.md#subscriptions-and-synchronous-delivery)
 own synchronous ordered delivery, independent registrations, mutation, unsubscribe and errors.
 Treat an opening change as logical state. If a callback or provider fails, read the current state
@@ -85,7 +85,7 @@ retains its state.
 Terminal lifecycle and the last observed `isOpen` value stay readable without further source
 access. New requests return `rejected` with reason `disposed`. New subscriptions throw and
 existing unsubscribe operations remain idempotent. The
-[delegated-request finalisation rules](../../capabilities/openable/index.md#delegation-and-finalisation)
+[delegated-request finalisation rules](../../capabilities/opening/openable/index.md#delegation-and-finalisation)
 govern requests that overlap disposal.
 
 ## Example

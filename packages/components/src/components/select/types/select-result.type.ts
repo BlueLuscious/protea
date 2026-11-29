@@ -1,4 +1,4 @@
-import type { CapabilityRejectionReasonType } from "../../../capabilities/shared/types/capability-rejection-reason.type.js";
+import type { CapabilityRejectionReasonType } from "../../../shared/types/capability-rejection-reason.type.js";
 import type { selectResultStatuses } from "../constants/select-result-statuses.constant.js";
 
 /** @description The normal outcome of a synchronous selection request. */

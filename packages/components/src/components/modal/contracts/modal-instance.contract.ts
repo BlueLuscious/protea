@@ -1,5 +1,5 @@
 import type { ComponentDefinition, ComponentInstance } from "@luscious-garden/protea-core";
-import type { Openable } from "../../../capabilities/openable/contracts/openable.contract.js";
+import type { Openable } from "../../../capabilities/opening/openable/contracts/openable.contract.js";
 import type { ModalOptionsType } from "../types/modal-options.type.js";
 
 /**

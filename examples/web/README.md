@@ -77,7 +77,7 @@ as reported in WebKit. [HTML closing steps](https://html.spec.whatwg.org/multipa
    each effective opening change.
 
 The [example composition](main.mjs) connects a Button to an internal
-[Opening capability](../../docs/en/packages/components/capabilities/openable/index.md).
+[Opening capability](../../docs/en/packages/components/capabilities/opening/openable/index.md).
 Enter, Space and pointer activation use the native button's click path through the existing
 [Button binding](button.mjs). An accepted action requests open or close using the current
 `isOpen` value. Button acceptance and the opening outcome remain separate. Setup projects the

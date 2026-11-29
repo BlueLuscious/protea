@@ -1,10 +1,10 @@
-import type { CapabilityUnsubscribeType } from "../../shared/types/capability-unsubscribe.type.js";
+import type { CapabilityUnsubscribeType } from "../../../../shared/types/capability-unsubscribe.type.js";
 import type { OpenableChangeType } from "../types/openable-change.type.js";
 import type { OpenableResultType } from "../types/openable-result.type.js";
 
 /**
  * @description Logical opening bound to one borrowed component lifetime.
- * @see [Opening](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/capabilities/openable/index.md).
+ * @see [Opening](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/capabilities/opening/openable/index.md).
  */
 export interface Openable {
   /**

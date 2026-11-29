@@ -670,3 +670,12 @@ function consumeTabs(): void {
 }
 
 void consumeTabs;
+
+const changedOutcome = { status: "changed" } as const;
+const unchangedOutcome = { status: "unchanged" } as const;
+void [
+  changedOutcome satisfies Extract<SelectResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<SelectResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<TabsResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<TabsResultType, { status: "unchanged" }>,
+];

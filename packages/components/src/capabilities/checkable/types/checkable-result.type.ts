@@ -1,4 +1,4 @@
-import type { CapabilityRejectionReasonType } from "../../shared/types/capability-rejection-reason.type.js";
+import type { CapabilityRejectionReasonType } from "../../../shared/types/capability-rejection-reason.type.js";
 import type { checkableResultStatuses } from "../constants/checkable-result-statuses.constant.js";
 
 /**

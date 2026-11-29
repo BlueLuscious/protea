@@ -1,4 +1,4 @@
-import type { OpenableOptionsType } from "../../../capabilities/openable/types/openable-options.type.js";
+import type { OpenableOptionsType } from "../../../capabilities/opening/openable/types/openable-options.type.js";
 
 /**
  * @description The fixed logical opening authority selected for one Modal's lifetime.

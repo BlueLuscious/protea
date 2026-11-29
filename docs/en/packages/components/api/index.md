@@ -139,3 +139,5 @@ and their contracts.
 The `/capabilities` entry collects these exports and adds `capabilityRejectionReasons`,
 `CapabilityRejectionReasonType` and `CapabilityUnsubscribeType`. A factory or vocabulary
 keeps the same object identity wherever it is exported.
+The [Components shared guide](../shared/index.md) describes these contracts and how each
+feature composes its public vocabulary.

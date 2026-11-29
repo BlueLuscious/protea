@@ -431,3 +431,16 @@ function consumeExclusiveOpening(): void {
 }
 
 void consumeExclusiveOpening;
+
+const changedOutcome = { status: "changed" } as const;
+const unchangedOutcome = { status: "unchanged" } as const;
+void [
+  changedOutcome satisfies Extract<OpenableResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<OpenableResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<CheckableResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<CheckableResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<ProgressibleResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<ProgressibleResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<ExclusiveOpenableGroupResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<ExclusiveOpenableGroupResultType, { status: "unchanged" }>,
+];

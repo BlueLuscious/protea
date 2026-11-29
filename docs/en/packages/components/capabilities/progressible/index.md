@@ -46,7 +46,7 @@ the work's success.
 
 `ProgressibleResultType` uses the immutable `progressibleResultStatuses` vocabulary and its derived
 `ProgressibleResultStatusType`. Rejections use only `disposed` or `busy` from the
-[shared reasons](../shared/index.md#rejection-reasons).
+[shared reasons](../../shared/index.md#rejection-reasons).
 
 | Condition | Outcome |
 | --- | --- |

@@ -6,12 +6,12 @@ Openable provides `isOpen`, `open()`, `close()` and `subscribeOpenChange()`. Its
 `Opening.create(scope, options)` returns a capability bound to the supplied active
 `ComponentScope`. Import `Opening` and its types from
 `@luscious-garden/protea-components/capabilities/opening`.
-The [capability guide](../index.md) owns shared construction, lifetime, subscription and error rules.
+The [capability guide](../../index.md) owns shared construction, lifetime, subscription and error rules.
 Production contracts and generated declarations own complete signatures.
 
-The [Modal](../../components/modal/index.md) and [Sidebar](../../components/sidebar/index.md)
+The [Modal](../../../components/modal/index.md) and [Sidebar](../../../components/sidebar/index.md)
 recipes use a shared
-[surface projection](../../../../../../packages/components/src/capabilities/openable/runtime/internal/openable-surface.ts)
+[surface projection](../../../../../../../packages/components/src/capabilities/opening/openable/runtime/internal/openable-surface.ts)
 to expose live reads and opening operations on Core-created instances. Each recipe supplies the
 scope Core created for that instance.
 
@@ -92,7 +92,7 @@ state authority or asynchronous acknowledgement is introduced.
 
 Opening payloads describe opposite previous/current booleans: closed to open or open to closed.
 They are transition snapshots, not writable state or a universal event payload. Shared
-[subscription and failure rules](../index.md#subscriptions-and-synchronous-delivery) determine
+[subscription and failure rules](../../index.md#subscriptions-and-synchronous-delivery) determine
 registration order, eligibility and remaining callbacks after an error.
 
 ## Delegation and finalisation
@@ -122,5 +122,5 @@ before/after observed commitment and failed source release. Type checks cover co
 results and readonly access; they cannot prove provider coherence, synchrony or cleanup.
 
 No framework, DOM, renderer, animation engine or accessibility support follows from an open
-boolean. The [integration guide](../../../../project/integration-boundaries.md) owns those future
-host requirements, and [repository tooling](../../../../tooling/index.md) owns actual gates.
+boolean. The [integration guide](../../../../../project/integration-boundaries.md) owns those future
+host requirements, and [repository tooling](../../../../../tooling/index.md) owns actual gates.

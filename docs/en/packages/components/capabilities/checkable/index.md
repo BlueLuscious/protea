@@ -43,7 +43,7 @@ new synchronous request. See the [integration boundaries](../../../../project/in
 
 `CheckableResultType` discriminates outcomes using `checkableResultStatuses`. The immutable
 vocabulary also supplies `CheckableResultStatusType`. A rejection carries a
-[shared reason](../shared/index.md#rejection-reasons).
+[shared reason](../../shared/index.md#rejection-reasons).
 
 | Condition | Outcome |
 | --- | --- |
