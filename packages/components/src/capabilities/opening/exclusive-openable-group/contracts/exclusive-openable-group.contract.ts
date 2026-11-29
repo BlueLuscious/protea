@@ -1,10 +1,10 @@
-import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
+import type { CapabilityUnsubscribeType } from "../../../../shared/types/capability-unsubscribe.type.js";
 import type { ExclusiveOpenableGroupChangeType } from "../types/exclusive-openable-group-change.type.js";
 import type { ExclusiveOpenableGroupResultType } from "../types/exclusive-openable-group-result.type.js";
 
 /**
  * @description Coordinates logical opening for a fixed group with at most one open member.
- * @see [Exclusive Opening](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/capabilities/exclusive-openable-group/index.md).
+ * @see [Exclusive Opening](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/capabilities/opening/exclusive-openable-group/index.md).
  */
 export interface ExclusiveOpenableGroup {
   /** @description The frozen ordered member keys, retained after finalisation. */

@@ -14,8 +14,8 @@ contracts. The Components root also exposes these values and types.
 | --- | --- |
 | [Activatable](activatable/index.md) | Discrete action acceptance, guards and observation. |
 | [Checkable](checkable/index.md) | Checked state, authority, changes and request results. |
-| [ExclusiveOpenableGroup](exclusive-openable-group/index.md) | Fixed member keys, one open member or none, requests and observation. |
-| [Openable](openable/index.md) | Logical opening, state authority, changes and request results. |
+| [ExclusiveOpenableGroup](opening/exclusive-openable-group/index.md) | Fixed member keys, one open member or none, requests and observation. |
+| [Openable](opening/openable/index.md) | Logical opening, state authority, changes and request results. |
 | [Progressible](progressible/index.md) | Accepted measurements, a fixed total, report results and change observation. |
 | [Shared](shared/index.md) | Private eligibility within a borrowed component lifetime. |
 
@@ -149,7 +149,7 @@ a different source. No manager, implicit membership or cross-component transacti
 An exception may follow committed state or accepted activation. Preserve the commitment and
 attempt remaining eligible observers; callers must not infer refusal, assume external rollback
 or automatically retry activation from that exception. The
-[Opening](openable/index.md#delegation-and-finalisation) and
+[Opening](opening/openable/index.md#delegation-and-finalisation) and
 [Checking](checkable/index.md#finalisation-and-failure) guides describe delegated outcomes.
 
 ## Evidence and limits

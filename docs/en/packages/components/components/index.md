@@ -82,7 +82,7 @@ The reviewed cases and responsibility map are:
 
 | Case or requirement | Contract owner and decision |
 | --- | --- |
-| A FAQ permits one open section or all sections closed. | [Accordion](accordion/index.md) composes Core lifetime with a single [exclusive group](../capabilities/exclusive-openable-group/index.md). Header and panel elements belong to the host. |
+| A FAQ permits one open section or all sections closed. | [Accordion](accordion/index.md) composes Core lifetime with a single [exclusive group](../capabilities/opening/exclusive-openable-group/index.md). Header and panel elements belong to the host. |
 | A Save control becomes enabled and accepts a discrete action. | [Button](button/index.md) owns observable availability and combines `ComponentInstance` with `Activatable`. |
 | A dialogue is opened and closed, including an application-controlled source. | [Modal](modal/index.md) combines `ComponentInstance` with `Openable`. The model owns lifetime, and a future host supplies actual modality. |
 | A user requests one value from a fixed ordered set. | [Select](select/index.md) captures the options and observes the application's effective choice. |

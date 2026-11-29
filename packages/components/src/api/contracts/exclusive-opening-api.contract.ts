@@ -1,6 +1,6 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
-import type { ExclusiveOpenableGroup } from "../../capabilities/exclusive-openable-group/contracts/exclusive-openable-group.contract.js";
-import type { ExclusiveOpenableGroupOptionsType } from "../../capabilities/exclusive-openable-group/types/exclusive-openable-group-options.type.js";
+import type { ExclusiveOpenableGroup } from "../../capabilities/opening/exclusive-openable-group/contracts/exclusive-openable-group.contract.js";
+import type { ExclusiveOpenableGroupOptionsType } from "../../capabilities/opening/exclusive-openable-group/types/exclusive-openable-group-options.type.js";
 
 /** @description Creates independent exclusive opening groups within borrowed component lifetimes. */
 export interface ExclusiveOpeningApi {

@@ -6,12 +6,12 @@ Status: **Exclusive opening over fixed member keys**
 `memberKeys` and `openKey`, `requestOpen(key, open)` and `subscribeOpenChange(listener)`.
 Import the frozen factory and its types from
 `@luscious-garden/protea-components/capabilities/exclusive-opening`, the capability aggregate
-or the Components root. The [API guide](../../api/index.md#capability-entries) lists the exports.
+or the Components root. The [API guide](../../../api/index.md#capability-entries) lists the exports.
 
 The capability owns one open member key or `null` when all members are closed. Opening a
 different member replaces that key in one commitment. It can be used directly or composed by
-[Accordion](../../components/accordion/index.md). The caller owns the active
-[ComponentScope](../../../core/component/index.md) supplied at creation.
+[Accordion](../../../components/accordion/index.md). The caller owns the active
+[ComponentScope](../../../../core/component/index.md) supplied at creation.
 
 ## Construction and membership
 
@@ -43,7 +43,7 @@ try {
 `ExclusiveOpenableGroupResultType` uses the immutable
 `exclusiveOpenableGroupResultStatuses` vocabulary and its derived
 `ExclusiveOpenableGroupResultStatusType`. Rejections use only `disposed` or `busy` from the
-[shared reasons](../../shared/index.md#rejection-reasons).
+[shared reasons](../../../shared/index.md#rejection-reasons).
 
 | Condition in evaluation order | Outcome |
 | --- | --- |
@@ -60,7 +60,7 @@ A close request for A cannot close a currently open B. Each effective request co
 synchronous notification, so observers of A-to-B read B without an intermediate empty group.
 `ExclusiveOpenableGroupChangeType` is a frozen snapshot with `previous` and `current`, each a
 member key or `null`. Subscriptions observe future changes without replay and return independent,
-idempotent releases. The [shared delivery rules](../index.md#subscriptions-and-synchronous-delivery)
+idempotent releases. The [shared delivery rules](../../index.md#subscriptions-and-synchronous-delivery)
 govern ordered callbacks, registration changes and errors. Failures preserve the committed key.
 
 ## Lifetime and composition
@@ -70,10 +70,10 @@ requests and delivery, retires registrations and preserves the last open key and
 membership. It emits no synthetic close. New subscriptions fail and existing releases remain
 idempotent. Disposal during delivery cancels pending callbacks, while a committed request
 returns `changed` if delivery finishes without an error. Failed creation follows the
-[shared setup guarantees](../index.md#failed-setup) and preserves the borrowed scope.
+[shared setup guarantees](../../index.md#failed-setup) and preserves the borrowed scope.
 
 The Accordion recipe borrows its Core-created scope for this capability. The group retains
 the only effective open key. Applications provide content and request a member state, while
 the host associates controls with panels and projects the committed reading. The
-[integration boundaries](../../../../project/integration-boundaries.md) own those host duties,
-and [quality](../../quality.md#checks) maps the package checks.
+[integration boundaries](../../../../../project/integration-boundaries.md) own those host duties,
+and [quality](../../../quality.md#checks) maps the package checks.

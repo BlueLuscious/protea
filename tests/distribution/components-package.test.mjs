@@ -92,6 +92,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(entry.isFile(), true);
     }
     const privateModules = [
+      "capabilities/opening/exclusive-openable-group/runtime/exclusive-openable-group",
+      "capabilities/opening/openable/runtime/internal/openable-surface",
+      "capabilities/opening/openable/runtime/openable",
       "capabilities/shared/runtime/capability-lifetime",
       "shared/constants/capability-rejection-reasons.constant",
       "shared/constants/operation-result-statuses.constant",
@@ -104,6 +107,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
           const artefact = await lstat(join(root, "dist", `${target}.${extension}`));
           assert.equal(artefact.isFile(), true, `${target}.${extension}`);
         }
+      }
+      for (const previousDirectory of ["exclusive-openable-group", "openable"]) {
+        await assert.rejects(lstat(join(root, "dist", "capabilities", previousDirectory)), { code: "ENOENT" });
       }
     }
     assert.deepEqual(manifest.dependencies, { "@luscious-garden/protea-core": coreManifest.version });
@@ -364,7 +370,6 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "api", "capabilities/openable", "components", "components/button", "components/modal",
         "components/sidebar", "components/switch", "capabilities/checkable", "shared", "package.json", "dist/index.js",
         "dist/api/button.api.js", "dist/api/checking.api.js", "dist/api/modal.api.js", "dist/api/sidebar.api.js", "dist/api/switch.api.js",
-        "dist/capabilities/openable/runtime/internal/openable-surface.js",
         "dist/shared/runtime/observation-listeners.js", "dist/components/button/runtime/button.component.js",
         "definitions/unknown", "instances/button", "button/runtime", "unknown", "opening", "checking", "activation",
         "progress", "definitions/progress", "capabilities/progressing",
@@ -384,7 +389,6 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "dist/components/tabs/definitions/tabs.definition.js", "dist/components/tabs/runtime/tabs.component.js",
         "exclusive-opening", "capabilities/accordion", "capabilities/exclusive-openable-group",
         "dist/api/capabilities/exclusive-opening.api.js",
-        "dist/capabilities/exclusive-openable-group/runtime/exclusive-openable-group.js",
         "capability-lifetime", "capabilities/capability-lifetime", "capabilities/shared/runtime/capability-lifetime",
         ...${JSON.stringify(privateModules.map((target) => `dist/${target}.js`))},
         "dist/components/accordion/definitions/accordion.definition.js",

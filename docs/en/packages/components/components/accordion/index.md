@@ -4,7 +4,7 @@ Status: **Portable runtime for exclusive, collapsible sections**
 
 Accordion exposes a fixed ordered set of logical sections with at most one open section.
 All sections may be closed. Opening a different section replaces the current one through
-[ExclusiveOpening](../../capabilities/exclusive-openable-group/index.md). The family owns its
+[ExclusiveOpening](../../capabilities/opening/exclusive-openable-group/index.md). The family owns its
 Core-created lifetime and delegates the single open state to that capability.
 
 ## Construction and ownership
@@ -45,7 +45,7 @@ independently writable opening states for each section.
 
 Read `openKey`, call `requestOpen(sectionKey, open)` and observe
 `subscribeOpenChange(listener)`. The
-[exclusive-opening contract](../../capabilities/exclusive-openable-group/index.md#requests-and-observation)
+[exclusive-opening contract](../../capabilities/opening/exclusive-openable-group/index.md#requests-and-observation)
 owns validation, results, commitment and delivery. Opening B while A is open produces one
 committed A-to-B change. Closing the open section sets `openKey` to `null`. Asking the open
 section to open again or closing a different captured section returns `unchanged` without notification.

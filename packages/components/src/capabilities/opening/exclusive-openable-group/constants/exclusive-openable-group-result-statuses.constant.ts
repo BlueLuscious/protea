@@ -1,4 +1,4 @@
-import { operationResultStatuses } from "../../../shared/constants/operation-result-statuses.constant.js";
+import { operationResultStatuses } from "../../../../shared/constants/operation-result-statuses.constant.js";
 
 /** @description The closed vocabulary for normal exclusive opening outcomes. */
 export const exclusiveOpenableGroupResultStatuses = Object.freeze({

@@ -1,4 +1,4 @@
-import { operationResultStatuses } from "../../../shared/constants/operation-result-statuses.constant.js";
+import { operationResultStatuses } from "../../../../shared/constants/operation-result-statuses.constant.js";
 
 /** @description Immutable named outcomes of a logical opening request. */
 export const openableResultStatuses = Object.freeze({
