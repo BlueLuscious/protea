@@ -91,10 +91,19 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(entry.isSymbolicLink(), false);
       assert.equal(entry.isFile(), true);
     }
+    const privateModules = [
+      "capabilities/shared/runtime/capability-lifetime",
+      "shared/constants/capability-rejection-reasons.constant",
+      "shared/constants/operation-result-statuses.constant",
+      "shared/types/capability-rejection-reason.type",
+      "shared/types/capability-unsubscribe.type",
+    ];
     for (const root of [packageRoot, installed]) {
-      for (const extension of ["js", "d.ts"]) {
-        const lifetimeModule = await lstat(join(root, "dist", "capabilities", "shared", "runtime", `capability-lifetime.${extension}`));
-        assert.equal(lifetimeModule.isFile(), true);
+      for (const target of privateModules) {
+        for (const extension of ["js", "d.ts"]) {
+          const artefact = await lstat(join(root, "dist", `${target}.${extension}`));
+          assert.equal(artefact.isFile(), true, `${target}.${extension}`);
+        }
       }
     }
     assert.deepEqual(manifest.dependencies, { "@luscious-garden/protea-core": coreManifest.version });
@@ -131,6 +140,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.deepEqual(components.activatableResultStatuses, { activated: "activated", rejected: "rejected" });
       assert.deepEqual(components.capabilityRejectionReasons, { disposed: "disposed", busy: "busy", denied: "denied" });
       for (const value of Object.values(components)) { assert.equal(Object.isFrozen(value), true); }
+      const statusVocabularies = Object.entries(components)
+        .filter(([name]) => name.endsWith("ResultStatuses"))
+        .map(([, vocabulary]) => vocabulary);
+      assert.equal(new Set(statusVocabularies).size, statusVocabularies.length);
 
       const capabilities = await import("@luscious-garden/protea-components/capabilities");
       assert.deepEqual(Object.keys(capabilities).sort(), [
@@ -373,7 +386,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "dist/api/capabilities/exclusive-opening.api.js",
         "dist/capabilities/exclusive-openable-group/runtime/exclusive-openable-group.js",
         "capability-lifetime", "capabilities/capability-lifetime", "capabilities/shared/runtime/capability-lifetime",
-        "dist/capabilities/shared/runtime/capability-lifetime.js",
+        ...${JSON.stringify(privateModules.map((target) => `dist/${target}.js`))},
         "dist/components/accordion/definitions/accordion.definition.js",
       ]) {
         await assert.rejects(import("@luscious-garden/protea-components/" + suffix), { code: "ERR_MODULE_NOT_FOUND" });

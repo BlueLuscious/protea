@@ -1,8 +1,8 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
-import { capabilityRejectionReasons } from "../../shared/constants/capability-rejection-reasons.constant.js";
+import { capabilityRejectionReasons } from "../../../shared/constants/capability-rejection-reasons.constant.js";
 import { CapabilityLifetime } from "../../shared/runtime/capability-lifetime.js";
-import type { CapabilityRejectionReasonType } from "../../shared/types/capability-rejection-reason.type.js";
-import type { CapabilityUnsubscribeType } from "../../shared/types/capability-unsubscribe.type.js";
+import type { CapabilityRejectionReasonType } from "../../../shared/types/capability-rejection-reason.type.js";
+import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
 import { activatableResultStatuses } from "../constants/activatable-result-statuses.constant.js";
 import type { Activatable as ActivatableContract } from "../contracts/activatable.contract.js";

@@ -1,4 +1,4 @@
-import type { CapabilityUnsubscribeType } from "../../shared/types/capability-unsubscribe.type.js";
+import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import type { ExclusiveOpenableGroupChangeType } from "../types/exclusive-openable-group-change.type.js";
 import type { ExclusiveOpenableGroupResultType } from "../types/exclusive-openable-group-result.type.js";
 

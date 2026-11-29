@@ -1,4 +1,4 @@
-import type { CapabilityRejectionReasonType } from "../../../capabilities/shared/types/capability-rejection-reason.type.js";
+import type { CapabilityRejectionReasonType } from "../../../shared/types/capability-rejection-reason.type.js";
 import type { tabsResultStatuses } from "../constants/tabs-result-statuses.constant.js";
 
 /** @description The normal outcome of a synchronous tab selection request. */

@@ -2,7 +2,7 @@ import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/
 import { Activation } from "../../../api/capabilities/activation.api.js";
 import type { Activatable } from "../../../capabilities/activatable/contracts/activatable.contract.js";
 import type { ActivatableResultType } from "../../../capabilities/activatable/types/activatable-result.type.js";
-import type { CapabilityUnsubscribeType } from "../../../capabilities/shared/types/capability-unsubscribe.type.js";
+import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
 import type { IButtonSurface } from "../contracts/internal/button-surface.contract.js";
 import type { ButtonDisabledChangeType } from "../types/button-disabled-change.type.js";

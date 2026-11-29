@@ -1,4 +1,4 @@
-import type { CapabilityUnsubscribeType } from "../../shared/types/capability-unsubscribe.type.js";
+import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import type { ProgressibleChangeType } from "../types/progressible-change.type.js";
 import type { ProgressibleResultType } from "../types/progressible-result.type.js";
 

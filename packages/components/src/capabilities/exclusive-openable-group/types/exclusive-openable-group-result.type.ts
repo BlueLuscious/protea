@@ -1,4 +1,4 @@
-import type { capabilityRejectionReasons } from "../../shared/constants/capability-rejection-reasons.constant.js";
+import type { capabilityRejectionReasons } from "../../../shared/constants/capability-rejection-reasons.constant.js";
 import type { exclusiveOpenableGroupResultStatuses } from "../constants/exclusive-openable-group-result-statuses.constant.js";
 
 /**

@@ -1,4 +1,4 @@
-import type { CapabilityUnsubscribeType } from "../../shared/types/capability-unsubscribe.type.js";
+import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import type { ActivatableResultType } from "../types/activatable-result.type.js";
 
 /**

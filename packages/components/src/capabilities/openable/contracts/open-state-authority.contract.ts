@@ -1,4 +1,4 @@
-import type { CapabilityUnsubscribeType } from "../../shared/types/capability-unsubscribe.type.js";
+import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import type { OpenableChangeType } from "../types/openable-change.type.js";
 
 /**

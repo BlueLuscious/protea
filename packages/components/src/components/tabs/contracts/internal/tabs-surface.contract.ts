@@ -1,4 +1,4 @@
-import type { CapabilityUnsubscribeType } from "../../../../capabilities/shared/types/capability-unsubscribe.type.js";
+import type { CapabilityUnsubscribeType } from "../../../../shared/types/capability-unsubscribe.type.js";
 import type { TabsChangeType } from "../../types/tabs-change.type.js";
 import type { TabsResultType } from "../../types/tabs-result.type.js";
 import type { TabOption } from "../tab-option.contract.js";

@@ -43,7 +43,7 @@ try {
 `ExclusiveOpenableGroupResultType` uses the immutable
 `exclusiveOpenableGroupResultStatuses` vocabulary and its derived
 `ExclusiveOpenableGroupResultStatusType`. Rejections use only `disposed` or `busy` from the
-[shared reasons](../shared/index.md#rejection-reasons).
+[shared reasons](../../shared/index.md#rejection-reasons).
 
 | Condition in evaluation order | Outcome |
 | --- | --- |

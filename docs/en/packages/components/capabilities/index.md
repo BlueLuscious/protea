@@ -17,7 +17,14 @@ contracts. The Components root also exposes these values and types.
 | [ExclusiveOpenableGroup](exclusive-openable-group/index.md) | Fixed member keys, one open member or none, requests and observation. |
 | [Openable](openable/index.md) | Logical opening, state authority, changes and request results. |
 | [Progressible](progressible/index.md) | Accepted measurements, a fixed total, report results and change observation. |
-| [Shared](shared/index.md) | Rejection vocabulary and observation release contracts. |
+| [Shared](shared/index.md) | Private eligibility within a borrowed component lifetime. |
+
+### Domain organisation
+
+Group closely related capabilities by domain when it makes their contracts and implementations
+easier to find. Each capability keeps ownership of its contracts and runtime. The guides mirror
+the source grouping. Public entry points are defined separately in the
+[API guide](../api/index.md#capability-entries).
 
 ## Construction and composition
 
@@ -84,13 +91,9 @@ capability replacement, reparenting, detach operation or independent capability 
 ## Results and named vocabularies
 
 Each capability owns an immutable runtime vocabulary and derives its status type from that
-authority. `openableResultStatuses`, `checkableResultStatuses`, `progressibleResultStatuses` and
-`exclusiveOpenableGroupResultStatuses` contain `changed`, `unchanged` and `rejected`.
-`activatableResultStatuses` contains `activated`
-and `rejected`.
-Results preserve branch-specific status members, including the required reason on rejection.
-
-Rejected results use the [shared rejection vocabulary](shared/index.md#rejection-reasons).
+authority. It explicitly selects [shared literals](../shared/index.md#operation-result-statuses).
+Rejected results carry a reason from the [shared vocabulary](../shared/index.md#rejection-reasons)
+as permitted by the capability's own contract.
 
 Requests, including exclusive opening, and progress reports check disposed before busy, then
 their operation-specific conditions.
@@ -114,7 +117,7 @@ notification. Their results carry those distinctions.
 
 Capabilities use the [shared observation runtime](../shared/index.md#runtime) for
 independent registrations, ordered delivery and terminal checks. Conforming external authorities
-follow these delivery rules for their own notifications. The [release contract](shared/index.md#observation-release)
+follow these delivery rules for their own notifications. The [release contract](../shared/index.md#observation-release)
 defines what a returned unsubscribe owns.
 
 Callbacks and guards must satisfy their synchronous protocols. TypeScript can accept a

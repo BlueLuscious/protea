@@ -1,5 +1,5 @@
 import type { Activatable } from "../../../../capabilities/activatable/contracts/activatable.contract.js";
-import type { CapabilityUnsubscribeType } from "../../../../capabilities/shared/types/capability-unsubscribe.type.js";
+import type { CapabilityUnsubscribeType } from "../../../../shared/types/capability-unsubscribe.type.js";
 import type { ButtonDisabledChangeType } from "../../types/button-disabled-change.type.js";
 
 /**
