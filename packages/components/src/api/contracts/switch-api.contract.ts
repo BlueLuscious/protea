@@ -5,7 +5,6 @@ import type { SwitchOptionsType } from "../../families/switch/types/switch-optio
 export interface SwitchApi {
   /** @description The prepared Switch definition retained by instances from both creation entries. */
   readonly definition: SwitchInstance["definition"];
-
   /**
    * @description Creates an active Switch instance with its own scope.
    * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts

@@ -9,7 +9,6 @@ import type { ProgressibleResultType } from "../types/progressible-result.type.j
 export interface Progressible {
   /** @description The fixed positive total captured at creation. */
   readonly total: number;
-
   /** @description The accepted value, retained after the scope ends. */
   readonly value: number;
 

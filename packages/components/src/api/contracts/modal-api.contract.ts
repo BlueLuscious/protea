@@ -5,7 +5,6 @@ import type { ModalOptionsType } from "../../families/modal/types/modal-options.
 export interface ModalApi {
   /** @description The prepared Modal definition retained by instances from both creation entries. */
   readonly definition: ModalInstance["definition"];
-
   /**
    * @description Creates an active Modal instance with its own scope.
    * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts

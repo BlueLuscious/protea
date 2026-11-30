@@ -1,8 +1,7 @@
 # Protea Documentation
 
-English under `docs/en/` is canonical. Future translations should preserve its relative structure.
-Each package guide mirrors the authored feature roots under its package's `src/` directory.
-Tooling feature guides follow the corresponding `tooling/` directories.
+The package and tooling guides follow
+[Garden's documentation structure](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#current-state-and-subject-ownership).
 
 ## Guides and ownership
 

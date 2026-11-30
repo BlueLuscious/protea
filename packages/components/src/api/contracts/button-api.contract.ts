@@ -5,7 +5,6 @@ import type { ButtonOptionsType } from "../../families/button/types/button-optio
 export interface ButtonApi {
   /** @description The prepared Button definition retained by instances from both creation entries. */
   readonly definition: ButtonInstance["definition"];
-
   /**
    * @description Creates an active Button instance with its own scope.
    * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts

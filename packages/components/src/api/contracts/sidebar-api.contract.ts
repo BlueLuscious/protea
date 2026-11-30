@@ -5,7 +5,6 @@ import type { SidebarOptionsType } from "../../families/sidebar/types/sidebar-op
 export interface SidebarApi {
   /** @description The prepared Sidebar definition retained by instances from both creation entries. */
   readonly definition: SidebarInstance["definition"];
-
   /**
    * @description Creates an active Sidebar instance with its own scope.
    * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts

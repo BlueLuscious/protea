@@ -5,7 +5,6 @@ import type { SelectOption } from "../contracts/select-option.contract.js";
 export type SelectOptionsType = {
   /** @description Non-empty ordered choices with unique values, captured at construction. */
   readonly options: readonly SelectOption[];
-
   /** @description Source of the initial selection, later updates and request decisions. */
   readonly authority: SelectionAuthority;
 };

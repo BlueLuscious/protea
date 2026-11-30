@@ -5,7 +5,6 @@ import type { SelectOptionsType } from "../../families/select/types/select-optio
 export interface SelectApi {
   /** @description The prepared Select definition retained by instances from both creation entries. */
   readonly definition: SelectInstance["definition"];
-
   /**
    * @description Creates an active Select instance with its own scope.
    * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts

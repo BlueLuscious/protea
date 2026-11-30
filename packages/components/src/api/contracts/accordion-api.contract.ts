@@ -5,7 +5,6 @@ import type { AccordionOptionsType } from "../../families/accordion/types/accord
 export interface AccordionApi {
   /** @description The prepared Accordion definition retained by instances from both creation entries. */
   readonly definition: AccordionInstance["definition"];
-
   /**
    * @description Creates an active Accordion instance with its own scope.
    * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts

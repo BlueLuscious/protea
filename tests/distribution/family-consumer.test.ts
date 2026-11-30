@@ -122,6 +122,7 @@ import { Modal as DefinitionModal } from "@luscious-garden/protea-components/def
 import { SidebarDefinition as FamilySidebarDefinition } from "@luscious-garden/protea-components/sidebar";
 // @ts-expect-error Authored definition source paths remain internal to the package.
 import { SwitchDefinition as InternalSwitchDefinition } from "@luscious-garden/protea-components/families/switch/definitions/switch.definition";
+
 void [
   RootButtonDefinition, RootAccordionDefinition, FamilyAccordionDefinition, RootTabsDefinition,
   DefinitionModal, FamilySidebarDefinition, InternalSwitchDefinition,
@@ -134,6 +135,7 @@ import { Opening as SubpathOpening } from "@luscious-garden/protea-components/op
 import { Checking as SubpathChecking } from "@luscious-garden/protea-components/checking";
 // @ts-expect-error The family pattern does not expose the activation capability API.
 import { Activation as SubpathActivation } from "@luscious-garden/protea-components/activation";
+
 void [DefinitionsAggregate, SubpathOpening, SubpathChecking, SubpathActivation];
 
 // @ts-expect-error The Accordion model module is private.
@@ -164,6 +166,7 @@ import * as SidebarSurface from "@luscious-garden/protea-components/dist/familie
 import * as SwitchSurface from "@luscious-garden/protea-components/dist/families/switch/contracts/internal/switch-surface.contract.js";
 // @ts-expect-error The Tabs surface contract module is private.
 import * as TabsSurface from "@luscious-garden/protea-components/dist/families/tabs/contracts/internal/tabs-surface.contract.js";
+
 void [AccordionRuntime, ButtonRuntime, ModalRuntime, SelectRuntime, SidebarRuntime, SwitchRuntime, TabsRuntime];
 void [AccordionSurface, ButtonSurface, ModalSurface, SelectSurface, SidebarSurface, SwitchSurface, TabsSurface];
 

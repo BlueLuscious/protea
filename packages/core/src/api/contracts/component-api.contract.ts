@@ -16,7 +16,6 @@ export interface ComponentApi {
   readonly define: <Options = void, Surface extends object = object>(
     input: ComponentDefinitionInput<Options, Surface>,
   ) => ComponentDefinition<Options, Surface>;
-
   /**
    * @description Creates an active instance with its own lifetime and the recipe's flat surface.
    * @remarks Setup must finish synchronously. Failure finalises the newly acquired scope.
