@@ -24,7 +24,7 @@ registration. The [Components package](../packages/components/index.md) uses Cor
 individual and exclusive opening, checking and determinate progress over borrowed scopes and
 to build Accordion, Button, Modal, Select, Sidebar, Switch and Tabs instances from their prepared
 definitions. The
-[family guides](../packages/components/components/index.md)
+[family guides](../packages/components/families/index.md)
 own their state, construction and ownership.
 [Component direction](component-direction.md) owns independent Sidebar axes and wider composition
 questions.

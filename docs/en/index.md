@@ -21,15 +21,15 @@ The [Core API guide](packages/core/api/index.md) owns usage and exports.
 The [component guide](packages/core/component/index.md) owns logical lifetime and cleanup.
 [Components](packages/components/index.md) uses Core for its built-in families. Its
 [capability guides](packages/components/capabilities/index.md) own composition, requests, state
-authority, outcomes and observations. Its [families](packages/components/components/index.md)
+authority, outcomes and observations. Its [families](packages/components/families/index.md)
 own the reviewed development workflow and contracts.
-[Accordion](packages/components/components/accordion/index.md),
-[Button](packages/components/components/button/index.md),
-[Modal](packages/components/components/modal/index.md),
-[Select](packages/components/components/select/index.md),
-[Sidebar](packages/components/components/sidebar/index.md),
-[Switch](packages/components/components/switch/index.md) and
-[Tabs](packages/components/components/tabs/index.md) have incorporated definitions and portable
+[Accordion](packages/components/families/accordion/index.md),
+[Button](packages/components/families/button/index.md),
+[Modal](packages/components/families/modal/index.md),
+[Select](packages/components/families/select/index.md),
+[Sidebar](packages/components/families/sidebar/index.md),
+[Switch](packages/components/families/switch/index.md) and
+[Tabs](packages/components/families/tabs/index.md) have incorporated definitions and portable
 runtimes.
 The [exclusive-opening capability](packages/components/capabilities/opening/exclusive-openable-group/index.md)
 owns one open member or none over a fixed set, with coherent change observation.

@@ -31,6 +31,6 @@ responsibilities.
 | --- | --- |
 | [API](api/index.md) | Family and capability construction, usage and public package entries. |
 | [Capabilities](capabilities/index.md) | Activation, individual and exclusive opening, checking and determinate progress over a borrowed lifetime. |
-| [Component Families](components/index.md) | Accordion, Button, Modal, Select, Sidebar, Switch and Tabs behaviour and contracts. |
+| [Component Families](families/index.md) | Accordion, Button, Modal, Select, Sidebar, Switch and Tabs behaviour and contracts. |
 | [Shared](shared/index.md) | Result-status composition, rejection and observation-release contracts, and listener delivery across families and capabilities. |
 | [Quality](quality.md) | Runtime, declaration and packed-consumer evidence. |

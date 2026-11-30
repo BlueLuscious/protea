@@ -51,18 +51,18 @@ submit.dispose();
 
 The Button API delegates to the same Core construction call with `ButtonDefinition`. Both
 instances retain that definition and have independent state and lifetimes. See
-[Button](../components/button/index.md#construction-and-ownership) for configuration and disposal.
+[Button](../families/button/index.md#construction-and-ownership) for configuration and disposal.
 
 Accordion, Modal, Select, Sidebar, Switch and Tabs accept the same two creation entries. Call the family's `create`
 with the required options or pass its prepared definition and the options to `Component.create`.
-The [Modal guide](../components/modal/index.md#construction-and-state-authority) and
-[Sidebar guide](../components/sidebar/index.md#construction-and-state-authority) describe their
-opening authority choices. The [Select guide](../components/select/index.md#construction-and-ownership)
+The [Modal guide](../families/modal/index.md#construction-and-state-authority) and
+[Sidebar guide](../families/sidebar/index.md#construction-and-state-authority) describe their
+opening authority choices. The [Select guide](../families/select/index.md#construction-and-ownership)
 describes fixed options and selection authority. The
-[Switch guide](../components/switch/index.md#construction-and-ownership)
-describes its checked-state authority. The [Tabs guide](../components/tabs/index.md#construction-and-ownership)
+[Switch guide](../families/switch/index.md#construction-and-ownership)
+describes its checked-state authority. The [Tabs guide](../families/tabs/index.md#construction-and-ownership)
 describes local selection and fixed panel associations. The
-[Accordion guide](../components/accordion/index.md#construction-and-ownership) describes fixed
+[Accordion guide](../families/accordion/index.md#construction-and-ownership) describes fixed
 sections and exclusive opening. The
 [capabilities guide](../capabilities/index.md#construction-and-composition) shows composition with a
 standalone scope.

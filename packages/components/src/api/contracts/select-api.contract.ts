@@ -1,5 +1,5 @@
-import type { SelectInstance } from "../../components/select/contracts/select-instance.contract.js";
-import type { SelectOptionsType } from "../../components/select/types/select-options.type.js";
+import type { SelectInstance } from "../../families/select/contracts/select-instance.contract.js";
+import type { SelectOptionsType } from "../../families/select/types/select-options.type.js";
 
 /** @description Creates independent Select instances with caller-owned lifetimes. */
 export interface SelectApi {

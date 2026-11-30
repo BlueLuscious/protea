@@ -14,17 +14,17 @@ The private [Components package](docs/en/packages/components/index.md),
 `@luscious-garden/protea-components`, uses Core to provide built-in component families and
 [reusable capabilities](docs/en/packages/components/capabilities/index.md). `Button.create()`
 supplies independent instances with observable availability and activation.
-[`Modal.create(options)`](docs/en/packages/components/components/modal/index.md) constructs a dialogue
+[`Modal.create(options)`](docs/en/packages/components/families/modal/index.md) constructs a dialogue
 model with explicit opening authority.
-[`Select.create(config)`](docs/en/packages/components/components/select/index.md) observes an
+[`Select.create(config)`](docs/en/packages/components/families/select/index.md) observes an
 application-owned choice from a fixed set of options.
-[`Sidebar.create(options)`](docs/en/packages/components/components/sidebar/index.md) constructs
+[`Sidebar.create(options)`](docs/en/packages/components/families/sidebar/index.md) constructs
 a lateral region model with changeable logical presence.
-[`Switch.create(options)`](docs/en/packages/components/components/switch/index.md) constructs
+[`Switch.create(options)`](docs/en/packages/components/families/switch/index.md) constructs
 a two-state model with local checked state or an application-owned authority.
-[`Tabs.create(options)`](docs/en/packages/components/components/tabs/index.md) selects a local tab
+[`Tabs.create(options)`](docs/en/packages/components/families/tabs/index.md) selects a local tab
 and its associated logical panel from a fixed set.
-[`Accordion.create(options)`](docs/en/packages/components/components/accordion/index.md) constructs
+[`Accordion.create(options)`](docs/en/packages/components/families/accordion/index.md) constructs
 fixed sections with exclusive opening and allows all sections to close.
 The [Progress capability](docs/en/packages/components/capabilities/progressible/index.md) retains
 validated measurements against a fixed total and publishes effective changes.
