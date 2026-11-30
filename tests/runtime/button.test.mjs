@@ -29,6 +29,11 @@ test("Button composes owned lifetime, observable availability and activation thr
         for (const button of defaults) {
           assert.equal(button.lifecycle, "active");
           assert.equal(button.isDisabled, false);
+          const descriptor = Object.getOwnPropertyDescriptor(button, "isDisabled");
+          assert.equal(typeof descriptor.get, "function");
+          assert.equal(descriptor.set, undefined);
+          assert.equal(descriptor.enumerable, true);
+          assert.equal(descriptor.configurable, false);
           for (const name of ["scope", "activation", "addCleanup", "click", "canActivate"]) {
             assert.equal(name in button, false);
           }
@@ -82,35 +87,37 @@ test("Button composes owned lifetime, observable availability and activation thr
     await context.test("activation checks occupation before disabled authorisation and preserves observer failures", () => {
       check(`
         const button = Button.create();
+        const { activate, setDisabled, subscribeActivation } = button;
         const delivered = [];
         let nested;
-        const release = button.subscribeActivation(() => {
+        const release = subscribeActivation(() => {
           delivered.push("first");
-          button.setDisabled(true);
-          nested = button.activate();
+          setDisabled(true);
+          nested = activate();
           throw undefined;
         });
-        button.subscribeActivation(() => { delivered.push("second"); });
-        mustFail(() => button.activate());
+        subscribeActivation(() => { delivered.push("second"); });
+        mustFail(activate);
         assert.deepEqual(delivered, ["first", "second"]);
         assert.deepEqual(nested, { status: "rejected", reason: "busy" });
         assert.equal(button.isDisabled, true);
-        assert.deepEqual(button.activate(), { status: "rejected", reason: "denied" });
+        assert.deepEqual(activate(), { status: "rejected", reason: "denied" });
         assert.deepEqual(delivered, ["first", "second"]);
         release();
-        button.setDisabled(false);
-        assert.deepEqual(button.activate(), { status: "activated" });
+        setDisabled(false);
+        assert.deepEqual(activate(), { status: "activated" });
         assert.deepEqual(delivered, ["first", "second", "second"]);
         button.dispose();
-        assert.deepEqual(button.activate(), { status: "rejected", reason: "disposed" });
+        assert.deepEqual(activate(), { status: "rejected", reason: "disposed" });
       `);
     });
 
     await context.test("availability commits frozen opposite-direction snapshots and ignores idle repeats", () => {
       check(`
         const button = Button.create();
+        const { subscribeDisabledChange } = button;
         const changes = [];
-        button.subscribeDisabledChange((change) => {
+        subscribeDisabledChange((change) => {
           assert.equal(button.isDisabled, change.current);
           assert.equal(Object.isFrozen(change), true);
           mustFail(() => { change.current = change.previous; });

@@ -3,7 +3,9 @@ import type { AccordionOptionsType } from "../types/accordion-options.type.js";
 import type { IAccordionSurface } from "./internal/accordion-surface.contract.js";
 
 /**
- * @description A fixed group of Accordion sections with an independent component lifetime.
- * @see [Accordion](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/components/accordion/index.md).
+ * @description An Accordion instance with an independent lifetime and exclusive opening over fixed sections.
+ * @remarks At most one section can be open, and all may close. Disposal preserves the last
+ * readable section keys and opening state.
+ * @see [Accordion](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/components/accordion/index.md)
  */
 export interface AccordionInstance extends ComponentInstance<ComponentDefinition<AccordionOptionsType, IAccordionSurface>>, IAccordionSurface {}

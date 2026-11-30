@@ -24,6 +24,17 @@ Multiple external instances can observe one borrowed authority while keeping the
 subscriptions independent. A failed construction releases the attempt's resources without
 finalising other models or their borrowed authority.
 
+## Runtime
+
+The [Switch definition](../../../../../../packages/components/src/components/switch/definitions/switch.definition.ts)
+contains a typed inline `setup` returning
+[ISwitchSurface](../../../../../../packages/components/src/components/switch/contracts/internal/switch-surface.contract.ts).
+Setup creates a
+[SwitchModel](../../../../../../packages/components/src/components/switch/runtime/switch.model.ts)
+on Core's scope. The model creates Checking under the selected authority. The definition
+projects a live `isChecked` getter and binds checked-state requests and observations to that
+capability. Core assembles the public instance.
+
 ## Checked state and collaboration
 
 Read `isChecked`, use `requestChecked(nextChecked)` to express an explicit target, and use

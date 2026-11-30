@@ -49,6 +49,21 @@ their ownership. Construction performs no application action, initial change not
 effect. The [Core construction protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation)
 describes cleanup and failure reporting.
 
+## Runtime
+
+The [Button definition](../../../../../../packages/components/src/components/button/definitions/button.definition.ts)
+contains a typed inline `setup` returning
+[IButtonSurface](../../../../../../packages/components/src/components/button/contracts/internal/button-surface.contract.ts).
+Core calls it with the newly created scope and options. Setup creates a
+[ButtonModel](../../../../../../packages/components/src/components/button/runtime/button.model.ts)
+and directly returns a live `isDisabled` getter and operations bound to that model. Core then
+assembles the public instance with its definition, lifecycle and disposal.
+
+`ButtonModel` owns disabled state and availability delivery, registers its cleanup and composes
+`Activatable` through `Activation.create` on the same scope. The class remains private to
+Components. The definition owns the projection while the instance contract owns the public surface.
+The [shared observation runtime](../../shared/index.md#runtime) delivers availability changes.
+
 ## Activation and input
 
 ```ts
@@ -162,13 +177,6 @@ Button instances: independent lifetimes/state, captured and invalid configuratio
 precedence, repeated writes, frozen opposite-direction snapshots, subscription mutation,
 cross-operation reentrancy, callback failures and terminal behaviour. A throwing configuration
 getter exercises failure during setup while preserving existing models.
-
-Core creates the scope and calls the Button recipe. The internal
-[ButtonComponent](../../../../../../packages/components/src/components/button/runtime/button.component.ts)
-registers availability cleanup and creates `Activatable` through `Activation.create` on that
-scope. The recipe delegates the family operations to the model. Core owns the public instance's
-definition, lifecycle and disposal. Disabled state and delivery occupation stay with the family.
-The [shared observation runtime](../../shared/index.md) delivers Button's availability changes.
 
 The [Components quality guide](../../quality.md) owns the packed runtime and declaration checks.
 Accessible interaction, browser input and rendering require evidence at a host boundary.

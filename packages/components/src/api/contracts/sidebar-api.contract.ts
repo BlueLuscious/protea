@@ -1,17 +1,17 @@
 import type { SidebarInstance } from "../../components/sidebar/contracts/sidebar-instance.contract.js";
 import type { SidebarOptionsType } from "../../components/sidebar/types/sidebar-options.type.js";
 
-/** @description Creates independent Sidebar models with caller-owned lifetimes. */
+/** @description Creates independent Sidebar instances with caller-owned lifetimes. */
 export interface SidebarApi {
   /** @description The prepared Sidebar definition retained by instances from both creation entries. */
   readonly definition: SidebarInstance["definition"];
 
   /**
-   * @description Creates an active Sidebar with a private scope and fixed opening authority.
-   * @remarks Failed setup exposes no partial model, invalidates acquired work and finalises only
-   * the newly owned scope, attempting all required releases and preserving borrowed lifetimes.
-   * @param options - Required opening control; internal defaults closed, external borrows its source.
-   * @returns A new model whose caller owns disposal authority.
+   * @description Creates an active Sidebar instance with its own scope.
+   * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts
+   * all registered releases and preserves borrowed lifetimes.
+   * @param options - Logical opening configuration. The control mode is required.
+   * @returns A new Sidebar instance whose caller owns disposal.
    */
   readonly create: (options: SidebarOptionsType) => SidebarInstance;
 }

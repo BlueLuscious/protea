@@ -1,6 +1,6 @@
 /**
- * @description A readonly snapshot of one effective Button availability transition.
- * @remarks Opposite boolean directions exclude unchanged writes, initialisation and finalisation.
+ * @description A frozen snapshot of a committed change to Button's disabled state.
+ * @remarks The previous and current values are opposite booleans.
  */
 export type ButtonDisabledChangeType =
   | {

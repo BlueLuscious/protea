@@ -29,6 +29,17 @@ The authority supplies the initial `selectedValue`, which must belong to the cap
 It may be a disabled option. Each instance keeps its own observations and lifetime, including
 when instances borrow the same authority.
 
+## Runtime
+
+The [Select definition](../../../../../../packages/components/src/components/select/definitions/select.definition.ts)
+contains a typed inline `setup` returning
+[ISelectSurface](../../../../../../packages/components/src/components/select/contracts/internal/select-surface.contract.ts).
+Setup creates a
+[SelectModel](../../../../../../packages/components/src/components/select/runtime/select.model.ts)
+on Core's scope. The model captures the option list, connects to the borrowed authority and
+manages requests and observations. The definition returns live getters and bound model operations.
+Core assembles the public instance.
+
 ## Selection authority
 
 The authority provides a readonly `selectedValue`, synchronous

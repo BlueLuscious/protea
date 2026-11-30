@@ -41,6 +41,17 @@ Each section key provides the logical association between its header and content
 supplies the actual elements and identifiers. The family retains one group rather than
 independently writable opening states for each section.
 
+## Runtime
+
+The [Accordion definition](../../../../../../packages/components/src/components/accordion/definitions/accordion.definition.ts)
+contains a typed inline `setup` returning
+[IAccordionSurface](../../../../../../packages/components/src/components/accordion/contracts/internal/accordion-surface.contract.ts).
+Setup creates an
+[AccordionModel](../../../../../../packages/components/src/components/accordion/runtime/accordion.model.ts)
+on Core's scope. The model creates the ExclusiveOpening group from the section options. The
+definition projects the group's member keys as `sectionKeys` alongside a live `openKey` getter
+and bound operations. Core assembles the public instance.
+
 ## Requests, observation and finalisation
 
 Read `openKey`, call `requestOpen(sectionKey, open)` and observe

@@ -3,26 +3,21 @@ import { capabilityRejectionReasons } from "../../../shared/constants/capability
 import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
 import { tabsResultStatuses } from "../constants/tabs-result-statuses.constant.js";
-import type { ITabsSurface } from "../contracts/internal/tabs-surface.contract.js";
 import type { TabOption } from "../contracts/tab-option.contract.js";
 import type { TabsChangeType } from "../types/tabs-change.type.js";
 import type { TabsOptionsType } from "../types/tabs-options.type.js";
 import type { TabsResultType } from "../types/tabs-result.type.js";
 
-/** @description Owns one local selection over captured tab and panel associations. */
-export class TabsComponent implements ITabsSurface {
+/** @description The internal Tabs model for local selection over fixed tab and panel associations. */
+export class TabsModel {
   /** @description The frozen ordered tab records captured from configuration. */
   readonly tabs: readonly TabOption[];
-
-  /** @description The instance lifetime supplied by Core. */
+  /** @description The Core scope for lifetime checks and observation cleanup. */
   readonly #scope: ComponentScope;
-
   /** @description Independent observers of committed selection changes. */
   readonly #listeners: ObservationListeners<[TabsChangeType]>;
-
   /** @description The single committed record for the active tab and its panel. */
   #activeTab: TabOption;
-
   /** @description Whether a selection transition is occupied by synchronous delivery. */
   #busy = false;
 
@@ -38,6 +33,7 @@ export class TabsComponent implements ITabsSurface {
 
     this.tabs = this.#captureTabs(options.tabs);
     const initialTab = this.#requireTab(options.initialTabKey);
+
     if (initialTab.disabled) {
       throw new RangeError("The initial tab must be enabled.");
     }
@@ -66,14 +62,17 @@ export class TabsComponent implements ITabsSurface {
     if (this.#scope.lifecycle !== componentLifecycleStates.active) {
       return { status: tabsResultStatuses.rejected, reason: capabilityRejectionReasons.disposed };
     }
+
     if (this.#busy) {
       return { status: tabsResultStatuses.rejected, reason: capabilityRejectionReasons.busy };
     }
 
     const target = this.#requireTab(tabKey);
+
     if (target === this.#activeTab) {
       return { status: tabsResultStatuses.unchanged };
     }
+
     if (target.disabled) {
       return { status: tabsResultStatuses.rejected, reason: capabilityRejectionReasons.denied };
     }
@@ -112,11 +111,13 @@ export class TabsComponent implements ITabsSurface {
     const tabKeys = new Set<string>();
     const panelKeys = new Set<string>();
     const tabs: TabOption[] = [];
+
     for (const record of records) {
       if (record === null || typeof record !== "object" || Array.isArray(record) ||
         !("key" in record) || !("panelKey" in record)) {
         throw new TypeError("A tab record requires tab and panel keys.");
       }
+
       const { key, panelKey } = record;
       if (typeof key !== "string" || key.length === 0 || tabKeys.has(key) ||
         typeof panelKey !== "string" || panelKey.length === 0 || panelKeys.has(panelKey)) {
@@ -147,10 +148,12 @@ export class TabsComponent implements ITabsSurface {
     if (typeof key !== "string" || key.length === 0) {
       throw new TypeError("A tab key must be a non-empty string.");
     }
+
     const tab = this.tabs.find((candidate) => candidate.key === key);
     if (tab === undefined) {
       throw new RangeError("The tab key is outside the captured set.");
     }
+
     return tab;
   }
 }

@@ -1,7 +1,8 @@
 import type { OpenableOptionsType } from "../../../capabilities/opening/openable/types/openable-options.type.js";
 
 /**
- * @description The fixed logical opening authority selected for one changeable Sidebar's lifetime.
- * @remarks Reuses Openable choices without defining permanent visibility or a presentation variant.
+ * @description Configures the fixed control mode for a Sidebar's logical opening.
+ * @remarks Internal control starts closed when its initial value is omitted. External control
+ * borrows the supplied state authority. Permanent visibility and presentation remain separate.
  */
 export type SidebarOptionsType = OpenableOptionsType;

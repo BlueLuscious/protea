@@ -48,6 +48,16 @@ well-formed unknown key or disabled initial tab raises `RangeError`. Initial sel
 established before exposure without notification. The model owns selection over this fixed
 membership for its lifetime.
 
+## Runtime
+
+The [Tabs definition](../../../../../../packages/components/src/components/tabs/definitions/tabs.definition.ts)
+contains a typed inline `setup` returning
+[ITabsSurface](../../../../../../packages/components/src/components/tabs/contracts/internal/tabs-surface.contract.ts).
+Setup creates a
+[TabsModel](../../../../../../packages/components/src/components/tabs/runtime/tabs.model.ts)
+on Core's scope. The model owns the captured tabs, active selection and change observations.
+The definition returns live getters and bound model operations. Core assembles the public instance.
+
 ## Requests and observations
 
 Read the captured list through `tabs` and the effective captured record through `activeTab`.
@@ -79,8 +89,7 @@ eligible callbacks. A returned promise is not awaited. The
 
 ## Finalisation
 
-The [Tabs recipe](../../../../../../packages/components/src/components/tabs/definitions/tabs.definition.ts)
-borrows the scope created by Core and registers cleanup for its observations.
+`TabsModel` registers observation cleanup on the scope created by Core.
 Failed creation exposes no partial model and finalises that attempt's scope under the
 [Core setup protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 Other instances and caller-owned inputs retain their ownership.
