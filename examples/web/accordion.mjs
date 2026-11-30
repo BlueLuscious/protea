@@ -25,6 +25,7 @@ export function bindAccordion(bindings, model) {
     if (binding?.key !== key) {
       throw new TypeError("Each FAQ pair must match its ordered section key.");
     }
+
     const { control, panel, button } = binding;
     if (!(control instanceof HTMLButtonElement) || control.type !== "button" ||
       !(panel instanceof HTMLElement) || panel.ownerDocument !== control.ownerDocument ||
@@ -32,9 +33,11 @@ export function bindAccordion(bindings, model) {
       controls.has(control) || panelIds.has(panel.id) || buttons.has(button)) {
       throw new TypeError("Each FAQ section requires a distinct button, Button model and associated panel.");
     }
+
     controls.add(control);
     panelIds.add(panel.id);
     buttons.add(button);
+
     return { key, control, panel, button };
   });
 
@@ -61,6 +64,7 @@ export function bindAccordion(bindings, model) {
         entry.panel.hidden = true;
       }
     }
+
     if (openEntry) {
       openEntry.control.setAttribute("aria-expanded", "true");
       openEntry.panel.hidden = false;
@@ -69,6 +73,7 @@ export function bindAccordion(bindings, model) {
 
   try {
     connection.addCleanup(model.subscribeOpenChange(({ current }) => projectPresence(current)));
+
     for (const { key, control, button } of entries) {
       connection.addCleanup(button.subscribeActivation(() => {
         if (isLive()) {
@@ -77,8 +82,10 @@ export function bindAccordion(bindings, model) {
       }));
       connection.addCleanup(bindButton(control, button));
     }
+
     mounted = true;
     projectPresence(model.openKey);
+
     return connection.dispose;
   } catch (error) {
     try {
@@ -86,6 +93,7 @@ export function bindAccordion(bindings, model) {
     } catch (cleanupError) {
       throw new AggregateError([error, cleanupError], "The FAQ failed to connect and release its resources.");
     }
+
     throw error;
   }
 }
@@ -103,12 +111,14 @@ export function mountFaq(lifetime) {
   /** @type {(() => void) | undefined} */
   let detach;
   faq.addCleanup(() => detach?.());
+
   const model = Accordion.create({ sectionKeys: ["progress", "review", "restart"] });
   faq.addCleanup(model.dispose);
 
   const bindings = model.sectionKeys.map((key) => {
     const button = Button.create();
     faq.addCleanup(button.dispose);
+
     return {
       key,
       control: document.getElementById(`faq-${key}-control`),
@@ -116,5 +126,6 @@ export function mountFaq(lifetime) {
       button,
     };
   });
+
   detach = bindAccordion(bindings, model);
 }

@@ -29,6 +29,7 @@ test("Checking and Switch preserve checked-state authority through the packed pu
         const rejected = (reason) => ({ status: checkableResultStatuses.rejected, reason });
         ${source}
       `], consumer);
+
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");

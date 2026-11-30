@@ -57,8 +57,8 @@ export class ComponentScope {
     this.#lifecycle = componentLifecycleStates.disposed;
     const releases = this.#releases;
     this.#releases = [];
-    const failures: unknown[] = [];
 
+    const failures: unknown[] = [];
     for (const release of releases) {
       try {
         release();

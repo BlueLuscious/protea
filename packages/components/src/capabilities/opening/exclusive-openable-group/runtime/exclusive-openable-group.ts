@@ -13,10 +13,13 @@ import type { ExclusiveOpenableGroupResultType } from "../types/exclusive-openab
 export class ExclusiveOpenableGroup implements ExclusiveOpenableGroupContract {
   /** @description The capability's eligibility within its borrowed scope. */
   readonly #lifetime: CapabilityLifetime;
+
   /** @description The fixed ordered membership. */
   readonly #memberKeys: readonly string[];
+
   /** @description Independent registrations for group changes. */
   readonly #listeners: ObservationListeners<[ExclusiveOpenableGroupChangeType]>;
+
   /** @description The last committed open member, or null. */
   #openKey: string | null;
   /** @description Whether this group is delivering a committed change. */
@@ -40,11 +43,13 @@ export class ExclusiveOpenableGroup implements ExclusiveOpenableGroupContract {
 
     try {
       scope.addCleanup(() => this.#release());
+
       if (!this.#lifetime.isActive) {
         throw new Error("The exclusive opening owner ended during setup.");
       }
     } catch (error) {
       this.#release();
+
       throw error;
     }
   }
@@ -98,6 +103,7 @@ export class ExclusiveOpenableGroup implements ExclusiveOpenableGroupContract {
 
     try {
       this.#listeners.deliver(Object.freeze({ previous, current }));
+
       return { status: exclusiveOpenableGroupResultStatuses.changed };
     } finally {
       this.#busy = false;
@@ -130,6 +136,7 @@ export class ExclusiveOpenableGroup implements ExclusiveOpenableGroupContract {
       if (typeof key !== "string" || key.length === 0 || keys.has(key)) {
         throw new TypeError("Member keys must be distinct non-empty strings.");
       }
+
       keys.add(key);
     }
 

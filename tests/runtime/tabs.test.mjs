@@ -24,6 +24,7 @@ test("Tabs preserves local selection and panel association through the packed pu
         const rejected = (reason) => ({ status: tabsResultStatuses.rejected, reason });
         ${source}
       `], consumer);
+
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");

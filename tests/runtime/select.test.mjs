@@ -80,6 +80,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
         const rejected = (reason) => ({ status: selectResultStatuses.rejected, reason });
         ${source}
       `], consumer);
+
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");

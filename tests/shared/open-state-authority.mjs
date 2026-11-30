@@ -22,6 +22,7 @@ export function createOpenStateAuthority(initialOpen = false, hooks = {}) {
         const change = { previous: value, current: next };
         value = next;
         hooks.beforeNotify?.(change);
+
         const failures = [];
 
         for (const registration of [...registrations]) {
@@ -59,15 +60,18 @@ export function createOpenStateAuthority(initialOpen = false, hooks = {}) {
       hooks.onRead?.(value);
       return value;
     },
+
     requestOpen(next) {
       stats.requests.push(next);
       return transition(next);
     },
+
     subscribeOpenChange(listener) {
       stats.subscriptions += 1;
       const registration = (change) => listener(change);
       registrations.add(registration);
       hooks.afterSubscribe?.();
+
       let released = false;
 
       return () => {
@@ -81,6 +85,7 @@ export function createOpenStateAuthority(initialOpen = false, hooks = {}) {
         registrations.delete(registration);
       };
     },
+
     dispose() {
       stats.disposals += 1;
       registrations.clear();

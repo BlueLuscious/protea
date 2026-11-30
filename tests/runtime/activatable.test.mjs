@@ -11,6 +11,7 @@ test("activation capabilities honour acceptance, observation and borrowed lifeti
         import { Activation, activatableResultStatuses, capabilityRejectionReasons } from "@luscious-garden/protea-components";
         ${source}
       `], consumer);
+
       assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");

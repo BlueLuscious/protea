@@ -47,6 +47,7 @@ export function bindSelect(control, model) {
       }
       throw error;
     }
+
     projectCurrent();
   }
 
@@ -54,11 +55,14 @@ export function bindSelect(control, model) {
     connection.addCleanup(model.subscribeSelectionChange(({ current }) => projectSelection(current)));
     connection.addCleanup(() => control.removeEventListener("change", requestChange));
     control.addEventListener("change", requestChange);
+
     projectCurrent();
     if (!isLive()) {
       throw new Error("The Select model ended during binding.");
     }
+
     mounted = true;
+
     return connection.dispose;
   } catch (error) {
     try {
@@ -66,6 +70,7 @@ export function bindSelect(control, model) {
     } catch (cleanupError) {
       throw new AggregateError([error, cleanupError], "The Select binding failed to connect and release its resources.");
     }
+
     throw error;
   }
 }

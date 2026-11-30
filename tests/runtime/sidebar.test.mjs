@@ -14,6 +14,7 @@ test("Sidebar owns changeable logical presence through the packed public API", a
         import { createOpenStateAuthority } from ${JSON.stringify(authorityFixture)};
         ${source}
       `], consumer);
+
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");

@@ -11,8 +11,10 @@ import type { TabsOptionsType } from "../types/tabs-options.type.js";
  */
 export const TabsDefinition: TabsInstance["definition"] = Component.define({
   identity: { namespace: "protea", name: "tabs" },
+
   setup({ scope, options }: ComponentSetupContext<TabsOptionsType>): ITabsSurface {
     const model = new TabsModel(scope, options);
+
     return {
       get tabs() {
         return model.tabs;
@@ -20,6 +22,7 @@ export const TabsDefinition: TabsInstance["definition"] = Component.define({
       get activeTab() {
         return model.activeTab;
       },
+
       requestSelection: model.requestSelection.bind(model),
       subscribeSelectionChange: model.subscribeSelectionChange.bind(model),
     };

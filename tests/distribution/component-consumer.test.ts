@@ -22,12 +22,14 @@ const receiveMessage = Symbol("receive-message");
 
 const definition = api.define({
   identity,
+
   setup({ options, scope }: ComponentSetupContext<{ message: string }>) {
     let message = options.message;
     scope.addCleanup(() => { message = ""; });
 
     return {
       get message() { return message; },
+
       [receiveMessage](next: string) { message = next; },
     };
   },
@@ -43,6 +45,7 @@ void [sameDefinition, sharedInstance, lifetime, message, update, privateComponen
 
 const optionalInput: ComponentDefinitionInput<{ message: string } | undefined, { message: string }> = {
   identity: { name: "optional-notice" },
+
   setup({ options }) {
     return { message: options?.message ?? "" };
   },
@@ -84,6 +87,7 @@ Component.define({ identity, setup: () => ({ then: undefined }) });
 Component.define({ identity, setup: async () => ({ message: "Saved" }) });
 Component.define({
   identity,
+
   setup() {
     // @ts-expect-error Core invokes the recipe without a receiver.
     return { identity: this.identity };

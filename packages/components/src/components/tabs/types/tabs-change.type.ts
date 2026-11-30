@@ -4,7 +4,6 @@ import type { TabOption } from "../contracts/tab-option.contract.js";
 export type TabsChangeType = {
   /** @description The captured tab that was active before commitment. */
   readonly previous: TabOption;
-
   /** @description The captured tab that became active. */
   readonly current: TabOption;
 };

@@ -11,6 +11,7 @@ test("capabilities compose through public operations and explicit lifetime owner
         import { Activation, Checking, ExclusiveOpening, Opening, Progress } from "@luscious-garden/protea-components";
         ${source}
       `], consumer);
+
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");

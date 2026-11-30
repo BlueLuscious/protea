@@ -170,8 +170,10 @@ void [AccordionSurface, ButtonSurface, ModalSurface, SelectSurface, SidebarSurfa
 function consumeAccordion(): void {
   const api: AccordionApi = Accordion;
   const subpathApi: SubpathAccordionApi = SubpathAccordion;
+
   const options: AccordionOptionsType = { sectionKeys: ["one", "two"] as const };
   const subpathOptions: SubpathAccordionOptionsType = { ...options, initialOpenKey: "one" };
+
   const accordion: AccordionInstance = api.create(options);
   const subpathInstance: SubpathAccordionInstance = subpathApi.create(subpathOptions);
   const direct: AccordionInstance = Component.create(AccordionDefinition, options);
@@ -179,7 +181,9 @@ function consumeAccordion(): void {
   const definition: typeof AccordionDefinition = subpathInstance.definition;
   const openKey: string | null = accordion.openKey;
   const sectionKeys: readonly string[] = direct.sectionKeys;
+
   const result: ExclusiveOpenableGroupResultType = direct.requestOpen("two", true);
+
   const release: CapabilityUnsubscribeType = accordion.subscribeOpenChange((change: ExclusiveOpenableGroupChangeType) => {
     void [change.previous, change.current];
   });
@@ -206,6 +210,7 @@ void consumeAccordion;
 function consumeFamilies(authority: OpenStateAuthority): void {
   const construction: ButtonApi = Button;
   void construction;
+
   const buttonOptions: ButtonOptionsType = { initialDisabled: undefined };
   const button: ButtonInstance = Button.create(buttonOptions);
   const explicit: ButtonInstance = Component.create(Button.definition, buttonOptions);
@@ -319,6 +324,7 @@ function consumeFamilies(authority: OpenStateAuthority): void {
   button.click();
   // @ts-expect-error Opening is not part of the Button contract.
   button.open();
+
   const definitionInstance: ComponentInstance = button;
   const modalInstance: ComponentInstance = modal;
   const sidebarInstance: ComponentInstance = sidebar;
@@ -418,6 +424,7 @@ function consumeSwitch(authority: CheckedStateAuthority): void {
   const api: SwitchApi = Switch;
   const internal: SwitchOptionsType = { control: "internal", initialChecked: true };
   const external: SwitchOptionsType = { control: "external", authority };
+
   const local: SwitchInstance = api.create(internal);
   const delegated: SwitchInstance = api.create(external);
   const explicitLocal = Component.create(Switch.definition, internal);
@@ -426,7 +433,9 @@ function consumeSwitch(authority: CheckedStateAuthority): void {
   const instance: ComponentInstance = explicitLocal;
   const checking: Checkable = explicitDelegated;
   const checked: boolean = local.isChecked;
+
   const result: CheckableResultType = delegated.requestChecked(checked);
+
   const release: CapabilityUnsubscribeType = local.subscribeCheckedChange(() => {});
   release();
   void [definition, instance, checking, result];
@@ -555,6 +564,7 @@ function consumeSelect(authority: SelectionAuthority): void {
   const rootConfig: SelectOptionsType = config;
   const api: SubpathSelectApi = Select;
   const rootApi: SelectApi = SubpathSelect;
+
   const select: SubpathSelectInstance = api.create(config);
   const rootSelect: SelectInstance = select;
   const explicit: SelectInstance = Component.create(SelectDefinition, rootConfig);
@@ -562,17 +572,21 @@ function consumeSelect(authority: SelectionAuthority): void {
   const selected: string = inferred.selectedValue;
   const captured: readonly SubpathSelectOption[] = inferred.options;
   const definition: typeof SelectDefinition = select.definition;
+
   const leafResult: SubpathSelectResultType = inferred.requestSelection("light");
   const result: SelectResultType = leafResult;
+
   const leafStatus: SubpathSelectResultStatusType = selectResultStatuses.changed;
   const status: SelectResultStatusType = subpathSelectResultStatuses.changed;
   const change: SubpathSelectChangeType = { previous: "system", current: "light" };
   const rootChange: SelectChangeType = change;
+
   const release: CapabilityUnsubscribeType = select.subscribeSelectionChange((snapshot) => {
     const current: string = snapshot.current;
     const previous: string = snapshot.previous;
     void [current, previous];
   });
+
   if (result.status === subpathSelectResultStatuses.rejected) {
     const reason: CapabilityRejectionReasonType = result.reason;
     void reason;
@@ -580,6 +594,7 @@ function consumeSelect(authority: SelectionAuthority): void {
     // @ts-expect-error Successful selection outcomes carry no rejection reason.
     result.reason;
   }
+
   // Membership is a runtime guarantee; both creation routes retain string keys.
   select.requestSelection("another-application-key");
   release();
@@ -639,16 +654,20 @@ function consumeTabs(): void {
   const subpathOptions: SubpathTabsOptionsType = options;
   const api: TabsApi = SubpathTabs;
   const subpathApi: SubpathTabsApi = Tabs;
+
   const tabs: TabsInstance = api.create(options);
   const subpathTabs: SubpathTabsInstance = subpathApi.create(subpathOptions);
   const direct = Component.create(TabsDefinition, options);
   const definition: typeof TabsDefinition = direct.definition;
   const captured: readonly SubpathTabOption[] = direct.tabs;
   const activePanel: string = direct.activeTab.panelKey;
+
   const result: TabsResultType = direct.requestSelection(history.key);
   const subpathResult: SubpathTabsResultType = result;
+
   const status: TabsResultStatusType = subpathTabsResultStatuses.changed;
   const subpathStatus: SubpathTabsResultStatusType = tabsResultStatuses.unchanged;
+
   const release: CapabilityUnsubscribeType = subpathTabs.subscribeSelectionChange((snapshot) => {
     const rootChange: TabsChangeType = snapshot;
     const leafChange: SubpathTabsChangeType = rootChange;
@@ -656,6 +675,7 @@ function consumeTabs(): void {
     const currentPanel: string = leafChange.current.panelKey;
     void [previousTab, currentPanel];
   });
+
   if (subpathResult.status === tabsResultStatuses.rejected) {
     const reason: CapabilityRejectionReasonType = subpathResult.reason;
     void reason;

@@ -14,6 +14,7 @@ export function mountTheme(lifetime, listenerOptions) {
   const effective = document.getElementById("effective-theme");
   const refuse = document.getElementById("refuse-theme");
   const useSystem = document.getElementById("use-system-theme");
+
   if (!(control instanceof HTMLSelectElement) || !(effective instanceof HTMLOutputElement) ||
     !(refuse instanceof HTMLInputElement) || !(useSystem instanceof HTMLButtonElement)) {
     throw new TypeError("The example requires its native theme controls and output.");
@@ -42,8 +43,10 @@ export function mountTheme(lifetime, listenerOptions) {
   const options = Array.from(control.options, ({ value, disabled }) => ({ value, disabled }));
   model = Select.create({ options, authority: manager });
   detach = bindSelect(control, model);
+
   useSystem.addEventListener("click", () => manager.requestSelection("system"), listenerOptions);
   systemPreference.addEventListener("change", updateSystem);
+
   manager.setSystemTheme(systemPreference.matches ? "dark" : "light");
   project(manager.effectiveTheme);
 }

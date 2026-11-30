@@ -7,7 +7,6 @@ import type { ComponentScope } from "./component-scope.contract.js";
 export interface ComponentSetupContext<Options = void> {
   /** @description The new instance's scope, available for owned release registration. */
   readonly scope: ComponentScope;
-
   /** @description Borrowed creation options for the recipe to validate and capture. */
   readonly options: Options;
 }

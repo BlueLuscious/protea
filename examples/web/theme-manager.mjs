@@ -4,12 +4,15 @@ export class ThemeManager {
   #selectedValue = "system";
   /** @description The latest system theme, retained while a fixed preference is selected. */
   #systemTheme;
+
   /** @description The borrowed application policy, released when the manager ends. */
   #canSetPreference;
+
   /** @description Independent observations of effective preference changes. */
   #selectionListeners = new Set();
   /** @description Independent observations of effective theme changes. */
   #effectiveThemeListeners = new Set();
+
   /** @description Whether the manager may accept mutations or observations. */
   #alive = true;
   /** @description Whether a policy decision or update delivery excludes nested mutations. */
@@ -22,9 +25,11 @@ export class ThemeManager {
    */
   constructor(initialSystemTheme, canSetPreference = () => true) {
     this.#systemTheme = this.#requireSystemTheme(initialSystemTheme);
+
     if (typeof canSetPreference !== "function") {
       throw new TypeError("Theme preference policy must be callable.");
     }
+
     this.#canSetPreference = canSetPreference;
   }
 
@@ -63,6 +68,7 @@ export class ThemeManager {
     }
 
     this.#busy = true;
+
     try {
       const policy = this.#canSetPreference;
       const accepted = policy(preference);
@@ -72,7 +78,9 @@ export class ThemeManager {
       if (!this.#alive || !accepted) {
         return false;
       }
+
       this.#commit(preference, this.#systemTheme);
+
       return true;
     } finally {
       this.#busy = false;
@@ -89,14 +97,17 @@ export class ThemeManager {
     if (!this.#alive || this.#busy) {
       return false;
     }
+
     const next = this.#requireSystemTheme(systemTheme);
     if (next === this.#systemTheme) {
       return true;
     }
 
     this.#busy = true;
+
     try {
       this.#commit(this.#selectedValue, next);
+
       return true;
     } finally {
       this.#busy = false;
@@ -142,6 +153,7 @@ export class ThemeManager {
     if (value !== "light" && value !== "dark") {
       throw new TypeError("System theme must be light or dark.");
     }
+
     return value;
   }
 
@@ -158,8 +170,10 @@ export class ThemeManager {
     if (typeof listener !== "function") {
       throw new TypeError("A theme observation listener must be callable.");
     }
+
     const registration = (change) => listener(change);
     registrations.add(registration);
+
     return () => {
       registrations.delete(registration);
     };
@@ -176,12 +190,15 @@ export class ThemeManager {
   #commit(preference, systemTheme) {
     const previousPreference = this.#selectedValue;
     const previousTheme = this.effectiveTheme;
+
     this.#selectedValue = preference;
     this.#systemTheme = systemTheme;
+
     const currentTheme = this.effectiveTheme;
     const preferenceObservers = [...this.#selectionListeners];
     const themeObservers = [...this.#effectiveThemeListeners];
     const failures = [];
+
     if (previousPreference !== preference) {
       this.#deliver(this.#selectionListeners, preferenceObservers,
         Object.freeze({ previous: previousPreference, current: preference }), failures);
@@ -190,6 +207,7 @@ export class ThemeManager {
       this.#deliver(this.#effectiveThemeListeners, themeObservers,
         Object.freeze({ previous: previousTheme, current: currentTheme }), failures);
     }
+
     if (failures.length > 0) {
       throw new AggregateError(failures, "Theme Manager observation failed.");
     }
@@ -211,6 +229,7 @@ export class ThemeManager {
       if (!registrations.has(registration)) {
         continue;
       }
+
       try {
         registration(change);
       } catch (error) {

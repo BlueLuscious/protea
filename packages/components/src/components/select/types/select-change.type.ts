@@ -2,7 +2,6 @@
 export type SelectChangeType = {
   /** @description The value before commitment. */
   readonly previous: string;
-
   /** @description The committed value. */
   readonly current: string;
 };

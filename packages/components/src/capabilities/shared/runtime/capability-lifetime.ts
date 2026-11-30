@@ -41,6 +41,7 @@ export class CapabilityLifetime {
     }
 
     this.#invalidated = true;
+
     return true;
   }
 }

@@ -33,13 +33,16 @@ function mountDialogue(lifetime, dialog, canClose) {
       get isOpen() {
         return opening.isOpen;
       },
+
       requestOpen(nextOpen) {
         if (!nextOpen && !canClose()) {
           return false;
         }
+
         const result = nextOpen ? opening.open() : opening.close();
         return result.status !== openableResultStatuses.rejected;
       },
+
       subscribeOpenChange: opening.subscribeOpenChange.bind(opening),
     },
   });
@@ -53,9 +56,11 @@ function mountDialogue(lifetime, dialog, canClose) {
       dialog.close();
     }
   });
+
   detach = bindModal(dialog, modal, () => {
     opening.close();
   });
+
   return modal;
 }
 
@@ -94,6 +99,7 @@ function mountEditor(lifetime, listenerOptions) {
 
   let savedValue = input.value;
   let draftValue = savedValue;
+
   const modal = mountDialogue(lifetime, dialog, () => draftValue === savedValue);
   input.addEventListener("input", () => {
     draftValue = input.value;
@@ -135,20 +141,25 @@ function mountHelp(lifetime) {
   }
 
   const preference = Checking.create(lifetime, { control: "internal" });
+
   /** @type {import("@luscious-garden/protea-components/capabilities/checking").CheckedStateAuthority} */
   const authority = {
     get isChecked() {
       return preference.isChecked;
     },
+
     requestChecked(nextChecked) {
       return preference.requestChecked(nextChecked).status !== checkableResultStatuses.rejected;
     },
+
     subscribeCheckedChange: preference.subscribeCheckedChange.bind(preference),
   };
+
   const model = Switch.create({ control: "external", authority });
   lifetime.addCleanup(model.dispose);
   lifetime.addCleanup(bindCheckedInput(control, model, model));
   lifetime.addCleanup(authority.subscribeCheckedChange(({ current }) => projectHelp(current)));
+
   projectHelp(authority.isChecked);
 
   connectAction(lifetime, toggle, () => {
@@ -164,6 +175,7 @@ function mountHelp(lifetime) {
 function mountDisclosure(lifetime) {
   const control = document.getElementById("toggle-details");
   const region = document.getElementById("details-content");
+
   const disclosure = Scope.create();
   lifetime.addCleanup(disclosure.dispose);
 
@@ -194,11 +206,13 @@ function mountNotePanels(lifetime) {
       panel: document.getElementById("note-history-panel"),
     },
   ];
+
   const model = Tabs.create({
     tabs: bindings.map(({ key, panelKey }) => ({ key, panelKey })),
     initialTabKey: "preview",
   });
   lifetime.addCleanup(model.dispose);
+
   let detach;
   lifetime.addCleanup(() => detach?.());
   detach = bindTabs(tabList, bindings, model);
@@ -211,6 +225,7 @@ function mountNotePanels(lifetime) {
  */
 function mountNoteReview(lifetime) {
   const control = document.getElementById("review-note");
+
   const review = Scope.create();
   lifetime.addCleanup(review.dispose);
 
@@ -270,6 +285,7 @@ function mountExample() {
     } catch (cleanupError) {
       throw new AggregateError([error, cleanupError], "The example failed to mount and release its resources.");
     }
+
     throw error;
   }
 }

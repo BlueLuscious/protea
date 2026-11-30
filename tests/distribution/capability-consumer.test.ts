@@ -85,34 +85,44 @@ const activationApi: ActivationApi = Activation;
 const internalOptions: OpenableOptionsType = { control: "internal", initialOpen: true };
 const externalOptions: OpenableOptionsType = { control: "external", authority };
 const activationOptions: ActivatableOptionsType = { canActivate: () => true };
+
 const opening = openingApi.create(scope, internalOptions);
 consumeOpening(openingApi.create(scope, { control: "internal" }));
 consumeOpening(openingApi.create(scope, externalOptions));
+
 const activation = activationApi.create(scope, activationOptions);
 consumeActivation(activationApi.create(scope));
 consumeActivation(activationApi.create(scope, {}));
+
 const unsubscribeOpening: CapabilityUnsubscribeType = opening.subscribeOpenChange((value) => consumeChange(value));
 const unsubscribeActivation: CapabilityUnsubscribeType = activation.subscribeActivation(() => {});
 consumeVoid(unsubscribeOpening());
 consumeVoid(unsubscribeActivation());
+
 consumeOpeningResult(opening.open());
 consumeOpeningResult(opening.close());
 consumeActivationResult(activation.activate());
+
 consumeOpeningStatus(openableResultStatuses.changed);
 consumeOpeningStatus(openableResultStatuses.unchanged);
 consumeOpeningStatus(openableResultStatuses.rejected);
+
 consumeActivationStatus(activatableResultStatuses.activated);
 consumeActivationStatus(activatableResultStatuses.rejected);
+
 consumeReason(capabilityRejectionReasons.disposed);
 consumeReason(capabilityRejectionReasons.busy);
 consumeReason(capabilityRejectionReasons.denied);
+
 consumeOpeningResult({ status: "changed" });
 consumeOpeningResult({ status: "unchanged" });
 consumeOpeningResult({ status: "rejected", reason: "denied" });
 consumeActivationResult({ status: "activated" });
 consumeActivationResult({ status: "rejected", reason: "busy" });
+
 consumeChange({ previous: false, current: true });
 consumeChange({ previous: true, current: false });
+
 consumeComponent(owner);
 consumeOpening(owner);
 consumeActivation(owner);
@@ -121,10 +131,12 @@ function consumeChecking(authority: CheckedStateAuthority): void {
   const checkingApi: CheckingApi = Checking;
   const internal: CheckableOptionsType = { control: "internal" };
   const external: CheckableOptionsType = { control: "external", authority };
+
   const checking: Checkable = checkingApi.create(scope, internal);
   checkingApi.create(scope, { control: "internal", initialChecked: true });
   const borrowed: Checkable = checkingApi.create(scope, external);
   const current: boolean = borrowed.isChecked;
+
   const result: CheckableResultType = borrowed.requestChecked(!current);
   if (result.status === checkableResultStatuses.rejected) {
     consumeReason(result.reason);
@@ -134,6 +146,7 @@ function consumeChecking(authority: CheckedStateAuthority): void {
     // @ts-expect-error A successful request has no rejection reason.
     result.reason;
   }
+
   const release: CapabilityUnsubscribeType = checking.subscribeCheckedChange((change) => {
     const snapshot: CheckableChangeType = change;
     // @ts-expect-error An effective change snapshot is readonly.
@@ -178,6 +191,7 @@ if (openingResult.status === openableResultStatuses.rejected) {
   // @ts-expect-error A successful result has no rejection reason.
   openingResult.reason;
 }
+
 const activationResult = activation.activate();
 if (activationResult.status === activatableResultStatuses.rejected) {
   consumeReason(activationResult.reason);
@@ -319,18 +333,23 @@ function consumeProgress(): void {
   const rootApi: ProgressApi = Progress;
   const aggregateApi: capabilityEntries.ProgressApi = capabilityEntries.Progress;
   const leafApi: progressEntry.ProgressApi = progressEntry.Progress;
+
   const options: ProgressibleOptionsType = { total: 2, initialValue: 0.5 };
   const aggregateOptions: capabilityEntries.ProgressibleOptionsType = options;
   const leafOptions: progressEntry.ProgressibleOptionsType = aggregateOptions;
+
   const progress: Progressible = rootApi.create(scope, options);
   const aggregateProgress: capabilityEntries.Progressible = aggregateApi.create(scope, aggregateOptions);
   const leafProgress: progressEntry.Progressible = leafApi.create(scope, leafOptions);
+
   const result: ProgressibleResultType = progress.report(1);
   const aggregateResult: capabilityEntries.ProgressibleResultType = aggregateProgress.report(1);
   const leafResult: progressEntry.ProgressibleResultType = leafProgress.report(1);
+
   const status: ProgressibleResultStatusType = progressibleResultStatuses.changed;
   const aggregateStatus: capabilityEntries.ProgressibleResultStatusType = capabilityEntries.progressibleResultStatuses.unchanged;
   const leafStatus: progressEntry.ProgressibleResultStatusType = progressEntry.progressibleResultStatuses.rejected;
+
   const release: CapabilityUnsubscribeType = progress.subscribeProgressChange((change) => {
     const rootChange: ProgressibleChangeType = change;
     const aggregateChange: capabilityEntries.ProgressibleChangeType = rootChange;
@@ -375,20 +394,25 @@ function consumeExclusiveOpening(): void {
   const rootApi: ExclusiveOpeningApi = ExclusiveOpening;
   const aggregateApi: capabilityEntries.ExclusiveOpeningApi = capabilityEntries.ExclusiveOpening;
   const leafApi: exclusiveOpeningEntry.ExclusiveOpeningApi = exclusiveOpeningEntry.ExclusiveOpening;
+
   const options: ExclusiveOpenableGroupOptionsType = { memberKeys: ["first", "second"] as const };
   const aggregateOptions: capabilityEntries.ExclusiveOpenableGroupOptionsType = options;
   const leafOptions: exclusiveOpeningEntry.ExclusiveOpenableGroupOptionsType = { ...aggregateOptions, initialOpenKey: "first" };
+
   const rootGroup: ExclusiveOpenableGroup = rootApi.create(scope, options);
   const aggregateGroup: capabilityEntries.ExclusiveOpenableGroup = aggregateApi.create(scope, aggregateOptions);
   const leafGroup: exclusiveOpeningEntry.ExclusiveOpenableGroup = leafApi.create(scope, leafOptions);
+
   const result: ExclusiveOpenableGroupResultType = rootGroup.requestOpen("second", true);
   const aggregateResult: capabilityEntries.ExclusiveOpenableGroupResultType = aggregateGroup.requestOpen("second", true);
   const leafResult: exclusiveOpeningEntry.ExclusiveOpenableGroupResultType = leafGroup.requestOpen("first", false);
+
   const status: ExclusiveOpenableGroupResultStatusType = exclusiveOpenableGroupResultStatuses.changed;
   const aggregateStatus: capabilityEntries.ExclusiveOpenableGroupResultStatusType =
     capabilityEntries.exclusiveOpenableGroupResultStatuses.unchanged;
   const leafStatus: exclusiveOpeningEntry.ExclusiveOpenableGroupResultStatusType =
     exclusiveOpeningEntry.exclusiveOpenableGroupResultStatuses.rejected;
+
   const release: CapabilityUnsubscribeType = rootGroup.subscribeOpenChange((change) => {
     const rootChange: ExclusiveOpenableGroupChangeType = change;
     const aggregateChange: capabilityEntries.ExclusiveOpenableGroupChangeType = rootChange;

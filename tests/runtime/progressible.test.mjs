@@ -15,6 +15,7 @@ test("Progress preserves determinate readings and borrowed lifetimes through the
         const rejected = (reason) => ({ status: progressibleResultStatuses.rejected, reason });
         ${source}
       `], consumer);
+
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");

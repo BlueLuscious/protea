@@ -21,6 +21,7 @@ export async function checkConsumerTypes(consumer, sources) {
     };
     await writeFile(project, JSON.stringify({ compilerOptions: options, files: Object.keys(sources) }));
     const checked = runNode([compiler, "--project", project, "--pretty", "false"], consumer);
+
     assert.equal(checked.status, 0, `${resolution}\n${checked.stdout}\n${checked.stderr}`);
   }
 }

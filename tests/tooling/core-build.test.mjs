@@ -14,22 +14,28 @@ test("build replaces only unchanged owned output and removes retired emitted fil
     await writeFile(retired, "export const retiredValue = 1;\n");
     await buildCore(root);
     await access(join(packageRoot, "dist", "retired", "entry.js"));
+
     await unlink(retired);
     await buildCore(root);
+
     await assert.rejects(access(join(packageRoot, "dist", "retired")), { code: "ENOENT" });
 
     const manifest = join(packageRoot, ".build", "core-output.json");
     const previous = await readFile(manifest, "utf8");
     await buildCore(root);
+
     assert.equal(await readFile(manifest, "utf8"), previous);
+
     const source = join(packageRoot, "src");
     const inputs = await readdir(source, { recursive: true, withFileTypes: true });
+
     const expected = inputs
       .filter((entry) => entry.isFile() && entry.name.endsWith(".ts") && !entry.name.endsWith(".d.ts"))
       .flatMap((entry) => {
         const stem = relative(source, join(entry.parentPath, entry.name)).split(sep).join("/").slice(0, -3);
         return [`${stem}.js`, `${stem}.d.ts`];
       });
+
     assert.deepEqual(JSON.parse(previous).files.map(({ path }) => path).sort(), expected.sort());
   });
 });
@@ -43,8 +49,10 @@ test("unknown, modified and linked outputs are preserved by refusal", async (con
     await context.test("unknown files", async () => {
       const unknown = join(output, "user-data.json");
       await writeFile(unknown, "owned by a different producer\n");
+
       await assert.rejects(buildCore(root), /unknown output file/u);
       assert.equal(await readFile(unknown, "utf8"), "owned by a different producer\n");
+
       await unlink(unknown);
     });
 
@@ -52,8 +60,10 @@ test("unknown, modified and linked outputs are preserved by refusal", async (con
       const entry = join(output, "index.js");
       const original = await readFile(entry, "utf8");
       await writeFile(entry, "maintainer modification\n");
+
       await assert.rejects(buildCore(root), /modified generated output/u);
       assert.equal(await readFile(entry, "utf8"), "maintainer modification\n");
+
       await writeFile(entry, original);
     });
 
@@ -63,8 +73,10 @@ test("unknown, modified and linked outputs are preserved by refusal", async (con
       await writeFile(join(target, "keep.txt"), "preserve\n");
       const link = join(output, "borrowed");
       await symlink(target, link, process.platform === "win32" ? "junction" : "dir");
+
       await assert.rejects(buildCore(root), /symbolic output entry/u);
       assert.equal(await readFile(join(target, "keep.txt"), "utf8"), "preserve\n");
+
       await unlink(link);
     });
 
@@ -76,8 +88,10 @@ test("unknown, modified and linked outputs are preserved by refusal", async (con
       const corrupted = JSON.parse(original);
       corrupted.files[0].path = "../outside.js";
       await writeFile(manifest, JSON.stringify(corrupted));
+
       await assert.rejects(buildCore(root), /invalid output ownership/u);
       assert.equal(await readFile(outside, "utf8"), "preserve\n");
+
       await writeFile(manifest, original);
     });
   });
@@ -90,6 +104,7 @@ test("a linked output root is never traversed", async () => {
     await mkdir(borrowed);
     await writeFile(join(borrowed, "keep.txt"), "preserve\n");
     await symlink(borrowed, join(packageRoot, "dist"), process.platform === "win32" ? "junction" : "dir");
+
     await assert.rejects(buildCore(root), /unsafe directory boundary/u);
     assert.equal(await readFile(join(borrowed, "keep.txt"), "utf8"), "preserve\n");
   });
@@ -104,6 +119,7 @@ test("failed compilation preserves the preceding output and ownership", async ()
     const originalOutput = await readFile(output, "utf8");
     const originalManifest = await readFile(manifest, "utf8");
     await writeFile(join(packageRoot, "src", "invalid.ts"), "export const invalid: string = 1;\n");
+
     await assert.rejects(buildCore(root), /Core compilation failed/u);
     assert.equal(await readFile(output, "utf8"), originalOutput);
     assert.equal(await readFile(manifest, "utf8"), originalManifest);

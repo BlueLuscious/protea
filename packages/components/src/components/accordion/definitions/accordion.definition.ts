@@ -11,9 +11,11 @@ import type { AccordionOptionsType } from "../types/accordion-options.type.js";
  */
 export const AccordionDefinition: AccordionInstance["definition"] = Component.define({
   identity: { namespace: "protea", name: "accordion" },
+
   setup({ scope, options }: ComponentSetupContext<AccordionOptionsType>): IAccordionSurface {
     const model = new AccordionModel(scope, options);
     const { group } = model;
+
     return {
       get sectionKeys() {
         return group.memberKeys;
@@ -21,6 +23,7 @@ export const AccordionDefinition: AccordionInstance["definition"] = Component.de
       get openKey() {
         return group.openKey;
       },
+
       requestOpen: group.requestOpen.bind(group),
       subscribeOpenChange: group.subscribeOpenChange.bind(group),
     };
