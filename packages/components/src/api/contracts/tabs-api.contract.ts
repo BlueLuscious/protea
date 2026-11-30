@@ -5,7 +5,6 @@ import type { TabsOptionsType } from "../../families/tabs/types/tabs-options.typ
 export interface TabsApi {
   /** @description The prepared Tabs definition retained by instances from both creation entries. */
   readonly definition: TabsInstance["definition"];
-
   /**
    * @description Creates an active Tabs instance with its own scope.
    * @remarks Setup failure exposes no partial instance. Core finalises the new scope and attempts

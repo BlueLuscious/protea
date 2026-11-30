@@ -39,6 +39,10 @@ respective output paths and SHA-256 preimages outside `dist/`. Output and build 
 ignored generated state. The producer preserves source, entries outside its ownership and linked
 targets when it refuses a change. Retired Core files are removed through the same ownership checks.
 
+Replacement updates package files before writing the new ownership record. An interrupted write
+can leave a partial update. A subsequent build checks the recorded preimages before replacing
+anything and refuses conflicting output.
+
 Building regenerates owned outputs. Root `typecheck` prepares Core output before checking both
 production projects without emission. The preparation writes Core output and gives Components
 real package declarations on a clean checkout. Production changes flow through the source and

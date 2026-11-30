@@ -15,7 +15,6 @@ export interface ComponentDefinitionInput<Options = void, Surface extends object
     /** @description The optional namespace of the component type. */
     readonly namespace?: ComponentIdentity["namespace"];
   };
-
   /**
    * @description Prepares one instance and declares its specific public surface.
    * @remarks Validate options before acquisitions, register owned releases and finish synchronously.

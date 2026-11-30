@@ -10,7 +10,6 @@ export interface ComponentLifetime {
    * @description The model's logical lifetime, readable after finalisation.
    */
   readonly lifecycle: ComponentLifecycleType;
-
   /**
    * @description Synchronously finalises this model and attempts every owned release.
    * @remarks Becomes terminal before release callbacks; borrowed lifetimes are preserved.

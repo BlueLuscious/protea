@@ -62,41 +62,22 @@ claims against its [reviewed source and artefacts](https://github.com/BlueLuscio
 
 Protea follows the applicable
 [Garden shared project rules](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md),
-including the TypeScript/JavaScript profile. Shared policy remains with Garden; compatible
-product-specific decisions stay at their narrowest Protea owner.
-
-No shared-rule exception is approved by this adoption. A future exception requires explicit
-maintainer acceptance through [Garden's procedure](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#exceptions).
-A Protea decision cannot silently change another product's public contract or ecosystem boundary.
+including the TypeScript/JavaScript profile. Protea has no approved
+[exceptions](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#exceptions).
 
 ### Actual enforcement
 
-The current gate combines focused lint, strict production type checks, manifest/config
-formatting, bounded-build tests, public component/capability runtime tests and fresh package consumers.
-Accessible host interaction still requires separate evidence. The exact
-[coverage](../tooling/index.md#current-verification) distinguishes static, build, filesystem and
-distribution evidence.
-
-[CI orchestration](../tooling/automation/index.md) invokes the root gate on Ubuntu and Windows.
-Hosted success requires evidence for the exact source checked. Links, fragments, semantic
-architecture, naming, complete JSDoc/comment coverage, British English and prose accuracy remain
-review subjects; adoption of a rule is separate from automated enforcement.
+The [tooling guide](../tooling/index.md#current-verification) records the local checks and
+manual review. The [automation guide](../tooling/automation/index.md) owns the platform matrix
+and hosted checks. Use separate [host evidence](integration-boundaries.md) for accessible
+interaction.
 
 ## Contributing
 
-Read the relevant product authority and applicable Garden rules, inspect the worktree and preserve
-unrelated changes. Keep implementation and documentation current within the requested slice.
-Use [British English](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#british-english)
-while preserving exact external identifiers. Link one canonical owner instead of maintaining
-parallel API explanations or copying the shared rulebook.
-
-Repository-local links follow checked-out source. Cross-project navigation targets the owning
-repository's master branch under [Garden's link policy](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#cross-project-links).
-Report pending destinations, current source and published behaviour according to their evidence.
-
-The maintainer performs Git delivery and publication. Use Garden's
-[handover convention](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#commit-proposals-and-handover).
-Successful checks do not grant delivery or publication permission.
+Follow Garden's [scope and permissions](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#scope-and-permissions),
+[documentation links](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#cross-project-links)
+and [handover](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#commit-proposals-and-handover)
+rules. The maintainer performs Git delivery and publication for Protea.
 
 ## Licence
 

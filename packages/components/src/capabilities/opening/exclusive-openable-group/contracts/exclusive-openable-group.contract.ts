@@ -9,7 +9,6 @@ import type { ExclusiveOpenableGroupResultType } from "../types/exclusive-openab
 export interface ExclusiveOpenableGroup {
   /** @description The frozen ordered member keys, retained after finalisation. */
   readonly memberKeys: readonly string[];
-
   /** @description The last committed open member, retained after finalisation, or null when all are closed. */
   readonly openKey: string | null;
 
