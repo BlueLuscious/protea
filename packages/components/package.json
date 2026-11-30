@@ -31,9 +31,9 @@
     },
     "./definitions": null,
     "./definitions/*": {
-      "types": "./dist/components/*/definitions/*.definition.d.ts",
-      "import": "./dist/components/*/definitions/*.definition.js",
-      "default": "./dist/components/*/definitions/*.definition.js"
+      "types": "./dist/families/*/definitions/*.definition.d.ts",
+      "import": "./dist/families/*/definitions/*.definition.js",
+      "default": "./dist/families/*/definitions/*.definition.js"
     },
     "./*": {
       "types": "./dist/api/families/*.api.d.ts",

@@ -1,5 +1,5 @@
-import type { ModalInstance } from "../../components/modal/contracts/modal-instance.contract.js";
-import type { ModalOptionsType } from "../../components/modal/types/modal-options.type.js";
+import type { ModalInstance } from "../../families/modal/contracts/modal-instance.contract.js";
+import type { ModalOptionsType } from "../../families/modal/types/modal-options.type.js";
 
 /** @description Creates independent Modal instances with caller-owned lifetimes. */
 export interface ModalApi {

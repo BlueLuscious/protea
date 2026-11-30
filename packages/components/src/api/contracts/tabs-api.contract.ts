@@ -1,5 +1,5 @@
-import type { TabsInstance } from "../../components/tabs/contracts/tabs-instance.contract.js";
-import type { TabsOptionsType } from "../../components/tabs/types/tabs-options.type.js";
+import type { TabsInstance } from "../../families/tabs/contracts/tabs-instance.contract.js";
+import type { TabsOptionsType } from "../../families/tabs/types/tabs-options.type.js";
 
 /** @description Creates independent Tabs instances with caller-owned lifetimes. */
 export interface TabsApi {

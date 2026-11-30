@@ -10,7 +10,7 @@ or the Components root. The [API guide](../../../api/index.md#capability-entries
 
 The capability owns one open member key or `null` when all members are closed. Opening a
 different member replaces that key in one commitment. It can be used directly or composed by
-[Accordion](../../../components/accordion/index.md). The caller owns the active
+[Accordion](../../../families/accordion/index.md). The caller owns the active
 [ComponentScope](../../../../core/component/index.md) supplied at creation.
 
 ## Construction and membership

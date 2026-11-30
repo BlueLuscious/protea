@@ -72,7 +72,7 @@ request, result and observation protocols. An adapter preserves their meaning at
 | Application or host effect | The effect's owner exposes any completion its consumers need, such as saving data, updating a view or finishing an animation. |
 
 External opening, checked-state control and
-[selection](../packages/components/components/select/index.md#selection-authority) require
+[selection](../packages/components/families/select/index.md#selection-authority) require
 synchronous authorisation, commitment and change delivery through the chosen authority.
 Qualify that protocol with the source supplied by the application.
 A host scheduler can defer projection while the logical state stays with that authority. When a

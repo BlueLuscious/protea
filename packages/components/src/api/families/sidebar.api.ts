@@ -1,5 +1,5 @@
 import { Component } from "@luscious-garden/protea-core";
-import { SidebarDefinition } from "../../components/sidebar/definitions/sidebar.definition.js";
+import { SidebarDefinition } from "../../families/sidebar/definitions/sidebar.definition.js";
 import type { SidebarApi } from "../contracts/sidebar-api.contract.js";
 
 /** @description Immutable public API for creating independent Sidebar instances. */
@@ -12,5 +12,5 @@ export const Sidebar = Object.freeze<SidebarApi>({
 });
 
 export type { SidebarApi };
-export type { SidebarInstance } from "../../components/sidebar/contracts/sidebar-instance.contract.js";
-export type { SidebarOptionsType } from "../../components/sidebar/types/sidebar-options.type.js";
+export type { SidebarInstance } from "../../families/sidebar/contracts/sidebar-instance.contract.js";
+export type { SidebarOptionsType } from "../../families/sidebar/types/sidebar-options.type.js";

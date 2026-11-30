@@ -149,7 +149,7 @@ Logical tab and panel keys are mapped to the supplied DOM identifiers. The
 [Tabs binding](tabs.mjs) preserves focus during projection unless the update would hide the
 focused panel; it then moves focus to the new selected tab before hiding the old panel.
 
-The [portable Tabs contract](../../docs/en/packages/components/components/tabs/index.md)
+The [portable Tabs contract](../../docs/en/packages/components/families/tabs/index.md)
 owns selection and panel association. The page owns content and the manual host interaction,
 following the [WAI manual tabs example](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-manual/).
 The example is limited to enabled horizontal tabs. Other focus policies, representations and
@@ -207,7 +207,7 @@ The connection reads the initial measurement and projects later notifications in
 Each question heading contains a native button whose `aria-controls` identifies its answer.
 The host forwards one activation through Button and updates `aria-expanded` and `hidden`
 from one committed Accordion state. The independent Details section retains its own state.
-[Accordion family](../../docs/en/packages/components/components/accordion/index.md).
+[Accordion family](../../docs/en/packages/components/families/accordion/index.md).
 
 ## Connection ownership
 

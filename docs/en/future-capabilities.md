@@ -7,7 +7,7 @@ direction is distinct from implemented contracts, package availability and publi
 [package guides](packages/index.md) own the actual source; proposals here do not add runtime APIs.
 
 The [Core](packages/core/index.md) and [Components](packages/components/index.md) guides own
-the implemented package boundary. The [Sidebar guide](packages/components/components/sidebar/index.md)
+the implemented package boundary. The [Sidebar guide](packages/components/families/sidebar/index.md)
 describes its changeable-presence model and the future decisions for permanent presence. Family
 defaults need a demonstrated consumer.
 
@@ -55,7 +55,7 @@ its projections against the packed package.
 
 ## Shared application state
 
-The [Switch guide](packages/components/components/switch/index.md#checked-state-and-collaboration)
+The [Switch guide](packages/components/families/switch/index.md#checked-state-and-collaboration)
 owns the current composition. An application supplies the checked-state authority and can connect
 Button activation to that same authority. Each model retains its own lifetime.
 

@@ -11,7 +11,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
     assert.deepEqual(entries, ["LICENSE", "README.md", "dist", "package.json"]);
     await assert.rejects(access(join(installed, "src")), { code: "ENOENT" });
-    assert.deepEqual((await readdir(join(installed, "dist"))).sort(), ["api", "capabilities", "components", "index.d.ts", "index.js", "shared"]);
+    assert.deepEqual((await readdir(join(installed, "dist"))).sort(), ["api", "capabilities", "families", "index.d.ts", "index.js", "shared"]);
 
     const manifest = JSON.parse(await readFile(join(installed, "package.json"), "utf8"));
     const coreManifest = JSON.parse(await readFile(join(installedCore, "package.json"), "utf8"));
@@ -26,7 +26,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "./capabilities": "api/capabilities/index",
       "./capabilities/*": "api/capabilities/*.api",
       "./definitions": null,
-      "./definitions/*": "components/*/definitions/*.definition",
+      "./definitions/*": "families/*/definitions/*.definition",
       "./*": "api/families/*.api",
     };
 
@@ -51,7 +51,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     await access(join(installed, manifest.exports["./capabilities"].types));
     await access(join(installed, manifest.exports["./capabilities"].import));
 
-    const familiesRoot = join(packageRoot, "src", "components");
+    const familiesRoot = join(packageRoot, "src", "families");
     const families = await readdir(familiesRoot, { withFileTypes: true });
 
     assert.ok(families.length > 0);
@@ -68,7 +68,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const targets = [
         `api/families/${family.name}.api`,
-        `components/${family.name}/definitions/${family.name}.definition`,
+        `families/${family.name}/definitions/${family.name}.definition`,
       ];
       for (const target of targets) {
         const source = await lstat(join(packageRoot, "src", `${target}.ts`));
@@ -79,7 +79,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         await access(join(installed, "dist", `${target}.js`));
         await access(join(installed, "dist", `${target}.d.ts`));
       }
-      const definitions = await readdir(join(installed, "dist", "components", family.name, "definitions"), { withFileTypes: true });
+      const definitions = await readdir(join(installed, "dist", "families", family.name, "definitions"), { withFileTypes: true });
 
       assert.deepEqual(definitions.map((entry) => entry.name).sort(), [
         `${family.name}.definition.d.ts`, `${family.name}.definition.js`,
@@ -115,20 +115,20 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "capabilities/opening/openable/runtime/internal/openable-surface",
       "capabilities/opening/openable/runtime/openable",
       "capabilities/shared/runtime/capability-lifetime",
-      "components/accordion/contracts/internal/accordion-surface.contract",
-      "components/accordion/runtime/accordion.model",
-      "components/button/contracts/internal/button-surface.contract",
-      "components/button/runtime/button.model",
-      "components/modal/contracts/internal/modal-surface.contract",
-      "components/modal/runtime/modal.model",
-      "components/select/contracts/internal/select-surface.contract",
-      "components/select/runtime/select.model",
-      "components/sidebar/contracts/internal/sidebar-surface.contract",
-      "components/sidebar/runtime/sidebar.model",
-      "components/switch/contracts/internal/switch-surface.contract",
-      "components/switch/runtime/switch.model",
-      "components/tabs/contracts/internal/tabs-surface.contract",
-      "components/tabs/runtime/tabs.model",
+      "families/accordion/contracts/internal/accordion-surface.contract",
+      "families/accordion/runtime/accordion.model",
+      "families/button/contracts/internal/button-surface.contract",
+      "families/button/runtime/button.model",
+      "families/modal/contracts/internal/modal-surface.contract",
+      "families/modal/runtime/modal.model",
+      "families/select/contracts/internal/select-surface.contract",
+      "families/select/runtime/select.model",
+      "families/sidebar/contracts/internal/sidebar-surface.contract",
+      "families/sidebar/runtime/sidebar.model",
+      "families/switch/contracts/internal/switch-surface.contract",
+      "families/switch/runtime/switch.model",
+      "families/tabs/contracts/internal/tabs-surface.contract",
+      "families/tabs/runtime/tabs.model",
       "shared/constants/capability-rejection-reasons.constant",
       "shared/constants/operation-result-statuses.constant",
       "shared/types/capability-rejection-reason.type",
@@ -402,31 +402,31 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       await assert.rejects(import("@luscious-garden/protea-components/definitions"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       for (const suffix of [
-        "api", "capabilities/openable", "components", "components/button", "components/modal",
-        "components/sidebar", "components/switch", "capabilities/checkable", "shared", "package.json", "dist/index.js",
+        "api", "capabilities/openable", "families", "families/button", "families/modal",
+        "families/sidebar", "families/switch", "capabilities/checkable", "shared", "package.json", "dist/index.js",
         "dist/api/button.api.js", "dist/api/checking.api.js", "dist/api/modal.api.js", "dist/api/sidebar.api.js", "dist/api/switch.api.js",
         "dist/shared/runtime/observation-listeners.js",
         "definitions/unknown", "instances/button", "button/runtime", "unknown", "opening", "checking", "activation",
         "progress", "definitions/progress", "capabilities/progressing",
         "dist/api/capabilities/progress.api.js", "dist/capabilities/progressible/runtime/progressible.js",
-        "api/button.api", "components/button/definitions/button.definition",
+        "api/button.api", "families/button/definitions/button.definition",
         "api/families/button.api", "dist/api/families/button.api.js",
         "capabilities/shared", "capabilities/index", "capabilities/index.js", "capabilities/activation.api",
         "capabilities/contracts/activation-api.contract", "capabilities/activatable/runtime/activatable",
         "api/capabilities/activation.api", "dist/api/capabilities/index.js", "dist/api/capabilities/activation.api.js",
-        "components/modal/definitions/modal.definition", "components/sidebar/definitions/sidebar.definition",
-        "components/switch/definitions/switch.definition", "definitions/button.definition.js",
-        "dist/components/button/definitions/button.definition.js", "dist/components/modal/definitions/modal.definition.js",
-        "dist/components/sidebar/definitions/sidebar.definition.js", "dist/components/switch/definitions/switch.definition.js",
-        "components/select", "components/select/definitions/select.definition", "api/families/select.api",
-        "dist/components/select/definitions/select.definition.js",
-        "components/tabs", "components/tabs/definitions/tabs.definition", "api/families/tabs.api",
-        "dist/components/tabs/definitions/tabs.definition.js",
+        "families/modal/definitions/modal.definition", "families/sidebar/definitions/sidebar.definition",
+        "families/switch/definitions/switch.definition", "definitions/button.definition.js",
+        "dist/families/button/definitions/button.definition.js", "dist/families/modal/definitions/modal.definition.js",
+        "dist/families/sidebar/definitions/sidebar.definition.js", "dist/families/switch/definitions/switch.definition.js",
+        "families/select", "families/select/definitions/select.definition", "api/families/select.api",
+        "dist/families/select/definitions/select.definition.js",
+        "families/tabs", "families/tabs/definitions/tabs.definition", "api/families/tabs.api",
+        "dist/families/tabs/definitions/tabs.definition.js",
         "exclusive-opening", "capabilities/accordion", "capabilities/exclusive-openable-group",
         "dist/api/capabilities/exclusive-opening.api.js",
         "capability-lifetime", "capabilities/capability-lifetime", "capabilities/shared/runtime/capability-lifetime",
         ...${JSON.stringify(privateModules.map((target) => `dist/${target}.js`))},
-        "dist/components/accordion/definitions/accordion.definition.js",
+        "dist/families/accordion/definitions/accordion.definition.js",
       ]) {
         await assert.rejects(import("@luscious-garden/protea-components/" + suffix), { code: "ERR_MODULE_NOT_FOUND" });
       }

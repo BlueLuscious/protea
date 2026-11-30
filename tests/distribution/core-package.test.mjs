@@ -126,12 +126,12 @@ test("packed Core stands alone and exposes only its foundational surface", async
       assert.equal(typeof core.Scope.create, "function");
       assert.equal(Object.isFrozen(core.Scope), true);
       const privatePaths = [
-        "api", "component", "capabilities", "capabilities/openable", "components", "components/button",
-        "components/modal", "components/sidebar", "shared", "package.json", "dist/index.js",
+        "api", "component", "capabilities", "capabilities/openable", "families", "families/button",
+        "families/modal", "families/sidebar", "shared", "package.json", "dist/index.js",
         "dist/api/component.api.js", "dist/api/scope.api.js", "dist/component/runtime/component-scope.js",
         "dist/component/runtime/component-definition.factory.js", "dist/component/runtime/component-instance.factory.js",
-        "dist/shared/runtime/observation-listeners.js", "dist/components/button/contracts/button.contract.js",
-        "dist/components/button/runtime/button.component.js",
+        "dist/shared/runtime/observation-listeners.js", "dist/families/button/contracts/button-instance.contract.js",
+        "dist/families/button/runtime/button.model.js",
       ];
       for (const suffix of privatePaths) {
         await assert.rejects(import("@luscious-garden/protea-core/" + suffix), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });

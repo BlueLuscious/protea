@@ -3,43 +3,43 @@
 Status: **Portable Accordion, Button, Modal, Select, Sidebar, Switch, Tabs and capability runtimes**
 
 Protea develops original component families before selecting variants. Its
-[family modules](../packages/components/components/index.md) live in Components. The package
+[family modules](../packages/components/families/index.md) live in Components. The package
 consumes public Core contracts for definition-based creation and lifetime.
 Shared family implementation still needs concrete state, behaviour and consumers before a common
 layer is chosen.
 
 ## Families and independent axes
 
-An [Accordion](../packages/components/components/accordion/index.md) owns an independent lifetime
+An [Accordion](../packages/components/families/accordion/index.md) owns an independent lifetime
 and composes ExclusiveOpening for one open section or none. It exposes fixed section keys and
 delegates state and requests to the capability. The host associates those keys with headings,
 controls and panels.
 
-A [Button](../packages/components/components/button/index.md) combines owned lifetime, observable
+A [Button](../packages/components/families/button/index.md) combines owned lifetime, observable
 application-set availability and discrete activation. The reviewed
-[contract-led workflow](../packages/components/components/index.md#contract-led-development) maps
+[contract-led workflow](../packages/components/families/index.md#contract-led-development) maps
 these requirements to `ComponentInstance`, `Activatable` and family-owned availability.
 `Button.create()` delegates to Core with its incorporated definition.
-[Modal](../packages/components/components/modal/index.md) combines owned lifetime with logical
+[Modal](../packages/components/families/modal/index.md) combines owned lifetime with logical
 opening and delegates construction to Core with its prepared definition.
-[Select](../packages/components/components/select/index.md) captures a fixed set of ordered options
+[Select](../packages/components/families/select/index.md) captures a fixed set of ordered options
 and observes one selected value from a synchronous application-owned authority.
-[Sidebar](../packages/components/components/sidebar/index.md) combines owned lifetime and
+[Sidebar](../packages/components/families/sidebar/index.md) combines owned lifetime and
 changeable logical presence through its prepared definition. Persistent pressed or selected
 state would require its own family case and contract.
 
-[Switch](../packages/components/components/switch/index.md) combines owned lifetime with a
+[Switch](../packages/components/families/switch/index.md) combines owned lifetime with a
 checked value retained between requests. Its Checking capability uses local state or borrows an
 application-owned authority, so separate instances can act on the same effective preference.
 
-[Tabs](../packages/components/components/tabs/index.md) owns one local choice from fixed captured
+[Tabs](../packages/components/families/tabs/index.md) owns one local choice from fixed captured
 tab records. Each record associates a logical tab key with a logical panel key. The host supplies
 the content and interaction, while application routing retains its own authority.
 
 The initial Sidebar family selects changeable logical presence. Opening and closing work with
 fixed or floating positioning. A host selects rendered visibility, layout and interaction policies
 independently. A permanently present region needs its own capability and construction decision.
-See the [Sidebar axes](../packages/components/components/sidebar/index.md#supported-cases-and-independent-axes).
+See the [Sidebar axes](../packages/components/families/sidebar/index.md#supported-cases-and-independent-axes).
 
 Presentation choices such as Default, Minimal or Glass likewise do not justify behavioural
 classes by their names. The conceptual foundation, family, variant and presentation progression
@@ -82,7 +82,7 @@ which values the recipe captures, which collaborators it borrows, who releases e
 resource and which single authority owns each logical state. Shared definition metadata or
 defaults need a demonstrated use and rules for validation and application. See the
 [Core construction runtime](../packages/core/component/runtime/index.md#setup-and-options) and
-the [family contracts](../packages/components/components/index.md#construction-contracts-and-factories).
+the [family contracts](../packages/components/families/index.md#construction-contracts-and-factories).
 
 Keep model inputs portable. Supply host elements, templates, styles and motion at the
 [integration boundary](integration-boundaries.md#presentation-and-motion). Compose extensions
@@ -127,7 +127,7 @@ Target disposal cannot automatically remove application-owned registrations on o
 A family may justify a borrowed part such as a closing control. It must specify multiplicity,
 retention, replacement, ownership, failed setup and behaviour after either participant ends.
 The application owns the closing control and the closing connection in the
-[Button and Modal example](../packages/components/components/modal/index.md#collaboration-and-finalisation).
+[Button and Modal example](../packages/components/families/modal/index.md#collaboration-and-finalisation).
 Shared controls would need explicit fan-out or exclusivity semantics rather than an inferred
 topmost target. Failed physical release must not revive logically invalidated work.
 

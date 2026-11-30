@@ -1,6 +1,6 @@
 import { Component } from "@luscious-garden/protea-core";
-import type { TabsInstance } from "../../components/tabs/contracts/tabs-instance.contract.js";
-import { TabsDefinition } from "../../components/tabs/definitions/tabs.definition.js";
+import type { TabsInstance } from "../../families/tabs/contracts/tabs-instance.contract.js";
+import { TabsDefinition } from "../../families/tabs/definitions/tabs.definition.js";
 import type { TabsApi } from "../contracts/tabs-api.contract.js";
 
 /** @description Immutable public API for creating independent Tabs instances. */
@@ -13,9 +13,9 @@ export const Tabs = Object.freeze<TabsApi>({
 });
 
 export type { TabsApi, TabsInstance };
-export { tabsResultStatuses } from "../../components/tabs/constants/tabs-result-statuses.constant.js";
-export type { TabOption } from "../../components/tabs/contracts/tab-option.contract.js";
-export type { TabsChangeType } from "../../components/tabs/types/tabs-change.type.js";
-export type { TabsOptionsType } from "../../components/tabs/types/tabs-options.type.js";
-export type { TabsResultStatusType } from "../../components/tabs/types/tabs-result-status.type.js";
-export type { TabsResultType } from "../../components/tabs/types/tabs-result.type.js";
+export { tabsResultStatuses } from "../../families/tabs/constants/tabs-result-statuses.constant.js";
+export type { TabOption } from "../../families/tabs/contracts/tab-option.contract.js";
+export type { TabsChangeType } from "../../families/tabs/types/tabs-change.type.js";
+export type { TabsOptionsType } from "../../families/tabs/types/tabs-options.type.js";
+export type { TabsResultStatusType } from "../../families/tabs/types/tabs-result-status.type.js";
+export type { TabsResultType } from "../../families/tabs/types/tabs-result.type.js";
