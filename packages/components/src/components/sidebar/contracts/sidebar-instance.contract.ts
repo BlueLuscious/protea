@@ -1,11 +1,11 @@
 import type { ComponentDefinition, ComponentInstance } from "@luscious-garden/protea-core";
-import type { Openable } from "../../../capabilities/opening/openable/contracts/openable.contract.js";
 import type { SidebarOptionsType } from "../types/sidebar-options.type.js";
+import type { ISidebarSurface } from "./internal/sidebar-surface.contract.js";
 
 /**
- * @description A lateral-region model with owned lifetime and changeable logical opening.
- * @remarks This bounded contract excludes permanently invariant visibility. Openable owns its
- * request, observation and terminal-projection semantics; positioning and host visibility are
- * independent. See [Sidebar](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/components/sidebar/index.md).
+ * @description A Sidebar instance with an independent lifetime and changeable logical opening.
+ * @remarks Disposal releases owned resources independently of closing and preserves any borrowed
+ * authority. Permanently invariant visibility and host positioning remain outside this contract.
+ * @see [Sidebar](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/components/sidebar/index.md)
  */
-export interface SidebarInstance extends ComponentInstance<ComponentDefinition<SidebarOptionsType, Openable>>, Openable {}
+export interface SidebarInstance extends ComponentInstance<ComponentDefinition<SidebarOptionsType, ISidebarSurface>>, ISidebarSurface {}

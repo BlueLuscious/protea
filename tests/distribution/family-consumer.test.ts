@@ -136,15 +136,36 @@ import { Checking as SubpathChecking } from "@luscious-garden/protea-components/
 import { Activation as SubpathActivation } from "@luscious-garden/protea-components/activation";
 void [DefinitionsAggregate, SubpathOpening, SubpathChecking, SubpathActivation];
 
+// @ts-expect-error The Accordion model module is private.
+import * as AccordionRuntime from "@luscious-garden/protea-components/dist/components/accordion/runtime/accordion.model.js";
 // @ts-expect-error The Button model module is private.
 import * as ButtonRuntime from "@luscious-garden/protea-components/dist/components/button/runtime/button.model.js";
 // @ts-expect-error The Modal model module is private.
 import * as ModalRuntime from "@luscious-garden/protea-components/dist/components/modal/runtime/modal.model.js";
+// @ts-expect-error The Select model module is private.
+import * as SelectRuntime from "@luscious-garden/protea-components/dist/components/select/runtime/select.model.js";
+// @ts-expect-error The Sidebar model module is private.
+import * as SidebarRuntime from "@luscious-garden/protea-components/dist/components/sidebar/runtime/sidebar.model.js";
+// @ts-expect-error The Switch model module is private.
+import * as SwitchRuntime from "@luscious-garden/protea-components/dist/components/switch/runtime/switch.model.js";
+// @ts-expect-error The Tabs model module is private.
+import * as TabsRuntime from "@luscious-garden/protea-components/dist/components/tabs/runtime/tabs.model.js";
+// @ts-expect-error The Accordion surface contract module is private.
+import * as AccordionSurface from "@luscious-garden/protea-components/dist/components/accordion/contracts/internal/accordion-surface.contract.js";
 // @ts-expect-error The Button surface contract module is private.
 import * as ButtonSurface from "@luscious-garden/protea-components/dist/components/button/contracts/internal/button-surface.contract.js";
 // @ts-expect-error The Modal surface contract module is private.
 import * as ModalSurface from "@luscious-garden/protea-components/dist/components/modal/contracts/internal/modal-surface.contract.js";
-void [ButtonRuntime, ModalRuntime, ButtonSurface, ModalSurface];
+// @ts-expect-error The Select surface contract module is private.
+import * as SelectSurface from "@luscious-garden/protea-components/dist/components/select/contracts/internal/select-surface.contract.js";
+// @ts-expect-error The Sidebar surface contract module is private.
+import * as SidebarSurface from "@luscious-garden/protea-components/dist/components/sidebar/contracts/internal/sidebar-surface.contract.js";
+// @ts-expect-error The Switch surface contract module is private.
+import * as SwitchSurface from "@luscious-garden/protea-components/dist/components/switch/contracts/internal/switch-surface.contract.js";
+// @ts-expect-error The Tabs surface contract module is private.
+import * as TabsSurface from "@luscious-garden/protea-components/dist/components/tabs/contracts/internal/tabs-surface.contract.js";
+void [AccordionRuntime, ButtonRuntime, ModalRuntime, SelectRuntime, SidebarRuntime, SwitchRuntime, TabsRuntime];
+void [AccordionSurface, ButtonSurface, ModalSurface, SelectSurface, SidebarSurface, SwitchSurface, TabsSurface];
 
 function consumeAccordion(): void {
   const api: AccordionApi = Accordion;

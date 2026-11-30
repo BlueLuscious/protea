@@ -43,19 +43,8 @@ when a concrete family requirement or measured cost warrants a different arrange
 See the [Core surface rules](../../core/component/runtime/index.md#flat-public-surface) and
 [Garden's JSDoc requirements](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#jsdoc-requirements).
 
-[Modal](modal/index.md#runtime) and [Button](button/index.md#runtime) use this layout.
-`ModalModel` holds an Opening capability. The Modal definition projects its members as
-`IModalSurface`. `ButtonModel` owns availability and composes Activation. The Button definition
-projects those members as `IButtonSurface`.
-
-The remaining families retain their existing recipes and implementation organisation.
-The Sidebar recipe delegates opening to `Opening`. The Switch recipe delegates checked
-state to `Checking`. Select owns its selection requests and observations while the application
-controls the selected value. Tabs owns local selection and associates the active tab with a
-logical panel. Core assembles each public instance.
-The Accordion recipe delegates exclusive section opening to `ExclusiveOpening`, preserving
-one effective group state.
-The family models follow
+All built-in families use this layout. Each family guide explains how its model owns state or
+composes capabilities and how the definition projects the resulting surface. The family models follow
 [Garden's symbol and role naming](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#symbols-and-files).
 
 The [Components API guide](../api/index.md#package-exports) lists the public root and the available

@@ -4,19 +4,18 @@ import type { CapabilityRejectionReasonType } from "../../../shared/types/capabi
 import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
 import { selectResultStatuses } from "../constants/select-result-statuses.constant.js";
-import type { ISelectSurface } from "../contracts/internal/select-surface.contract.js";
 import type { SelectionAuthority } from "../contracts/selection-authority.contract.js";
 import type { SelectOption } from "../contracts/select-option.contract.js";
 import type { SelectChangeType } from "../types/select-change.type.js";
 import type { SelectOptionsType } from "../types/select-options.type.js";
 import type { SelectResultType } from "../types/select-result.type.js";
 
-/** @description Projects an application's selection over one fixed option set. */
-export class SelectComponent implements ISelectSurface {
+/** @description The internal Select model for fixed options and application-owned selection. */
+export class SelectModel {
   /** @description Ordered option snapshots used to validate and present the selection. */
   readonly options: readonly SelectOption[];
 
-  /** @description The scope that owns the model's source connection. */
+  /** @description The Core scope for lifetime checks and source release registration. */
   readonly #scope: ComponentScope;
   /** @description Ordered observations of effective selection changes. */
   readonly #listeners: ObservationListeners<[SelectChangeType]>;
@@ -35,6 +34,7 @@ export class SelectComponent implements ISelectSurface {
 
   /**
    * @description Validates the options before reading or subscribing to the borrowed authority.
+   * @remarks The model owns its subscription. The application retains the authority.
    * @param scope - The active Core-owned lifetime.
    * @param config - The ordered options and selection authority for this instance.
    */
@@ -42,6 +42,7 @@ export class SelectComponent implements ISelectSurface {
     if (scope.lifecycle !== componentLifecycleStates.active) {
       throw new Error("Select requires an active component scope.");
     }
+
     if (config === null || typeof config !== "object" || Array.isArray(config)) {
       throw new TypeError("Select configuration must supply options and a selection authority.");
     }
@@ -49,15 +50,18 @@ export class SelectComponent implements ISelectSurface {
     this.#scope = scope;
     this.options = this.#captureOptions(config.options);
     this.#listeners = new ObservationListeners(() => this.#isActive());
+
     const authority = config.authority;
     if (authority === null || (typeof authority !== "object" && typeof authority !== "function")) {
       throw new TypeError("Select requires a synchronous selection authority.");
     }
+
     const request = authority.requestSelection;
     const subscribe = authority.subscribeSelectionChange;
     if (typeof request !== "function" || typeof subscribe !== "function") {
       throw new TypeError("The selection authority must provide requests and subscription.");
     }
+
     this.#connection = { authority, request };
 
     try {
@@ -98,30 +102,37 @@ export class SelectComponent implements ISelectSurface {
     if (connection === undefined || !this.#isActive()) {
       return this.#reject(capabilityRejectionReasons.disposed);
     }
+
     if (this.#busy) {
       return this.#reject(capabilityRejectionReasons.busy);
     }
-    const target = this.#requireOption(nextValue);
 
+    const target = this.#requireOption(nextValue);
     this.#busy = true;
+
     try {
       const previous = this.selectedValue;
+
       if (!this.#isActive()) {
         return this.#reject(capabilityRejectionReasons.disposed);
       }
+
       if (previous === nextValue) {
         return { status: selectResultStatuses.unchanged };
       }
+
       if (target.disabled) {
         return this.#reject(capabilityRejectionReasons.denied);
       }
 
       const changes: SelectChangeType[] = [];
       this.#delegatedChanges = changes;
+
       const accepted = connection.request.call(connection.authority, nextValue);
       if (typeof accepted !== "boolean") {
         throw new TypeError("The selection authority must return a boolean request outcome.");
       }
+
       const current = this.selectedValue;
       const active = this.#isActive();
 
@@ -136,9 +147,11 @@ export class SelectComponent implements ISelectSurface {
       if (committed && (!active || current === nextValue)) {
         return { status: selectResultStatuses.changed };
       }
+
       if (!active) {
         return this.#reject(capabilityRejectionReasons.disposed);
       }
+
       throw new Error("The selection authority must commit and report the accepted transition synchronously.");
     } finally {
       this.#delegatedChanges = undefined;
@@ -164,17 +177,21 @@ export class SelectComponent implements ISelectSurface {
     if (!Array.isArray(input) || input.length === 0) {
       throw new TypeError("Select requires a non-empty list of options.");
     }
+
     const records: readonly unknown[] = input;
     const values = new Set<string>();
     const options: SelectOption[] = [];
+
     for (const record of records) {
       if (record === null || typeof record !== "object" || Array.isArray(record) || !("value" in record)) {
         throw new TypeError("A Select option must be a record with a value.");
       }
+
       const { value } = record;
       if (typeof value !== "string" || value.length === 0 || values.has(value)) {
         throw new TypeError("Select option values must be unique non-empty strings.");
       }
+
       if ("disabled" in record) {
         const { disabled } = record;
         if (typeof disabled !== "boolean") {
@@ -198,10 +215,12 @@ export class SelectComponent implements ISelectSurface {
     if (typeof value !== "string" || value.length === 0) {
       throw new TypeError("A selection value must be a non-empty string.");
     }
+
     const option = this.options.find((choice) => choice.value === value);
     if (option === undefined) {
       throw new RangeError("The selection value is outside the Select option set.");
     }
+
     return option;
   }
 
@@ -213,6 +232,7 @@ export class SelectComponent implements ISelectSurface {
    */
   #connectAuthority(authority: SelectionAuthority, subscribe: SelectionAuthority["subscribeSelectionChange"]): void {
     this.selectedValue;
+
     if (!this.#isActive()) {
       throw new Error("The Select scope ended during the initial source read.");
     }
@@ -221,6 +241,7 @@ export class SelectComponent implements ISelectSurface {
     if (typeof release !== "function") {
       throw new TypeError("The selection authority must return a subscription release.");
     }
+
     if (!this.#isActive()) {
       const ended = new Error("The Select scope ended during source setup.");
       try {
@@ -230,8 +251,10 @@ export class SelectComponent implements ISelectSurface {
       }
       throw ended;
     }
+
     this.#releaseSource = release;
     this.#observedSelection = this.selectedValue;
+
     if (!this.#isActive()) {
       throw new Error("The Select scope ended before setup completed.");
     }
@@ -246,27 +269,36 @@ export class SelectComponent implements ISelectSurface {
     if (!this.#isActive()) {
       return;
     }
+
     const wasBusy = this.#busy;
     this.#busy = true;
+
     try {
       if (change === null || typeof change !== "object") {
         throw new TypeError("A selection change must describe two distinct option values.");
       }
+
       const previous = this.#requireOption(change.previous).value;
       const current = this.#requireOption(change.current).value;
+
       if (previous === current) {
         throw new TypeError("A selection change must describe two distinct option values.");
       }
+
       if (!this.#isActive()) {
         return;
       }
+
       const selected = this.selectedValue;
+
       if (!this.#isActive()) {
         return;
       }
+
       if (selected !== current || (this.#observedSelection !== undefined && this.#observedSelection !== previous)) {
         throw new Error("The selection authority reported a transition inconsistent with its state.");
       }
+
       this.#observedSelection = current;
       const snapshot = Object.freeze({ previous, current });
       this.#delegatedChanges?.push(snapshot);

@@ -51,14 +51,23 @@ The source must satisfy the
 including synchronous commitment, notification and refusal without queued work.
 
 Each successful creation returns a new active model with a private Core scope. The caller owns
-disposal. The [Sidebar recipe](../../../../../../packages/components/src/components/sidebar/definitions/sidebar.definition.ts)
-uses `Opening` on that scope and exposes the opening operations on the instance. A supplied
-authority retains its original lifetime owner.
+disposal. A supplied authority retains its original lifetime owner.
 
 Failed construction invalidates the attempt and finalises its scope before reporting an error.
 Cleanup attempts every required release and preserves earlier models and borrowed sources. The
 [setup protocol](../../capabilities/index.md#failed-setup) governs acquired connections, late
 release handles and opaque failures without external rollback.
+
+## Runtime
+
+The [Sidebar definition](../../../../../../packages/components/src/components/sidebar/definitions/sidebar.definition.ts)
+contains a typed inline `setup` returning
+[ISidebarSurface](../../../../../../packages/components/src/components/sidebar/contracts/internal/sidebar-surface.contract.ts).
+Setup creates a
+[SidebarModel](../../../../../../packages/components/src/components/sidebar/runtime/sidebar.model.ts)
+on Core's scope. The model creates Opening under the selected authority. The definition uses the
+[shared Openable surface projection](../../../../../../packages/components/src/capabilities/opening/openable/runtime/internal/openable-surface.ts)
+to return a live `isOpen` getter and bound opening operations. Core assembles the public instance.
 
 ## Requests, observation and finalisation
 

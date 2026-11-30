@@ -1,16 +1,17 @@
 import type { AccordionInstance } from "../../components/accordion/contracts/accordion-instance.contract.js";
 import type { AccordionOptionsType } from "../../components/accordion/types/accordion-options.type.js";
 
-/** @description Creates independent Accordion models with caller-owned lifetimes. */
+/** @description Creates independent Accordion instances with caller-owned lifetimes. */
 export interface AccordionApi {
-  /** @description The prepared Accordion definition shared by both creation entries. */
+  /** @description The prepared Accordion definition retained by instances from both creation entries. */
   readonly definition: AccordionInstance["definition"];
 
   /**
-   * @description Creates an active Accordion with fixed sections and one open section or none.
-   * @remarks Failed setup finalises the scope created for that attempt.
-   * @param options - The captured section keys and optional initial opening.
-   * @returns A new model whose caller owns disposal authority.
+   * @description Creates an active Accordion instance with its own scope.
+   * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts
+   * all registered releases and preserves borrowed lifetimes.
+   * @param options - Required section keys and optional initial opening.
+   * @returns A new Accordion instance whose caller owns disposal.
    */
   readonly create: (options: AccordionOptionsType) => AccordionInstance;
 }

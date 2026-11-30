@@ -1,15 +1,17 @@
 import type { TabsInstance } from "../../components/tabs/contracts/tabs-instance.contract.js";
 import type { TabsOptionsType } from "../../components/tabs/types/tabs-options.type.js";
 
-/** @description Constructs independently owned Tabs instances. */
+/** @description Creates independent Tabs instances with caller-owned lifetimes. */
 export interface TabsApi {
-  /** @description The prepared definition shared by both Tabs construction paths. */
+  /** @description The prepared Tabs definition retained by instances from both creation entries. */
   readonly definition: TabsInstance["definition"];
 
   /**
-   * @description Creates a model with fixed tab associations and local selection.
-   * @param options - The ordered associations and explicit initial tab key.
-   * @returns A new model whose caller owns disposal authority.
+   * @description Creates an active Tabs instance with its own scope.
+   * @remarks Setup failure exposes no partial instance. Core finalises the new scope and attempts
+   * all registered releases.
+   * @param options - The ordered associations and initial enabled tab key.
+   * @returns A new Tabs instance whose caller owns disposal.
    */
   readonly create: (options: TabsOptionsType) => TabsInstance;
 }
