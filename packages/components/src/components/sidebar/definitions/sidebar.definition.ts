@@ -12,8 +12,10 @@ import type { SidebarOptionsType } from "../types/sidebar-options.type.js";
  */
 export const SidebarDefinition: SidebarInstance["definition"] = Component.define({
   identity: { namespace: "protea", name: "sidebar" },
+
   setup({ scope, options }: ComponentSetupContext<SidebarOptionsType>): ISidebarSurface {
     const model = new SidebarModel(scope, options);
+
     return createOpenableSurface(model.opening);
   },
 });

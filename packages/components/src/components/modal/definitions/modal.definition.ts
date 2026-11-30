@@ -12,8 +12,10 @@ import type { ModalOptionsType } from "../types/modal-options.type.js";
  */
 export const ModalDefinition: ModalInstance["definition"] = Component.define({
   identity: { namespace: "protea", name: "modal" },
+
   setup({ scope, options }: ComponentSetupContext<ModalOptionsType>): IModalSurface {
     const model = new ModalModel(scope, options);
+
     return createOpenableSurface(model.opening);
   },
 });

@@ -41,8 +41,10 @@ export function bindSidebar(control, region, sidebar) {
     connection.addCleanup(sidebar.subscribeOpenChange(({ current }) => projectPresence(current)));
     connection.addCleanup(() => control.removeEventListener("click", toggle));
     control.addEventListener("click", toggle);
+
     projectPresence(sidebar.isOpen);
     mounted = true;
+
     return connection.dispose;
   } catch (error) {
     try {
@@ -50,6 +52,7 @@ export function bindSidebar(control, region, sidebar) {
     } catch (cleanupError) {
       throw new AggregateError([error, cleanupError], "The Sidebar binding failed to connect and release its resources.");
     }
+
     throw error;
   }
 }

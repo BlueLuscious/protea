@@ -99,10 +99,13 @@ componentLifecycleStates.mounted;
 test("packed Core stands alone and exposes only its foundational surface", async () => {
   await withCoreConsumer("protea-core-consumer-test", async ({ consumer, installed }) => {
     const entries = (await readdir(installed)).sort();
+
     assert.deepEqual(entries, ["LICENSE", "README.md", "dist", "package.json"]);
     await assert.rejects(access(join(installed, "src")), { code: "ENOENT" });
     await assert.rejects(access(join(installed, "..", "protea-components")), { code: "ENOENT" });
+
     const manifest = JSON.parse(await readFile(join(installed, "package.json"), "utf8"));
+
     assert.deepEqual(Object.keys(manifest.exports), ["."]);
     assert.equal(manifest.type, "module");
     assert.equal(manifest.private, true);
@@ -134,6 +137,7 @@ test("packed Core stands alone and exposes only its foundational surface", async
         await assert.rejects(import("@luscious-garden/protea-core/" + suffix), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       }
     `], consumer);
+
     assert.equal(runtime.status, 0, runtime.stderr);
     assert.equal(runtime.stdout, "");
     assert.equal(runtime.stderr, "");

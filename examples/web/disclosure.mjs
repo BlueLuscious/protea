@@ -49,8 +49,10 @@ export function bindDisclosure(control, region, button, opening, lifetime) {
   try {
     connection.addCleanup(button.subscribeActivation(requestPresence));
     connection.addCleanup(opening.subscribeOpenChange(({ current }) => projectPresence(current)));
+
     projectPresence(opening.isOpen);
     connection.addCleanup(bindButton(control, button));
+
     return connection.dispose;
   } catch (error) {
     try {
@@ -58,6 +60,7 @@ export function bindDisclosure(control, region, button, opening, lifetime) {
     } catch (cleanupError) {
       throw new AggregateError([error, cleanupError], "The disclosure failed to connect and release its resources.");
     }
+
     throw error;
   }
 }

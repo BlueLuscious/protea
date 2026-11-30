@@ -12,7 +12,6 @@ export interface ComponentDefinitionInput<Options = void, Surface extends object
   readonly identity: {
     /** @description The logical name of the component type. */
     readonly name: ComponentIdentity["name"];
-
     /** @description The optional namespace of the component type. */
     readonly namespace?: ComponentIdentity["namespace"];
   };

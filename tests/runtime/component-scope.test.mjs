@@ -10,6 +10,7 @@ test("component scopes honour their lifetime and release protocol through the pa
         import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
         ${source}
       `], consumer);
+
       assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");

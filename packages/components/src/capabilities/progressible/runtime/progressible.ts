@@ -15,6 +15,7 @@ export class Progressible implements ProgressibleContract {
   readonly #lifetime: CapabilityLifetime;
   /** @description Independent registrations for effective progress changes. */
   readonly #listeners: ObservationListeners<[ProgressibleChangeType]>;
+
   /** @description The captured upper bound of the measurement. */
   readonly #total: number;
   /** @description The last accepted measurement. */
@@ -50,11 +51,13 @@ export class Progressible implements ProgressibleContract {
 
     try {
       scope.addCleanup(() => this.#release());
+
       if (!this.#lifetime.isActive) {
         throw new Error("The progress owner ended during setup.");
       }
     } catch (error) {
       this.#release();
+
       throw error;
     }
   }
@@ -101,6 +104,7 @@ export class Progressible implements ProgressibleContract {
 
     try {
       this.#listeners.deliver(Object.freeze({ previous, current }));
+
       return { status: progressibleResultStatuses.changed };
     } finally {
       this.#busy = false;

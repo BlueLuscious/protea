@@ -8,16 +8,19 @@ import { checkConsumerTypes } from "../shared/consumer-types.mjs";
 test("packed Components borrows the installed Core and exposes only the implemented values", async () => {
   await withComponentsConsumer("protea-components-consumer-test", async ({ packageRoot, consumer, installed, installedCore }) => {
     const entries = (await readdir(installed)).sort();
+
     assert.deepEqual(entries, ["LICENSE", "README.md", "dist", "package.json"]);
     await assert.rejects(access(join(installed, "src")), { code: "ENOENT" });
     assert.deepEqual((await readdir(join(installed, "dist"))).sort(), ["api", "capabilities", "components", "index.d.ts", "index.js", "shared"]);
 
     const manifest = JSON.parse(await readFile(join(installed, "package.json"), "utf8"));
     const coreManifest = JSON.parse(await readFile(join(installedCore, "package.json"), "utf8"));
+
     assert.equal(manifest.name, "@luscious-garden/protea-components");
     assert.equal(manifest.version, "0.0.0");
     assert.equal(manifest.type, "module");
     assert.equal(manifest.private, true);
+
     const publicEntries = {
       ".": "index",
       "./capabilities": "api/capabilities/index",
@@ -26,13 +29,16 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "./definitions/*": "components/*/definitions/*.definition",
       "./*": "api/families/*.api",
     };
+
     assert.deepEqual(Object.keys(manifest.exports).sort(), Object.keys(publicEntries).sort());
+
     for (const [entry, target] of Object.entries(publicEntries)) {
       const conditions = manifest.exports[entry];
       if (target === null) {
         assert.equal(conditions, null);
         continue;
       }
+
       assert.deepEqual(Object.keys(conditions), ["types", "import", "default"]);
       assert.deepEqual(conditions, {
         types: `./dist/${target}.d.ts`,
@@ -47,46 +53,59 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
     const familiesRoot = join(packageRoot, "src", "components");
     const families = await readdir(familiesRoot, { withFileTypes: true });
+
     assert.ok(families.length > 0);
+
     for (const family of families.sort((left, right) => left.name.localeCompare(right.name))) {
       assert.equal(family.isSymbolicLink(), false);
       assert.equal(family.isDirectory(), true);
       assert.match(family.name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
+
       const definitionDirectory = await lstat(join(familiesRoot, family.name, "definitions"));
+
       assert.equal(definitionDirectory.isSymbolicLink(), false);
       assert.equal(definitionDirectory.isDirectory(), true);
+
       const targets = [
         `api/families/${family.name}.api`,
         `components/${family.name}/definitions/${family.name}.definition`,
       ];
       for (const target of targets) {
         const source = await lstat(join(packageRoot, "src", `${target}.ts`));
+
         assert.equal(source.isSymbolicLink(), false);
         assert.equal(source.isFile(), true);
+
         await access(join(installed, "dist", `${target}.js`));
         await access(join(installed, "dist", `${target}.d.ts`));
       }
       const definitions = await readdir(join(installed, "dist", "components", family.name, "definitions"), { withFileTypes: true });
+
       assert.deepEqual(definitions.map((entry) => entry.name).sort(), [
         `${family.name}.definition.d.ts`, `${family.name}.definition.js`,
       ]);
+
       for (const definition of definitions) {
         assert.equal(definition.isSymbolicLink(), false);
         assert.equal(definition.isFile(), true);
       }
     }
     const emittedFamilies = await readdir(join(installed, "dist", "api", "families"), { withFileTypes: true });
+
     assert.deepEqual(emittedFamilies.map((entry) => entry.name).sort(), families.flatMap((family) => [
       `${family.name}.api.d.ts`, `${family.name}.api.js`,
     ]).sort());
+
     for (const entry of emittedFamilies) {
       assert.equal(entry.isSymbolicLink(), false);
       assert.equal(entry.isFile(), true);
     }
     const emittedCapabilities = await readdir(join(installed, "dist", "api", "capabilities"), { withFileTypes: true });
+
     assert.deepEqual(emittedCapabilities.map((entry) => entry.name).sort(), [
       "activation.api", "checking.api", "exclusive-opening.api", "index", "opening.api", "progress.api",
     ].flatMap((name) => [`${name}.d.ts`, `${name}.js`]).sort());
+
     for (const entry of emittedCapabilities) {
       assert.equal(entry.isSymbolicLink(), false);
       assert.equal(entry.isFile(), true);
@@ -119,6 +138,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       for (const target of privateModules) {
         for (const extension of ["js", "d.ts"]) {
           const artefact = await lstat(join(root, "dist", `${target}.${extension}`));
+
           assert.equal(artefact.isFile(), true, `${target}.${extension}`);
         }
       }
@@ -126,6 +146,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         await assert.rejects(lstat(join(root, "dist", "capabilities", previousDirectory)), { code: "ENOENT" });
       }
     }
+
     assert.deepEqual(manifest.dependencies, { "@luscious-garden/protea-core": coreManifest.version });
     assert.equal(manifest.peerDependencies, undefined);
     assert.equal(manifest.optionalDependencies, undefined);
@@ -410,6 +431,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         await assert.rejects(import("@luscious-garden/protea-components/" + suffix), { code: "ERR_MODULE_NOT_FOUND" });
       }
     `], consumer);
+
     assert.equal(runtime.status, 0, `${runtime.stdout}\n${runtime.stderr}`);
     assert.equal(runtime.stdout, "");
     assert.equal(runtime.stderr, "");

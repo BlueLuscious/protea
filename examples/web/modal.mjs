@@ -57,10 +57,12 @@ export function bindModal(dialog, modal, reconcileNativeClose) {
     dialog.addEventListener("cancel", requestClose);
     connection.addCleanup(() => dialog.removeEventListener("close", reconcileClosedView));
     dialog.addEventListener("close", reconcileClosedView);
+
     projectOpenness(modal.isOpen);
     if (!isLive()) {
       throw new Error("The dialogue or its model became unavailable during binding.");
     }
+
     return connection.dispose;
   } catch (error) {
     try {
@@ -68,6 +70,7 @@ export function bindModal(dialog, modal, reconcileNativeClose) {
     } catch (cleanupError) {
       throw new AggregateError([error, cleanupError], "The Modal binding failed to connect and release its resources.");
     }
+
     throw error;
   }
 }

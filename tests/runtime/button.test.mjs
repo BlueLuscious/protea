@@ -16,6 +16,7 @@ test("Button composes owned lifetime, observable availability and activation thr
         }
         ${source}
       `], consumer);
+
       assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");

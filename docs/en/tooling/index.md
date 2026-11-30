@@ -114,6 +114,22 @@ Owned text remains UTF-8 with LF and a final newline.
 boundaries; [.prettierignore](../../../.prettierignore) preserves excluded legal, manager-owned
 and contributor-local inputs. Formatting coverage is distinct from these policies.
 
+### Hand-authored source spacing
+
+Review spacing in the TypeScript and JavaScript for packages, tooling, examples and tests.
+
+- Indent by two spaces per level. Indent multiline contents one level deeper and align the
+  closing delimiter with the construct it closes. Trim trailing whitespace outside verbatim text.
+- Use one blank line after the import group, between independent declarations and methods, and
+  between distinct steps within a method. Keep closely related statements, exports and assertions
+  together. Keep block edges and continuations such as `else` and `catch` free of padding.
+- Keep JSDoc next to its declaration. Keep simple fields in the same record together when their
+  documentation fits on one line. Separate independently documented operations and groups of
+  fields with different responsibilities.
+
+Preserve literal text, embedded programs and fixture contents. Apply the spacing convention
+during source review. The lint and format commands cover the rules and files listed above.
+
 ## Reuse and automation
 
 [Tooling reuse](reuse.md) records Aster origins, actual repository consumers and conditional

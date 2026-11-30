@@ -49,6 +49,7 @@ export function bindCheckedInput(control, checkable, lifetime) {
       }
       throw error;
     }
+
     projectCurrent();
   }
 
@@ -56,11 +57,14 @@ export function bindCheckedInput(control, checkable, lifetime) {
     connection.addCleanup(checkable.subscribeCheckedChange(({ current }) => projectChecked(current)));
     connection.addCleanup(() => control.removeEventListener("change", requestChange));
     control.addEventListener("change", requestChange);
+
     projectCurrent();
     if (!isLive()) {
       throw new Error("The checked input model ended during binding.");
     }
+
     mounted = true;
+
     return connection.dispose;
   } catch (error) {
     try {
@@ -68,6 +72,7 @@ export function bindCheckedInput(control, checkable, lifetime) {
     } catch (cleanupError) {
       throw new AggregateError([error, cleanupError], "The checked input binding failed to connect and release its resources.");
     }
+
     throw error;
   }
 }

@@ -192,6 +192,7 @@ async function buildPackage(repositoryRoot, packageDirectory) {
   await withTemporaryDirectory(`protea-${packageDirectory}-build`, async (temporaryRoot) => {
     const staged = join(temporaryRoot, "dist");
     const compiler = createRequire(import.meta.url).resolve("typescript/bin/tsc");
+
     const result = spawnSync(process.execPath, [compiler, "--project", join(packageRoot, "tsconfig.build.json"),
       "--outDir", staged, "--pretty", "false"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
 
@@ -208,6 +209,7 @@ async function buildPackage(repositoryRoot, packageDirectory) {
     }
 
     const files = await Promise.all(emitted.files.map(async (path) => ({ path, sha256: await digest(join(staged, path)) })));
+
     await checkDirectory(metadata, true);
     await checkPreimages(output, ownership);
     await mkdir(output, { recursive: true });

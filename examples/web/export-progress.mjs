@@ -15,6 +15,7 @@ export function mountSampleExport(lifetime) {
   const progress = document.getElementById("export-progress");
   const count = document.getElementById("export-count");
   const status = document.getElementById("export-status");
+
   if (!(control instanceof HTMLButtonElement) || !(progress instanceof HTMLProgressElement) ||
     !(count instanceof HTMLElement) || !(status instanceof HTMLOutputElement)) {
     throw new TypeError("The sample export requires its action, progress bar, count and status.");
@@ -67,6 +68,7 @@ export function mountSampleExport(lifetime) {
 
   progress.max = measurement.total;
   projectMeasurement(measurement.value);
+
   scope.addCleanup(measurement.subscribeProgressChange(projectAdvance));
   scope.addCleanup(button.subscribeActivation(advanceExport));
   scope.addCleanup(bindButton(control, button));

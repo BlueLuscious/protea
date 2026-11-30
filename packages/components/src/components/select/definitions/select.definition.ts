@@ -11,8 +11,10 @@ import type { SelectOptionsType } from "../types/select-options.type.js";
  */
 export const SelectDefinition: SelectInstance["definition"] = Component.define({
   identity: { namespace: "protea", name: "select" },
+
   setup({ scope, options }: ComponentSetupContext<SelectOptionsType>): ISelectSurface {
     const model = new SelectModel(scope, options);
+
     return {
       get options() {
         return model.options;
@@ -20,6 +22,7 @@ export const SelectDefinition: SelectInstance["definition"] = Component.define({
       get selectedValue() {
         return model.selectedValue;
       },
+
       requestSelection: model.requestSelection.bind(model),
       subscribeSelectionChange: model.subscribeSelectionChange.bind(model),
     };

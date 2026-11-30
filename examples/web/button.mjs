@@ -24,7 +24,9 @@ export function bindButton(control, button) {
     }));
     connection.addCleanup(() => control.removeEventListener("click", activate));
     control.addEventListener("click", activate);
+
     control.disabled = button.isDisabled;
+
     return connection.dispose;
   } catch (error) {
     try {
@@ -32,6 +34,7 @@ export function bindButton(control, button) {
     } catch (cleanupError) {
       throw new AggregateError([error, cleanupError], "The Button binding failed to connect and release its resources.");
     }
+
     throw error;
   }
 }

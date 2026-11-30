@@ -15,10 +15,13 @@ import type { ActivatableResultType } from "../types/activatable-result.type.js"
 export class Activatable implements ActivatableContract {
   /** @description The capability's eligibility within its borrowed scope. */
   readonly #lifetime: CapabilityLifetime;
+
   /** @description The guard reference captured during construction, when configured. */
   readonly #canActivate: (() => boolean) | undefined;
+
   /** @description Owned registrations observing accepted activations without a payload. */
   readonly #listeners: ObservationListeners<[]>;
+
   /** @description Whether a request is evaluating its guard or notifying observers. */
   #busy = false;
 
@@ -56,6 +59,7 @@ export class Activatable implements ActivatableContract {
       }
     } catch (error) {
       this.#release();
+
       throw error;
     }
   }
@@ -93,6 +97,7 @@ export class Activatable implements ActivatableContract {
       }
 
       this.#listeners.deliver();
+
       return { status: activatableResultStatuses.activated };
     } finally {
       this.#busy = false;

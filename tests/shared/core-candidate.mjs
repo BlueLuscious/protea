@@ -18,11 +18,13 @@ async function copyPackage(root, name) {
   }
 
   await cp(join(source, "src"), join(target, "src"), { recursive: true });
+
   return target;
 }
 
 export async function prepareCoreCandidate(root) {
   await copyFile(join(repositoryRoot, "tsconfig.base.json"), join(root, "tsconfig.base.json"));
+
   return copyPackage(root, "core");
 }
 
@@ -47,19 +49,24 @@ export function runNode(arguments_, cwd, environment = {}) {
     encoding: "utf8",
     maxBuffer: 16 * 1024 * 1024,
   });
+
   assert.equal(result.error, undefined);
+
   return result;
 }
 
 export function runPnpm(arguments_, cwd, temporaryRoot) {
   assert.ok(process.env.npm_execpath, "Run this suite through the pinned pnpm script");
+
   const result = runNode([process.env.npm_execpath, ...arguments_], cwd, {
     XDG_CACHE_HOME: join(temporaryRoot, "cache"),
     XDG_STATE_HOME: join(temporaryRoot, "state"),
     npm_config_cache: join(temporaryRoot, "npm-cache"),
     npm_config_update_notifier: "false",
   });
+
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+
   return result;
 }
 
@@ -95,12 +102,15 @@ export async function withCoreConsumer(prefix, operation) {
   return withTemporaryDirectory(prefix, async (root) => {
     const packageRoot = await prepareCoreCandidate(root);
     await buildCore(root);
+
     const archives = join(root, "archives");
     await mkdir(archives);
     const archive = packCandidate(root, packageRoot, archives);
+
     const consumer = join(root, "consumer");
     await installConsumer(consumer, root, { "@luscious-garden/protea-core": archive });
     const installed = join(consumer, "node_modules", "@luscious-garden", "protea-core");
+
     return operation({ root, packageRoot, consumer, installed });
   });
 }
@@ -120,6 +130,7 @@ export async function withComponentsConsumer(prefix, operation) {
     await mkdir(archives);
     const coreArchive = packCandidate(root, coreRoot, archives);
     const componentsArchive = packCandidate(root, packageRoot, archives);
+
     const consumer = join(root, "consumer");
     await installConsumer(consumer, root, {
       "@luscious-garden/protea-core": coreArchive,

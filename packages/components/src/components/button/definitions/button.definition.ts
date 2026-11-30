@@ -11,6 +11,7 @@ import type { ButtonOptionsType } from "../types/button-options.type.js";
  */
 export const ButtonDefinition: ButtonInstance["definition"] = Component.define({
   identity: { namespace: "protea", name: "button" },
+
   setup({ scope, options }: ComponentSetupContext<ButtonOptionsType | undefined>): IButtonSurface {
     const model = new ButtonModel(scope, options);
 
@@ -18,8 +19,10 @@ export const ButtonDefinition: ButtonInstance["definition"] = Component.define({
       get isDisabled() {
         return model.isDisabled;
       },
+
       setDisabled: model.setDisabled.bind(model),
       subscribeDisabledChange: model.subscribeDisabledChange.bind(model),
+
       activate: model.activate.bind(model),
       subscribeActivation: model.subscribeActivation.bind(model),
     };

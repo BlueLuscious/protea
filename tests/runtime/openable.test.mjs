@@ -14,6 +14,7 @@ test("opening preserves authority, observation and lifetime through the packed p
         import { createOpenStateAuthority } from ${JSON.stringify(authorityFixture)};
         ${source}
       `], consumer);
+
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");

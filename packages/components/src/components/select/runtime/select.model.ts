@@ -19,14 +19,17 @@ export class SelectModel {
   readonly #scope: ComponentScope;
   /** @description Ordered observations of effective selection changes. */
   readonly #listeners: ObservationListeners<[SelectChangeType]>;
+
   /** @description The borrowed authority and its captured request operation. */
   #connection: { authority: SelectionAuthority; request: SelectionAuthority["requestSelection"] } | undefined;
   /** @description The release for the acquired authority subscription. */
   #releaseSource: CapabilityUnsubscribeType | undefined;
+
   /** @description The most recent valid value, including reads ahead of delivery. */
   #lastSelection = "";
   /** @description The latest selection accounted for by source observation. */
   #observedSelection: string | undefined;
+
   /** @description Whether a request or observation delivery is occupying the model. */
   #busy = false;
   /** @description Effective transitions delivered during a delegated request. */
@@ -73,6 +76,7 @@ export class SelectModel {
       } catch (cleanupError) {
         throw new AggregateError([error, cleanupError], "Select setup and cleanup failed.");
       }
+
       throw error;
     }
   }
@@ -89,6 +93,7 @@ export class SelectModel {
         this.#lastSelection = this.#requireOption(value).value;
       }
     }
+
     return this.#lastSelection;
   }
 
@@ -140,6 +145,7 @@ export class SelectModel {
         if (changes.length !== 0 || current !== previous) {
           throw new Error("The selection authority changed the selection during a refused request.");
         }
+
         return this.#reject(active ? capabilityRejectionReasons.denied : capabilityRejectionReasons.disposed);
       }
 
@@ -197,12 +203,15 @@ export class SelectModel {
         if (typeof disabled !== "boolean") {
           throw new TypeError("A Select option's disabled flag must be a boolean.");
         }
+
         options.push(Object.freeze({ value, disabled }));
       } else {
         options.push(Object.freeze({ value }));
       }
+
       values.add(value);
     }
+
     return Object.freeze(options);
   }
 
@@ -232,7 +241,6 @@ export class SelectModel {
    */
   #connectAuthority(authority: SelectionAuthority, subscribe: SelectionAuthority["subscribeSelectionChange"]): void {
     this.selectedValue;
-
     if (!this.#isActive()) {
       throw new Error("The Select scope ended during the initial source read.");
     }
@@ -249,12 +257,12 @@ export class SelectModel {
       } catch (cleanupError) {
         throw new AggregateError([ended, cleanupError], "Select setup and late subscription release failed.");
       }
+
       throw ended;
     }
 
     this.#releaseSource = release;
     this.#observedSelection = this.selectedValue;
-
     if (!this.#isActive()) {
       throw new Error("The Select scope ended before setup completed.");
     }
@@ -280,7 +288,6 @@ export class SelectModel {
 
       const previous = this.#requireOption(change.previous).value;
       const current = this.#requireOption(change.current).value;
-
       if (previous === current) {
         throw new TypeError("A selection change must describe two distinct option values.");
       }
@@ -290,7 +297,6 @@ export class SelectModel {
       }
 
       const selected = this.selectedValue;
-
       if (!this.#isActive()) {
         return;
       }
@@ -300,6 +306,7 @@ export class SelectModel {
       }
 
       this.#observedSelection = current;
+
       const snapshot = Object.freeze({ previous, current });
       this.#delegatedChanges?.push(snapshot);
       this.#listeners.deliver(snapshot);
@@ -332,6 +339,7 @@ export class SelectModel {
   #release(): void {
     this.#connection = undefined;
     this.#listeners.clear();
+
     const release = this.#releaseSource;
     this.#releaseSource = undefined;
     release?.();

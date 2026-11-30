@@ -37,15 +37,16 @@ export class ButtonModel {
     }
 
     const initialDisabled = options?.initialDisabled;
-
     if (initialDisabled !== undefined && typeof initialDisabled !== "boolean") {
       throw new TypeError("Initial Button availability must be a boolean.");
     }
 
     this.#isDisabled = initialDisabled ?? false;
     this.#scope = scope;
+
     this.#disabledListeners = new ObservationListeners(() => this.#isActive());
     scope.addCleanup(() => this.#disabledListeners.clear());
+
     this.#activation = Activation.create(scope, { canActivate: () => !this.#isDisabled });
   }
 

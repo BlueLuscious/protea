@@ -17,14 +17,17 @@ export class Checkable implements CheckableContract {
   readonly #lifetime: CapabilityLifetime;
   /** @description Independent observations of effective checked changes. */
   readonly #listeners: ObservationListeners<[CheckableChangeType]>;
+
   /** @description The internal value or last observed external value. */
   #value = false;
+
   /** @description The borrowed source in external control. */
   #authority: CheckedStateAuthority | undefined;
   /** @description The captured request to call with the original authority as its receiver. */
   #requestFromAuthority: CheckedStateAuthority["requestChecked"] | undefined;
   /** @description The release for the registration acquired from the external source. */
   #sourceRelease: CapabilityUnsubscribeType | undefined;
+
   /** @description Whether a request or change delivery is in progress. */
   #busy = false;
   /** @description The target of the current delegated request, if any. */
@@ -69,6 +72,7 @@ export class Checkable implements CheckableContract {
       } catch (cleanupError) {
         throw new AggregateError([error, cleanupError], "Checking setup and cleanup failed.");
       }
+
       throw error;
     }
   }
@@ -101,6 +105,7 @@ export class Checkable implements CheckableContract {
     }
 
     this.#busy = true;
+
     try {
       const previous = this.isChecked;
 
@@ -120,6 +125,7 @@ export class Checkable implements CheckableContract {
       }
 
       this.#deliver(nextChecked);
+
       return { status: checkableResultStatuses.changed };
     } finally {
       this.#busy = false;
@@ -157,6 +163,7 @@ export class Checkable implements CheckableContract {
       }
 
       this.#value = initialChecked;
+
       return undefined;
     }
 
@@ -183,6 +190,7 @@ export class Checkable implements CheckableContract {
 
     this.#authority = authority;
     this.#requestFromAuthority = request;
+
     return subscribe;
   }
 
@@ -271,6 +279,7 @@ export class Checkable implements CheckableContract {
     }
 
     this.#observe(value);
+
     return this.#value;
   }
 
@@ -324,6 +333,7 @@ export class Checkable implements CheckableContract {
   #observe(value: boolean): void {
     if (this.#lifetime.isActive) {
       this.#value = value;
+
       if (this.#requestedTarget === value) {
         this.#observedCommit = true;
       }
@@ -347,11 +357,14 @@ export class Checkable implements CheckableContract {
     if (!this.#lifetime.invalidate()) {
       return;
     }
+
     this.#listeners.clear();
+
     const release = this.#sourceRelease;
     this.#sourceRelease = undefined;
     this.#authority = undefined;
     this.#requestFromAuthority = undefined;
+
     release?.();
   }
 }

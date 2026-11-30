@@ -12,12 +12,15 @@ import type { TabsResultType } from "../types/tabs-result.type.js";
 export class TabsModel {
   /** @description The frozen ordered tab records captured from configuration. */
   readonly tabs: readonly TabOption[];
+
   /** @description The Core scope for lifetime checks and observation cleanup. */
   readonly #scope: ComponentScope;
   /** @description Independent observers of committed selection changes. */
   readonly #listeners: ObservationListeners<[TabsChangeType]>;
+
   /** @description The single committed record for the active tab and its panel. */
   #activeTab: TabOption;
+
   /** @description Whether a selection transition is occupied by synchronous delivery. */
   #busy = false;
 
@@ -33,13 +36,13 @@ export class TabsModel {
 
     this.tabs = this.#captureTabs(options.tabs);
     const initialTab = this.#requireTab(options.initialTabKey);
-
     if (initialTab.disabled) {
       throw new RangeError("The initial tab must be enabled.");
     }
 
     this.#activeTab = initialTab;
     this.#scope = scope;
+
     this.#listeners = new ObservationListeners(() => this.#scope.lifecycle === componentLifecycleStates.active);
     scope.addCleanup(() => this.#listeners.clear());
   }
@@ -80,6 +83,7 @@ export class TabsModel {
     const change = Object.freeze({ previous: this.#activeTab, current: target });
     this.#activeTab = target;
     this.#busy = true;
+
     try {
       this.#listeners.deliver(change);
       return { status: tabsResultStatuses.changed };
@@ -129,13 +133,16 @@ export class TabsModel {
         if (typeof disabled !== "boolean") {
           throw new TypeError("A tab's disabled flag must be a boolean.");
         }
+
         tabs.push(Object.freeze({ key, panelKey, disabled }));
       } else {
         tabs.push(Object.freeze({ key, panelKey }));
       }
+
       tabKeys.add(key);
       panelKeys.add(panelKey);
     }
+
     return Object.freeze(tabs);
   }
 

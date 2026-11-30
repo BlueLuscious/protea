@@ -18,6 +18,7 @@ test("exclusive opening and Accordion preserve one committed open key through th
         const rejection = (reason) => ({ status: rejected, reason });
         ${source}
       `], consumer);
+
       assert.equal(result.status, 0, result.stdout + result.stderr);
       assert.equal(result.stdout, "");
       assert.equal(result.stderr, "");

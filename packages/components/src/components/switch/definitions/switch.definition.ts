@@ -11,13 +11,16 @@ import type { SwitchOptionsType } from "../types/switch-options.type.js";
  */
 export const SwitchDefinition: SwitchInstance["definition"] = Component.define({
   identity: { namespace: "protea", name: "switch" },
+
   setup({ scope, options }: ComponentSetupContext<SwitchOptionsType>): ISwitchSurface {
     const model = new SwitchModel(scope, options);
     const { checking } = model;
+
     return {
       get isChecked() {
         return checking.isChecked;
       },
+
       requestChecked: checking.requestChecked.bind(checking),
       subscribeCheckedChange: checking.subscribeCheckedChange.bind(checking),
     };
