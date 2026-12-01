@@ -196,17 +196,20 @@ The connection reads the initial measurement and projects later notifications in
 
 ## Try the FAQ accordion
 
-1. Reload the page. The three answers under **Frequently asked questions** start closed.
-2. Click **When is the export complete?** to open its answer.
-3. Reload, use Tab to focus the first question and press Enter. Press Tab to reach the
-   second question and press Enter again. The first answer closes and the second opens.
-   Focus stays on the second question.
-4. Press Space to close the second answer. All three answers are closed again. Tab and
-   Shift+Tab move through the question buttons in page order.
+1. Reload the page. Both FAQs show the same three questions, with every answer closed.
+2. In **FAQ with one answer open at a time**, click the first question, then the second.
+   The first answer closes and only the second stays open.
+3. In **FAQ with multiple answers open at once**, click the first question, then the second.
+   Both answers stay open. Click the first question again to close only its answer. The first
+   FAQ still shows its second answer.
+4. Reload and use Tab to focus the first question in each FAQ. Press Enter to open its answer.
+   Press Tab and Enter to open the second answer under the same policy. Focus stays on the
+   activated question. Press Shift+Tab and Space in the multiple FAQ to close the first answer
+   while the second stays open.
 
 Each question heading contains a native button whose `aria-controls` identifies its answer.
 The host forwards one activation through Button and updates `aria-expanded` and `hidden`
-from one committed Accordion state. The independent Details section retains its own state.
+from each FAQ's committed Accordion state. The Details section also keeps its own state.
 [Accordion family](../../docs/en/packages/components/families/accordion/index.md).
 
 ## Connection ownership
@@ -255,9 +258,9 @@ model projection while preserving the model and the last rendered markup. The ca
 request selection on the model and attach another view. Failed setup invalidates acquired
 callbacks before attempting their releases.
 
-The FAQ case owns its Accordion and three Buttons. Its [native connection](accordion.mjs)
-borrows those models and owns one group subscription, the Button action subscriptions and
-the native Button bindings. The case detaches the connection before disposing its models.
+Each FAQ owns its Accordion and three Buttons. Each [native connection](accordion.mjs)
+borrows its own models and owns one group subscription, the Button action subscriptions and
+the native Button bindings. Each case detaches its connection before disposing its models.
 Detach keeps the last projection, and disposal emits no synthetic close.
 
 The page scope owns the connections and model instances it creates. It releases the connections

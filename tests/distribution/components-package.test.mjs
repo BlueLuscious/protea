@@ -26,6 +26,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "./capabilities": "api/capabilities/index",
       "./capabilities/*": "api/capabilities/*.api",
       "./definitions": null,
+      "./definitions/accordion/*": "families/accordion/definitions/*-accordion.definition",
       "./definitions/*": "families/*/definitions/*.definition",
       "./*": "api/families/*.api",
     };
@@ -66,9 +67,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(definitionDirectory.isSymbolicLink(), false);
       assert.equal(definitionDirectory.isDirectory(), true);
 
+      const definitionNames = family.name === "accordion" ? ["accordion", "multiple-accordion"] : [family.name];
       const targets = [
         `api/families/${family.name}.api`,
-        `families/${family.name}/definitions/${family.name}.definition`,
+        ...definitionNames.map((name) => `families/${family.name}/definitions/${name}.definition`),
       ];
       for (const target of targets) {
         const source = await lstat(join(packageRoot, "src", `${target}.ts`));
@@ -81,9 +83,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       }
       const definitions = await readdir(join(installed, "dist", "families", family.name, "definitions"), { withFileTypes: true });
 
-      assert.deepEqual(definitions.map((entry) => entry.name).sort(), [
-        `${family.name}.definition.d.ts`, `${family.name}.definition.js`,
-      ]);
+      assert.deepEqual(definitions.map((entry) => entry.name).sort(), definitionNames.flatMap((name) => [
+        `${name}.definition.d.ts`, `${name}.definition.js`,
+      ]).sort());
 
       for (const definition of definitions) {
         assert.equal(definition.isSymbolicLink(), false);
@@ -116,7 +118,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "capabilities/opening/openable/runtime/openable",
       "capabilities/shared/runtime/capability-lifetime",
       "families/accordion/contracts/internal/accordion-surface.contract",
+      "families/accordion/contracts/internal/multiple-accordion-surface.contract",
       "families/accordion/runtime/accordion.model",
+      "families/accordion/runtime/multiple-accordion.model",
       "families/button/contracts/internal/button-surface.contract",
       "families/button/runtime/button.model",
       "families/modal/contracts/internal/modal-surface.contract",
@@ -400,13 +404,34 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(directAccordion.lifecycle, "active");
       directAccordion.dispose();
 
+      const multipleDefinitions = await import("@luscious-garden/protea-components/definitions/accordion/multiple");
+      const multiple = accordionEntry.Accordion.multiple;
+      assert.deepEqual(Object.keys(multipleDefinitions), ["MultipleAccordionDefinition"]);
+      assert.equal(multiple.definition, multipleDefinitions.MultipleAccordionDefinition);
+      assert.notEqual(multiple.definition, accordionDefinition);
+      assert.equal(Object.isFrozen(multiple), true);
+      assert.equal(Object.isFrozen(multiple.definition), true);
+      assert.equal(Object.isFrozen(multiple.definition.identity), true);
+      assert.deepEqual(multiple.definition.identity, { namespace: "protea", name: "multiple-accordion" });
+
+      const convenientMultiple = multiple.create(accordionOptions);
+      const directMultiple = Component.create(multiple.definition, { ...accordionOptions, initialOpenKeys: ["second", "first"] });
+      assert.equal(convenientMultiple.definition, multipleDefinitions.MultipleAccordionDefinition);
+      assert.equal(directMultiple.definition, convenientMultiple.definition);
+      assert.deepEqual(convenientMultiple.openKeys, []);
+      assert.deepEqual(directMultiple.openKeys, ["first", "second"]);
+      convenientMultiple.dispose();
+      directMultiple.dispose();
+
       await assert.rejects(import("@luscious-garden/protea-components/definitions"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       for (const suffix of [
         "api", "capabilities/openable", "families", "families/button", "families/modal",
         "families/sidebar", "families/switch", "capabilities/checkable", "shared", "package.json", "dist/index.js",
         "dist/api/button.api.js", "dist/api/checking.api.js", "dist/api/modal.api.js", "dist/api/sidebar.api.js", "dist/api/switch.api.js",
         "dist/shared/runtime/observation-listeners.js",
-        "definitions/unknown", "instances/button", "button/runtime", "unknown", "opening", "checking", "activation",
+        "definitions/unknown", "definitions/accordion/unknown", "definitions/accordion/accordion",
+        "definitions/multiple-accordion",
+        "instances/button", "button/runtime", "unknown", "opening", "checking", "activation",
         "progress", "definitions/progress", "capabilities/progressing",
         "dist/api/capabilities/progress.api.js", "dist/capabilities/progressible/runtime/progressible.js",
         "api/button.api", "families/button/definitions/button.definition",
@@ -427,6 +452,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "capability-lifetime", "capabilities/capability-lifetime", "capabilities/shared/runtime/capability-lifetime",
         ...${JSON.stringify(privateModules.map((target) => `dist/${target}.js`))},
         "dist/families/accordion/definitions/accordion.definition.js",
+        "dist/families/accordion/definitions/multiple-accordion.definition.js",
       ]) {
         await assert.rejects(import("@luscious-garden/protea-components/" + suffix), { code: "ERR_MODULE_NOT_FOUND" });
       }

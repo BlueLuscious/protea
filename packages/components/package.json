@@ -30,6 +30,11 @@
       "default": "./dist/api/capabilities/*.api.js"
     },
     "./definitions": null,
+    "./definitions/accordion/*": {
+      "types": "./dist/families/accordion/definitions/*-accordion.definition.d.ts",
+      "import": "./dist/families/accordion/definitions/*-accordion.definition.js",
+      "default": "./dist/families/accordion/definitions/*-accordion.definition.js"
+    },
     "./definitions/*": {
       "types": "./dist/families/*/definitions/*.definition.d.ts",
       "import": "./dist/families/*/definitions/*.definition.js",

@@ -3,6 +3,7 @@ import { Component, type ComponentInstance, type ComponentLifetime } from "@lusc
 import { Accordion, Button, Modal, Select, Sidebar, Switch, Tabs, selectResultStatuses, tabsResultStatuses } from "@luscious-garden/protea-components";
 import type {
   AccordionApi,
+  AccordionFamilyApi,
   AccordionInstance,
   AccordionOptionsType,
   Activatable,
@@ -21,6 +22,11 @@ import type {
   ModalApi,
   ModalInstance,
   ModalOptionsType,
+  MultipleAccordionApi,
+  MultipleAccordionChangeType,
+  MultipleAccordionInstance,
+  MultipleAccordionOptionsType,
+  MultipleAccordionResultType,
   Openable,
   OpenableResultType,
   OpenStateAuthority,
@@ -49,8 +55,14 @@ import type {
 import {
   Accordion as SubpathAccordion,
   type AccordionApi as SubpathAccordionApi,
+  type AccordionFamilyApi as SubpathAccordionFamilyApi,
   type AccordionInstance as SubpathAccordionInstance,
   type AccordionOptionsType as SubpathAccordionOptionsType,
+  type MultipleAccordionApi as SubpathMultipleAccordionApi,
+  type MultipleAccordionChangeType as SubpathMultipleAccordionChangeType,
+  type MultipleAccordionInstance as SubpathMultipleAccordionInstance,
+  type MultipleAccordionOptionsType as SubpathMultipleAccordionOptionsType,
+  type MultipleAccordionResultType as SubpathMultipleAccordionResultType,
 } from "@luscious-garden/protea-components/accordion";
 import {
   Button as SubpathButton,
@@ -101,6 +113,7 @@ import {
   type TabsResultType as SubpathTabsResultType,
 } from "@luscious-garden/protea-components/tabs";
 import { AccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion";
+import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion/multiple";
 import { ButtonDefinition } from "@luscious-garden/protea-components/definitions/button";
 import { ModalDefinition } from "@luscious-garden/protea-components/definitions/modal";
 import { SidebarDefinition } from "@luscious-garden/protea-components/definitions/sidebar";
@@ -114,6 +127,12 @@ import { ButtonDefinition as RootButtonDefinition } from "@luscious-garden/prote
 import { AccordionDefinition as RootAccordionDefinition } from "@luscious-garden/protea-components";
 // @ts-expect-error The family entry exposes Accordion and its contracts.
 import { AccordionDefinition as FamilyAccordionDefinition } from "@luscious-garden/protea-components/accordion";
+// @ts-expect-error The nested definition has its own explicit route.
+import { MultipleAccordionDefinition as ExclusiveRouteMultipleDefinition } from "@luscious-garden/protea-components/definitions/accordion";
+// @ts-expect-error The family entry exposes the multiple API through Accordion.
+import { MultipleAccordionDefinition as FamilyMultipleAccordionDefinition } from "@luscious-garden/protea-components/accordion";
+// @ts-expect-error The root exposes the multiple API through Accordion.
+import { MultipleAccordionDefinition as RootMultipleAccordionDefinition } from "@luscious-garden/protea-components";
 // @ts-expect-error TabsDefinition is available through its definition route, not the root.
 import { TabsDefinition as RootTabsDefinition } from "@luscious-garden/protea-components";
 // @ts-expect-error A definition route exposes its definition rather than the construction API.
@@ -126,6 +145,7 @@ import { SwitchDefinition as InternalSwitchDefinition } from "@luscious-garden/p
 void [
   RootButtonDefinition, RootAccordionDefinition, FamilyAccordionDefinition, RootTabsDefinition,
   DefinitionModal, FamilySidebarDefinition, InternalSwitchDefinition,
+  ExclusiveRouteMultipleDefinition, FamilyMultipleAccordionDefinition, RootMultipleAccordionDefinition,
 ];
 // @ts-expect-error The reserved definitions aggregate remains unavailable.
 import * as DefinitionsAggregate from "@luscious-garden/protea-components/definitions";
@@ -140,6 +160,8 @@ void [DefinitionsAggregate, SubpathOpening, SubpathChecking, SubpathActivation];
 
 // @ts-expect-error The Accordion model module is private.
 import * as AccordionRuntime from "@luscious-garden/protea-components/dist/families/accordion/runtime/accordion.model.js";
+// @ts-expect-error The multiple Accordion model module is private.
+import * as MultipleAccordionRuntime from "@luscious-garden/protea-components/dist/families/accordion/runtime/multiple-accordion.model.js";
 // @ts-expect-error The Button model module is private.
 import * as ButtonRuntime from "@luscious-garden/protea-components/dist/families/button/runtime/button.model.js";
 // @ts-expect-error The Modal model module is private.
@@ -154,6 +176,8 @@ import * as SwitchRuntime from "@luscious-garden/protea-components/dist/families
 import * as TabsRuntime from "@luscious-garden/protea-components/dist/families/tabs/runtime/tabs.model.js";
 // @ts-expect-error The Accordion surface contract module is private.
 import * as AccordionSurface from "@luscious-garden/protea-components/dist/families/accordion/contracts/internal/accordion-surface.contract.js";
+// @ts-expect-error The multiple Accordion surface contract module is private.
+import * as MultipleAccordionSurface from "@luscious-garden/protea-components/dist/families/accordion/contracts/internal/multiple-accordion-surface.contract.js";
 // @ts-expect-error The Button surface contract module is private.
 import * as ButtonSurface from "@luscious-garden/protea-components/dist/families/button/contracts/internal/button-surface.contract.js";
 // @ts-expect-error The Modal surface contract module is private.
@@ -167,8 +191,8 @@ import * as SwitchSurface from "@luscious-garden/protea-components/dist/families
 // @ts-expect-error The Tabs surface contract module is private.
 import * as TabsSurface from "@luscious-garden/protea-components/dist/families/tabs/contracts/internal/tabs-surface.contract.js";
 
-void [AccordionRuntime, ButtonRuntime, ModalRuntime, SelectRuntime, SidebarRuntime, SwitchRuntime, TabsRuntime];
-void [AccordionSurface, ButtonSurface, ModalSurface, SelectSurface, SidebarSurface, SwitchSurface, TabsSurface];
+void [AccordionRuntime, MultipleAccordionRuntime, ButtonRuntime, ModalRuntime, SelectRuntime, SidebarRuntime, SwitchRuntime, TabsRuntime];
+void [AccordionSurface, MultipleAccordionSurface, ButtonSurface, ModalSurface, SelectSurface, SidebarSurface, SwitchSurface, TabsSurface];
 
 function consumeAccordion(): void {
   const api: AccordionApi = Accordion;
@@ -209,6 +233,56 @@ function consumeAccordion(): void {
 }
 
 void consumeAccordion;
+
+function consumeMultipleAccordion(): void {
+  const family: AccordionFamilyApi = Accordion;
+  const subpathFamily: SubpathAccordionFamilyApi = SubpathAccordion;
+  const legacy: AccordionApi = { definition: family.definition, create: family.create };
+  const api: MultipleAccordionApi = family.multiple;
+  const subpathApi: SubpathMultipleAccordionApi = subpathFamily.multiple;
+
+  const options: MultipleAccordionOptionsType = { sectionKeys: ["one", "two"], initialOpenKeys: ["two"] };
+  const subpathOptions: SubpathMultipleAccordionOptionsType = { sectionKeys: options.sectionKeys };
+  const exclusive: AccordionInstance = legacy.create(subpathOptions);
+  const multiple: MultipleAccordionInstance = api.create(options);
+  const subpathMultiple: SubpathMultipleAccordionInstance = subpathApi.create(subpathOptions);
+  const direct = Component.create(MultipleAccordionDefinition, options);
+  const retainedDefinition: typeof MultipleAccordionDefinition = Component.create(api.definition, options).definition;
+  const reading: readonly string[] = direct.openKeys;
+
+  const result: MultipleAccordionResultType = direct.requestOpen("two", false);
+  const subpathResult: SubpathMultipleAccordionResultType = subpathMultiple.requestOpen("one", true);
+  const release: CapabilityUnsubscribeType = multiple.subscribeOpenChange((change: MultipleAccordionChangeType) => {
+    const subpathChange: SubpathMultipleAccordionChangeType = change;
+
+    void [subpathChange.previous, subpathChange.current];
+  });
+  release();
+  void [retainedDefinition, reading, result, subpathResult];
+
+  // @ts-expect-error The legacy structural API retains only the exclusive members.
+  legacy.multiple;
+  // @ts-expect-error The exclusive instance reads one key.
+  exclusive.openKeys;
+  // @ts-expect-error The multiple instance reads an array of keys.
+  multiple.openKey;
+  // @ts-expect-error An opening snapshot cannot be mutated.
+  direct.openKeys.push("three");
+  // @ts-expect-error The nested API reference is readonly.
+  family.multiple = subpathApi;
+  // @ts-expect-error The exclusive recipe accepts its existing singular field.
+  family.create({ sectionKeys: ["one"], initialOpenKeys: ["one"] });
+  // @ts-expect-error The multiple recipe accepts a list of initial open keys.
+  api.create({ sectionKeys: ["one"], initialOpenKey: "one" });
+  // @ts-expect-error The multiple recipe distinguishes omission from explicit undefined.
+  api.create({ sectionKeys: ["one"], initialOpenKeys: undefined });
+  // @ts-expect-error Explicit Core construction still requires the multiple options.
+  Component.create(MultipleAccordionDefinition);
+  // @ts-expect-error The prepared definition governs the initial opening field.
+  Component.create(MultipleAccordionDefinition, { sectionKeys: ["one"], initialOpenKey: "one" });
+}
+
+void consumeMultipleAccordion;
 
 function consumeFamilies(authority: OpenStateAuthority): void {
   const construction: ButtonApi = Button;

@@ -7,7 +7,7 @@ import { Modal } from "@luscious-garden/protea-components/modal";
 import { Sidebar } from "@luscious-garden/protea-components/sidebar";
 import { Switch } from "@luscious-garden/protea-components/switch";
 import { Tabs } from "@luscious-garden/protea-components/tabs";
-import { mountFaq } from "./accordion.mjs";
+import { mountFaqs } from "./accordion.mjs";
 import { bindButton } from "./button.mjs";
 import { bindCheckedInput } from "./checked-input.mjs";
 import { bindDisclosure } from "./disclosure.mjs";
@@ -272,7 +272,7 @@ function mountExample() {
     mountNotePanels(lifetime);
     mountNoteReview(lifetime);
     mountSampleExport(lifetime);
-    mountFaq(lifetime);
+    mountFaqs(lifetime);
 
     window.addEventListener("pagehide", ({ persisted }) => {
       if (!persisted) {

@@ -6,10 +6,10 @@ import { bindButton } from "./button.mjs";
 /**
  * @description Projects one borrowed Accordion onto ordered native question buttons and panels.
  * @remarks Each control must identify its panel through aria-controls. One subscription projects
- * the committed state, hiding closed panels before showing the open panel. Failed setup releases
+ * the committed state, hiding closed panels before showing open panels. Failed setup releases
  * acquired connections and preserves the borrowed models.
  * @param {readonly { key: string, control: HTMLElement | null, panel: HTMLElement | null, button: import("@luscious-garden/protea-components/button").ButtonInstance }[]} bindings - The ordered host pairs and their borrowed Buttons.
- * @param {import("@luscious-garden/protea-components/accordion").AccordionInstance} model - The live group model.
+ * @param {ReturnType<typeof Accordion.create | typeof Accordion.multiple.create>} model - The live group model in either opening mode.
  * @returns {() => void} An idempotent detach that preserves the models and last projection.
  */
 export function bindAccordion(bindings, model) {
@@ -49,42 +49,50 @@ export function bindAccordion(bindings, model) {
       model.lifecycle === componentLifecycleStates.active;
   }
 
-  /** @param {string | null} openKey */
-  function projectPresence(openKey) {
+  function readOpenKeys() {
+    if ("openKeys" in model) {
+      return model.openKeys;
+    }
+
+    const { openKey } = model;
+    return openKey === null ? [] : [openKey];
+  }
+
+  function projectPresence() {
     if (!isLive()) {
       return;
     }
 
-    let openEntry;
-    for (const entry of entries) {
-      if (entry.key === openKey) {
-        openEntry = entry;
-      } else {
-        entry.control.setAttribute("aria-expanded", "false");
-        entry.panel.hidden = true;
+    const openKeys = new Set(readOpenKeys());
+    for (const { key, control, panel } of entries) {
+      if (!openKeys.has(key)) {
+        control.setAttribute("aria-expanded", "false");
+        panel.hidden = true;
       }
     }
 
-    if (openEntry) {
-      openEntry.control.setAttribute("aria-expanded", "true");
-      openEntry.panel.hidden = false;
+    for (const { key, control, panel } of entries) {
+      if (openKeys.has(key)) {
+        control.setAttribute("aria-expanded", "true");
+        panel.hidden = false;
+      }
     }
   }
 
   try {
-    connection.addCleanup(model.subscribeOpenChange(({ current }) => projectPresence(current)));
+    connection.addCleanup(model.subscribeOpenChange(projectPresence));
 
     for (const { key, control, button } of entries) {
       connection.addCleanup(button.subscribeActivation(() => {
         if (isLive()) {
-          model.requestOpen(key, model.openKey !== key);
+          model.requestOpen(key, !readOpenKeys().includes(key));
         }
       }));
       connection.addCleanup(bindButton(control, button));
     }
 
     mounted = true;
-    projectPresence(model.openKey);
+    projectPresence();
 
     return connection.dispose;
   } catch (error) {
@@ -99,33 +107,44 @@ export function bindAccordion(bindings, model) {
 }
 
 /**
- * @description Creates and connects the page's Accordion and question Buttons.
- * @remarks The case detaches its view before disposing the owned models.
+ * @description Creates and connects the exclusive and multiple FAQs for the page.
+ * @remarks Each case owns its models and detaches its view before disposing them.
  * @param {import("@luscious-garden/protea-core").ComponentScope} lifetime - The page owner.
  * @returns No value.
  */
-export function mountFaq(lifetime) {
-  const faq = Scope.create();
-  lifetime.addCleanup(faq.dispose);
+export function mountFaqs(lifetime) {
+  const sectionKeys = ["progress", "review", "restart"];
 
-  /** @type {(() => void) | undefined} */
-  let detach;
-  faq.addCleanup(() => detach?.());
+  /**
+   * @param {string} prefix
+   * @param {typeof Accordion.create | typeof Accordion.multiple.create} create
+   */
+  function mountCase(prefix, create) {
+    const faq = Scope.create();
+    lifetime.addCleanup(faq.dispose);
 
-  const model = Accordion.create({ sectionKeys: ["progress", "review", "restart"] });
-  faq.addCleanup(model.dispose);
+    /** @type {(() => void) | undefined} */
+    let detach;
+    faq.addCleanup(() => detach?.());
 
-  const bindings = model.sectionKeys.map((key) => {
-    const button = Button.create();
-    faq.addCleanup(button.dispose);
+    const model = create({ sectionKeys });
+    faq.addCleanup(model.dispose);
 
-    return {
-      key,
-      control: document.getElementById(`faq-${key}-control`),
-      panel: document.getElementById(`faq-${key}-panel`),
-      button,
-    };
-  });
+    const bindings = model.sectionKeys.map((key) => {
+      const button = Button.create();
+      faq.addCleanup(button.dispose);
 
-  detach = bindAccordion(bindings, model);
+      return {
+        key,
+        control: document.getElementById(`${prefix}-${key}-control`),
+        panel: document.getElementById(`${prefix}-${key}-panel`),
+        button,
+      };
+    });
+
+    detach = bindAccordion(bindings, model);
+  }
+
+  mountCase("faq", Accordion.create);
+  mountCase("faq-multiple", Accordion.multiple.create);
 }
