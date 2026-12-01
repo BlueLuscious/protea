@@ -12,8 +12,8 @@ The [local web example](../../../examples/web/README.md) connects these families
 through their public contracts. Its behaviour is scoped to the example page. The
 [Tabs case](../../../examples/web/README.md#try-the-note-panels) uses two enabled horizontal tabs
 with manual activation and an example-owned binding.
-The [Accordion case](../../../examples/web/README.md#try-the-faq-accordion) uses
-one exclusive group reading to project the native FAQ's headers and panels.
+The [Accordion comparison](../../../examples/web/README.md#try-the-faq-accordion) projects
+each FAQ's native headers and panels from its own committed group state, exclusive or multiple.
 
 ## Models, applications and hosts
 

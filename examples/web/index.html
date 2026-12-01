@@ -121,7 +121,7 @@
     </section>
 
     <section aria-labelledby="faq-title">
-      <h2 id="faq-title">Frequently asked questions</h2>
+      <h2 id="faq-title">FAQ with one answer open at a time</h2>
       <h3>
         <button id="faq-progress-control" type="button" aria-controls="faq-progress-panel" aria-expanded="false">
           When is the export complete?
@@ -140,6 +140,28 @@
         </button>
       </h3>
       <p id="faq-restart-panel" hidden>Reload the page to start a new export and reset the example controls.</p>
+    </section>
+
+    <section aria-labelledby="faq-multiple-title">
+      <h2 id="faq-multiple-title">FAQ with multiple answers open at once</h2>
+      <h3>
+        <button id="faq-multiple-progress-control" type="button" aria-controls="faq-multiple-progress-panel" aria-expanded="false">
+          When is the export complete?
+        </button>
+      </h3>
+      <p id="faq-multiple-progress-panel" hidden>Processing all three records enables Finish export. That action completes the export.</p>
+      <h3>
+        <button id="faq-multiple-review-control" type="button" aria-controls="faq-multiple-review-panel" aria-expanded="false">
+          Does switching note panels reset the review checkbox?
+        </button>
+      </h3>
+      <p id="faq-multiple-review-panel" hidden>The checkbox keeps its value when you switch between Preview and History.</p>
+      <h3>
+        <button id="faq-multiple-restart-control" type="button" aria-controls="faq-multiple-restart-panel" aria-expanded="false">
+          How do I start another run?
+        </button>
+      </h3>
+      <p id="faq-multiple-restart-panel" hidden>Reload the page to start a new export and reset the example controls.</p>
     </section>
   </body>
 </html>

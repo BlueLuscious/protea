@@ -43,8 +43,8 @@ focus-only navigation and panel projection. Browser interaction and connection t
 separate host evidence from the portable model gate.
 The [sample export](../../../../examples/web/README.md#try-the-sample-export) consumes a `Progressible`
 while keeping work finalisation with the application.
-The [text-only FAQ](../../../../examples/web/README.md#try-the-faq-accordion) projects the
-exclusive Accordion's committed group state through native header buttons.
+The [FAQ comparison](../../../../examples/web/README.md#try-the-faq-accordion) projects
+exclusive and multiple Accordion states through native header buttons in independent cases.
 
 The [root tooling commands](../../tooling/index.md#installation-and-commands) run the checks in
 the pinned contributor environment. Portable model checks establish lifecycle and behaviour

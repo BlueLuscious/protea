@@ -146,17 +146,17 @@ committed before disposal during its delivery still returns `changed` if deliver
 
 ## Host boundary
 
-The [web example](../../../../../../examples/web/README.md#try-the-faq-accordion) connects a
-three-section text FAQ to the exclusive model through native header buttons and one group-change
-subscription. The host maps section keys to header and panel identifiers and projects
+The [web example](../../../../../../examples/web/README.md#try-the-faq-accordion) shows the same
+three-section text FAQ in exclusive and multiple modes. Each case uses native header buttons and
+one group-change subscription. The host maps section keys to header and panel identifiers and projects
 `aria-expanded` and `hidden` from the same committed state. Native Enter, Space, Tab and
 Shift+Tab supply the selected input path.
 The [WAI accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) describes heading,
 button and panel relationships.
 
-The case owns its Accordion and Buttons. Its host connection borrows those models and owns
+Each case owns its Accordion and Buttons. Its host connection borrows those models and owns
 the listeners and subscriptions it acquires. Detach stops forwarding and projection while
-preserving the models and last rendering. The
+preserving the borrowed models and last rendering. The
 [integration boundaries](../../../../project/integration-boundaries.md#lifetime-and-connection-ownership)
 own connection responsibilities, and the [quality guide](../../quality.md#checks) maps portable
 runtime and consumer coverage. Host interaction needs its own evidence.
