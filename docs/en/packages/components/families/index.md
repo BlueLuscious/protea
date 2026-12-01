@@ -8,7 +8,7 @@ portable lifetime and definition-based construction.
 
 | Guide | Responsibility |
 | --- | --- |
-| [Accordion](accordion/index.md) | Incorporated definition, fixed sections and one open section or none through ExclusiveOpening. |
+| [Accordion](accordion/index.md) | Exclusive and multiple definitions over fixed, collapsible sections. |
 | [Button](button/index.md) | Incorporated definition, active instances, availability and activation. |
 | [Modal](modal/index.md) | Incorporated definition, dialogue lifetime and explicit opening authority. |
 | [Select](select/index.md) | Incorporated definition, fixed ordered options and application-owned single selection. |
@@ -22,7 +22,7 @@ Families use the [Core component foundation](../../core/component/index.md) thro
 package root. Within Components, family modules consume capability contracts and creation APIs
 from their owners in `src/capabilities/` and `src/api/capabilities/`. The package-level
 `src/api/families/` contains each executable family entry.
-The API contracts live in `src/api/contracts/`. Each family owns its prepared definition under
+The API contracts live in `src/api/contracts/`. Each family owns its prepared definitions under
 `definitions/` and its instance and data contracts under `contracts/` and `types/`.
 
 ### Family construction convention
@@ -35,6 +35,10 @@ Paths are relative to `src/families/<family>/`.
 | `definitions/<family>.definition.ts` | Declares the identity and typed inline `setup`. Setup creates the model on Core's scope and returns the flat surface. |
 | `runtime/<family>.model.ts` | Owns family-specific state and rules or composes capabilities that provide them. |
 | `contracts/internal/<family>-surface.contract.ts` | Declares the family members projected by setup, including the capability contracts it exposes. |
+
+An additional recipe can use the same layout within its family. The
+[multiple Accordion recipe](accordion/index.md#multiple-construction) has its own definition,
+model and surface.
 
 Keep getters live and bind operations to their model or capability receiver. Core adds the common
 instance members and owns scope creation and finalisation. Write JSDoc in parallel for equivalent
@@ -49,7 +53,7 @@ composes capabilities and how the definition projects the resulting surface. The
 
 The [Components API guide](../api/index.md#package-exports) lists the public root and the available
 family and definition entries. A family entry exposes the same API object as the root. Its
-`definition` property refers to the family's named definition export.
+`definition` property refers to the family's default named definition export.
 
 ## Contract-led development
 
@@ -76,9 +80,10 @@ cleanup or accessible host behaviour.
 
 ## Construction contracts and factories
 
-`AccordionApi`, `ButtonApi`, `ModalApi`, `SelectApi`, `SidebarApi`, `SwitchApi` and `TabsApi` describe each family's creation
-operation and its prepared definition. Each `create` operation delegates to Core with that
-definition. Each family guide owns its parameter, result and lifetime relationships.
+Each family API exposes its default prepared definition and a `create` operation that
+delegates to Core with that definition. `AccordionFamilyApi` also exposes the
+`MultipleAccordionApi` entry. Each family guide owns its parameter, result and lifetime
+relationships.
 
 A future common factory interface remains an option when a real consumer needs to work with
 multiple factories. It must preserve the relationship between inputs and returned instances,
@@ -94,6 +99,7 @@ The reviewed cases and responsibility map are:
 | Case or requirement | Contract owner and decision |
 | --- | --- |
 | A FAQ permits one open section or all sections closed. | [Accordion](accordion/index.md) composes Core lifetime with a single [exclusive group](../capabilities/opening/exclusive-openable-group/index.md). Header and panel elements belong to the host. |
+| A FAQ permits several sections to stay open. | [Multiple Accordion](accordion/index.md#multiple-requests-and-finalisation) owns the open section keys in captured section order. Header and panel elements belong to the host. |
 | A Save control becomes enabled and accepts a discrete action. | [Button](button/index.md) owns observable availability and combines `ComponentInstance` with `Activatable`. |
 | A dialogue is opened and closed, including an application-controlled source. | [Modal](modal/index.md) combines `ComponentInstance` with `Openable`. The model owns lifetime, and a future host supplies actual modality. |
 | A user requests one value from a fixed ordered set. | [Select](select/index.md) captures the options and observes the application's effective choice. |

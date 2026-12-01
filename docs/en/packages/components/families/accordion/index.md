@@ -1,24 +1,26 @@
 # Accordion
 
-Status: **Portable runtime for exclusive, collapsible sections**
+Status: **Portable runtime for exclusive and multiple opening over fixed sections**
 
-Accordion exposes a fixed ordered set of logical sections with at most one open section.
-All sections may be closed. Opening a different section replaces the current one through
-[ExclusiveOpening](../../capabilities/opening/exclusive-openable-group/index.md). The family owns its
-Core-created lifetime and delegates the single open state to that capability.
+Accordion exposes a fixed ordered set of logical sections. Use the default exclusive recipe to
+keep at most one section open, or the multiple recipe to keep several sections open.
+Both recipes allow all sections to close.
 
 ## Construction and ownership
 
 The Components root and `@luscious-garden/protea-components/accordion` export the same frozen
-`Accordion` object and the family types `AccordionApi`, `AccordionInstance` and
-`AccordionOptionsType`. Import `AccordionDefinition` from
+`Accordion` object. Its `AccordionFamilyApi` contract extends the exclusive
+`AccordionApi` contract with the frozen `multiple` entry. The
+[package API](../../api/index.md#family-and-definition-entries) lists all named types and values.
+Import `AccordionDefinition` from
 `@luscious-garden/protea-components/definitions/accordion` for explicit Core construction.
 Its identity is `{ namespace: "protea", name: "accordion" }` and it is the same value as
 `Accordion.definition`.
 
 Both `Accordion.create(options)` and `Component.create(AccordionDefinition, options)` create
-an independent active `AccordionInstance`. The caller owns disposal. Failed creation
-finalises that attempt's scope and preserves other models and caller-owned data under the
+an independent active `AccordionInstance` with exclusive opening. For either recipe,
+the caller owns disposal. Failed creation finalises that attempt's scope and preserves
+other models and caller-owned data under the
 [Core setup protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 
 ```ts
@@ -38,8 +40,43 @@ unknown initial key raises `RangeError`. Changes to the caller's options do not 
 the instance. Initialisation emits no change.
 
 Each section key provides the logical association between its header and content. The host
-supplies the actual elements and identifiers. The family retains one group rather than
-independently writable opening states for each section.
+supplies the actual elements and identifiers. Each instance owns the open state of its entire
+group.
+
+## Multiple construction
+
+`Accordion.multiple.create(options)` creates a `MultipleAccordionInstance`. Import
+`MultipleAccordionDefinition` from `@luscious-garden/protea-components/definitions/accordion/multiple`
+to create the same variant through Core. The definition has identity
+`{ namespace: "protea", name: "multiple-accordion" }` and is the same value retained by
+`Accordion.multiple.definition` and by each multiple instance.
+
+```ts
+import { Component } from "@luscious-garden/protea-core";
+import { Accordion } from "@luscious-garden/protea-components/accordion";
+import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion/multiple";
+
+const options = { sectionKeys: ["usage", "storage", "privacy"], initialOpenKeys: ["usage"] };
+const faq = Accordion.multiple.create(options);
+const otherFaq = Component.create(MultipleAccordionDefinition, options);
+
+faq.requestOpen("storage", true);
+faq.openKeys; // ["usage", "storage"]
+otherFaq.openKeys; // ["usage"]
+faq.dispose();
+otherFaq.dispose();
+```
+
+`MultipleAccordionOptionsType` requires an options object and a non-empty `sectionKeys` array
+of distinct non-empty strings. Omit `initialOpenKeys` or pass an empty array to start closed.
+A supplied list contains distinct keys from `sectionKeys`. Invalid object or array shapes,
+sparse arrays, malformed keys, duplicates and an explicitly supplied `undefined` or `null`
+initial list raise `TypeError`. The model validates the list's shape and distinct strings first.
+A well-formed initial key outside the captured list then raises `RangeError`.
+
+Setup retains frozen copies. Key comparison preserves case and spacing, and `openKeys` always
+uses the captured `sectionKeys` order. Initialisation establishes the initial reading without
+an observation. Each instance owns its state even when callers reuse the same options.
 
 ## Runtime
 
@@ -52,9 +89,16 @@ on Core's scope. The model creates the ExclusiveOpening group from the section o
 definition projects the group's member keys as `sectionKeys` alongside a live `openKey` getter
 and bound operations. Core assembles the public instance.
 
+The [multiple definition](../../../../../../packages/components/src/families/accordion/definitions/multiple-accordion.definition.ts)
+creates a [MultipleAccordionModel](../../../../../../packages/components/src/families/accordion/runtime/multiple-accordion.model.ts)
+on its Core scope. The model owns the open collection and uses
+[ObservationListeners](../../shared/index.md#runtime) for delivery. Its
+[flat surface](../../../../../../packages/components/src/families/accordion/contracts/internal/multiple-accordion-surface.contract.ts)
+projects live getters and binds the request and subscription to their receiver.
+
 ## Requests, observation and finalisation
 
-Read `openKey`, call `requestOpen(sectionKey, open)` and observe
+In exclusive mode, read `openKey`, call `requestOpen(sectionKey, open)` and observe
 `subscribeOpenChange(listener)`. The
 [exclusive-opening contract](../../capabilities/opening/exclusive-openable-group/index.md#requests-and-observation)
 owns validation, results, commitment and delivery. Opening B while A is open produces one
@@ -71,12 +115,42 @@ Disposal ends the instance and its capability, retires registrations and preserv
 readable state and section keys. It emits no close request or notification. New requests
 return `rejected` with `disposed`, new subscriptions fail and existing releases stay idempotent.
 
+## Multiple requests and finalisation
+
+Read `openKeys`, call `requestOpen(sectionKey, open)` and observe
+`subscribeOpenChange(listener)`. Requests add or remove one key. Opening B while A is open
+keeps both open. Closing A then leaves B open. Each change commits a new frozen snapshot in
+section order before synchronous delivery. The reading keeps its reference until the next
+effective change. Earlier snapshots remain readable.
+
+| Condition in evaluation order | Outcome |
+| --- | --- |
+| The scope is terminal. | `rejected` with `disposed`. |
+| The same instance is delivering a change. | `rejected` with `busy`. |
+| The section key is empty or fails string validation. | `TypeError`. |
+| A well-formed key is outside the captured membership. | `RangeError`. |
+| The target is a value other than a boolean. | `TypeError`. |
+| The section already has the requested state. | `unchanged`, retaining the same snapshot without notification. |
+| The section changes state. | Commit one snapshot and deliver one change. Return `changed` on successful delivery. |
+
+`MultipleAccordionResultType` uses the [shared status and rejection vocabularies](../../shared/index.md).
+Each observer receives a frozen `MultipleAccordionChangeType` containing the previous and
+current arrays. The current array is the same object as the `openKeys` reading during delivery.
+Registrations follow the [shared delivery protocol](../../shared/index.md#runtime).
+Each subscription has its own idempotent release. Observer errors preserve the committed
+snapshot and are reported after the remaining eligible callbacks have been attempted.
+
+Disposal retires subscriptions, stops pending delivery and preserves `sectionKeys` and
+the last `openKeys` snapshot. It generates no change. New subscriptions fail. A request that
+committed before disposal during its delivery still returns `changed` if delivery reports no error.
+
 ## Host boundary
 
-The [web example](../../../../../../examples/web/README.md#try-the-faq-accordion) connects a three-section text FAQ
-to the model through native header buttons and one group-change subscription. The host maps
-section keys to header and panel identifiers and projects `aria-expanded` and `hidden` from
-the same committed state. Native Enter, Space, Tab and Shift+Tab supply the selected input path.
+The [web example](../../../../../../examples/web/README.md#try-the-faq-accordion) connects a
+three-section text FAQ to the exclusive model through native header buttons and one group-change
+subscription. The host maps section keys to header and panel identifiers and projects
+`aria-expanded` and `hidden` from the same committed state. Native Enter, Space, Tab and
+Shift+Tab supply the selected input path.
 The [WAI accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) describes heading,
 button and panel relationships.
 

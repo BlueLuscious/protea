@@ -18,8 +18,11 @@ an active scope from the caller. Each family instance receives its own scope fro
 | `ExclusiveOpeningApi` | `ExclusiveOpening.create(scope, options)` | `ExclusiveOpenableGroup`, bound to the borrowed scope over captured member keys. |
 | `OpeningApi` | `Opening.create(scope, options)` | `Openable`, bound to the borrowed scope and selected authority. |
 | `ProgressApi` | `Progress.create(scope, options)` | `Progressible`, bound to the borrowed scope with a fixed total and accepted value. |
-| `AccordionApi` | `Accordion.definition` | The prepared definition shared by all built-in Accordion instances. |
+| `AccordionApi` | `Accordion.definition` | The prepared definition for exclusive Accordion instances. |
 | `AccordionApi` | `Accordion.create(options)` | A fresh `AccordionInstance` with fixed sections and exclusive opening. |
+| `AccordionFamilyApi` | `Accordion.multiple` | The frozen `MultipleAccordionApi` entry. |
+| `MultipleAccordionApi` | `Accordion.multiple.definition` | The prepared definition for multiple Accordion instances. |
+| `MultipleAccordionApi` | `Accordion.multiple.create(options)` | A fresh `MultipleAccordionInstance` with fixed sections and an ordered collection of open keys. |
 | `ButtonApi` | `Button.definition` | The prepared definition shared by all built-in Button instances. |
 | `ButtonApi` | `Button.create(options?)` | A fresh `ButtonInstance` using that definition. |
 | `ModalApi` | `Modal.definition` | The prepared definition shared by all built-in Modal instances. |
@@ -62,8 +65,9 @@ describes fixed options and selection authority. The
 [Switch guide](../families/switch/index.md#construction-and-ownership)
 describes its checked-state authority. The [Tabs guide](../families/tabs/index.md#construction-and-ownership)
 describes local selection and fixed panel associations. The
-[Accordion guide](../families/accordion/index.md#construction-and-ownership) describes fixed
-sections and exclusive opening. The
+[Accordion guide](../families/accordion/index.md) describes the default exclusive recipe and
+the [multiple entry](../families/accordion/index.md#multiple-construction). Both support
+direct Core construction through their own prepared definitions. The
 [capabilities guide](../capabilities/index.md#construction-and-composition) shows composition with a
 standalone scope.
 
@@ -98,13 +102,15 @@ The same root exposes the public feature contracts and types mapped in the
 ### Family and definition entries
 
 The manifest resolves `/<family>` to the family's
-API module and `/definitions/<family>` to its prepared definition module. It reserves the bare
-`/definitions` path with a null target. The available entries use suffixes of
+API module and `/definitions/<family>` to its default prepared definition module. Accordion's
+variant pattern maps `/definitions/accordion/<variant>` to the corresponding
+`<variant>-accordion.definition` module. The available variant is `multiple`. The manifest
+reserves the bare `/definitions` path with a null target. The available entries use suffixes of
 `@luscious-garden/protea-components`.
 
 | Suffix | Named runtime export | Named type exports |
 | --- | --- | --- |
-| `/accordion` | `Accordion` | `AccordionApi`, `AccordionInstance`, `AccordionOptionsType` |
+| `/accordion` | `Accordion` | `AccordionFamilyApi`, `AccordionApi`, `AccordionInstance`, `AccordionOptionsType`, `MultipleAccordionApi`, `MultipleAccordionInstance`, `MultipleAccordionOptionsType`, `MultipleAccordionChangeType`, `MultipleAccordionResultType` |
 | `/button` | `Button` | `ButtonApi`, `ButtonInstance`, `ButtonOptionsType`, `ButtonDisabledChangeType` |
 | `/modal` | `Modal` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
 | `/select` | `Select`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectOptionsType`, `SelectionAuthority`, `SelectChangeType`, `SelectResultStatusType`, `SelectResultType` |
@@ -112,6 +118,7 @@ API module and `/definitions/<family>` to its prepared definition module. It res
 | `/switch` | `Switch` | `SwitchApi`, `SwitchInstance`, `SwitchOptionsType` |
 | `/tabs` | `Tabs`, `tabsResultStatuses` | `TabsApi`, `TabsInstance`, `TabOption`, `TabsOptionsType`, `TabsChangeType`, `TabsResultStatusType`, `TabsResultType` |
 | `/definitions/accordion` | `AccordionDefinition` | — |
+| `/definitions/accordion/multiple` | `MultipleAccordionDefinition` | — |
 | `/definitions/button` | `ButtonDefinition` | — |
 | `/definitions/modal` | `ModalDefinition` | — |
 | `/definitions/select` | `SelectDefinition` | — |
@@ -120,7 +127,9 @@ API module and `/definitions/<family>` to its prepared definition module. It res
 | `/definitions/tabs` | `TabsDefinition` | — |
 
 The root and family entries share the same API object. Its `definition` property refers to the
-same prepared value exported by the definition entry. Use `typeof ButtonDefinition` or the
+same prepared value exported by the default definition entry. The
+`Accordion.multiple.definition` property refers to the value exported by the multiple
+definition entry. Use `typeof ButtonDefinition` or the
 corresponding value's type when a definition type is needed.
 
 ### Capability entries

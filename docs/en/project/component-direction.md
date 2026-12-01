@@ -11,9 +11,10 @@ layer is chosen.
 ## Families and independent axes
 
 An [Accordion](../packages/components/families/accordion/index.md) owns an independent lifetime
-and composes ExclusiveOpening for one open section or none. It exposes fixed section keys and
-delegates state and requests to the capability. The host associates those keys with headings,
-controls and panels.
+and exposes fixed section keys. Its default recipe composes ExclusiveOpening for one open
+section or none. The [multiple recipe](../packages/components/families/accordion/index.md#multiple-construction)
+owns an ordered collection of open sections. The host associates section keys with headings,
+controls and panels in either case.
 
 A [Button](../packages/components/families/button/index.md) combines owned lifetime, observable
 application-set availability and discrete activation. The reviewed

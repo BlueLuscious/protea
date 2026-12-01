@@ -7,10 +7,13 @@ Private portable component families and capabilities for Protea.
 `@luscious-garden/protea-components` exposes the family and capability APIs at its public root.
 Import a single family through `/accordion`, `/button`, `/modal`, `/select`, `/sidebar`, `/switch` or `/tabs`
 on the same package.
-The corresponding `/definitions/<family>` entry exports its prepared definition by name.
+The corresponding `/definitions/<family>` entry exports its default prepared definition by name.
 `Accordion.create(options)` creates fixed sections with one open section or none. Its
 `Accordion.definition` is the same value as the named `AccordionDefinition` from
 `/definitions/accordion` and supports explicit Core construction.
+[`Accordion.multiple.create(options)`](../../docs/en/packages/components/families/accordion/index.md#multiple-construction)
+allows several sections to open. Use the named `MultipleAccordionDefinition` from
+`/definitions/accordion/multiple` for explicit Core construction.
 `Button.create()` creates a Button with an independent lifetime, observable availability and
 activation. The named `ButtonDefinition` is the same value as `Button.definition` and works
 with `Component.create(ButtonDefinition, options)`.
