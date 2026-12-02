@@ -16,17 +16,14 @@ export class Openable implements OpenableContract {
   readonly #lifetime: CapabilityLifetime;
   /** @description Observation registrations guarded by both setup and owner lifetime. */
   readonly #listeners: ObservationListeners<[OpenableChangeType]>;
-
   /** @description The internal state or last externally observed value. */
   #value = false;
-
   /** @description The retained external authority, released from this projection at finalisation. */
   #authority: OpenStateAuthority | undefined;
   /** @description The captured external request operation, preserving its original receiver. */
   #requestOpen: OpenStateAuthority["requestOpen"] | undefined;
   /** @description The one owned source-registration release, when supplied. */
   #sourceRelease: CapabilityUnsubscribeType | undefined;
-
   /** @description Capability-local occupation during a request or source delivery. */
   #busy = false;
   /** @description The target of a pending external request, distinct from its source state. */

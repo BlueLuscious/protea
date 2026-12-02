@@ -1,6 +1,6 @@
 import { Component } from "@luscious-garden/protea-core";
 import { ButtonDefinition } from "../../families/button/definitions/button.definition.js";
-import type { ButtonApi } from "../contracts/button-api.contract.js";
+import type { ButtonApi } from "../contracts/families/button-api.contract.js";
 
 /** @description Immutable public API for creating independent Button instances. */
 export const Button = Object.freeze<ButtonApi>({

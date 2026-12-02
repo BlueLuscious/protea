@@ -8,4 +8,6 @@ import type { IModalSurface } from "./internal/modal-surface.contract.js";
  * authority. The host owns modality and accessible interaction.
  * @see [Modal](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/modal/index.md)
  */
-export interface ModalInstance extends ComponentInstance<ComponentDefinition<ModalOptionsType, IModalSurface>>, IModalSurface {}
+export interface ModalInstance extends ComponentInstance<
+  ComponentDefinition<ModalOptionsType, IModalSurface>
+>, IModalSurface {}

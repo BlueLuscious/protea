@@ -117,6 +117,7 @@ and contributor-local inputs. Formatting coverage is distinct from these policie
 ### Hand-authored source spacing
 
 Apply [Garden's source spacing convention](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#source-spacing).
+Keep consecutive class fields together, including fields with different responsibilities.
 Review spacing manually in hand-authored TypeScript and JavaScript across packages, tooling,
 examples and tests. The configured ESLint and Prettier checks have the coverage listed above.
 Trim trailing whitespace outside verbatim text.

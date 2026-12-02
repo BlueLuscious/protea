@@ -17,17 +17,14 @@ export class Checkable implements CheckableContract {
   readonly #lifetime: CapabilityLifetime;
   /** @description Independent observations of effective checked changes. */
   readonly #listeners: ObservationListeners<[CheckableChangeType]>;
-
   /** @description The internal value or last observed external value. */
   #value = false;
-
   /** @description The borrowed source in external control. */
   #authority: CheckedStateAuthority | undefined;
   /** @description The captured request to call with the original authority as its receiver. */
   #requestFromAuthority: CheckedStateAuthority["requestChecked"] | undefined;
   /** @description The release for the registration acquired from the external source. */
   #sourceRelease: CapabilityUnsubscribeType | undefined;
-
   /** @description Whether a request or change delivery is in progress. */
   #busy = false;
   /** @description The target of the current delegated request, if any. */

@@ -22,7 +22,6 @@ export const ButtonDefinition: ButtonInstance["definition"] = Component.define({
 
       setDisabled: model.setDisabled.bind(model),
       subscribeDisabledChange: model.subscribeDisabledChange.bind(model),
-
       activate: model.activate.bind(model),
       subscribeActivation: model.subscribeActivation.bind(model),
     };

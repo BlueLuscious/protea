@@ -103,9 +103,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(entry.isFile(), true);
     }
     const emittedCapabilities = await readdir(join(installed, "dist", "api", "capabilities"), { withFileTypes: true });
+    const capabilityNames = ["activation", "checking", "exclusive-opening", "opening", "progress"];
 
     assert.deepEqual(emittedCapabilities.map((entry) => entry.name).sort(), [
-      "activation.api", "checking.api", "exclusive-opening.api", "index", "opening.api", "progress.api",
+      ...capabilityNames.map((name) => `${name}.api`), "index",
     ].flatMap((name) => [`${name}.d.ts`, `${name}.js`]).sort());
 
     for (const entry of emittedCapabilities) {
@@ -113,6 +114,11 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(entry.isFile(), true);
     }
     const privateModules = [
+      ...capabilityNames.map((name) => `api/contracts/capabilities/${name}-api.contract`),
+      ...families.filter(({ name }) => name !== "accordion").map(({ name }) => `api/contracts/families/${name}-api.contract`),
+      "api/contracts/families/accordion/accordion-api.contract",
+      "api/contracts/families/accordion/accordion-family-api.contract",
+      "api/contracts/families/accordion/multiple-accordion-api.contract",
       "capabilities/opening/exclusive-openable-group/runtime/exclusive-openable-group",
       "capabilities/opening/openable/runtime/internal/openable-surface",
       "capabilities/opening/openable/runtime/openable",
@@ -139,6 +145,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "shared/types/capability-unsubscribe.type",
     ];
     for (const root of [packageRoot, installed]) {
+      assert.deepEqual((await readdir(join(root, "dist", "api", "contracts"))).sort(), ["capabilities", "families"]);
+
       for (const target of privateModules) {
         for (const extension of ["js", "d.ts"]) {
           const artefact = await lstat(join(root, "dist", `${target}.${extension}`));

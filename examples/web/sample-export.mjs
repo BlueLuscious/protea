@@ -5,7 +5,6 @@
 export class SampleExport {
   /** @description The capability that owns the accepted measurement. */
   #measurement;
-
   /** @description Whether the finalisation step has succeeded. */
   #isComplete = false;
 

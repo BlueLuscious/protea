@@ -1,6 +1,6 @@
 import { Component } from "@luscious-garden/protea-core";
 import { SidebarDefinition } from "../../families/sidebar/definitions/sidebar.definition.js";
-import type { SidebarApi } from "../contracts/sidebar-api.contract.js";
+import type { SidebarApi } from "../contracts/families/sidebar-api.contract.js";
 
 /** @description Immutable public API for creating independent Sidebar instances. */
 export const Sidebar = Object.freeze<SidebarApi>({

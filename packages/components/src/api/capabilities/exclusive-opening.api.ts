@@ -1,5 +1,5 @@
 import { ExclusiveOpenableGroup } from "../../capabilities/opening/exclusive-openable-group/runtime/exclusive-openable-group.js";
-import type { ExclusiveOpeningApi } from "../contracts/exclusive-opening-api.contract.js";
+import type { ExclusiveOpeningApi } from "../contracts/capabilities/exclusive-opening-api.contract.js";
 
 /** @description Immutable public factory for scoped exclusive opening groups. */
 export const ExclusiveOpening = Object.freeze<ExclusiveOpeningApi>({

@@ -13,7 +13,9 @@ export class ComponentDefinitionFactory {
    * @param input - The authored identity and recipe.
    * @returns A fresh prepared definition.
    */
-  create<Options, Surface extends object>(input: ComponentDefinitionInput<Options, Surface>): ComponentDefinition<Options, Surface> {
+  create<Options, Surface extends object>(
+    input: ComponentDefinitionInput<Options, Surface>,
+  ): ComponentDefinition<Options, Surface> {
     const definition = this.#readDefinition(input, false);
     Object.freeze(definition.identity);
     return Object.freeze(definition);
@@ -26,7 +28,9 @@ export class ComponentDefinitionFactory {
    * @param definition - The prepared definition to inspect.
    * @returns The captured setup operation without invoking it.
    */
-  readSetup<Options, Surface extends object>(definition: ComponentDefinition<Options, Surface>): ComponentDefinition<Options, Surface>["setup"] {
+  readSetup<Options, Surface extends object>(
+    definition: ComponentDefinition<Options, Surface>,
+  ): ComponentDefinition<Options, Surface>["setup"] {
     return this.#readDefinition(definition, true).setup;
   }
 

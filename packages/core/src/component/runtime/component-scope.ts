@@ -8,10 +8,8 @@ import type { ComponentLifecycleType } from "../types/component-lifecycle.type.j
 export class ComponentScope {
   /** @description The current logical lifetime of this scope. */
   #lifecycle: ComponentLifecycleType = componentLifecycleStates.active;
-
   /** @description Independent release obligations retained until disposal. */
   #releases: Array<() => void> = [];
-
   /** @description The stable, public view of this lifetime and its cleanup operations. */
   readonly view: ComponentScopeContract;
 
@@ -59,6 +57,7 @@ export class ComponentScope {
     this.#releases = [];
 
     const failures: unknown[] = [];
+
     for (const release of releases) {
       try {
         release();

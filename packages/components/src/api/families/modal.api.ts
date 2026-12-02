@@ -1,6 +1,6 @@
 import { Component } from "@luscious-garden/protea-core";
 import { ModalDefinition } from "../../families/modal/definitions/modal.definition.js";
-import type { ModalApi } from "../contracts/modal-api.contract.js";
+import type { ModalApi } from "../contracts/families/modal-api.contract.js";
 
 /** @description Immutable public API for creating independent Modal instances. */
 export const Modal = Object.freeze<ModalApi>({

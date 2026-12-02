@@ -11,12 +11,10 @@ import type { MultipleAccordionResultType } from "../types/multiple-accordion-re
 export class MultipleAccordionModel {
   /** @description The captured ordered section keys. */
   readonly sectionKeys: readonly string[];
-
   /** @description The Core scope for lifetime checks and observation cleanup. */
   readonly #scope: ComponentScope;
   /** @description Independent registrations for committed opening changes. */
   readonly #listeners: ObservationListeners<[MultipleAccordionChangeType]>;
-
   /** @description The current frozen snapshot in section order. */
   #openKeys: readonly string[];
   /** @description Whether the group is delivering a committed change. */
@@ -74,6 +72,7 @@ export class MultipleAccordionModel {
     if (this.#scope.lifecycle !== componentLifecycleStates.active) {
       return { status: operationResultStatuses.rejected, reason: capabilityRejectionReasons.disposed };
     }
+
     if (this.#busy) {
       return { status: operationResultStatuses.rejected, reason: capabilityRejectionReasons.busy };
     }
@@ -84,6 +83,7 @@ export class MultipleAccordionModel {
     if (!this.sectionKeys.includes(sectionKey)) {
       throw new RangeError("The key is outside the captured sections.");
     }
+
     if (typeof open !== "boolean") {
       throw new TypeError("The requested opening state must be a boolean.");
     }
@@ -106,6 +106,7 @@ export class MultipleAccordionModel {
 
     try {
       this.#listeners.deliver(Object.freeze({ previous, current }));
+
       return { status: operationResultStatuses.changed };
     } finally {
       this.#busy = false;
@@ -135,6 +136,7 @@ export class MultipleAccordionModel {
     const values: readonly unknown[] = input;
     const keys = new Set<string>();
     const length = values.length;
+
     for (let index = 0; index < length; index += 1) {
       if (!Object.hasOwn(values, index)) {
         throw new TypeError(`${field} must contain a key at every position.`);

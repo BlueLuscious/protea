@@ -1,6 +1,6 @@
 import { Component } from "@luscious-garden/protea-core";
 import { SwitchDefinition } from "../../families/switch/definitions/switch.definition.js";
-import type { SwitchApi } from "../contracts/switch-api.contract.js";
+import type { SwitchApi } from "../contracts/families/switch-api.contract.js";
 
 /** @description Immutable public API for creating independent Switch instances. */
 export const Switch = Object.freeze<SwitchApi>({

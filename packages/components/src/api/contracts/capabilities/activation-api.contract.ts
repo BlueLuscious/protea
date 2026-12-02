@@ -1,6 +1,6 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
-import type { Activatable } from "../../capabilities/activatable/contracts/activatable.contract.js";
-import type { ActivatableOptionsType } from "../../capabilities/activatable/types/activatable-options.type.js";
+import type { Activatable } from "../../../capabilities/activatable/contracts/activatable.contract.js";
+import type { ActivatableOptionsType } from "../../../capabilities/activatable/types/activatable-options.type.js";
 
 /**
  * @description Creates independent activation capabilities within borrowed component lifetimes.

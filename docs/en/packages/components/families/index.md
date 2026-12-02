@@ -22,7 +22,7 @@ Families use the [Core component foundation](../../core/component/index.md) thro
 package root. Within Components, family modules consume capability contracts and creation APIs
 from their owners in `src/capabilities/` and `src/api/capabilities/`. The package-level
 `src/api/families/` contains each executable family entry.
-The API contracts live in `src/api/contracts/`. Each family owns its prepared definitions under
+The API contracts live in `src/api/contracts/families/`. Each family owns its prepared definitions under
 `definitions/` and its instance and data contracts under `contracts/` and `types/`.
 
 ### Family construction convention

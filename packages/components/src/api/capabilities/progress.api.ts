@@ -1,5 +1,5 @@
 import { Progressible } from "../../capabilities/progressible/runtime/progressible.js";
-import type { ProgressApi } from "../contracts/progress-api.contract.js";
+import type { ProgressApi } from "../contracts/capabilities/progress-api.contract.js";
 
 /** @description Immutable stateless factory for determinate progress within a borrowed lifetime. */
 export const Progress = Object.freeze<ProgressApi>({

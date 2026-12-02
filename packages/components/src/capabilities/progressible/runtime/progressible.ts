@@ -15,7 +15,6 @@ export class Progressible implements ProgressibleContract {
   readonly #lifetime: CapabilityLifetime;
   /** @description Independent registrations for effective progress changes. */
   readonly #listeners: ObservationListeners<[ProgressibleChangeType]>;
-
   /** @description The captured upper bound of the measurement. */
   readonly #total: number;
   /** @description The last accepted measurement. */

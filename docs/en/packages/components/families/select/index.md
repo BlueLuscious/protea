@@ -21,9 +21,10 @@ Core lifetime. The caller owns disposal. The
 
 `SelectOptionsType` requires ordered `options` and a borrowed `SelectionAuthority`. Each
 `SelectOption` has a non-empty string `value` and an optional boolean `disabled`. Identity
-uses the exact string. Construction rejects empty option lists, duplicate values and malformed
-records before observing the authority. The model copies and freezes the list and its records
-and exposes the captured list as readonly `options`.
+uses the exact string. Construction captures the records yielded by the options array in
+iteration order. An empty array, an empty capture, duplicate values and malformed records
+raise `TypeError` before Select reads `authority`. The model freezes the copied array and
+records and exposes the captured list as readonly `options`.
 
 The authority supplies the initial `selectedValue`, which must belong to the captured options.
 It may be a disabled option. Each instance keeps its own observations and lifetime, including

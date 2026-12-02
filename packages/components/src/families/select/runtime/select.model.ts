@@ -14,22 +14,21 @@ import type { SelectResultType } from "../types/select-result.type.js";
 export class SelectModel {
   /** @description Ordered option snapshots used to validate and present the selection. */
   readonly options: readonly SelectOption[];
-
   /** @description The Core scope for lifetime checks and source release registration. */
   readonly #scope: ComponentScope;
   /** @description Ordered observations of effective selection changes. */
   readonly #listeners: ObservationListeners<[SelectChangeType]>;
-
   /** @description The borrowed authority and its captured request operation. */
-  #connection: { authority: SelectionAuthority; request: SelectionAuthority["requestSelection"] } | undefined;
+  #connection: {
+    authority: SelectionAuthority;
+    request: SelectionAuthority["requestSelection"];
+  } | undefined;
   /** @description The release for the acquired authority subscription. */
   #releaseSource: CapabilityUnsubscribeType | undefined;
-
   /** @description The most recent valid value, including reads ahead of delivery. */
   #lastSelection = "";
   /** @description The latest selection accounted for by source observation. */
   #observedSelection: string | undefined;
-
   /** @description Whether a request or observation delivery is occupying the model. */
   #busy = false;
   /** @description Effective transitions delivered during a delegated request. */
@@ -175,9 +174,10 @@ export class SelectModel {
   }
 
   /**
-   * @description Copies and freezes an ordered set of unique valid option records.
+   * @description Copies and freezes a non-empty ordered set of unique valid option records.
    * @param input - The supplied option list.
    * @returns Frozen options and records owned by this model.
+   * @throws {TypeError} If the list is invalid, yields no records or contains invalid options.
    */
   #captureOptions(input: unknown): readonly SelectOption[] {
     if (!Array.isArray(input) || input.length === 0) {
@@ -212,6 +212,10 @@ export class SelectModel {
       values.add(value);
     }
 
+    if (options.length === 0) {
+      throw new TypeError("The Select options array must yield at least one record.");
+    }
+
     return Object.freeze(options);
   }
 
@@ -239,7 +243,10 @@ export class SelectModel {
    * @param subscribe - The captured source subscription operation.
    * @returns No value.
    */
-  #connectAuthority(authority: SelectionAuthority, subscribe: SelectionAuthority["subscribeSelectionChange"]): void {
+  #connectAuthority(
+    authority: SelectionAuthority,
+    subscribe: SelectionAuthority["subscribeSelectionChange"],
+  ): void {
     this.selectedValue;
     if (!this.#isActive()) {
       throw new Error("The Select scope ended during the initial source read.");
@@ -301,7 +308,10 @@ export class SelectModel {
         return;
       }
 
-      if (selected !== current || (this.#observedSelection !== undefined && this.#observedSelection !== previous)) {
+      if (
+        selected !== current ||
+        (this.#observedSelection !== undefined && this.#observedSelection !== previous)
+      ) {
         throw new Error("The selection authority reported a transition inconsistent with its state.");
       }
 

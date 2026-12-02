@@ -8,4 +8,6 @@ import type { ISwitchSurface } from "./internal/switch-surface.contract.js";
  * accessible on/off representation and interaction.
  * @see [Switch](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/switch/index.md)
  */
-export interface SwitchInstance extends ComponentInstance<ComponentDefinition<SwitchOptionsType, ISwitchSurface>>, ISwitchSurface {}
+export interface SwitchInstance extends ComponentInstance<
+  ComponentDefinition<SwitchOptionsType, ISwitchSurface>
+>, ISwitchSurface {}

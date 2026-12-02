@@ -115,6 +115,33 @@ test("Tabs preserves local selection and panel association through the packed pu
       `);
     });
 
+    await context.test("rejects an empty captured catalogue before reading the initial key and keeps custom iteration", () => {
+      check(`
+        const authored = [...options.tabs];
+        authored[Symbol.iterator] = function* () {};
+        let initialReads = 0;
+        const config = {
+          tabs: authored,
+          get initialTabKey() {
+            initialReads++;
+            return "history";
+          },
+        };
+
+        assert.throws(() => Tabs.create(config), TypeError);
+        assert.equal(initialReads, 0);
+
+        authored[Symbol.iterator] = function* () {
+          yield this[1];
+          yield this[0];
+        };
+        const model = Component.create(TabsDefinition, config);
+        assert.deepEqual(model.tabs.map(({ key }) => key), ["history", "Preview"]);
+        assert.equal(model.activeTab, model.tabs[0]);
+        model.dispose();
+      `);
+    });
+
     await context.test("attempts eligible observations after failure and clears request occupation", () => {
       check(`
         const model = Tabs.create(options);

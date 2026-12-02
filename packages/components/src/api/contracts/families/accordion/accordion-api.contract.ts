@@ -1,7 +1,7 @@
-import type { AccordionInstance } from "../../families/accordion/contracts/accordion-instance.contract.js";
-import type { AccordionOptionsType } from "../../families/accordion/types/accordion-options.type.js";
+import type { AccordionInstance } from "../../../../families/accordion/contracts/accordion-instance.contract.js";
+import type { AccordionOptionsType } from "../../../../families/accordion/types/accordion-options.type.js";
 
-/** @description Creates independent Accordion instances with caller-owned lifetimes. */
+/** @description Creates exclusive Accordion instances with caller-owned lifetimes. */
 export interface AccordionApi {
   /** @description The prepared Accordion definition retained by instances from both creation entries. */
   readonly definition: AccordionInstance["definition"];

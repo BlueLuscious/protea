@@ -1,6 +1,6 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
-import type { Checkable } from "../../capabilities/checkable/contracts/checkable.contract.js";
-import type { CheckableOptionsType } from "../../capabilities/checkable/types/checkable-options.type.js";
+import type { Checkable } from "../../../capabilities/checkable/contracts/checkable.contract.js";
+import type { CheckableOptionsType } from "../../../capabilities/checkable/types/checkable-options.type.js";
 
 /** @description Creates independent checking capabilities within borrowed component lifetimes. */
 export interface CheckingApi {
