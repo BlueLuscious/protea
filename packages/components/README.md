@@ -5,6 +5,10 @@ Private portable component families and capabilities for Protea.
 ## Current surface
 
 `@luscious-garden/protea-components` exposes the family and capability APIs at its public root.
+Use `/families` for the seven family APIs and their family-owned exports, or `/definitions`
+for the eight named prepared definitions, including both Accordion modes. The root reuses
+the family and capability aggregates. Importing a family or definition aggregate prepares
+its definitions. Instance creation acquires a scope and runs setup.
 Import a single family through `/accordion`, `/button`, `/modal`, `/select`, `/sidebar`, `/switch` or `/tabs`
 on the same package.
 The corresponding `/definitions/<family>` entry exports its default prepared definition by name.

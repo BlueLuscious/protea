@@ -83,11 +83,11 @@ an observation. Each instance owns its state even when callers reuse the same op
 The [Accordion definition](../../../../../../packages/components/src/families/accordion/definitions/accordion.definition.ts)
 contains a typed inline `setup` returning
 [IAccordionSurface](../../../../../../packages/components/src/families/accordion/contracts/internal/accordion-surface.contract.ts).
-Setup creates an
-[AccordionModel](../../../../../../packages/components/src/families/accordion/runtime/accordion.model.ts)
-on Core's scope. The model creates the ExclusiveOpening group from the section options. The
-definition projects the group's member keys as `sectionKeys` alongside a live `openKey` getter
-and bound operations. Core assembles the public instance.
+Setup captures and adapts the section options, then calls `ExclusiveOpening.create` directly
+on Core's scope. The explicit family surface declares `sectionKeys`, `openKey`, `requestOpen`
+and `subscribeOpenChange`, using the group's result and change types. The definition projects
+the group's member keys as `sectionKeys` alongside a live `openKey` getter and bound operations.
+Core assembles the public instance.
 
 The [multiple definition](../../../../../../packages/components/src/families/accordion/definitions/multiple-accordion.definition.ts)
 creates a [MultipleAccordionModel](../../../../../../packages/components/src/families/accordion/runtime/multiple-accordion.model.ts)

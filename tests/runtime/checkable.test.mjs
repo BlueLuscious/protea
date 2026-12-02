@@ -308,13 +308,24 @@ test("Checking and Switch preserve checked-state authority through the packed pu
         }
         assert.equal(first.isChecked, true);
         assert.equal(second.isChecked, false);
-        assert.deepEqual(first.requestChecked(false), changed);
+
+        const { requestChecked, subscribeCheckedChange } = first;
+        const observed = [];
+        const release = subscribeCheckedChange(({ current }) => {
+          assert.equal(first.isChecked, current);
+          observed.push(current);
+        });
+        assert.deepEqual(requestChecked(false), changed);
         assert.deepEqual(second.requestChecked(false), unchanged);
+        assert.deepEqual(observed, [false]);
+
         first.dispose();
-        assert.deepEqual(first.requestChecked(true), rejected("disposed"));
+        assert.deepEqual(requestChecked(true), rejected("disposed"));
         assert.deepEqual(second.requestChecked(true), changed);
         assert.equal(first.isChecked, false);
         assert.equal(second.isChecked, true);
+        assert.deepEqual(observed, [false]);
+        release();
         second.dispose();
       `);
     });

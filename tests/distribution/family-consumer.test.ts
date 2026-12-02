@@ -112,6 +112,8 @@ import {
   type TabsResultStatusType as SubpathTabsResultStatusType,
   type TabsResultType as SubpathTabsResultType,
 } from "@luscious-garden/protea-components/tabs";
+import * as FamiliesAggregate from "@luscious-garden/protea-components/families";
+import * as DefinitionsAggregate from "@luscious-garden/protea-components/definitions";
 import { AccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion";
 import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion/multiple";
 import { ButtonDefinition } from "@luscious-garden/protea-components/definitions/button";
@@ -147,8 +149,6 @@ void [
   DefinitionModal, FamilySidebarDefinition, InternalSwitchDefinition,
   ExclusiveRouteMultipleDefinition, FamilyMultipleAccordionDefinition, RootMultipleAccordionDefinition,
 ];
-// @ts-expect-error The reserved definitions aggregate remains unavailable.
-import * as DefinitionsAggregate from "@luscious-garden/protea-components/definitions";
 // @ts-expect-error The family pattern does not expose the opening capability API.
 import { Opening as SubpathOpening } from "@luscious-garden/protea-components/opening";
 // @ts-expect-error The family pattern does not expose the checking capability API.
@@ -156,22 +156,14 @@ import { Checking as SubpathChecking } from "@luscious-garden/protea-components/
 // @ts-expect-error The family pattern does not expose the activation capability API.
 import { Activation as SubpathActivation } from "@luscious-garden/protea-components/activation";
 
-void [DefinitionsAggregate, SubpathOpening, SubpathChecking, SubpathActivation];
+void [SubpathOpening, SubpathChecking, SubpathActivation];
 
-// @ts-expect-error The Accordion model module is private.
-import * as AccordionRuntime from "@luscious-garden/protea-components/dist/families/accordion/runtime/accordion.model.js";
 // @ts-expect-error The multiple Accordion model module is private.
 import * as MultipleAccordionRuntime from "@luscious-garden/protea-components/dist/families/accordion/runtime/multiple-accordion.model.js";
 // @ts-expect-error The Button model module is private.
 import * as ButtonRuntime from "@luscious-garden/protea-components/dist/families/button/runtime/button.model.js";
-// @ts-expect-error The Modal model module is private.
-import * as ModalRuntime from "@luscious-garden/protea-components/dist/families/modal/runtime/modal.model.js";
 // @ts-expect-error The Select model module is private.
 import * as SelectRuntime from "@luscious-garden/protea-components/dist/families/select/runtime/select.model.js";
-// @ts-expect-error The Sidebar model module is private.
-import * as SidebarRuntime from "@luscious-garden/protea-components/dist/families/sidebar/runtime/sidebar.model.js";
-// @ts-expect-error The Switch model module is private.
-import * as SwitchRuntime from "@luscious-garden/protea-components/dist/families/switch/runtime/switch.model.js";
 // @ts-expect-error The Tabs model module is private.
 import * as TabsRuntime from "@luscious-garden/protea-components/dist/families/tabs/runtime/tabs.model.js";
 // @ts-expect-error The Accordion surface contract module is private.
@@ -180,19 +172,39 @@ import * as AccordionSurface from "@luscious-garden/protea-components/dist/famil
 import * as MultipleAccordionSurface from "@luscious-garden/protea-components/dist/families/accordion/contracts/internal/multiple-accordion-surface.contract.js";
 // @ts-expect-error The Button surface contract module is private.
 import * as ButtonSurface from "@luscious-garden/protea-components/dist/families/button/contracts/internal/button-surface.contract.js";
-// @ts-expect-error The Modal surface contract module is private.
-import * as ModalSurface from "@luscious-garden/protea-components/dist/families/modal/contracts/internal/modal-surface.contract.js";
 // @ts-expect-error The Select surface contract module is private.
 import * as SelectSurface from "@luscious-garden/protea-components/dist/families/select/contracts/internal/select-surface.contract.js";
-// @ts-expect-error The Sidebar surface contract module is private.
-import * as SidebarSurface from "@luscious-garden/protea-components/dist/families/sidebar/contracts/internal/sidebar-surface.contract.js";
-// @ts-expect-error The Switch surface contract module is private.
-import * as SwitchSurface from "@luscious-garden/protea-components/dist/families/switch/contracts/internal/switch-surface.contract.js";
 // @ts-expect-error The Tabs surface contract module is private.
 import * as TabsSurface from "@luscious-garden/protea-components/dist/families/tabs/contracts/internal/tabs-surface.contract.js";
 
-void [AccordionRuntime, MultipleAccordionRuntime, ButtonRuntime, ModalRuntime, SelectRuntime, SidebarRuntime, SwitchRuntime, TabsRuntime];
-void [AccordionSurface, MultipleAccordionSurface, ButtonSurface, ModalSurface, SelectSurface, SidebarSurface, SwitchSurface, TabsSurface];
+void [MultipleAccordionRuntime, ButtonRuntime, SelectRuntime, TabsRuntime];
+void [AccordionSurface, MultipleAccordionSurface, ButtonSurface, SelectSurface, TabsSurface];
+
+function consumeAggregates(): void {
+  const buttonApi: FamiliesAggregate.ButtonApi = FamiliesAggregate.Button;
+  const accordionApi: FamiliesAggregate.AccordionFamilyApi = FamiliesAggregate.Accordion;
+  const defaultDefinition: typeof ButtonDefinition = DefinitionsAggregate.ButtonDefinition;
+  const statuses: typeof selectResultStatuses = FamiliesAggregate.selectResultStatuses;
+
+  const button: ButtonInstance = buttonApi.create();
+  const options: FamiliesAggregate.MultipleAccordionOptionsType = { sectionKeys: ["one"] };
+  const multiple: MultipleAccordionInstance = Component.create(DefinitionsAggregate.MultipleAccordionDefinition, options);
+
+  // @ts-expect-error The family aggregate does not expose standalone capabilities.
+  FamiliesAggregate.Opening;
+  // @ts-expect-error Prepared definitions have their own aggregate.
+  FamiliesAggregate.ButtonDefinition;
+  // @ts-expect-error The definition aggregate does not provide family APIs.
+  DefinitionsAggregate.Button;
+  // @ts-expect-error A definition obtained through the aggregate still requires its options.
+  Component.create(DefinitionsAggregate.MultipleAccordionDefinition);
+
+  button.dispose();
+  multiple.dispose();
+  void [accordionApi, defaultDefinition, statuses];
+}
+
+void consumeAggregates;
 
 function consumeAccordion(): void {
   const api: AccordionApi = Accordion;
@@ -246,8 +258,8 @@ function consumeMultipleAccordion(): void {
   const exclusive: AccordionInstance = legacy.create(subpathOptions);
   const multiple: MultipleAccordionInstance = api.create(options);
   const subpathMultiple: SubpathMultipleAccordionInstance = subpathApi.create(subpathOptions);
-  const direct = Component.create(MultipleAccordionDefinition, options);
-  const retainedDefinition: typeof MultipleAccordionDefinition = Component.create(api.definition, options).definition;
+  const direct = Component.create(api.definition, options);
+  const retainedDefinition: typeof MultipleAccordionDefinition = multiple.definition;
   const reading: readonly string[] = direct.openKeys;
 
   const result: MultipleAccordionResultType = direct.requestOpen("two", false);
@@ -280,6 +292,8 @@ function consumeMultipleAccordion(): void {
   Component.create(MultipleAccordionDefinition);
   // @ts-expect-error The prepared definition governs the initial opening field.
   Component.create(MultipleAccordionDefinition, { sectionKeys: ["one"], initialOpenKey: "one" });
+  // @ts-expect-error An exclusive instance retains the exclusive definition's options.
+  Component.create(exclusive.definition, { sectionKeys: ["one"], initialOpenKeys: ["one"] });
 }
 
 void consumeMultipleAccordion;

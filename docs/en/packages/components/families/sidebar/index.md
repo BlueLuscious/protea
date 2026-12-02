@@ -61,13 +61,10 @@ release handles and opaque failures without external rollback.
 ## Runtime
 
 The [Sidebar definition](../../../../../../packages/components/src/families/sidebar/definitions/sidebar.definition.ts)
-contains a typed inline `setup` returning
-[ISidebarSurface](../../../../../../packages/components/src/families/sidebar/contracts/internal/sidebar-surface.contract.ts).
-Setup creates a
-[SidebarModel](../../../../../../packages/components/src/families/sidebar/runtime/sidebar.model.ts)
-on Core's scope. The model creates Opening under the selected authority. The definition uses the
-[shared Openable surface projection](../../../../../../packages/components/src/capabilities/opening/openable/runtime/internal/openable-surface.ts)
-to return a live `isOpen` getter and bound opening operations. Core assembles the public instance.
+declares `ComponentDefinition<SidebarOptionsType, Openable>`. Its inline setup calls
+`Opening.create` directly on Core's scope with the selected authority options.
+The [shared Openable surface projection](../../../../../../packages/components/src/capabilities/opening/openable/runtime/internal/openable-surface.ts)
+returns a live `isOpen` getter and bound opening operations. Core assembles the public instance.
 
 ## Requests, observation and finalisation
 

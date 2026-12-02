@@ -1,6 +1,5 @@
-import { Component, type ComponentSetupContext } from "@luscious-garden/protea-core";
+import { Component, type ComponentDefinition } from "@luscious-garden/protea-core";
 import type { IMultipleAccordionSurface } from "../contracts/internal/multiple-accordion-surface.contract.js";
-import type { MultipleAccordionInstance } from "../contracts/multiple-accordion-instance.contract.js";
 import { MultipleAccordionModel } from "../runtime/multiple-accordion.model.js";
 import type { MultipleAccordionOptionsType } from "../types/multiple-accordion-options.type.js";
 
@@ -9,10 +8,13 @@ import type { MultipleAccordionOptionsType } from "../types/multiple-accordion-o
  * @remarks Setup creates one model on the supplied scope and exposes its flat surface.
  * @see [Multiple Accordion construction](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/accordion/index.md#multiple-construction)
  */
-export const MultipleAccordionDefinition: MultipleAccordionInstance["definition"] = Component.define({
+export const MultipleAccordionDefinition: ComponentDefinition<
+  MultipleAccordionOptionsType,
+  IMultipleAccordionSurface
+> = Component.define({
   identity: { namespace: "protea", name: "multiple-accordion" },
 
-  setup({ scope, options }: ComponentSetupContext<MultipleAccordionOptionsType>): IMultipleAccordionSurface {
+  setup({ scope, options }) {
     const model = new MultipleAccordionModel(scope, options);
 
     return {

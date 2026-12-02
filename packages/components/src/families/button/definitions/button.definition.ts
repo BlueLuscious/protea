@@ -1,5 +1,4 @@
-import { Component, type ComponentSetupContext } from "@luscious-garden/protea-core";
-import type { ButtonInstance } from "../contracts/button-instance.contract.js";
+import { Component, type ComponentDefinition } from "@luscious-garden/protea-core";
 import type { IButtonSurface } from "../contracts/internal/button-surface.contract.js";
 import { ButtonModel } from "../runtime/button.model.js";
 import type { ButtonOptionsType } from "../types/button-options.type.js";
@@ -9,10 +8,13 @@ import type { ButtonOptionsType } from "../types/button-options.type.js";
  * @remarks Each setup creates a ButtonModel on the supplied scope and projects its flat surface.
  * @see [Button construction](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/button/index.md#construction-and-ownership)
  */
-export const ButtonDefinition: ButtonInstance["definition"] = Component.define({
+export const ButtonDefinition: ComponentDefinition<
+  ButtonOptionsType | undefined,
+  IButtonSurface
+> = Component.define({
   identity: { namespace: "protea", name: "button" },
 
-  setup({ scope, options }: ComponentSetupContext<ButtonOptionsType | undefined>): IButtonSurface {
+  setup({ scope, options }) {
     const model = new ButtonModel(scope, options);
 
     return {

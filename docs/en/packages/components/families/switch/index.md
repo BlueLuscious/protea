@@ -27,13 +27,10 @@ finalising other models or their borrowed authority.
 ## Runtime
 
 The [Switch definition](../../../../../../packages/components/src/families/switch/definitions/switch.definition.ts)
-contains a typed inline `setup` returning
-[ISwitchSurface](../../../../../../packages/components/src/families/switch/contracts/internal/switch-surface.contract.ts).
-Setup creates a
-[SwitchModel](../../../../../../packages/components/src/families/switch/runtime/switch.model.ts)
-on Core's scope. The model creates Checking under the selected authority. The definition
-projects a live `isChecked` getter and binds checked-state requests and observations to that
-capability. Core assembles the public instance.
+declares `ComponentDefinition<SwitchOptionsType, Checkable>`. Its inline setup calls
+`Checking.create` directly on Core's scope with the selected authority options.
+The definition projects a live `isChecked` getter and binds checked-state requests and observations
+to that capability. Core assembles the public instance.
 
 ## Checked state and collaboration
 
