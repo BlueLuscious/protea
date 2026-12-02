@@ -41,9 +41,9 @@
       "default": "./dist/families/*/definitions/*.definition.js"
     },
     "./*": {
-      "types": "./dist/api/families/*.api.d.ts",
-      "import": "./dist/api/families/*.api.js",
-      "default": "./dist/api/families/*.api.js"
+      "types": "./dist/families/*/api/*.api.d.ts",
+      "import": "./dist/families/*/api/*.api.js",
+      "default": "./dist/families/*/api/*.api.js"
     }
   },
   "files": [

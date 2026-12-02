@@ -1,5 +1,5 @@
-import type { SwitchInstance } from "../../../families/switch/contracts/switch-instance.contract.js";
-import type { SwitchOptionsType } from "../../../families/switch/types/switch-options.type.js";
+import type { SwitchInstance } from "./switch-instance.contract.js";
+import type { SwitchOptionsType } from "../types/switch-options.type.js";
 
 /** @description Creates independent Switch instances with caller-owned lifetimes. */
 export interface SwitchApi {

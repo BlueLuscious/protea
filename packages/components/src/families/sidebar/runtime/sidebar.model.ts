@@ -1,5 +1,5 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
-import { Opening } from "../../../api/capabilities/opening.api.js";
+import { Opening } from "../../../capabilities/opening/openable/api/opening.api.js";
 import type { Openable } from "../../../capabilities/opening/openable/contracts/openable.contract.js";
 import type { SidebarOptionsType } from "../types/sidebar-options.type.js";
 

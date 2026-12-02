@@ -1,5 +1,5 @@
-import type { ButtonInstance } from "../../../families/button/contracts/button-instance.contract.js";
-import type { ButtonOptionsType } from "../../../families/button/types/button-options.type.js";
+import type { ButtonInstance } from "./button-instance.contract.js";
+import type { ButtonOptionsType } from "../types/button-options.type.js";
 
 /** @description Creates independent Button instances with caller-owned lifetimes. */
 export interface ButtonApi {

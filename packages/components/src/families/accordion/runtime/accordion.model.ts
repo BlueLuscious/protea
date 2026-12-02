@@ -1,5 +1,5 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
-import { ExclusiveOpening } from "../../../api/capabilities/exclusive-opening.api.js";
+import { ExclusiveOpening } from "../../../capabilities/opening/exclusive-openable-group/api/exclusive-opening.api.js";
 import type { ExclusiveOpenableGroup } from "../../../capabilities/opening/exclusive-openable-group/contracts/exclusive-openable-group.contract.js";
 import type { AccordionOptionsType } from "../types/accordion-options.type.js";
 

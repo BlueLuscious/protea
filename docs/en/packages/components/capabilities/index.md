@@ -22,8 +22,10 @@ contracts. The Components root also exposes these values and types.
 ### Domain organisation
 
 Group closely related capabilities by domain when it makes their contracts and implementations
-easier to find. Each capability keeps ownership of its contracts and runtime. The guides mirror
-the source grouping. Public entry points are defined separately in the
+easier to find. Each capability owns its construction API under `api/`, its named API and
+behaviour contracts under `contracts/`, and its runtime. The guides mirror the source grouping.
+The public capability leaves under `src/api/capabilities/` forward the feature-owned exports.
+The aggregate re-exports the owners directly. Public entry points are defined separately in the
 [API guide](../api/index.md#capability-entries).
 
 ## Construction and composition

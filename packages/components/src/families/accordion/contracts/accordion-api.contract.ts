@@ -1,5 +1,5 @@
-import type { AccordionInstance } from "../../../../families/accordion/contracts/accordion-instance.contract.js";
-import type { AccordionOptionsType } from "../../../../families/accordion/types/accordion-options.type.js";
+import type { AccordionInstance } from "./accordion-instance.contract.js";
+import type { AccordionOptionsType } from "../types/accordion-options.type.js";
 
 /** @description Creates exclusive Accordion instances with caller-owned lifetimes. */
 export interface AccordionApi {

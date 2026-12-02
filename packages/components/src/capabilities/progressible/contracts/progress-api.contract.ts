@@ -1,6 +1,6 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
-import type { Progressible } from "../../../capabilities/progressible/contracts/progressible.contract.js";
-import type { ProgressibleOptionsType } from "../../../capabilities/progressible/types/progressible-options.type.js";
+import type { Progressible } from "./progressible.contract.js";
+import type { ProgressibleOptionsType } from "../types/progressible-options.type.js";
 
 /** @description Creates independent determinate measurements within borrowed component lifetimes. */
 export interface ProgressApi {

@@ -1,5 +1,5 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
-import { Checking } from "../../../api/capabilities/checking.api.js";
+import { Checking } from "../../../capabilities/checkable/api/checking.api.js";
 import type { Checkable } from "../../../capabilities/checkable/contracts/checkable.contract.js";
 import type { SwitchOptionsType } from "../types/switch-options.type.js";
 

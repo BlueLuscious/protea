@@ -20,9 +20,9 @@ portable lifetime and definition-based construction.
 
 Families use the [Core component foundation](../../core/component/index.md) through Core's public
 package root. Within Components, family modules consume capability contracts and creation APIs
-from their owners in `src/capabilities/` and `src/api/capabilities/`. The package-level
-`src/api/families/` contains each executable family entry.
-The API contracts live in `src/api/contracts/families/`. Each family owns its prepared definitions under
+from their owners in `src/capabilities/`. Each family's `api/` directory contains its
+executable API and selected public exports. Its `contracts/` directory contains the named
+API contracts. Each family owns its prepared definitions under
 `definitions/` and its instance and data contracts under `contracts/` and `types/`.
 
 ### Family construction convention
@@ -32,6 +32,8 @@ Paths are relative to `src/families/<family>/`.
 
 | File | Responsibility |
 | --- | --- |
+| `api/<family>.api.ts` | Exposes the frozen family API and selects the family's public values and types. |
+| `contracts/<family>-api.contract.ts` | Describes the family's public construction operations. |
 | `definitions/<family>.definition.ts` | Declares the identity and typed inline `setup`. Setup creates the model on Core's scope and returns the flat surface. |
 | `runtime/<family>.model.ts` | Owns family-specific state and rules or composes capabilities that provide them. |
 | `contracts/internal/<family>-surface.contract.ts` | Declares the family members projected by setup, including the capability contracts it exposes. |

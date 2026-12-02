@@ -2,18 +2,21 @@
 
 Status: **Public family and capability construction implemented**
 
-The package-level `src/api/` feature owns the frozen family and capability API objects.
-Family entries live under `src/api/families/`, and capability entries live under
-`src/api/capabilities/`. Each entry declares its public values and types. The root
-re-exports the family entries and the capability aggregate. Capability constructors receive
-an active scope from the caller. Each family instance receives its own scope from
-[Core](../../core/api/index.md).
+Each family and capability owns its frozen construction API and public contract. Family API
+implementations live under `src/families/<family>/api/`. Each capability keeps its API
+implementation in its own `api/` directory. The root re-exports directly from the family
+owners and includes the capability aggregate. The aggregate re-exports directly from the
+capability owners. Individual capability entry modules under
+`src/api/capabilities/` forward the same feature exports. Capability constructors receive an
+active scope from the caller. Each family instance receives its own scope from
+[Core](../../core/api/index.md). This guide owns the public entry catalogue. See the
+[family](../families/index.md) and [capability](../capabilities/index.md) guides for semantics.
 
 ## Contracts and values
 
-Family API contracts live under `src/api/contracts/families/`, and capability API contracts
-live under `src/api/contracts/capabilities/`. The Accordion contracts share the
-`src/api/contracts/families/accordion/` directory.
+Named API contracts live in their family or capability's `contracts/` directory alongside
+the other public contracts. The three Accordion API contracts share
+`src/families/accordion/contracts/`.
 `AccordionFamilyApi` extends `AccordionApi` with a `multiple` entry that has its own
 `MultipleAccordionApi` contract. The family entry re-exports all three types.
 
@@ -107,8 +110,9 @@ The same root exposes the public feature contracts and types mapped in the
 
 ### Family and definition entries
 
-The manifest resolves `/<family>` to the family's
-API module and `/definitions/<family>` to its default prepared definition module. Accordion's
+The manifest resolves `/<family>` directly to
+`dist/families/<family>/api/<family>.api.js`, with its matching declaration, and
+`/definitions/<family>` to its default prepared definition module. Accordion's
 variant pattern maps `/definitions/accordion/<variant>` to the corresponding
 `<variant>-accordion.definition` module. The available variant is `multiple`. The manifest
 reserves the bare `/definitions` path with a null target. The available entries use suffixes of
