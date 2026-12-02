@@ -8,4 +8,6 @@ import type { ISidebarSurface } from "./internal/sidebar-surface.contract.js";
  * authority. Permanently invariant visibility and host positioning remain outside this contract.
  * @see [Sidebar](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/sidebar/index.md)
  */
-export interface SidebarInstance extends ComponentInstance<ComponentDefinition<SidebarOptionsType, ISidebarSurface>>, ISidebarSurface {}
+export interface SidebarInstance extends ComponentInstance<
+  ComponentDefinition<SidebarOptionsType, ISidebarSurface>
+>, ISidebarSurface {}

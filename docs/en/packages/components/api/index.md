@@ -11,6 +11,10 @@ an active scope from the caller. Each family instance receives its own scope fro
 
 ## Contracts and values
 
+The Accordion API contracts are grouped under `src/api/contracts/accordion/`.
+`AccordionFamilyApi` extends `AccordionApi` with a `multiple` entry that has its own
+`MultipleAccordionApi` contract. The family entry re-exports all three types.
+
 | Contract | Operation | Result |
 | --- | --- | --- |
 | `ActivationApi` | `Activation.create(scope, options?)` | `Activatable`, bound to the borrowed scope. |

@@ -8,4 +8,6 @@ import type { IButtonSurface } from "./internal/button-surface.contract.js";
  * disabled value.
  * @see [Button](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/button/index.md)
  */
-export interface ButtonInstance extends ComponentInstance<ComponentDefinition<ButtonOptionsType | undefined, IButtonSurface>>, IButtonSurface {}
+export interface ButtonInstance extends ComponentInstance<
+  ComponentDefinition<ButtonOptionsType | undefined, IButtonSurface>
+>, IButtonSurface {}

@@ -8,4 +8,6 @@ import type { IAccordionSurface } from "./internal/accordion-surface.contract.js
  * readable section keys and opening state.
  * @see [Accordion](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/accordion/index.md)
  */
-export interface AccordionInstance extends ComponentInstance<ComponentDefinition<AccordionOptionsType, IAccordionSurface>>, IAccordionSurface {}
+export interface AccordionInstance extends ComponentInstance<
+  ComponentDefinition<AccordionOptionsType, IAccordionSurface>
+>, IAccordionSurface {}

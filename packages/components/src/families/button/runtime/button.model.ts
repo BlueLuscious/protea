@@ -11,16 +11,12 @@ import type { ButtonOptionsType } from "../types/button-options.type.js";
 export class ButtonModel {
   /** @description The Core-owned scope used for lifetime checks and cleanup registration. */
   readonly #scope: ComponentScope;
-
   /** @description Activation bound to this model's lifetime and current disabled policy. */
   readonly #activation: Activatable;
-
   /** @description Independent observers of effective availability changes. */
   readonly #disabledListeners: ObservationListeners<[ButtonDisabledChangeType]>;
-
   /** @description The last committed application-set disabled policy. */
   #isDisabled: boolean;
-
   /** @description Whether availability delivery currently excludes nested writes. */
   #notifyingDisabled = false;
 

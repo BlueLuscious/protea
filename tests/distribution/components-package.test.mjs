@@ -113,6 +113,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(entry.isFile(), true);
     }
     const privateModules = [
+      "api/contracts/accordion/accordion-api.contract",
+      "api/contracts/accordion/accordion-family-api.contract",
+      "api/contracts/accordion/multiple-accordion-api.contract",
       "capabilities/opening/exclusive-openable-group/runtime/exclusive-openable-group",
       "capabilities/opening/openable/runtime/internal/openable-surface",
       "capabilities/opening/openable/runtime/openable",

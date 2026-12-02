@@ -5,7 +5,6 @@
 export class ObservationListeners<Arguments extends unknown[]> {
   /** @description Reports whether the owning model or capability may accept or deliver observations. */
   readonly #isActive: () => boolean;
-
   /** @description Distinct registrations, including repeated references to one listener. */
   readonly #registrations = new Set<(...arguments_: Arguments) => void>();
 

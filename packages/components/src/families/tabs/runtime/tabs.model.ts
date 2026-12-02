@@ -12,15 +12,12 @@ import type { TabsResultType } from "../types/tabs-result.type.js";
 export class TabsModel {
   /** @description The frozen ordered tab records captured from configuration. */
   readonly tabs: readonly TabOption[];
-
   /** @description The Core scope for lifetime checks and observation cleanup. */
   readonly #scope: ComponentScope;
   /** @description Independent observers of committed selection changes. */
   readonly #listeners: ObservationListeners<[TabsChangeType]>;
-
   /** @description The single committed record for the active tab and its panel. */
   #activeTab: TabOption;
-
   /** @description Whether a selection transition is occupied by synchronous delivery. */
   #busy = false;
 
@@ -86,6 +83,7 @@ export class TabsModel {
 
     try {
       this.#listeners.deliver(change);
+
       return { status: tabsResultStatuses.changed };
     } finally {
       this.#busy = false;
@@ -118,14 +116,21 @@ export class TabsModel {
     const tabs: TabOption[] = [];
 
     for (const record of records) {
-      if (record === null || typeof record !== "object" || Array.isArray(record) ||
-        !("key" in record) || !("panelKey" in record)) {
+      if (
+        record === null ||
+        typeof record !== "object" ||
+        Array.isArray(record) ||
+        !("key" in record) ||
+        !("panelKey" in record)
+      ) {
         throw new TypeError("A tab record requires tab and panel keys.");
       }
 
       const { key, panelKey } = record;
-      if (typeof key !== "string" || key.length === 0 || tabKeys.has(key) ||
-        typeof panelKey !== "string" || panelKey.length === 0 || panelKeys.has(panelKey)) {
+      if (
+        typeof key !== "string" || key.length === 0 || tabKeys.has(key) ||
+        typeof panelKey !== "string" || panelKey.length === 0 || panelKeys.has(panelKey)
+      ) {
         throw new TypeError("Tab and panel keys must be non-empty strings unique within their own sets.");
       }
 

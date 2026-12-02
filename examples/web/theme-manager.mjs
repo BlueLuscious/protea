@@ -4,15 +4,12 @@ export class ThemeManager {
   #selectedValue = "system";
   /** @description The latest system theme, retained while a fixed preference is selected. */
   #systemTheme;
-
   /** @description The borrowed application policy, released when the manager ends. */
   #canSetPreference;
-
   /** @description Independent observations of effective preference changes. */
   #selectionListeners = new Set();
   /** @description Independent observations of effective theme changes. */
   #effectiveThemeListeners = new Set();
-
   /** @description Whether the manager may accept mutations or observations. */
   #alive = true;
   /** @description Whether a policy decision or update delivery excludes nested mutations. */

@@ -81,7 +81,6 @@ export class ComponentInstanceFactory {
     }
 
     const prototype: unknown = Object.getPrototypeOf(surface);
-
     if (prototype !== null && prototype !== Object.prototype) {
       throw new TypeError("Component setup must return a plain or null-prototype record.");
     }

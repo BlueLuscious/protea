@@ -4,7 +4,6 @@ import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/
 export class CapabilityLifetime {
   /** @description The borrowed scope whose owner controls finalisation. */
   readonly #scope: ComponentScope;
-
   /** @description Whether this capability has made its retained work inert. */
   #invalidated = false;
 
@@ -14,8 +13,12 @@ export class CapabilityLifetime {
    * @param capabilityName - The factory name used in the scope diagnostic.
    */
   constructor(scope: ComponentScope, capabilityName: string) {
-    if (scope === null || (typeof scope !== "object" && typeof scope !== "function") ||
-      scope.lifecycle !== componentLifecycleStates.active || typeof scope.addCleanup !== "function") {
+    if (
+      scope === null ||
+      (typeof scope !== "object" && typeof scope !== "function") ||
+      scope.lifecycle !== componentLifecycleStates.active ||
+      typeof scope.addCleanup !== "function"
+    ) {
       throw new TypeError(`${capabilityName} requires an active component scope.`);
     }
 
