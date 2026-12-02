@@ -112,6 +112,8 @@ import {
   type TabsResultStatusType as SubpathTabsResultStatusType,
   type TabsResultType as SubpathTabsResultType,
 } from "@luscious-garden/protea-components/tabs";
+import * as FamiliesAggregate from "@luscious-garden/protea-components/families";
+import * as DefinitionsAggregate from "@luscious-garden/protea-components/definitions";
 import { AccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion";
 import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion/multiple";
 import { ButtonDefinition } from "@luscious-garden/protea-components/definitions/button";
@@ -147,8 +149,6 @@ void [
   DefinitionModal, FamilySidebarDefinition, InternalSwitchDefinition,
   ExclusiveRouteMultipleDefinition, FamilyMultipleAccordionDefinition, RootMultipleAccordionDefinition,
 ];
-// @ts-expect-error The reserved definitions aggregate remains unavailable.
-import * as DefinitionsAggregate from "@luscious-garden/protea-components/definitions";
 // @ts-expect-error The family pattern does not expose the opening capability API.
 import { Opening as SubpathOpening } from "@luscious-garden/protea-components/opening";
 // @ts-expect-error The family pattern does not expose the checking capability API.
@@ -156,7 +156,7 @@ import { Checking as SubpathChecking } from "@luscious-garden/protea-components/
 // @ts-expect-error The family pattern does not expose the activation capability API.
 import { Activation as SubpathActivation } from "@luscious-garden/protea-components/activation";
 
-void [DefinitionsAggregate, SubpathOpening, SubpathChecking, SubpathActivation];
+void [SubpathOpening, SubpathChecking, SubpathActivation];
 
 // @ts-expect-error The Accordion model module is private.
 import * as AccordionRuntime from "@luscious-garden/protea-components/dist/families/accordion/runtime/accordion.model.js";
@@ -193,6 +193,32 @@ import * as TabsSurface from "@luscious-garden/protea-components/dist/families/t
 
 void [AccordionRuntime, MultipleAccordionRuntime, ButtonRuntime, ModalRuntime, SelectRuntime, SidebarRuntime, SwitchRuntime, TabsRuntime];
 void [AccordionSurface, MultipleAccordionSurface, ButtonSurface, ModalSurface, SelectSurface, SidebarSurface, SwitchSurface, TabsSurface];
+
+function consumeAggregates(): void {
+  const buttonApi: FamiliesAggregate.ButtonApi = FamiliesAggregate.Button;
+  const accordionApi: FamiliesAggregate.AccordionFamilyApi = FamiliesAggregate.Accordion;
+  const defaultDefinition: typeof ButtonDefinition = DefinitionsAggregate.ButtonDefinition;
+  const statuses: typeof selectResultStatuses = FamiliesAggregate.selectResultStatuses;
+
+  const button: ButtonInstance = buttonApi.create();
+  const options: FamiliesAggregate.MultipleAccordionOptionsType = { sectionKeys: ["one"] };
+  const multiple: MultipleAccordionInstance = Component.create(DefinitionsAggregate.MultipleAccordionDefinition, options);
+
+  // @ts-expect-error The family aggregate does not expose standalone capabilities.
+  FamiliesAggregate.Opening;
+  // @ts-expect-error Prepared definitions have their own aggregate.
+  FamiliesAggregate.ButtonDefinition;
+  // @ts-expect-error The definition aggregate does not provide family APIs.
+  DefinitionsAggregate.Button;
+  // @ts-expect-error A definition obtained through the aggregate still requires its options.
+  Component.create(DefinitionsAggregate.MultipleAccordionDefinition);
+
+  button.dispose();
+  multiple.dispose();
+  void [accordionApi, defaultDefinition, statuses];
+}
+
+void consumeAggregates;
 
 function consumeAccordion(): void {
   const api: AccordionApi = Accordion;

@@ -53,9 +53,11 @@ All built-in families use this layout. Each family guide explains how its model 
 composes capabilities and how the definition projects the resulting surface. The family models follow
 [Garden's symbol and role naming](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#symbols-and-files).
 
-The [Components API guide](../api/index.md#package-exports) lists the public root and the available
-family and definition entries. A family entry exposes the same API object as the root. Its
-`definition` property refers to the family's default named definition export.
+The [Components API guide](../api/index.md#package-exports) lists the public root, the exact
+`/families` and `/definitions` aggregates, and the individual family and definition entries.
+A family entry exposes the same API object as the root and `/families`. Its `definition`
+property refers to the same prepared value available by name from `/definitions` and the
+individual definition entry. The family's own `definitions/` directory remains the recipe owner.
 
 ## Contract-led development
 

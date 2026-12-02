@@ -29,16 +29,20 @@
       "import": "./dist/api/capabilities/*.api.js",
       "default": "./dist/api/capabilities/*.api.js"
     },
-    "./definitions": null,
-    "./definitions/accordion/*": {
-      "types": "./dist/families/accordion/definitions/*-accordion.definition.d.ts",
-      "import": "./dist/families/accordion/definitions/*-accordion.definition.js",
-      "default": "./dist/families/accordion/definitions/*-accordion.definition.js"
+    "./families": {
+      "types": "./dist/api/families/index.d.ts",
+      "import": "./dist/api/families/index.js",
+      "default": "./dist/api/families/index.js"
+    },
+    "./definitions": {
+      "types": "./dist/api/definitions/index.d.ts",
+      "import": "./dist/api/definitions/index.js",
+      "default": "./dist/api/definitions/index.js"
     },
     "./definitions/*": {
-      "types": "./dist/families/*/definitions/*.definition.d.ts",
-      "import": "./dist/families/*/definitions/*.definition.js",
-      "default": "./dist/families/*/definitions/*.definition.js"
+      "types": "./dist/api/definitions/*.definition.d.ts",
+      "import": "./dist/api/definitions/*.definition.js",
+      "default": "./dist/api/definitions/*.definition.js"
     },
     "./*": {
       "types": "./dist/families/*/api/*.api.d.ts",

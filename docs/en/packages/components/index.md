@@ -11,7 +11,9 @@ instances.
 Components is ESM-only and emits ES2022 JavaScript and declarations to its owned `dist/`. Its
 root resolves declarations to `dist/index.d.ts` and runtime imports to `dist/index.js`. The
 [manifest](../../../../packages/components/package.json) maps family, definition and capability
-entries to their emitted modules. The `/capabilities` entry collects the capability exports.
+entries to their emitted modules. The exact `/families`, `/definitions` and `/capabilities`
+entries collect the family exports, prepared definitions and capability exports respectively.
+The root reuses the family and capability aggregates.
 The [API guide](api/index.md#package-exports) lists the supported entries and named exports.
 Physical source and build paths remain internal. The package is private at `0.0.0`.
 

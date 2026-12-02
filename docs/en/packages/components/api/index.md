@@ -4,11 +4,10 @@ Status: **Public family and capability construction implemented**
 
 Each family and capability owns its frozen construction API and public contract. Family API
 implementations live under `src/families/<family>/api/`. Each capability keeps its API
-implementation in its own `api/` directory. The root re-exports directly from the family
-owners and includes the capability aggregate. The aggregate re-exports directly from the
-capability owners. Individual capability entry modules under
-`src/api/capabilities/` forward the same feature exports. Capability constructors receive an
-active scope from the caller. Each family instance receives its own scope from
+implementation in its own `api/` directory. The family and capability aggregates re-export
+directly from those owners, and the root reuses both aggregates. Individual capability entry
+modules under `src/api/capabilities/` forward the same feature exports. Capability constructors
+receive an active scope from the caller. Each family instance receives its own scope from
 [Core](../../core/api/index.md). This guide owns the public entry catalogue. See the
 [family](../families/index.md) and [capability](../capabilities/index.md) guides for semantics.
 
@@ -108,15 +107,41 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 The same root exposes the public feature contracts and types mapped in the
 [package guide](../index.md#documentation).
 
+### Aggregate entries
+
+The exact `/families` entry collects the seven family APIs listed below, their public type
+exports, `selectResultStatuses` and `tabsResultStatuses`. It resolves to
+`dist/api/families/index.js`, with its matching declaration. The root re-exports that same
+aggregate alongside `/capabilities`.
+
+The exact `/definitions` entry resolves to `dist/api/definitions/index.js`, with its matching
+declaration. It exports these eight prepared definitions by name:
+
+- `AccordionDefinition`
+- `MultipleAccordionDefinition`
+- `ButtonDefinition`
+- `ModalDefinition`
+- `SelectDefinition`
+- `SidebarDefinition`
+- `SwitchDefinition`
+- `TabsDefinition`
+
+Both aggregates forward the same bindings as their individual entries. Importing them prepares
+the included definitions. Instance creation acquires a scope and runs setup.
+Use an individual family or definition entry when only that entry's modules are needed.
+
 ### Family and definition entries
 
 The manifest resolves `/<family>` directly to
-`dist/families/<family>/api/<family>.api.js`, with its matching declaration, and
-`/definitions/<family>` to its default prepared definition module. Accordion's
-variant pattern maps `/definitions/accordion/<variant>` to the corresponding
-`<variant>-accordion.definition` module. The available variant is `multiple`. The manifest
-reserves the bare `/definitions` path with a null target. The available entries use suffixes of
-`@luscious-garden/protea-components`.
+`dist/families/<family>/api/<family>.api.js`, with its matching declaration. One
+`./definitions/*` pattern maps the named definition leaves to
+`dist/api/definitions/*.definition.js` and matching declarations, including the nested
+`/definitions/accordion/multiple` entry.
+
+The authored modules under `src/api/definitions/` only forward named values. Each recipe remains
+owned by its family's `definitions/` directory. The exact aggregates and leaf patterns define
+the supported routes independently of source filenames.
+The available entries use suffixes of `@luscious-garden/protea-components`.
 
 | Suffix | Named runtime export | Named type exports |
 | --- | --- | --- |
@@ -136,9 +161,9 @@ reserves the bare `/definitions` path with a null target. The available entries 
 | `/definitions/switch` | `SwitchDefinition` | — |
 | `/definitions/tabs` | `TabsDefinition` | — |
 
-The root and family entries share the same API object. Its `definition` property refers to the
-same prepared value exported by the default definition entry. The
-`Accordion.multiple.definition` property refers to the value exported by the multiple
+The root, `/families` and individual family entries share the same API object. Its `definition`
+property refers to the same prepared value exported by `/definitions` and the default definition
+entry. `Accordion.multiple.definition` refers to the value exported by the multiple
 definition entry. Use `typeof ButtonDefinition` or the
 corresponding value's type when a definition type is needed.
 

@@ -25,9 +25,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ".": "index",
       "./capabilities": "api/capabilities/index",
       "./capabilities/*": "api/capabilities/*.api",
-      "./definitions": null,
-      "./definitions/accordion/*": "families/accordion/definitions/*-accordion.definition",
-      "./definitions/*": "families/*/definitions/*.definition",
+      "./definitions": "api/definitions/index",
+      "./definitions/*": "api/definitions/*.definition",
+      "./families": "api/families/index",
       "./*": "families/*/api/*.api",
     };
 
@@ -35,10 +35,6 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
     for (const [entry, target] of Object.entries(publicEntries)) {
       const conditions = manifest.exports[entry];
-      if (target === null) {
-        assert.equal(conditions, null);
-        continue;
-      }
 
       assert.deepEqual(Object.keys(conditions), ["types", "import", "default"]);
       assert.deepEqual(conditions, {
@@ -46,11 +42,12 @@ test("packed Components borrows the installed Core and exposes only the implemen
         import: `./dist/${target}.js`,
         default: `./dist/${target}.js`,
       });
+
+      if (!entry.includes("*")) {
+        await access(join(installed, conditions.types));
+        await access(join(installed, conditions.import));
+      }
     }
-    await access(join(installed, manifest.exports["."].types));
-    await access(join(installed, manifest.exports["."].import));
-    await access(join(installed, manifest.exports["./capabilities"].types));
-    await access(join(installed, manifest.exports["./capabilities"].import));
 
     const familiesRoot = join(packageRoot, "src", "families");
     const families = await readdir(familiesRoot, { withFileTypes: true });
@@ -150,7 +147,18 @@ test("packed Components borrows the installed Core and exposes only the implemen
     ];
 
     for (const root of [packageRoot, installed]) {
-      assert.deepEqual(await readdir(join(root, "dist", "api")), ["capabilities"]);
+      const apiOutput = join(root, "dist", "api");
+
+      assert.deepEqual((await readdir(apiOutput)).sort(), ["capabilities", "definitions", "families"]);
+      assert.deepEqual((await readdir(join(apiOutput, "families"))).sort(), ["index.d.ts", "index.js"]);
+      assert.deepEqual((await readdir(join(apiOutput, "definitions"))).sort(), [
+        "accordion",
+        ...families.flatMap(({ name }) => [`${name}.definition.d.ts`, `${name}.definition.js`]),
+        "index.d.ts", "index.js",
+      ].sort());
+      assert.deepEqual((await readdir(join(apiOutput, "definitions", "accordion"))).sort(), [
+        "multiple.definition.d.ts", "multiple.definition.js",
+      ]);
 
       for (const target of privateModules) {
         for (const extension of ["js", "d.ts"]) {
@@ -202,6 +210,31 @@ test("packed Components borrows the installed Core and exposes only the implemen
         .filter(([name]) => name.endsWith("ResultStatuses"))
         .map(([, vocabulary]) => vocabulary);
       assert.equal(new Set(statusVocabularies).size, statusVocabularies.length);
+
+      const families = await import("@luscious-garden/protea-components/families");
+      assert.deepEqual(Object.keys(families).sort(), [
+        "Accordion", "Button", "Modal", "Select", "Sidebar", "Switch", "Tabs",
+        "selectResultStatuses", "tabsResultStatuses",
+      ]);
+      for (const [name, value] of Object.entries(families)) {
+        assert.equal(value, components[name]);
+      }
+
+      const definitions = await import("@luscious-garden/protea-components/definitions");
+      const expectedDefinitions = {
+        AccordionDefinition: families.Accordion.definition,
+        ButtonDefinition: families.Button.definition,
+        ModalDefinition: families.Modal.definition,
+        MultipleAccordionDefinition: families.Accordion.multiple.definition,
+        SelectDefinition: families.Select.definition,
+        SidebarDefinition: families.Sidebar.definition,
+        SwitchDefinition: families.Switch.definition,
+        TabsDefinition: families.Tabs.definition,
+      };
+      assert.deepEqual(Object.keys(definitions).sort(), Object.keys(expectedDefinitions).sort());
+      for (const [name, value] of Object.entries(expectedDefinitions)) {
+        assert.equal(definitions[name], value);
+      }
 
       const capabilities = await import("@luscious-garden/protea-components/capabilities");
       assert.deepEqual(Object.keys(capabilities).sort(), [
@@ -436,13 +469,14 @@ test("packed Components borrows the installed Core and exposes only the implemen
       convenientMultiple.dispose();
       directMultiple.dispose();
 
-      await assert.rejects(import("@luscious-garden/protea-components/definitions"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       for (const suffix of [
-        "api", "capabilities/openable", "families", "families/button", "families/modal",
+        "api", "capabilities/openable", "families/button", "families/modal",
         "families/sidebar", "families/switch", "capabilities/checkable", "shared", "package.json", "dist/index.js",
         "dist/api/button.api.js", "dist/api/checking.api.js", "dist/api/modal.api.js", "dist/api/sidebar.api.js", "dist/api/switch.api.js",
         "dist/shared/runtime/observation-listeners.js",
-        "definitions/unknown", "definitions/accordion/unknown", "definitions/accordion/accordion",
+        "families/index", "definitions/index", "definitions/unknown", "definitions/accordion/unknown",
+        "definitions/accordion/accordion", "dist/api/families/index.js", "dist/api/definitions/index.js",
+        "dist/api/definitions/accordion/multiple.definition.js",
         "definitions/multiple-accordion",
         "instances/button", "button/runtime", "unknown", "opening", "checking", "activation",
         "progress", "definitions/progress", "capabilities/progressing",
