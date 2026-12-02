@@ -1,5 +1,5 @@
-import type { SidebarInstance } from "../../families/sidebar/contracts/sidebar-instance.contract.js";
-import type { SidebarOptionsType } from "../../families/sidebar/types/sidebar-options.type.js";
+import type { SidebarInstance } from "../../../families/sidebar/contracts/sidebar-instance.contract.js";
+import type { SidebarOptionsType } from "../../../families/sidebar/types/sidebar-options.type.js";
 
 /** @description Creates independent Sidebar instances with caller-owned lifetimes. */
 export interface SidebarApi {

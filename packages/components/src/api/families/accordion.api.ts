@@ -1,9 +1,9 @@
 import { Component } from "@luscious-garden/protea-core";
 import { AccordionDefinition } from "../../families/accordion/definitions/accordion.definition.js";
 import { MultipleAccordionDefinition } from "../../families/accordion/definitions/multiple-accordion.definition.js";
-import type { AccordionApi } from "../contracts/accordion/accordion-api.contract.js";
-import type { AccordionFamilyApi } from "../contracts/accordion/accordion-family-api.contract.js";
-import type { MultipleAccordionApi } from "../contracts/accordion/multiple-accordion-api.contract.js";
+import type { AccordionApi } from "../contracts/families/accordion/accordion-api.contract.js";
+import type { AccordionFamilyApi } from "../contracts/families/accordion/accordion-family-api.contract.js";
+import type { MultipleAccordionApi } from "../contracts/families/accordion/multiple-accordion-api.contract.js";
 
 /** @description Immutable public API for creating independent exclusive and multiple Accordion instances. */
 export const Accordion = Object.freeze<AccordionFamilyApi>({

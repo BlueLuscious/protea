@@ -1,5 +1,5 @@
 import { Activatable } from "../../capabilities/activatable/runtime/activatable.js";
-import type { ActivationApi } from "../contracts/activation-api.contract.js";
+import type { ActivationApi } from "../contracts/capabilities/activation-api.contract.js";
 
 /**
  * @description Immutable, stateless factory for scope-owned activation capabilities.

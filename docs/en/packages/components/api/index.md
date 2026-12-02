@@ -11,7 +11,9 @@ an active scope from the caller. Each family instance receives its own scope fro
 
 ## Contracts and values
 
-The Accordion API contracts are grouped under `src/api/contracts/accordion/`.
+Family API contracts live under `src/api/contracts/families/`, and capability API contracts
+live under `src/api/contracts/capabilities/`. The Accordion contracts share the
+`src/api/contracts/families/accordion/` directory.
 `AccordionFamilyApi` extends `AccordionApi` with a `multiple` entry that has its own
 `MultipleAccordionApi` contract. The family entry re-exports all three types.
 

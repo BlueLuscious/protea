@@ -1,6 +1,6 @@
 import { Component } from "@luscious-garden/protea-core";
 import { SelectDefinition } from "../../families/select/definitions/select.definition.js";
-import type { SelectApi } from "../contracts/select-api.contract.js";
+import type { SelectApi } from "../contracts/families/select-api.contract.js";
 
 /** @description Immutable public API for creating independent Select instances. */
 export const Select = Object.freeze<SelectApi>({

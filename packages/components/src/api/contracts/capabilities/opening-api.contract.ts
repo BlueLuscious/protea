@@ -1,6 +1,6 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
-import type { Openable } from "../../capabilities/opening/openable/contracts/openable.contract.js";
-import type { OpenableOptionsType } from "../../capabilities/opening/openable/types/openable-options.type.js";
+import type { Openable } from "../../../capabilities/opening/openable/contracts/openable.contract.js";
+import type { OpenableOptionsType } from "../../../capabilities/opening/openable/types/openable-options.type.js";
 
 /** @description Creates independent opening capabilities without acquiring their owner's lifetime. */
 export interface OpeningApi {
