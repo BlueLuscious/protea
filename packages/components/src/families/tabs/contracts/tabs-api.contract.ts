@@ -1,10 +1,11 @@
-import type { TabsInstance } from "./tabs-instance.contract.js";
+import type { TabsDefinition } from "../definitions/tabs.definition.js";
 import type { TabsOptionsType } from "../types/tabs-options.type.js";
+import type { TabsInstance } from "./tabs-instance.contract.js";
 
 /** @description Creates independent Tabs instances with caller-owned lifetimes. */
 export interface TabsApi {
   /** @description The prepared Tabs definition retained by instances from both creation entries. */
-  readonly definition: TabsInstance["definition"];
+  readonly definition: typeof TabsDefinition;
   /**
    * @description Creates an active Tabs instance with its own scope.
    * @remarks Setup failure exposes no partial instance. Core finalises the new scope and attempts

@@ -1,10 +1,11 @@
-import type { SwitchInstance } from "./switch-instance.contract.js";
+import type { SwitchDefinition } from "../definitions/switch.definition.js";
 import type { SwitchOptionsType } from "../types/switch-options.type.js";
+import type { SwitchInstance } from "./switch-instance.contract.js";
 
 /** @description Creates independent Switch instances with caller-owned lifetimes. */
 export interface SwitchApi {
   /** @description The prepared Switch definition retained by instances from both creation entries. */
-  readonly definition: SwitchInstance["definition"];
+  readonly definition: typeof SwitchDefinition;
   /**
    * @description Creates an active Switch instance with its own scope.
    * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts

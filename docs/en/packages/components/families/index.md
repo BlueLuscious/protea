@@ -34,9 +34,17 @@ Paths are relative to `src/families/<family>/`.
 | --- | --- |
 | `api/<family>.api.ts` | Exposes the frozen family API and selects the family's public values and types. |
 | `contracts/<family>-api.contract.ts` | Describes the family's public construction operations. |
-| `definitions/<family>.definition.ts` | Declares the identity and typed inline `setup`. Setup composes capabilities or a private behaviour owner on Core's scope and returns the flat surface. |
+| `definitions/<family>.definition.ts` | Declares identity, options and surface types, and inline `setup`. Setup composes capabilities or a private behaviour owner on Core's scope and returns the flat surface. |
 | `runtime/<family>.model.ts`, where needed | Owns family-specific state, policy or coordination. |
-| `contracts/internal/<family>-surface.contract.ts` | Declares the family members projected by setup, including the capability contracts it exposes. |
+| `contracts/internal/<family>-surface.contract.ts`, where needed | Declares custom family members projected by setup. |
+
+Each prepared definition declares `ComponentDefinition<Options, Surface>`. That annotation types
+the setup context and its returned surface. Instance and API contracts reference their own
+prepared definition through `typeof`. For example, `ButtonInstance` combines
+`ComponentInstance<typeof ButtonDefinition>` with its surface.
+
+Modal and Sidebar use `Openable` as their surface, and Switch uses `Checkable`. Button, Select,
+Tabs and both Accordion recipes keep custom surface contracts for their family members.
 
 An additional recipe can use the same layout within its family. The
 [multiple Accordion recipe](accordion/index.md#multiple-construction) has its own definition,

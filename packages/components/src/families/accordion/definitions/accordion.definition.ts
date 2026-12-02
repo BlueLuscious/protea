@@ -1,6 +1,5 @@
-import { Component, type ComponentSetupContext } from "@luscious-garden/protea-core";
+import { Component, type ComponentDefinition } from "@luscious-garden/protea-core";
 import { ExclusiveOpening } from "../../../capabilities/opening/exclusive-openable-group/api/exclusive-opening.api.js";
-import type { AccordionInstance } from "../contracts/accordion-instance.contract.js";
 import type { IAccordionSurface } from "../contracts/internal/accordion-surface.contract.js";
 import type { AccordionOptionsType } from "../types/accordion-options.type.js";
 
@@ -10,10 +9,13 @@ import type { AccordionOptionsType } from "../types/accordion-options.type.js";
  * as section keys.
  * @see [Accordion construction](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/accordion/index.md#construction-and-ownership)
  */
-export const AccordionDefinition: AccordionInstance["definition"] = Component.define({
+export const AccordionDefinition: ComponentDefinition<
+  AccordionOptionsType,
+  IAccordionSurface
+> = Component.define({
   identity: { namespace: "protea", name: "accordion" },
 
-  setup({ scope, options }: ComponentSetupContext<AccordionOptionsType>): IAccordionSurface {
+  setup({ scope, options }) {
     if (options === null || typeof options !== "object" || Array.isArray(options)) {
       throw new TypeError("Accordion options must be an object.");
     }

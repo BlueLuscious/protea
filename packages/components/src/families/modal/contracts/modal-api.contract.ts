@@ -1,10 +1,11 @@
-import type { ModalInstance } from "./modal-instance.contract.js";
+import type { ModalDefinition } from "../definitions/modal.definition.js";
 import type { ModalOptionsType } from "../types/modal-options.type.js";
+import type { ModalInstance } from "./modal-instance.contract.js";
 
 /** @description Creates independent Modal instances with caller-owned lifetimes. */
 export interface ModalApi {
   /** @description The prepared Modal definition retained by instances from both creation entries. */
-  readonly definition: ModalInstance["definition"];
+  readonly definition: typeof ModalDefinition;
   /**
    * @description Creates an active Modal instance with its own scope.
    * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts

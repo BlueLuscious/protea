@@ -1,10 +1,11 @@
-import type { MultipleAccordionInstance } from "./multiple-accordion-instance.contract.js";
+import type { MultipleAccordionDefinition } from "../definitions/multiple-accordion.definition.js";
 import type { MultipleAccordionOptionsType } from "../types/multiple-accordion-options.type.js";
+import type { MultipleAccordionInstance } from "./multiple-accordion-instance.contract.js";
 
 /** @description Creates Accordion instances with multiple opening and caller-owned lifetimes. */
 export interface MultipleAccordionApi {
   /** @description The prepared multiple definition retained by instances from both creation entries. */
-  readonly definition: MultipleAccordionInstance["definition"];
+  readonly definition: typeof MultipleAccordionDefinition;
   /**
    * @description Creates an active multiple Accordion instance with its own scope.
    * @remarks Core finalises the new scope if setup fails.

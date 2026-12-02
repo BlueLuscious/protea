@@ -129,11 +129,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "families/accordion/runtime/multiple-accordion.model",
       "families/button/contracts/internal/button-surface.contract",
       "families/button/runtime/button.model",
-      "families/modal/contracts/internal/modal-surface.contract",
       "families/select/contracts/internal/select-surface.contract",
       "families/select/runtime/select.model",
-      "families/sidebar/contracts/internal/sidebar-surface.contract",
-      "families/switch/contracts/internal/switch-surface.contract",
       "families/tabs/contracts/internal/tabs-surface.contract",
       "families/tabs/runtime/tabs.model",
       "shared/constants/capability-rejection-reasons.constant",
@@ -141,7 +138,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "shared/types/capability-rejection-reason.type",
       "shared/types/capability-unsubscribe.type",
     ];
-    const retiredModels = ["accordion", "modal", "sidebar", "switch"];
+    const retiredModules = [
+      ...["accordion", "modal", "sidebar", "switch"].map((name) => `families/${name}/runtime/${name}.model`),
+      ...["modal", "sidebar", "switch"].map((name) => `families/${name}/contracts/internal/${name}-surface.contract`),
+    ];
 
     for (const root of [packageRoot, installed]) {
       const apiOutput = join(root, "dist", "api");
@@ -165,11 +165,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
         }
       }
 
-      for (const name of retiredModels) {
+      for (const target of retiredModules) {
         for (const extension of ["js", "d.ts"]) {
-          await assert.rejects(lstat(join(root, "dist", "families", name, "runtime", `${name}.model.${extension}`)), {
-            code: "ENOENT",
-          });
+          await assert.rejects(lstat(join(root, "dist", `${target}.${extension}`)), { code: "ENOENT" });
         }
       }
 

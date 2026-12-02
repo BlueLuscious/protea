@@ -172,19 +172,13 @@ import * as AccordionSurface from "@luscious-garden/protea-components/dist/famil
 import * as MultipleAccordionSurface from "@luscious-garden/protea-components/dist/families/accordion/contracts/internal/multiple-accordion-surface.contract.js";
 // @ts-expect-error The Button surface contract module is private.
 import * as ButtonSurface from "@luscious-garden/protea-components/dist/families/button/contracts/internal/button-surface.contract.js";
-// @ts-expect-error The Modal surface contract module is private.
-import * as ModalSurface from "@luscious-garden/protea-components/dist/families/modal/contracts/internal/modal-surface.contract.js";
 // @ts-expect-error The Select surface contract module is private.
 import * as SelectSurface from "@luscious-garden/protea-components/dist/families/select/contracts/internal/select-surface.contract.js";
-// @ts-expect-error The Sidebar surface contract module is private.
-import * as SidebarSurface from "@luscious-garden/protea-components/dist/families/sidebar/contracts/internal/sidebar-surface.contract.js";
-// @ts-expect-error The Switch surface contract module is private.
-import * as SwitchSurface from "@luscious-garden/protea-components/dist/families/switch/contracts/internal/switch-surface.contract.js";
 // @ts-expect-error The Tabs surface contract module is private.
 import * as TabsSurface from "@luscious-garden/protea-components/dist/families/tabs/contracts/internal/tabs-surface.contract.js";
 
 void [MultipleAccordionRuntime, ButtonRuntime, SelectRuntime, TabsRuntime];
-void [AccordionSurface, MultipleAccordionSurface, ButtonSurface, ModalSurface, SelectSurface, SidebarSurface, SwitchSurface, TabsSurface];
+void [AccordionSurface, MultipleAccordionSurface, ButtonSurface, SelectSurface, TabsSurface];
 
 function consumeAggregates(): void {
   const buttonApi: FamiliesAggregate.ButtonApi = FamiliesAggregate.Button;
@@ -264,8 +258,8 @@ function consumeMultipleAccordion(): void {
   const exclusive: AccordionInstance = legacy.create(subpathOptions);
   const multiple: MultipleAccordionInstance = api.create(options);
   const subpathMultiple: SubpathMultipleAccordionInstance = subpathApi.create(subpathOptions);
-  const direct = Component.create(MultipleAccordionDefinition, options);
-  const retainedDefinition: typeof MultipleAccordionDefinition = Component.create(api.definition, options).definition;
+  const direct = Component.create(api.definition, options);
+  const retainedDefinition: typeof MultipleAccordionDefinition = multiple.definition;
   const reading: readonly string[] = direct.openKeys;
 
   const result: MultipleAccordionResultType = direct.requestOpen("two", false);
@@ -298,6 +292,8 @@ function consumeMultipleAccordion(): void {
   Component.create(MultipleAccordionDefinition);
   // @ts-expect-error The prepared definition governs the initial opening field.
   Component.create(MultipleAccordionDefinition, { sectionKeys: ["one"], initialOpenKey: "one" });
+  // @ts-expect-error An exclusive instance retains the exclusive definition's options.
+  Component.create(exclusive.definition, { sectionKeys: ["one"], initialOpenKeys: ["one"] });
 }
 
 void consumeMultipleAccordion;

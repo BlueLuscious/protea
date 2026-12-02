@@ -1,5 +1,5 @@
-import type { ComponentDefinition, ComponentInstance } from "@luscious-garden/protea-core";
-import type { MultipleAccordionOptionsType } from "../types/multiple-accordion-options.type.js";
+import type { ComponentInstance } from "@luscious-garden/protea-core";
+import type { MultipleAccordionDefinition } from "../definitions/multiple-accordion.definition.js";
 import type { IMultipleAccordionSurface } from "./internal/multiple-accordion-surface.contract.js";
 
 /**
@@ -7,9 +7,5 @@ import type { IMultipleAccordionSurface } from "./internal/multiple-accordion-su
  * @remarks Any combination of captured sections may be open. Finalisation retains the last snapshot.
  * @see [Multiple Accordion construction](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/accordion/index.md#multiple-construction)
  */
-export interface MultipleAccordionInstance extends ComponentInstance<
-  ComponentDefinition<
-    MultipleAccordionOptionsType,
-    IMultipleAccordionSurface
-  >
->, IMultipleAccordionSurface {}
+export interface MultipleAccordionInstance
+  extends ComponentInstance<typeof MultipleAccordionDefinition>, IMultipleAccordionSurface {}

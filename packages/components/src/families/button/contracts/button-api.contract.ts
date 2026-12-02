@@ -1,10 +1,11 @@
-import type { ButtonInstance } from "./button-instance.contract.js";
+import type { ButtonDefinition } from "../definitions/button.definition.js";
 import type { ButtonOptionsType } from "../types/button-options.type.js";
+import type { ButtonInstance } from "./button-instance.contract.js";
 
 /** @description Creates independent Button instances with caller-owned lifetimes. */
 export interface ButtonApi {
   /** @description The prepared Button definition retained by instances from both creation entries. */
-  readonly definition: ButtonInstance["definition"];
+  readonly definition: typeof ButtonDefinition;
   /**
    * @description Creates an active Button instance with its own scope.
    * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts
