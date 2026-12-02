@@ -51,15 +51,11 @@ The [Modal definition](../../../../../../packages/components/src/families/modal/
 contains a typed inline `setup` returning
 [IModalSurface](../../../../../../packages/components/src/families/modal/contracts/internal/modal-surface.contract.ts),
 which extends `Openable` with the same current members. Setup receives Core's fresh scope and
-the required authority options, then creates a
-[ModalModel](../../../../../../packages/components/src/families/modal/runtime/modal.model.ts).
-
-`ModalModel` retains the capability returned by `Opening.create` in its readonly `opening`
-member. The definition returns the shared
-[Openable surface projection](../../../../../../packages/components/src/capabilities/opening/openable/runtime/internal/openable-surface.ts)
-of that capability, preserving live reads and bound operations. Opening retains its existing
-state and authority rules. Core assembles the flat public instance and owns its definition,
-lifecycle and finalisation. The model class remains private to Components.
+the required authority options, then calls `Opening.create` directly. The definition returns the
+[shared Openable surface projection](../../../../../../packages/components/src/capabilities/opening/openable/runtime/internal/openable-surface.ts)
+of that capability, preserving live reads and bound operations. Opening applies its state and
+authority rules. Core assembles the flat public instance and owns its definition,
+lifecycle and finalisation.
 
 ## Opening, results and observation
 

@@ -126,18 +126,14 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "capabilities/shared/runtime/capability-lifetime",
       "families/accordion/contracts/internal/accordion-surface.contract",
       "families/accordion/contracts/internal/multiple-accordion-surface.contract",
-      "families/accordion/runtime/accordion.model",
       "families/accordion/runtime/multiple-accordion.model",
       "families/button/contracts/internal/button-surface.contract",
       "families/button/runtime/button.model",
       "families/modal/contracts/internal/modal-surface.contract",
-      "families/modal/runtime/modal.model",
       "families/select/contracts/internal/select-surface.contract",
       "families/select/runtime/select.model",
       "families/sidebar/contracts/internal/sidebar-surface.contract",
-      "families/sidebar/runtime/sidebar.model",
       "families/switch/contracts/internal/switch-surface.contract",
-      "families/switch/runtime/switch.model",
       "families/tabs/contracts/internal/tabs-surface.contract",
       "families/tabs/runtime/tabs.model",
       "shared/constants/capability-rejection-reasons.constant",
@@ -145,6 +141,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "shared/types/capability-rejection-reason.type",
       "shared/types/capability-unsubscribe.type",
     ];
+    const retiredModels = ["accordion", "modal", "sidebar", "switch"];
 
     for (const root of [packageRoot, installed]) {
       const apiOutput = join(root, "dist", "api");
@@ -167,6 +164,15 @@ test("packed Components borrows the installed Core and exposes only the implemen
           assert.equal(artefact.isFile(), true, `${target}.${extension}`);
         }
       }
+
+      for (const name of retiredModels) {
+        for (const extension of ["js", "d.ts"]) {
+          await assert.rejects(lstat(join(root, "dist", "families", name, "runtime", `${name}.model.${extension}`)), {
+            code: "ENOENT",
+          });
+        }
+      }
+
       for (const previousDirectory of ["exclusive-openable-group", "openable"]) {
         await assert.rejects(lstat(join(root, "dist", "capabilities", previousDirectory)), { code: "ENOENT" });
       }

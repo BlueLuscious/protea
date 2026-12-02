@@ -42,16 +42,20 @@ test("Sidebar owns changeable logical presence through the packed public API", a
         assert.throws(() => Component.create(Sidebar.definition, { control: "floating" }));
 
         const button = Button.create();
+        const { open, close, subscribeOpenChange } = sidebar;
         const changes = [];
-        const release = sidebar.subscribeOpenChange((change) => { changes.push(change); });
+        const release = subscribeOpenChange((change) => {
+          assert.equal(sidebar.isOpen, change.current);
+          changes.push(change);
+        });
         const outcomes = [];
-        const disconnect = button.subscribeActivation(() => { outcomes.push(sidebar.open()); });
+        const disconnect = button.subscribeActivation(() => { outcomes.push(open()); });
         assert.deepEqual(button.activate(), { status: "activated" });
         assert.deepEqual(outcomes, [{ status: "changed" }]);
         assert.deepEqual(changes, [{ previous: false, current: true }]);
         assert.equal(explicit.isOpen, false);
 
-        assert.deepEqual(sidebar.close(), { status: "changed" });
+        assert.deepEqual(close(), { status: "changed" });
         assert.equal(sidebar.lifecycle, "active");
         disconnect();
         release();
@@ -59,7 +63,7 @@ test("Sidebar owns changeable logical presence through the packed public API", a
         assert.deepEqual(outcomes, [{ status: "changed" }]);
         assert.equal(sidebar.isOpen, false);
         sidebar.dispose();
-        assert.deepEqual(sidebar.open(), { status: "rejected", reason: "disposed" });
+        assert.deepEqual(open(), { status: "rejected", reason: "disposed" });
         assert.equal(button.lifecycle, "active");
         assert.equal(explicit.lifecycle, "active");
         assert.deepEqual(explicit.open(), { status: "changed" });

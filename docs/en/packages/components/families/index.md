@@ -27,15 +27,15 @@ API contracts. Each family owns its prepared definitions under
 
 ### Family construction convention
 
-Use the following layout when adding a family or bringing its construction into this convention.
+Use the following definition and surface protocol when adding or changing a family.
 Paths are relative to `src/families/<family>/`.
 
 | File | Responsibility |
 | --- | --- |
 | `api/<family>.api.ts` | Exposes the frozen family API and selects the family's public values and types. |
 | `contracts/<family>-api.contract.ts` | Describes the family's public construction operations. |
-| `definitions/<family>.definition.ts` | Declares the identity and typed inline `setup`. Setup creates the model on Core's scope and returns the flat surface. |
-| `runtime/<family>.model.ts` | Owns family-specific state and rules or composes capabilities that provide them. |
+| `definitions/<family>.definition.ts` | Declares the identity and typed inline `setup`. Setup composes capabilities or a private behaviour owner on Core's scope and returns the flat surface. |
+| `runtime/<family>.model.ts`, where needed | Owns family-specific state, policy or coordination. |
 | `contracts/internal/<family>-surface.contract.ts` | Declares the family members projected by setup, including the capability contracts it exposes. |
 
 An additional recipe can use the same layout within its family. The
@@ -49,8 +49,13 @@ when a concrete family requirement or measured cost warrants a different arrange
 See the [Core surface rules](../../core/component/runtime/index.md#flat-public-surface) and
 [Garden's JSDoc requirements](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#jsdoc-requirements).
 
-All built-in families use this layout. Each family guide explains how its model owns state or
-composes capabilities and how the definition projects the resulting surface. The family models follow
+Modal and Sidebar compose Opening directly in setup and reuse its shared surface projection.
+Switch creates Checking and projects its live state and bound operations. Exclusive Accordion
+adapts its section options to ExclusiveOpening and projects the group's members as section keys.
+
+Button, Select, Tabs and multiple Accordion retain private models for availability policy,
+external selection coordination, local tab selection and ordered open membership respectively.
+Each family guide owns the details of its composition and public surface. Private models follow
 [Garden's symbol and role naming](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#symbols-and-files).
 
 The [Components API guide](../api/index.md#package-exports) lists the public root, the exact

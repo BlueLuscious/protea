@@ -158,20 +158,12 @@ import { Activation as SubpathActivation } from "@luscious-garden/protea-compone
 
 void [SubpathOpening, SubpathChecking, SubpathActivation];
 
-// @ts-expect-error The Accordion model module is private.
-import * as AccordionRuntime from "@luscious-garden/protea-components/dist/families/accordion/runtime/accordion.model.js";
 // @ts-expect-error The multiple Accordion model module is private.
 import * as MultipleAccordionRuntime from "@luscious-garden/protea-components/dist/families/accordion/runtime/multiple-accordion.model.js";
 // @ts-expect-error The Button model module is private.
 import * as ButtonRuntime from "@luscious-garden/protea-components/dist/families/button/runtime/button.model.js";
-// @ts-expect-error The Modal model module is private.
-import * as ModalRuntime from "@luscious-garden/protea-components/dist/families/modal/runtime/modal.model.js";
 // @ts-expect-error The Select model module is private.
 import * as SelectRuntime from "@luscious-garden/protea-components/dist/families/select/runtime/select.model.js";
-// @ts-expect-error The Sidebar model module is private.
-import * as SidebarRuntime from "@luscious-garden/protea-components/dist/families/sidebar/runtime/sidebar.model.js";
-// @ts-expect-error The Switch model module is private.
-import * as SwitchRuntime from "@luscious-garden/protea-components/dist/families/switch/runtime/switch.model.js";
 // @ts-expect-error The Tabs model module is private.
 import * as TabsRuntime from "@luscious-garden/protea-components/dist/families/tabs/runtime/tabs.model.js";
 // @ts-expect-error The Accordion surface contract module is private.
@@ -191,7 +183,7 @@ import * as SwitchSurface from "@luscious-garden/protea-components/dist/families
 // @ts-expect-error The Tabs surface contract module is private.
 import * as TabsSurface from "@luscious-garden/protea-components/dist/families/tabs/contracts/internal/tabs-surface.contract.js";
 
-void [AccordionRuntime, MultipleAccordionRuntime, ButtonRuntime, ModalRuntime, SelectRuntime, SidebarRuntime, SwitchRuntime, TabsRuntime];
+void [MultipleAccordionRuntime, ButtonRuntime, SelectRuntime, TabsRuntime];
 void [AccordionSurface, MultipleAccordionSurface, ButtonSurface, ModalSurface, SelectSurface, SidebarSurface, SwitchSurface, TabsSurface];
 
 function consumeAggregates(): void {
