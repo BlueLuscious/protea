@@ -175,9 +175,10 @@ export class SelectModel {
   }
 
   /**
-   * @description Copies and freezes an ordered set of unique valid option records.
+   * @description Copies and freezes a non-empty ordered set of unique valid option records.
    * @param input - The supplied option list.
    * @returns Frozen options and records owned by this model.
+   * @throws {TypeError} If the list is invalid, yields no records or contains invalid options.
    */
   #captureOptions(input: unknown): readonly SelectOption[] {
     if (!Array.isArray(input) || input.length === 0) {
@@ -210,6 +211,10 @@ export class SelectModel {
       }
 
       values.add(value);
+    }
+
+    if (options.length === 0) {
+      throw new TypeError("The Select options array must yield at least one record.");
     }
 
     return Object.freeze(options);

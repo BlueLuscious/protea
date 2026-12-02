@@ -167,6 +167,36 @@ test("Select preserves bounded selection and borrowed authority through the pack
       `);
     });
 
+    await context.test("rejects an empty captured catalogue before reading the authority and keeps custom iteration", () => {
+      check(`
+        const source = createAuthority();
+        const authored = [...options];
+        authored[Symbol.iterator] = function* () {};
+        let authorityReads = 0;
+        const config = {
+          options: authored,
+          get authority() {
+            authorityReads++;
+            return source.authority;
+          },
+        };
+
+        assert.throws(() => Select.create(config), TypeError);
+        assert.equal(authorityReads, 0);
+        assert.equal(source.stats.reads, 0);
+        assert.equal(source.stats.subscriptions, 0);
+
+        authored[Symbol.iterator] = function* () {
+          yield this[2];
+          yield this[0];
+        };
+        const select = Component.create(SelectDefinition, config);
+        assert.deepEqual(select.options.map(({ value }) => value), ["system", "light"]);
+        assert.equal(select.selectedValue, "system");
+        select.dispose();
+      `);
+    });
+
     await context.test("shares an external source while keeping connections, snapshots and finalisation independent", () => {
       check(`
         const source = createAuthority();

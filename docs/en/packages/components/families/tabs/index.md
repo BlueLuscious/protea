@@ -38,10 +38,12 @@ array and an explicit `initialTabKey`. Each `TabOption` contains `key`, `panelKe
 panel keys among panels; the two key spaces are independent. Case and spacing are preserved.
 Malformed records, duplicate keys and invalid fields raise `TypeError`.
 
-Construction captures the declared fields, preserves order and freezes the copied array and
-records. The caller retains ownership of its inputs; later input changes do not reconfigure the
-model. An omitted `disabled` flag means enabled. A supplied flag must be boolean, including at
-the JavaScript boundary where explicit `undefined` raises `TypeError`.
+Construction copies the declared fields from records yielded by the `tabs` array in iteration
+order and freezes the copied array and records. An empty array or an empty capture raises
+`TypeError` before Tabs reads `initialTabKey`. The caller retains ownership of its inputs;
+later input changes do not reconfigure the model. An omitted `disabled` flag means enabled.
+A supplied flag must be boolean, including at the JavaScript boundary where explicit `undefined`
+raises `TypeError`.
 
 The initial key must name an enabled captured tab. A malformed key raises `TypeError`; a
 well-formed unknown key or disabled initial tab raises `RangeError`. Initial selection is

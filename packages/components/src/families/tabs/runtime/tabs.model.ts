@@ -102,9 +102,10 @@ export class TabsModel {
   }
 
   /**
-   * @description Captures ordered associations with independent tab and panel key uniqueness.
+   * @description Captures non-empty ordered associations with independent tab and panel key uniqueness.
    * @param input - The supplied tab list.
    * @returns A frozen array of frozen tab records.
+   * @throws {TypeError} If the list is invalid, yields no records or contains invalid tabs.
    */
   #captureTabs(input: unknown): readonly TabOption[] {
     if (!Array.isArray(input) || input.length === 0) {
@@ -141,6 +142,10 @@ export class TabsModel {
 
       tabKeys.add(key);
       panelKeys.add(panelKey);
+    }
+
+    if (tabs.length === 0) {
+      throw new TypeError("The Tabs array must yield at least one tab record.");
     }
 
     return Object.freeze(tabs);
