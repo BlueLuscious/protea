@@ -4,6 +4,7 @@
   "description": "Portable component families and reusable capabilities for Protea.",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "license": "ISC",
   "author": "BlueLuscious",
   "repository": {

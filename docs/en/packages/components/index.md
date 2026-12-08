@@ -17,6 +17,10 @@ The root reuses the family and capability aggregates.
 The [API guide](api/index.md#package-exports) lists the supported entries and named exports.
 Physical source and build paths remain internal. The package is private at `0.0.0`.
 
+The manifest declares `sideEffects: false` so bundlers can omit unused Components modules.
+Importing them prepares exports without creating component instances or acquiring host resources.
+Review the declaration if a module introduces an effect that consumers rely on at import time.
+
 Components depends on the public root of [Core](../core/index.md) for definition-based
 construction, lifetime and cleanup. Core remains independently consumable. The workspace
 manifest declares Core through `workspace:*`, and the packed manifest records the concrete Core
