@@ -327,11 +327,20 @@ test("opening preserves authority, observation and lifetime through the packed p
       `);
     });
 
-    await context.test("setup captures changes during subscription before exposing the capability", () => {
+    await context.test("setup uses the captured subscription and observes changes before exposure", () => {
       check(`
         const scope = Scope.create();
         const hooks = {};
         const source = createOpenStateAuthority(false, hooks);
+        const subscribe = source.authority.subscribeOpenChange;
+        source.authority.subscribeOpenChange = function (listener) {
+          assert.equal(this, source.authority);
+          return subscribe.call(this, listener);
+        };
+        hooks.onRead = () => {
+          source.authority.subscribeOpenChange = () => { assert.fail("The captured subscription was replaced."); };
+          hooks.onRead = undefined;
+        };
         hooks.afterSubscribe = () => { source.setOpen(true); };
         const model = Opening.create(scope, { control: "external", authority: source.authority });
         assert.equal(model.isOpen, true);

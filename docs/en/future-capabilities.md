@@ -43,6 +43,8 @@ cancellation rules, and verify the mapping in the supported host.
 
 ## Component catalogue and loading
 
+Revisit this proposal when preparing a release candidate.
+
 Consider an optional Components `/manifest` for metadata-only discovery when a consumer such as
 an editor needs to enumerate families. Define the required fields and derive them from their
 canonical owners. Definitions include executable recipes, so discovery should read metadata
@@ -51,11 +53,12 @@ without loading the definition modules.
 An optional `/dynamic` could load a definition selected at runtime. Specify identity resolution,
 absence and loading failures, and verify that a successful load returns the same canonical
 definition as the supported static import. These two entries can be adopted independently.
-Consider generating entry modules or catalogue projections when manual maintenance produces
-repeated edits or drift. Keep one authoring source and verify its projections against the packed
-package.
+Compare authored entries with build-time generation. Use
+[Aster's catalogue synchronisation](https://github.com/BlueLuscious/aster/blob/master/docs/en/tooling/catalogue/index.md)
+as a reference for deriving metadata and loader entries from one authoring source. Check maintenance
+cost, build cost, output determinism and the public surface of the packed package.
 
-A candidate next pilot is an example selector that mounts only the selected family or variant.
+The pilot can use an example selector that mounts only the selected family or variant.
 Measure evaluated modules, loading and mounting before and after deferred loading with matched
 selections and existing host options. Use the canonical definition with `Component.create`.
 The example owns its created instances, host connections and their cleanup when selection changes.
