@@ -20,6 +20,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     assert.equal(manifest.version, "0.0.0");
     assert.equal(manifest.type, "module");
     assert.equal(manifest.private, true);
+    assert.equal(manifest.sideEffects, false);
 
     const families = ["accordion", "button", "modal", "select", "sidebar", "switch", "tabs"];
     const definitionKeys = [...families, "accordion/multiple"];
