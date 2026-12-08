@@ -143,6 +143,42 @@ test("Checking and Switch preserve checked-state authority through the packed pu
       `);
     });
 
+    await context.test("external payload reads are busy before invalid targets are validated", () => {
+      check(`
+        const scope = Scope.create();
+        const source = createCheckedStateAuthority();
+        const authority = {
+          get isChecked() { return source.authority.isChecked; },
+          requestChecked(next) { return source.authority.requestChecked(next); },
+          subscribeCheckedChange(listener) {
+            return source.authority.subscribeCheckedChange(({ previous, current }) => listener({
+              get previous() {
+                assert.deepEqual(checking.requestChecked("invalid"), rejected("busy"));
+                return previous;
+              },
+              get current() {
+                assert.deepEqual(checking.requestChecked(false), rejected("busy"));
+                return current;
+              },
+            }));
+          },
+        };
+        const checking = Checking.create(scope, { control: "external", authority });
+        const changes = [];
+        checking.subscribeCheckedChange((change) => { changes.push(change); });
+
+        const reads = source.stats.reads;
+        assert.throws(() => checking.requestChecked("invalid"), TypeError);
+        assert.equal(source.stats.reads, reads);
+        assert.equal(source.setChecked(true), true);
+        assert.deepEqual(changes, [{ previous: false, current: true }]);
+        assert.deepEqual(source.stats.requests, []);
+
+        scope.dispose();
+        assert.deepEqual(checking.requestChecked("invalid"), rejected("disposed"));
+      `);
+    });
+
     await context.test("delegation keeps the authority receiver and captured operation references", () => {
       check(`
         const scope = Scope.create();
@@ -212,6 +248,29 @@ test("Checking and Switch preserve checked-state authority through the packed pu
           assert.equal(source.stats.releases, 1);
           assert.equal(source.stats.disposals, 0);
         }
+      `);
+    });
+
+    await context.test("failed setup readback releases its subscription exactly once", () => {
+      check(`
+        const scope = Scope.create();
+        const existing = Checking.create(scope, { control: "internal" });
+        const failure = new Error("The second authority read failed.");
+        const source = createCheckedStateAuthority(false, {
+          onRead() {
+            if (source.stats.reads === 2) { throw failure; }
+          },
+        });
+
+        assert.throws(() => Checking.create(scope, { control: "external", authority: source.authority }), (error) => error === failure);
+        assert.equal(source.stats.subscriptions, 1);
+        assert.equal(source.stats.releases, 1);
+        assert.equal(source.registrationCount(), 0);
+        assert.equal(scope.lifecycle, "active");
+        assert.deepEqual(existing.requestChecked(true), changed);
+
+        scope.dispose();
+        assert.equal(source.stats.releases, 1);
       `);
     });
 
