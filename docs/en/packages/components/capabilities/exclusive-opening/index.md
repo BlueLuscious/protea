@@ -6,7 +6,7 @@ Status: **Exclusive opening over fixed member keys**
 `memberKeys` and `openKey`, `requestOpen(key, open)` and `subscribeOpenChange(listener)`.
 Import the frozen factory and its types from
 `@luscious-garden/protea-components/capabilities/exclusive-opening`, the capability aggregate
-or the Components root. The [API guide](../../api/index.md#capability-entries) lists the exports.
+or the Components root. The [API guide](../../exports.md#capability-entries) lists the exports.
 
 The capability owns one open member key or `null` when all members are closed. Opening a
 different member replaces that key in one commitment. It can be used directly or composed by
@@ -16,9 +16,10 @@ The caller owns the active
 
 ## Construction and membership
 
-`ExclusiveOpenableGroupOptionsType` requires a non-empty `memberKeys` array of distinct,
-non-empty strings. Creation copies and freezes the keys, preserving order, case and spacing.
-The caller retains its input and later mutations do not reconfigure the group.
+`ExclusiveOpenableGroupOptionsType` takes a `memberKeys` array. Creation captures at least one
+key from the array's iterator, requires distinct non-empty strings and freezes the captured
+keys in iteration order. Case and spacing are preserved. The caller retains its input and
+later mutations do not reconfigure the group.
 
 Omit `initialOpenKey` to start with `openKey === null`. A supplied initial key must be a
 non-empty member string. Explicit `undefined` or `null`, malformed inputs and duplicate keys

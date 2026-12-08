@@ -5,7 +5,7 @@ Status: **Portable activation, individual and exclusive opening, checking and de
 Capabilities supply narrow behaviour to a model and borrow a [ComponentScope](../../core/component/index.md)
 for lifetime and release registration. Each capability retains its own state and registrations.
 Use `@luscious-garden/protea-components/capabilities` for the combined API or an
-[individual capability entry](../api/index.md#capability-entries) for a single factory and its
+[individual capability entry](../exports.md#capability-entries) for a single factory and its
 contracts. The Components root also exposes these values and types.
 
 ## Documentation
@@ -27,7 +27,7 @@ their implementation. Opening governs the open state of one unit. ExclusiveOpeni
 which member of a fixed group is open, if any.
 
 The aggregate at `src/capabilities/index.ts` re-exports each capability API. The
-[API guide](../api/index.md#capability-entries) defines the public entry points.
+[API guide](../exports.md#capability-entries) defines the public entry points.
 
 ## Construction and composition
 
@@ -36,7 +36,7 @@ The aggregate at `src/capabilities/index.ts` re-exports each capability API. The
 `ExclusiveOpening.create(scope, options)` require an active
 conforming `ComponentScope`. The caller retains disposal authority. A capability borrows the
 scope for terminal observation and cleanup registration. See the
-[API guide](../api/index.md#contracts-and-values) for their public contracts.
+[API guide](../exports.md#contracts-and-values) for their public contracts.
 
 Creation captures selected configuration values, the external authority reference where used
 and configured callback references. Mutating the original options object does not reconfigure a

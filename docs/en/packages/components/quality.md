@@ -3,7 +3,7 @@
 Status: **Public runtime and packed-consumer coverage**
 
 This page owns conformance evidence for `@luscious-garden/protea-components`. The
-[API guide](api/index.md) lists exact public exports, and
+[API guide](exports.md) lists exact public exports, and
 [workspace tooling](../../tooling/workspace/index.md) owns both output producers.
 
 ## Checks
@@ -20,7 +20,7 @@ This page owns conformance evidence for `@luscious-garden/protea-components`. Th
 | [Select runtime](../../../../tests/runtime/select.test.mjs) | Both creation routes, captured options, selection authority, request results, change delivery, protocol failures and independent cleanup. | [Select](families/select/index.md). |
 | [Sidebar runtime](../../../../tests/runtime/sidebar.test.mjs) | Shared definition and independent instances, changeable logical presence, internal and external opening authority, and ownership and cleanup boundaries. | [Sidebar](families/sidebar/index.md). |
 | [Tabs runtime](../../../../tests/runtime/tabs.test.mjs) | Both creation routes, captured tab-to-panel associations, local selection, disabled and invalid targets, observation, reentrancy and finalisation. | [Tabs](families/tabs/index.md). |
-| [Type and distribution checks](../../../../tests/distribution/components-package.test.mjs) | Archive inclusion, concrete packed Core dependency, exact public exports, identity across root, family, definition and capability entries, independent creation, private subpaths and declarations under NodeNext and Bundler. | [API](api/index.md) and [package boundary](index.md#boundary). |
+| [Type and distribution checks](../../../../tests/distribution/components-package.test.mjs) | Archive inclusion, concrete packed Core dependency, exact public exports, identity across root, family, definition and capability entries, independent creation, private subpaths and declarations under NodeNext and Bundler. | [API](exports.md) and [package boundary](index.md#boundary). |
 
 Each independent Components consumer builds and packs Core and Components, installs both actual
 archives offline and resolves the public entries. The [Core quality guide](../core/quality.md)
@@ -36,15 +36,8 @@ explicit Core creation for both Accordion recipes and for Button, Modal, Select,
 and Tabs. It checks named subpath imports, inferred options and instance methods, definition and
 lifetime contracts, operation results and public family surfaces.
 
-The [web example](../../../../examples/web/README.md) owns the browser cases for the seven family
-imports and their use with native controls. Its
-[Tabs checks](../../../../examples/web/README.md#try-the-note-panels) cover manual activation,
-focus-only navigation and panel projection. Browser interaction and connection teardown require
-separate host evidence from the portable model gate.
-The [sample export](../../../../examples/web/README.md#try-the-sample-export) consumes a `Progressible`
-while keeping work finalisation with the application.
-The [FAQ comparison](../../../../examples/web/README.md#try-the-faq-accordion) projects
-exclusive and multiple Accordion states through native header buttons in independent cases.
+The [web example](../../../../examples/web/README.md) owns the native browser cases, including
+interaction and connection teardown. Browser evidence is collected at that host boundary.
 
 The [root tooling commands](../../tooling/index.md#installation-and-commands) run the checks in
 the pinned contributor environment. Portable model checks establish lifecycle and behaviour

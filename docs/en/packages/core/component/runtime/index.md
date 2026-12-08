@@ -32,7 +32,7 @@ authoring input through `define` to prepare it. Runtime validation checks the fr
 
 Prepared structural definitions may have additional own fields. Core ignores them, retains the
 original definition reference and promises no validation or immutability of their reachable values.
-Only the recognised identity/recipe fields belong to this initial contract.
+The recognised identity and recipe fields define the construction protocol.
 
 ## Setup and options
 

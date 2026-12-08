@@ -72,10 +72,9 @@ The registration owns the release obligation rather than every collaborator the 
 reach. Borrowing a source, control, listener or other model does not authorise finalising it.
 An owner must register repeated release obligations only when every invocation is valid.
 
-There is no remove, replace or transfer operation for cleanup entries. An idempotent release
-may be invoked early and remain registered until scope finalisation. This selected foundation
-does not yet provide independent capability destruction or replacement; that design question
-is recorded with [future component composition](../../../project/component-direction.md#capability-lifetime-and-replacement).
+Cleanup entries remain registered until scope finalisation, even when the owner invokes an
+idempotent release early. See the
+[capability replacement proposal](../../../future-capabilities.md#capability-lifetime-and-replacement).
 
 ## Finalisation and ownership
 

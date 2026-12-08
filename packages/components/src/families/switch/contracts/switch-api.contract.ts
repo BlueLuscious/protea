@@ -8,8 +8,7 @@ export interface SwitchApi {
   readonly definition: typeof SwitchDefinition;
   /**
    * @description Creates an active Switch instance with its own scope.
-   * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts
-   * all registered releases and preserves borrowed lifetimes.
+   * @remarks On setup failure, Core finalises the new scope and preserves the borrowed authority.
    * @param options - Checked-state configuration. The control mode is required.
    * @returns A new Switch instance whose caller owns disposal.
    */

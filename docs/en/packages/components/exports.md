@@ -1,4 +1,4 @@
-# Components API
+# Components API and Exports
 
 Status: **Public family and capability construction implemented**
 
@@ -7,9 +7,9 @@ live at `src/families/<family>/api/index.ts` and capability APIs at
 `src/capabilities/<capability>/api/index.ts`. Each capability API imports its runtime directly.
 The family and capability aggregates re-export those owners, and the root reuses both
 aggregates. Capability constructors receive an active scope from the caller. Each family
-instance receives its own scope from
-[Core](../../core/api/index.md). This guide owns the public entry catalogue. See the
-[family](../families/index.md) and [capability](../capabilities/index.md) guides for semantics.
+instance receives its own scope from [Core](../core/api/index.md). This guide owns the public
+entry catalogue. See the [family](families/index.md) and [capability](capabilities/index.md)
+guides for semantics.
 
 ## Contracts and values
 
@@ -62,21 +62,11 @@ submit.dispose();
 
 The Button API delegates to the same Core construction call with `ButtonDefinition`. Both
 instances retain that definition and have independent state and lifetimes. See
-[Button](../families/button/index.md#construction-and-ownership) for configuration and disposal.
+[Button](families/button/index.md#construction-and-ownership) for configuration and disposal.
 
-Accordion, Modal, Select, Sidebar, Switch and Tabs accept the same two creation entries. Call the family's `create`
-with the required options or pass its prepared definition and the options to `Component.create`.
-The [Modal guide](../families/modal/index.md#construction-and-state-authority) and
-[Sidebar guide](../families/sidebar/index.md#construction-and-state-authority) describe their
-opening authority choices. The [Select guide](../families/select/index.md#construction-and-ownership)
-describes fixed options and selection authority. The
-[Switch guide](../families/switch/index.md#construction-and-ownership)
-describes its checked-state authority. The [Tabs guide](../families/tabs/index.md#construction-and-ownership)
-describes local selection and fixed panel associations. The
-[Accordion guide](../families/accordion/index.md) describes the default exclusive recipe and
-the [multiple entry](../families/accordion/index.md#multiple-construction). Both support
-direct Core construction through their own prepared definitions. The
-[capabilities guide](../capabilities/index.md#construction-and-composition) shows composition with a
+All [families](families/index.md) support both creation routes with their own options. Each
+[Accordion mode](families/accordion/index.md) has a prepared definition. The
+[capabilities guide](capabilities/index.md#construction-and-composition) shows composition with a
 standalone scope.
 
 ## Package exports
@@ -104,8 +94,8 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `selectResultStatuses`
 - `tabsResultStatuses`
 
-The same root exposes the public feature contracts and types mapped in the
-[package guide](../index.md#documentation).
+The root re-exports the public contracts and types from the
+[family entries](#family-and-definition-entries) and the [capability aggregate](#capability-entries).
 
 ### Aggregate entries
 
@@ -138,11 +128,7 @@ The manifest's family wildcard resolves `/<family>` directly to
 `dist/definitions/*/recipe.definition.js` and matching declarations, including the nested
 `/definitions/accordion/multiple` entry.
 
-Each canonical recipe lives at `src/definitions/<key>/recipe.definition.ts`. Its containing
-path identifies the family and any variant. The definition aggregate and family API import the
-same recipe. A recipe composes its contracts, capabilities and private runtime directly.
-The [family construction convention](../families/index.md#family-construction-convention)
-owns that source arrangement.
+The [definitions guide](definitions/index.md#recipe-layout) owns recipe placement and authoring.
 The available entries use suffixes of `@luscious-garden/protea-components`.
 
 | Suffix | Named runtime export | Named type exports |
@@ -188,5 +174,5 @@ keeps the same object identity wherever it is exported.
 The aggregate resolves to `dist/capabilities/index.js`, with its matching declaration.
 The `./capabilities/*` pattern resolves each entry directly to
 `dist/capabilities/<capability>/api/index.js` and its matching declaration.
-The [Components shared guide](../shared/index.md) describes these contracts and how each
+The [Components shared guide](shared/index.md) describes these contracts and how each
 feature composes its public vocabulary.

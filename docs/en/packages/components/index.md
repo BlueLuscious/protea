@@ -14,7 +14,7 @@ root resolves declarations to `dist/index.d.ts` and runtime imports to `dist/ind
 entries to their emitted modules. The exact `/families`, `/definitions` and `/capabilities`
 entries collect the family exports, prepared definitions and capability exports respectively.
 The root reuses the family and capability aggregates.
-The [API guide](api/index.md#package-exports) lists the supported entries and named exports.
+The [exports guide](exports.md#package-exports) lists the supported entries and named exports.
 Physical source and build paths remain internal. The package is private at `0.0.0`.
 
 The manifest declares `sideEffects: false` so bundlers can omit unused Components modules.
@@ -35,8 +35,9 @@ responsibilities.
 
 | Page | Owns |
 | --- | --- |
-| [API](api/index.md) | Family and capability construction, usage and public package entries. |
+| [API and Exports](exports.md) | Public package entries, available symbols and usage. |
 | [Capabilities](capabilities/index.md) | Activation, individual and exclusive opening, checking and determinate progress over a borrowed lifetime. |
+| [Definitions](definitions/index.md) | Recipe placement, setup and surfaces for built-in families and variants. |
 | [Component Families](families/index.md) | Accordion, Button, Modal, Select, Sidebar, Switch and Tabs behaviour and contracts. |
 | [Shared](shared/index.md) | Result-status composition, rejection and observation-release contracts, and listener delivery across families and capabilities. |
 | [Quality](quality.md) | Runtime, declaration and packed-consumer evidence. |

@@ -27,7 +27,8 @@ current delivery commitment. Importance does not establish implementation order.
 | `P2` | Responsive representation or control replacement. | A concrete host needs different controls at different breakpoints while preserving application state and correct interaction semantics. |
 | `P4` | Conversion between component families. | A case cannot reasonably be served by representation changes, composition or replacement. |
 | `P2` | Independent capability distribution. | Consumers need capabilities independently of the family catalogue and an actual dependency, loading, support or release requirement justifies extraction. |
-| `P2` | Independent capability retirement and replacement. | A family needs to end one capability while retaining its own lifetime. |
+| `P2` | [Independent capability retirement and replacement](#capability-lifetime-and-replacement). | A family needs to end one capability while retaining its own lifetime. |
+| `P2` | [Shared family construction and coordination](#family-construction-and-coordination). | A consumer needs a common construction contract, borrowed component parts or scoped membership. |
 | `P4` | Framework adapters, Icon/Aster and motion integrations. | Stable public contracts and one supported host/provider scenario exist. |
 | `P4` | [Host click input](#host-click-input) (`Clickable` candidate). | A host consumer needs reusable event-origin information or default-action cancellation. |
 | `P2` | Shared development tooling. | Common mechanisms can serve the observed repositories while their product policies remain separate. |
@@ -100,14 +101,31 @@ current boundary imposes a demonstrated cost or incompatible dependency, environ
 requirement. Qualify package dependencies, declarations, builds and fresh package consumers before
 claiming an independent package. Extraction alone establishes no bundle-size or performance gain.
 
+## Capability lifetime and replacement
+
+Consider retiring or replacing a Modal's opening capability while the Modal remains active. The
+design must specify who can initiate retirement, how it affects old references and in-flight
+callbacks, and who releases its subscriptions and source connections.
+
+Review early release against the [scope contract](packages/core/component/index.md#cleanup-registration)
+and account for failed disconnection, repeat teardown and retained terminal readings. Cleanup must
+preserve the parent lifetime and prevent retired callbacks from acting on a replacement.
+
+## Family construction and coordination
+
+If a consumer needs to work with several family APIs through one contract, preserve the relation
+between each factory's options, returned instance and disposal ownership. A shared implementation
+class needs behaviour or invariants of its own.
+
+A family that borrows a control must specify its ownership, multiplicity, retention, replacement
+and release when setup fails or either model ends. Shared controls need explicit fan-out or
+exclusivity rules. A manager or registry needs a discovery or membership consumer and an explicit
+scope. State and disposal authority stay with their existing owners unless deliberately transferred.
+
 ## Existing proposal owners
 
 The following subjects retain their narrower authorities rather than duplicate their protocols here:
 
-- [Independent capability lifetime and replacement](project/component-direction.md#capability-lifetime-and-replacement)
-  owns the example of replacing Modal's opening capability and the unresolved retirement guarantees.
-- [Connections, parts and coordination](project/component-direction.md#connections-parts-and-coordination)
-  owns future shared controls and justified manager/lookup responsibilities.
 - [Integration boundaries](project/integration-boundaries.md) owns optional framework hosts,
   a possible Protea Icon component, Aster and motion. Definitions may be creation inputs to an
   adapter; interactive integration still needs a live model and explicit lifetime ownership.

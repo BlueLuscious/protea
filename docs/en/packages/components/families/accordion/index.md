@@ -11,7 +11,7 @@ Both recipes allow all sections to close.
 The Components root and `@luscious-garden/protea-components/accordion` export the same frozen
 `Accordion` object. Its `AccordionFamilyApi` contract extends the exclusive
 `AccordionApi` contract with the frozen `multiple` entry. The
-[package API](../../api/index.md#family-and-definition-entries) lists all named types and values.
+[package API](../../exports.md#family-and-definition-entries) lists all named types and values.
 Import `AccordionDefinition` from
 `@luscious-garden/protea-components/definitions/accordion` for explicit Core construction.
 Its identity is `{ namespace: "protea", name: "accordion" }` and it is the same value as
@@ -32,9 +32,10 @@ faq.requestOpen("storage", true);
 faq.dispose();
 ```
 
-`AccordionOptionsType` requires a non-empty `sectionKeys` array of unique non-empty strings.
-The instance exposes the captured frozen keys as `sectionKeys`, preserving order and exact
-comparison. Omit `initialOpenKey` to start closed. A supplied value must be a member string.
+`AccordionOptionsType` takes a `sectionKeys` array. The exclusive recipe uses
+[ExclusiveOpening's membership capture](../../capabilities/exclusive-opening/index.md#construction-and-membership)
+and exposes the frozen keys as `sectionKeys` in iteration order. Omit `initialOpenKey` to start
+closed. A supplied value must be a member string.
 Explicit `undefined` or `null`, malformed keys and duplicates raise `TypeError`. A well-formed
 unknown initial key raises `RangeError`. Changes to the caller's options do not reconfigure
 the instance. Initialisation emits no change.

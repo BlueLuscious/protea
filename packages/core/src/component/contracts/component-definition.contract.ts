@@ -3,7 +3,7 @@ import type { ComponentIdentity } from "./component-identity.contract.js";
 
 /**
  * @description A prepared component type with frozen identity and a stable recipe reference.
- * @remarks Its recipe remains callable code. Setup creates behaviour through Component.create.
+ * @remarks Core runs the recipe during Component.create and assembles the returned surface.
  * @typeParam Options - The options accepted by the recipe.
  * @typeParam Surface - The recipe's flat public members.
  */

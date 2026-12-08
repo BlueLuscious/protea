@@ -38,17 +38,10 @@ the same value as `Sidebar.definition`. `Sidebar.create(options)` delegates to
 `Component.create(SidebarDefinition, options)`. Both routes require `SidebarOptionsType`,
 an alias of `OpenableOptionsType`, with an explicit control mode.
 
-| Mode | Required meaning |
-| --- | --- |
-| Internal | The model owns logical openness. Omitted initialOpen defaults to false; an explicitly supplied value must be boolean. An external authority is excluded. |
-| External | A required borrowed OpenStateAuthority is the sole state owner. No separate initialOpen value is accepted. |
-
-The internal `initialOpen` value must be a boolean when present. Excluded properties must be
-omitted entirely. The model captures the selected configuration and the source and callback
-references at creation. Later mutations to the options object leave those selections intact.
-The source must satisfy the
-[external authority protocol](../../capabilities/opening/index.md#external-authority-protocol),
-including synchronous commitment, notification and refusal without queued work.
+With internal control, the model owns logical presence. With external control, the application
+supplies its owner. The [Opening options](../../capabilities/opening/index.md#state-authority-and-initial-value)
+own initial values, validation and capture. A supplied source must satisfy the
+[synchronous authority protocol](../../capabilities/opening/index.md#external-authority-protocol).
 
 Each successful creation returns a new active model with a private Core scope. The caller owns
 disposal. A supplied authority retains its original lifetime owner.
@@ -69,15 +62,8 @@ returns a live `isOpen` getter and bound opening operations. Core assembles the 
 ## Requests, observation and finalisation
 
 `isOpen` reports logical presence under the selected authority. `open`, `close` and
-`subscribeOpenChange` preserve the Openable contract. Disposed checks precede busy checks and
-target satisfaction. A satisfied idle request returns `unchanged`, a commitment returns
-`changed`, and a live source refusal returns `rejected` with reason `denied`.
-
-The [opening guide](../../capabilities/opening/index.md#results-and-request-ordering) owns exact
-outcomes. The [shared observation rules](../../capabilities/index.md#subscriptions-and-synchronous-delivery)
-own synchronous ordered delivery, independent registrations, mutation, unsubscribe and errors.
-Treat an opening change as logical state. If a callback or provider fails, read the current state
-before deciding how to recover because the change may already have committed.
+`subscribeOpenChange` follow the
+[Opening request and observation contract](../../capabilities/opening/index.md#results-and-request-ordering).
 
 An application may connect another model's activation to a Sidebar request through public
 operations. It owns the subscription and its release. Each endpoint retains its own lifetime.
