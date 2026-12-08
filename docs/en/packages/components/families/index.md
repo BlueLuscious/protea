@@ -22,21 +22,27 @@ Families use the [Core component foundation](../../core/component/index.md) thro
 package root. Within Components, family modules consume capability contracts and creation APIs
 from their owners in `src/capabilities/`. Each family's `api/` directory contains its
 executable API and selected public exports. Its `contracts/` directory contains the named
-API contracts. Each family owns its prepared definitions under
-`definitions/` and its instance and data contracts under `contracts/` and `types/`.
+API and instance contracts, and `types/` contains its data types. Prepared recipes live under
+`src/definitions/<family>/`, with a nested directory for each variant.
 
 ### Family construction convention
 
 Use the following definition and surface protocol when adding or changing a family.
-Paths are relative to `src/families/<family>/`.
+Paths are relative to `src/`.
 
 | File | Responsibility |
 | --- | --- |
-| `api/<family>.api.ts` | Exposes the frozen family API and selects the family's public values and types. |
-| `contracts/<family>-api.contract.ts` | Describes the family's public construction operations. |
-| `definitions/<family>.definition.ts` | Declares identity, options and surface types, and inline `setup`. Setup composes capabilities or a private behaviour owner on Core's scope and returns the flat surface. |
-| `runtime/<family>.model.ts`, where needed | Owns family-specific state, policy or coordination. |
-| `contracts/internal/<family>-surface.contract.ts`, where needed | Declares custom family members projected by setup. |
+| `families/<family>/api/index.ts` | Exposes the frozen family API and selects the family's public values and types. |
+| `families/<family>/contracts/<family>-api.contract.ts` | Describes the family's public construction operations. |
+| `definitions/<family>/recipe.definition.ts` | Declares identity, options and surface types, and inline `setup`. Setup composes capabilities or a private behaviour owner on Core's scope and returns the flat surface. |
+| `definitions/<family>/<variant>/recipe.definition.ts` | Owns an additional prepared recipe. |
+| `families/<family>/runtime/<family>.model.ts`, where needed | Owns family-specific state, policy or coordination. |
+| `families/<family>/contracts/internal/<family>-surface.contract.ts`, where needed | Declares custom family members projected by setup. |
+
+`recipe.definition.ts` identifies the public recipe slot. Its containing path identifies the
+family and any variant. The family API and definition aggregate import the same canonical
+recipe. Recipes consume contracts, capabilities and private runtime directly, keeping family
+APIs and aggregates out of their dependency paths.
 
 Each prepared definition declares `ComponentDefinition<Options, Surface>`. That annotation types
 the setup context and its returned surface. Instance and API contracts reference their own
@@ -46,9 +52,9 @@ prepared definition through `typeof`. For example, `ButtonInstance` combines
 Modal and Sidebar use `Openable` as their surface, and Switch uses `Checkable`. Button, Select,
 Tabs and both Accordion recipes keep custom surface contracts for their family members.
 
-An additional recipe can use the same layout within its family. The
-[multiple Accordion recipe](accordion/index.md#multiple-construction) has its own definition,
-model and surface.
+The [multiple Accordion recipe](accordion/index.md#multiple-construction) lives at
+`definitions/accordion/multiple/recipe.definition.ts`. Its model and surface remain with
+the Accordion family. Its public symbol remains `MultipleAccordionDefinition`.
 
 Keep getters live and bind operations to their model or capability receiver. Core adds the common
 instance members and owns scope creation and finalisation. Write JSDoc in parallel for equivalent
@@ -70,7 +76,7 @@ The [Components API guide](../api/index.md#package-exports) lists the public roo
 `/families` and `/definitions` aggregates, and the individual family and definition entries.
 A family entry exposes the same API object as the root and `/families`. Its `definition`
 property refers to the same prepared value available by name from `/definitions` and the
-individual definition entry. The family's own `definitions/` directory remains the recipe owner.
+individual definition entry. Each public definition entry resolves directly to its canonical recipe.
 
 ## Contract-led development
 
@@ -115,7 +121,7 @@ The reviewed cases and responsibility map are:
 
 | Case or requirement | Contract owner and decision |
 | --- | --- |
-| A FAQ permits one open section or all sections closed. | [Accordion](accordion/index.md) composes Core lifetime with a single [exclusive group](../capabilities/opening/exclusive-openable-group/index.md). Header and panel elements belong to the host. |
+| A FAQ permits one open section or all sections closed. | [Accordion](accordion/index.md) composes Core lifetime with a single [exclusive group](../capabilities/exclusive-opening/index.md). Header and panel elements belong to the host. |
 | A FAQ permits several sections to stay open. | [Multiple Accordion](accordion/index.md#multiple-requests-and-finalisation) owns the open section keys in captured section order. Header and panel elements belong to the host. |
 | A Save control becomes enabled and accepts a discrete action. | [Button](button/index.md) owns observable availability and combines `ComponentInstance` with `Activatable`. |
 | A dialogue is opened and closed, including an application-controlled source. | [Modal](modal/index.md) combines `ComponentInstance` with `Openable`. The model owns lifetime, and a future host supplies actual modality. |

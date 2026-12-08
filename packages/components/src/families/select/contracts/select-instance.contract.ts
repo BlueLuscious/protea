@@ -1,5 +1,5 @@
 import type { ComponentInstance } from "@luscious-garden/protea-core";
-import type { SelectDefinition } from "../definitions/select.definition.js";
+import type { SelectDefinition } from "../../../definitions/select/recipe.definition.js";
 import type { ISelectSurface } from "./internal/select-surface.contract.js";
 
 /**

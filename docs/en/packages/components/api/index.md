@@ -2,12 +2,12 @@
 
 Status: **Public family and capability construction implemented**
 
-Each family and capability owns its frozen construction API and public contract. Family API
-implementations live under `src/families/<family>/api/`. Each capability keeps its API
-implementation in its own `api/` directory. The family and capability aggregates re-export
-directly from those owners, and the root reuses both aggregates. Individual capability entry
-modules under `src/api/capabilities/` forward the same feature exports. Capability constructors
-receive an active scope from the caller. Each family instance receives its own scope from
+Each family and capability owns its frozen construction API and public contract. Family APIs
+live at `src/families/<family>/api/index.ts` and capability APIs at
+`src/capabilities/<capability>/api/index.ts`. Each capability API imports its runtime directly.
+The family and capability aggregates re-export those owners, and the root reuses both
+aggregates. Capability constructors receive an active scope from the caller. Each family
+instance receives its own scope from
 [Core](../../core/api/index.md). This guide owns the public entry catalogue. See the
 [family](../families/index.md) and [capability](../capabilities/index.md) guides for semantics.
 
@@ -111,10 +111,10 @@ The same root exposes the public feature contracts and types mapped in the
 
 The exact `/families` entry collects the seven family APIs listed below, their public type
 exports, `selectResultStatuses` and `tabsResultStatuses`. It resolves to
-`dist/api/families/index.js`, with its matching declaration. The root re-exports that same
+`dist/families/index.js`, with its matching declaration. The root re-exports that same
 aggregate alongside `/capabilities`.
 
-The exact `/definitions` entry resolves to `dist/api/definitions/index.js`, with its matching
+The exact `/definitions` entry resolves to `dist/definitions/index.js`, with its matching
 declaration. It exports these eight prepared definitions by name:
 
 - `AccordionDefinition`
@@ -132,15 +132,17 @@ Use an individual family or definition entry when only that entry's modules are 
 
 ### Family and definition entries
 
-The manifest resolves `/<family>` directly to
-`dist/families/<family>/api/<family>.api.js`, with its matching declaration. One
-`./definitions/*` pattern maps the named definition leaves to
-`dist/api/definitions/*.definition.js` and matching declarations, including the nested
+The manifest's family wildcard resolves `/<family>` directly to
+`dist/families/<family>/api/index.js`, with its matching declaration. The
+`./definitions/*` pattern maps the named definition leaves directly to
+`dist/definitions/*/recipe.definition.js` and matching declarations, including the nested
 `/definitions/accordion/multiple` entry.
 
-The authored modules under `src/api/definitions/` only forward named values. Each recipe remains
-owned by its family's `definitions/` directory. The exact aggregates and leaf patterns define
-the supported routes independently of source filenames.
+Each canonical recipe lives at `src/definitions/<key>/recipe.definition.ts`. Its containing
+path identifies the family and any variant. The definition aggregate and family API import the
+same recipe. A recipe composes its contracts, capabilities and private runtime directly.
+The [family construction convention](../families/index.md#family-construction-convention)
+owns that source arrangement.
 The available entries use suffixes of `@luscious-garden/protea-components`.
 
 | Suffix | Named runtime export | Named type exports |
@@ -183,5 +185,8 @@ and their contracts.
 The `/capabilities` entry collects these exports and adds `capabilityRejectionReasons`,
 `CapabilityRejectionReasonType` and `CapabilityUnsubscribeType`. A factory or vocabulary
 keeps the same object identity wherever it is exported.
+The aggregate resolves to `dist/capabilities/index.js`, with its matching declaration.
+The `./capabilities/*` pattern resolves each entry directly to
+`dist/capabilities/<capability>/api/index.js` and its matching declaration.
 The [Components shared guide](../shared/index.md) describes these contracts and how each
 feature composes its public vocabulary.

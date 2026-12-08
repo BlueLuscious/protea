@@ -1,6 +1,6 @@
 import type { ComponentInstance } from "@luscious-garden/protea-core";
-import type { Checkable } from "../../../capabilities/checkable/contracts/checkable.contract.js";
-import type { SwitchDefinition } from "../definitions/switch.definition.js";
+import type { Checkable } from "../../../capabilities/checking/contracts/checkable.contract.js";
+import type { SwitchDefinition } from "../../../definitions/switch/recipe.definition.js";
 
 /**
  * @description A Switch instance with an independent lifetime and checked state under a fixed authority.

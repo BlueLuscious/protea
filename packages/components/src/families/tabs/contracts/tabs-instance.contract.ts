@@ -1,5 +1,5 @@
 import type { ComponentInstance } from "@luscious-garden/protea-core";
-import type { TabsDefinition } from "../definitions/tabs.definition.js";
+import type { TabsDefinition } from "../../../definitions/tabs/recipe.definition.js";
 import type { ITabsSurface } from "./internal/tabs-surface.contract.js";
 
 /**

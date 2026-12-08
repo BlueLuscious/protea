@@ -1,4 +1,4 @@
-import type { MultipleAccordionDefinition } from "../definitions/multiple-accordion.definition.js";
+import type { MultipleAccordionDefinition } from "../../../definitions/accordion/multiple/recipe.definition.js";
 import type { MultipleAccordionOptionsType } from "../types/multiple-accordion-options.type.js";
 import type { MultipleAccordionInstance } from "./multiple-accordion-instance.contract.js";
 

@@ -1,4 +1,4 @@
-import type { ButtonDefinition } from "../definitions/button.definition.js";
+import type { ButtonDefinition } from "../../../definitions/button/recipe.definition.js";
 import type { ButtonOptionsType } from "../types/button-options.type.js";
 import type { ButtonInstance } from "./button-instance.contract.js";
 

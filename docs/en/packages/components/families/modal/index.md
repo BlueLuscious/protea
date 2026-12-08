@@ -11,7 +11,7 @@ The Components root and `@luscious-garden/protea-components/modal` export the sa
 `Modal` object and the family types `ModalApi`, `ModalInstance` and `ModalOptionsType`.
 `ModalInstance` composes
 [ComponentInstance](../../../core/component/index.md) and
-[Openable](../../capabilities/opening/openable/index.md). Production TypeScript and its generated
+[Openable](../../capabilities/opening/index.md). Production TypeScript and its generated
 declarations own the signatures.
 
 ## Construction and state authority
@@ -32,7 +32,7 @@ Unlike Button's initialDisabled option, internal initialOpen does not admit expl
 Creation captures the mode, initial value and relevant source/callback references without
 freezing or adopting the caller's configuration. It cannot be reconfigured by mutating those
 options later. A supplied source must satisfy the complete
-[synchronous authority protocol](../../capabilities/opening/openable/index.md#external-authority-protocol).
+[synchronous authority protocol](../../capabilities/opening/index.md#external-authority-protocol).
 
 Each creation returns a new active model with a private Core scope. Its caller owns disposal.
 `Opening.create` borrows that scope. The [runtime](#runtime) exposes the Openable operations
@@ -47,10 +47,10 @@ late-release obligations.
 
 ## Runtime
 
-The [Modal definition](../../../../../../packages/components/src/families/modal/definitions/modal.definition.ts)
+The [Modal definition](../../../../../../packages/components/src/definitions/modal/recipe.definition.ts)
 declares `ComponentDefinition<ModalOptionsType, Openable>`. Its inline setup receives Core's
 fresh scope and the required authority options, then calls `Opening.create` directly.
-The [shared Openable surface projection](../../../../../../packages/components/src/capabilities/opening/openable/runtime/internal/openable-surface.ts)
+The [shared Openable surface projection](../../../../../../packages/components/src/capabilities/opening/runtime/internal/openable-surface.ts)
 preserves live reads and bound operations from that capability. Opening applies its state and
 authority rules. Core assembles the flat public instance and owns its definition,
 lifecycle and finalisation.
@@ -64,7 +64,7 @@ precedence over target satisfaction. A live external refusal maps to denied rath
 a second state writer or a queued request.
 
 No modal-specific result vocabulary, opening guard, toggle method or dismissal event is added.
-The [opening guide](../../capabilities/opening/openable/index.md#results-and-request-ordering) owns exact
+The [opening guide](../../capabilities/opening/index.md#results-and-request-ordering) owns exact
 outcomes and ordering; the [shared observation rules](../../capabilities/index.md#subscriptions-and-synchronous-delivery)
 own independent registrations, callback mutation, release and failures. Acceptance or commitment
 does not prove application-work completion, rendering or animation completion. An exception may
@@ -120,7 +120,7 @@ If a borrowed authority's release throws, any retained callbacks remain inert.
 After finalisation, lifecycle and the last observed isOpen projection remain readable. Requests
 return rejected/disposed; new observation throws and existing release handles remain idempotent.
 Disposal requests no closing, emits no synthetic change and never reads the source to advance
-the retained projection. The [delegation rules](../../capabilities/opening/openable/index.md#delegation-and-finalisation)
+the retained projection. The [delegation rules](../../capabilities/opening/index.md#delegation-and-finalisation)
 own disposal before or after observed commitment, including already delegated source effects.
 
 ## Structural types and host evidence

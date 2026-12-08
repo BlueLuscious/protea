@@ -1,4 +1,4 @@
-import type { TabsDefinition } from "../definitions/tabs.definition.js";
+import type { TabsDefinition } from "../../../definitions/tabs/recipe.definition.js";
 import type { TabsOptionsType } from "../types/tabs-options.type.js";
 import type { TabsInstance } from "./tabs-instance.contract.js";
 

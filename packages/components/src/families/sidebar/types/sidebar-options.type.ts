@@ -1,4 +1,4 @@
-import type { OpenableOptionsType } from "../../../capabilities/opening/openable/types/openable-options.type.js";
+import type { OpenableOptionsType } from "../../../capabilities/opening/types/openable-options.type.js";
 
 /**
  * @description Configures the fixed control mode for a Sidebar's logical opening.

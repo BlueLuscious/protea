@@ -36,7 +36,7 @@ current delivery commitment. Importance does not establish implementation order.
 
 Consider `Clickable` as a host contract if a concrete consumer needs to preserve the origin
 of a click or cancel its default action. The host owns the event and how it maps input to
-`activate()`. The [Activatable contract](packages/components/capabilities/activatable/index.md)
+`activate()`. The [Activatable contract](packages/components/capabilities/activation/index.md)
 owns acceptance of the logical request. A future review needs to specify event data and
 cancellation rules, and verify the mapping in the supported host.
 

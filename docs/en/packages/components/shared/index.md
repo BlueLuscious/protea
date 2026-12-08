@@ -63,7 +63,7 @@ Each owner chooses its payload, eligibility and when to deliver or clear registr
 
 | Class | Responsibility | Relations |
 | --- | --- | --- |
-| `ObservationListeners` | Registers independent listeners, attempts each eligible callback in delivery order and clears registrations on request. | Used by [Openable](../capabilities/opening/openable/index.md), [Activatable](../capabilities/activatable/index.md), [Checkable](../capabilities/checkable/index.md), [ExclusiveOpenableGroup](../capabilities/opening/exclusive-openable-group/index.md), [Progressible](../capabilities/progressible/index.md), [multiple Accordion](../families/accordion/index.md#multiple-requests-and-finalisation), [Button availability](../families/button/index.md), [Select](../families/select/index.md) and [Tabs](../families/tabs/index.md). |
+| `ObservationListeners` | Registers independent listeners, attempts each eligible callback in delivery order and clears registrations on request. | Used by [Openable](../capabilities/opening/index.md), [Activatable](../capabilities/activation/index.md), [Checkable](../capabilities/checking/index.md), [ExclusiveOpenableGroup](../capabilities/exclusive-opening/index.md), [Progressible](../capabilities/progress/index.md), [multiple Accordion](../families/accordion/index.md#multiple-requests-and-finalisation), [Button availability](../families/button/index.md), [Select](../families/select/index.md) and [Tabs](../families/tabs/index.md). |
 
 Subscribing while active records one registration for future deliveries. The helper neither invokes
 the listener immediately nor merges repeated subscriptions to the same function. An inactive owner

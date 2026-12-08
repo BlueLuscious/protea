@@ -37,7 +37,7 @@ deleting an unrecognised directory.
 Core's `.build/core-output.json` and Components' `.build/components-output.json` record their
 respective output paths and SHA-256 preimages outside `dist/`. Output and build metadata are
 ignored generated state. The producer preserves source, entries outside its ownership and linked
-targets when it refuses a change. Retired Core files are removed through the same ownership checks.
+targets when it refuses a change. Retired package files are removed through the same ownership checks.
 
 Replacement updates package files before writing the new ownership record. An interrupted write
 can leave a partial update. A subsequent build checks the recorded preimages before replacing

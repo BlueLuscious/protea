@@ -2,10 +2,10 @@
 
 Status: **Implemented in Components**
 
-This feature owns the private lifetime mechanism common to [Openable](../opening/openable/index.md),
-[Activatable](../activatable/index.md), [Checkable](../checkable/index.md),
-[Progressible](../progressible/index.md) and
-[ExclusiveOpenableGroup](../opening/exclusive-openable-group/index.md). Each capability
+This feature owns the private lifetime mechanism common to [Openable](../opening/index.md),
+[Activatable](../activation/index.md), [Checkable](../checking/index.md),
+[Progressible](../progress/index.md) and
+[ExclusiveOpenableGroup](../exclusive-opening/index.md). Each capability
 owns its state, operation results and rules for accepting a request or report. The
 [Components shared guide](../../shared/index.md) owns the result-status composition,
 rejection vocabulary, observation-release contracts and in-package observation delivery

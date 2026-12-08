@@ -20,34 +20,34 @@
       "default": "./dist/index.js"
     },
     "./capabilities": {
-      "types": "./dist/api/capabilities/index.d.ts",
-      "import": "./dist/api/capabilities/index.js",
-      "default": "./dist/api/capabilities/index.js"
+      "types": "./dist/capabilities/index.d.ts",
+      "import": "./dist/capabilities/index.js",
+      "default": "./dist/capabilities/index.js"
     },
     "./capabilities/*": {
-      "types": "./dist/api/capabilities/*.api.d.ts",
-      "import": "./dist/api/capabilities/*.api.js",
-      "default": "./dist/api/capabilities/*.api.js"
+      "types": "./dist/capabilities/*/api/index.d.ts",
+      "import": "./dist/capabilities/*/api/index.js",
+      "default": "./dist/capabilities/*/api/index.js"
     },
     "./families": {
-      "types": "./dist/api/families/index.d.ts",
-      "import": "./dist/api/families/index.js",
-      "default": "./dist/api/families/index.js"
+      "types": "./dist/families/index.d.ts",
+      "import": "./dist/families/index.js",
+      "default": "./dist/families/index.js"
     },
     "./definitions": {
-      "types": "./dist/api/definitions/index.d.ts",
-      "import": "./dist/api/definitions/index.js",
-      "default": "./dist/api/definitions/index.js"
+      "types": "./dist/definitions/index.d.ts",
+      "import": "./dist/definitions/index.js",
+      "default": "./dist/definitions/index.js"
     },
     "./definitions/*": {
-      "types": "./dist/api/definitions/*.definition.d.ts",
-      "import": "./dist/api/definitions/*.definition.js",
-      "default": "./dist/api/definitions/*.definition.js"
+      "types": "./dist/definitions/*/recipe.definition.d.ts",
+      "import": "./dist/definitions/*/recipe.definition.js",
+      "default": "./dist/definitions/*/recipe.definition.js"
     },
     "./*": {
-      "types": "./dist/families/*/api/*.api.d.ts",
-      "import": "./dist/families/*/api/*.api.js",
-      "default": "./dist/families/*/api/*.api.js"
+      "types": "./dist/families/*/api/index.d.ts",
+      "import": "./dist/families/*/api/index.js",
+      "default": "./dist/families/*/api/index.js"
     }
   },
   "files": [

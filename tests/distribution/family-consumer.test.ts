@@ -141,8 +141,8 @@ import { TabsDefinition as RootTabsDefinition } from "@luscious-garden/protea-co
 import { Modal as DefinitionModal } from "@luscious-garden/protea-components/definitions/modal";
 // @ts-expect-error A family route does not expose its definition under a second named export.
 import { SidebarDefinition as FamilySidebarDefinition } from "@luscious-garden/protea-components/sidebar";
-// @ts-expect-error Authored definition source paths remain internal to the package.
-import { SwitchDefinition as InternalSwitchDefinition } from "@luscious-garden/protea-components/families/switch/definitions/switch.definition";
+// @ts-expect-error The built Switch recipe is private to the package.
+import { SwitchDefinition as InternalSwitchDefinition } from "@luscious-garden/protea-components/dist/definitions/switch/recipe.definition.js";
 
 void [
   RootButtonDefinition, RootAccordionDefinition, FamilyAccordionDefinition, RootTabsDefinition,

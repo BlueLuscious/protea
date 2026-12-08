@@ -80,7 +80,7 @@ an observation. Each instance owns its state even when callers reuse the same op
 
 ## Runtime
 
-The [Accordion definition](../../../../../../packages/components/src/families/accordion/definitions/accordion.definition.ts)
+The [Accordion definition](../../../../../../packages/components/src/definitions/accordion/recipe.definition.ts)
 contains a typed inline `setup` returning
 [IAccordionSurface](../../../../../../packages/components/src/families/accordion/contracts/internal/accordion-surface.contract.ts).
 Setup captures and adapts the section options, then calls `ExclusiveOpening.create` directly
@@ -89,7 +89,7 @@ and `subscribeOpenChange`, using the group's result and change types. The defini
 the group's member keys as `sectionKeys` alongside a live `openKey` getter and bound operations.
 Core assembles the public instance.
 
-The [multiple definition](../../../../../../packages/components/src/families/accordion/definitions/multiple-accordion.definition.ts)
+The [multiple definition](../../../../../../packages/components/src/definitions/accordion/multiple/recipe.definition.ts)
 creates a [MultipleAccordionModel](../../../../../../packages/components/src/families/accordion/runtime/multiple-accordion.model.ts)
 on its Core scope. The model owns the open collection and uses
 [ObservationListeners](../../shared/index.md#runtime) for delivery. Its
@@ -100,7 +100,7 @@ projects live getters and binds the request and subscription to their receiver.
 
 In exclusive mode, read `openKey`, call `requestOpen(sectionKey, open)` and observe
 `subscribeOpenChange(listener)`. The
-[exclusive-opening contract](../../capabilities/opening/exclusive-openable-group/index.md#requests-and-observation)
+[exclusive-opening contract](../../capabilities/exclusive-opening/index.md#requests-and-observation)
 owns validation, results, commitment and delivery. Opening B while A is open produces one
 committed A-to-B change. Closing the open section sets `openKey` to `null`. Asking the open
 section to open again or closing a different captured section returns `unchanged` without notification.

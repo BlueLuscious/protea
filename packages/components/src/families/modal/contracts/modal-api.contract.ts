@@ -1,4 +1,4 @@
-import type { ModalDefinition } from "../definitions/modal.definition.js";
+import type { ModalDefinition } from "../../../definitions/modal/recipe.definition.js";
 import type { ModalOptionsType } from "../types/modal-options.type.js";
 import type { ModalInstance } from "./modal-instance.contract.js";
 

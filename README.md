@@ -27,7 +27,7 @@ and its associated logical panel from a fixed set.
 [`Accordion.create(options)`](docs/en/packages/components/families/accordion/index.md) constructs
 fixed sections with exclusive opening. [`Accordion.multiple.create(options)`](docs/en/packages/components/families/accordion/index.md#multiple-construction)
 allows several sections to open over a fixed set.
-The [Progress capability](docs/en/packages/components/capabilities/progressible/index.md) retains
+The [Progress capability](docs/en/packages/components/capabilities/progress/index.md) retains
 validated measurements against a fixed total and publishes effective changes.
 The [local web example](examples/web/README.md) connects Accordion, Button, Modal, Select, Sidebar,
 Switch and Tabs to native HTML, including a page-owned theme preference and manual note-panel selection.

@@ -7,7 +7,7 @@ between requests. The Components root and `@luscious-garden/protea-components/sw
 the same frozen `Switch` object and the family types `SwitchApi`, `SwitchInstance` and
 `SwitchOptionsType`. `SwitchInstance` combines
 [ComponentInstance](../../../core/component/index.md) with
-[Checkable](../../capabilities/checkable/index.md).
+[Checkable](../../capabilities/checking/index.md).
 
 ## Construction and ownership
 
@@ -26,7 +26,7 @@ finalising other models or their borrowed authority.
 
 ## Runtime
 
-The [Switch definition](../../../../../../packages/components/src/families/switch/definitions/switch.definition.ts)
+The [Switch definition](../../../../../../packages/components/src/definitions/switch/recipe.definition.ts)
 declares `ComponentDefinition<SwitchOptionsType, Checkable>`. Its inline setup calls
 `Checking.create` directly on Core's scope with the selected authority options.
 The definition projects a live `isChecked` getter and binds checked-state requests and observations
@@ -36,7 +36,7 @@ to that capability. Core assembles the public instance.
 
 Read `isChecked`, use `requestChecked(nextChecked)` to express an explicit target, and use
 `subscribeCheckedChange(listener)` to observe effective changes. The
-[Checking guide](../../capabilities/checkable/index.md#requests-and-observation) owns request
+[Checking guide](../../capabilities/checking/index.md#requests-and-observation) owns request
 outcomes, ordering, delivery and failure behaviour. A satisfied request produces no notification.
 
 An application can connect [Button](../button/index.md) activation to a shared preference that

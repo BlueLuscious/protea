@@ -1,4 +1,4 @@
-import type { SidebarDefinition } from "../definitions/sidebar.definition.js";
+import type { SidebarDefinition } from "../../../definitions/sidebar/recipe.definition.js";
 import type { SidebarOptionsType } from "../types/sidebar-options.type.js";
 import type { SidebarInstance } from "./sidebar-instance.contract.js";
 

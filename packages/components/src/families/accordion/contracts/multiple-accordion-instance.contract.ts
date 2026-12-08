@@ -1,5 +1,5 @@
 import type { ComponentInstance } from "@luscious-garden/protea-core";
-import type { MultipleAccordionDefinition } from "../definitions/multiple-accordion.definition.js";
+import type { MultipleAccordionDefinition } from "../../../definitions/accordion/multiple/recipe.definition.js";
 import type { IMultipleAccordionSurface } from "./internal/multiple-accordion-surface.contract.js";
 
 /**

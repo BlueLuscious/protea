@@ -1,5 +1,5 @@
-import type { ExclusiveOpenableGroupChangeType } from "../../../../capabilities/opening/exclusive-openable-group/types/exclusive-openable-group-change.type.js";
-import type { ExclusiveOpenableGroupResultType } from "../../../../capabilities/opening/exclusive-openable-group/types/exclusive-openable-group-result.type.js";
+import type { ExclusiveOpenableGroupChangeType } from "../../../../capabilities/exclusive-opening/types/exclusive-openable-group-change.type.js";
+import type { ExclusiveOpenableGroupResultType } from "../../../../capabilities/exclusive-opening/types/exclusive-openable-group-result.type.js";
 import type { CapabilityUnsubscribeType } from "../../../../shared/types/capability-unsubscribe.type.js";
 
 /**
