@@ -1,4 +1,4 @@
-import type { CheckableOptionsType } from "../../../capabilities/checkable/types/checkable-options.type.js";
+import type { CheckableOptionsType } from "../../../capabilities/checking/types/checkable-options.type.js";
 
 /**
  * @description Configures the fixed control mode for a Switch's checked state.

@@ -1,6 +1,6 @@
-import type { ComponentDefinition, ComponentInstance } from "@luscious-garden/protea-core";
-import type { ModalOptionsType } from "../types/modal-options.type.js";
-import type { IModalSurface } from "./internal/modal-surface.contract.js";
+import type { ComponentInstance } from "@luscious-garden/protea-core";
+import type { Openable } from "../../../capabilities/opening/contracts/openable.contract.js";
+import type { ModalDefinition } from "../../../definitions/modal/recipe.definition.js";
 
 /**
  * @description A Modal instance with an independent lifetime and logical opening under a fixed authority.
@@ -8,6 +8,4 @@ import type { IModalSurface } from "./internal/modal-surface.contract.js";
  * authority. The host owns modality and accessible interaction.
  * @see [Modal](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/modal/index.md)
  */
-export interface ModalInstance extends ComponentInstance<
-  ComponentDefinition<ModalOptionsType, IModalSurface>
->, IModalSurface {}
+export interface ModalInstance extends ComponentInstance<typeof ModalDefinition>, Openable {}

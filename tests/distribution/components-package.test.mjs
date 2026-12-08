@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { access, lstat, readFile, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { access, lstat, readFile, readdir, realpath } from "node:fs/promises";
+import { join, relative, sep } from "node:path";
 import test from "node:test";
+import { pathToFileURL } from "node:url";
 import { runNode, withComponentsConsumer } from "../shared/core-candidate.mjs";
 import { checkConsumerTypes } from "../shared/consumer-types.mjs";
 
@@ -11,7 +12,6 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
     assert.deepEqual(entries, ["LICENSE", "README.md", "dist", "package.json"]);
     await assert.rejects(access(join(installed, "src")), { code: "ENOENT" });
-    assert.deepEqual((await readdir(join(installed, "dist"))).sort(), ["api", "capabilities", "families", "index.d.ts", "index.js", "shared"]);
 
     const manifest = JSON.parse(await readFile(join(installed, "package.json"), "utf8"));
     const coreManifest = JSON.parse(await readFile(join(installedCore, "package.json"), "utf8"));
@@ -21,24 +21,25 @@ test("packed Components borrows the installed Core and exposes only the implemen
     assert.equal(manifest.type, "module");
     assert.equal(manifest.private, true);
 
+    const families = ["accordion", "button", "modal", "select", "sidebar", "switch", "tabs"];
+    const definitionKeys = [...families, "accordion/multiple"];
+    const capabilities = ["activation", "checking", "exclusive-opening", "opening", "progress"];
+    const openingRuntime = "capabilities/opening/runtime/openable";
+    const exclusiveOpeningRuntime = "capabilities/exclusive-opening/runtime/exclusive-openable-group";
     const publicEntries = {
       ".": "index",
-      "./capabilities": "api/capabilities/index",
-      "./capabilities/*": "api/capabilities/*.api",
-      "./definitions": null,
-      "./definitions/accordion/*": "families/accordion/definitions/*-accordion.definition",
-      "./definitions/*": "families/*/definitions/*.definition",
-      "./*": "api/families/*.api",
+      "./capabilities": "capabilities/index",
+      "./capabilities/*": "capabilities/*/api/index",
+      "./definitions": "definitions/index",
+      "./definitions/*": "definitions/*/recipe.definition",
+      "./families": "families/index",
+      "./*": "families/*/api/index",
     };
 
     assert.deepEqual(Object.keys(manifest.exports).sort(), Object.keys(publicEntries).sort());
 
     for (const [entry, target] of Object.entries(publicEntries)) {
       const conditions = manifest.exports[entry];
-      if (target === null) {
-        assert.equal(conditions, null);
-        continue;
-      }
 
       assert.deepEqual(Object.keys(conditions), ["types", "import", "default"]);
       assert.deepEqual(conditions, {
@@ -47,96 +48,77 @@ test("packed Components borrows the installed Core and exposes only the implemen
         default: `./dist/${target}.js`,
       });
     }
-    await access(join(installed, manifest.exports["."].types));
-    await access(join(installed, manifest.exports["."].import));
-    await access(join(installed, manifest.exports["./capabilities"].types));
-    await access(join(installed, manifest.exports["./capabilities"].import));
 
-    const familiesRoot = join(packageRoot, "src", "families");
-    const families = await readdir(familiesRoot, { withFileTypes: true });
+    const expectedRoutes = [
+      ".", "./capabilities", "./definitions", "./families",
+      ...families.map((name) => `./${name}`),
+      ...definitionKeys.map((key) => `./definitions/${key}`),
+      ...capabilities.map((name) => `./capabilities/${name}`),
+    ].sort();
+    const installedOutputs = await readdir(join(installed, "dist"), { recursive: true, withFileTypes: true });
+    const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
+      `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.ok(families.length > 0);
+    assert.equal(expectedRoutes.length, 24);
+    for (const condition of ["types", "import"]) {
+      const routes = [];
 
-    for (const family of families.sort((left, right) => left.name.localeCompare(right.name))) {
-      assert.equal(family.isSymbolicLink(), false);
-      assert.equal(family.isDirectory(), true);
-      assert.match(family.name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
+      for (const [entry, conditions] of Object.entries(manifest.exports)) {
+        const target = conditions[condition];
 
-      const definitionDirectory = await lstat(join(familiesRoot, family.name, "definitions"));
+        if (!entry.includes("*")) {
+          assert.ok(installedTargets.has(target), `Missing ${condition} target for ${entry}`);
+          routes.push(entry);
+          continue;
+        }
 
-      assert.equal(definitionDirectory.isSymbolicLink(), false);
-      assert.equal(definitionDirectory.isDirectory(), true);
+        const [prefix, suffix] = target.split("*");
+        for (const file of installedTargets) {
+          if (file.length > prefix.length + suffix.length && file.startsWith(prefix) && file.endsWith(suffix)) {
+            const key = file.slice(prefix.length, file.length - suffix.length);
 
-      const definitionNames = family.name === "accordion" ? ["accordion", "multiple-accordion"] : [family.name];
-      const targets = [
-        `api/families/${family.name}.api`,
-        ...definitionNames.map((name) => `families/${family.name}/definitions/${name}.definition`),
-      ];
-      for (const target of targets) {
-        const source = await lstat(join(packageRoot, "src", `${target}.ts`));
-
-        assert.equal(source.isSymbolicLink(), false);
-        assert.equal(source.isFile(), true);
-
-        await access(join(installed, "dist", `${target}.js`));
-        await access(join(installed, "dist", `${target}.d.ts`));
+            routes.push(entry.replace("*", () => key));
+          }
+        }
       }
-      const definitions = await readdir(join(installed, "dist", "families", family.name, "definitions"), { withFileTypes: true });
 
-      assert.deepEqual(definitions.map((entry) => entry.name).sort(), definitionNames.flatMap((name) => [
-        `${name}.definition.d.ts`, `${name}.definition.js`,
-      ]).sort());
-
-      for (const definition of definitions) {
-        assert.equal(definition.isSymbolicLink(), false);
-        assert.equal(definition.isFile(), true);
-      }
+      assert.deepEqual(routes.sort(), expectedRoutes, `Public routes for ${condition}`);
     }
-    const emittedFamilies = await readdir(join(installed, "dist", "api", "families"), { withFileTypes: true });
 
-    assert.deepEqual(emittedFamilies.map((entry) => entry.name).sort(), families.flatMap((family) => [
-      `${family.name}.api.d.ts`, `${family.name}.api.js`,
-    ]).sort());
+    const publicTargets = [
+      ...Object.values(publicEntries).filter((target) => !target.includes("*")),
+      ...families.map((name) => `families/${name}/api/index`),
+      ...definitionKeys.map((key) => `definitions/${key}/recipe.definition`),
+      ...capabilities.map((name) => `capabilities/${name}/api/index`),
+    ];
+    const source = join(packageRoot, "src");
 
-    for (const entry of emittedFamilies) {
-      assert.equal(entry.isSymbolicLink(), false);
-      assert.equal(entry.isFile(), true);
+    await assert.rejects(lstat(join(source, "api")), { code: "ENOENT" });
+    for (const target of publicTargets) {
+      const authored = await lstat(join(source, `${target}.ts`));
+
+      assert.equal(authored.isFile(), true, `${target}.ts`);
     }
-    const emittedCapabilities = await readdir(join(installed, "dist", "api", "capabilities"), { withFileTypes: true });
-    const capabilityNames = ["activation", "checking", "exclusive-opening", "opening", "progress"];
 
-    assert.deepEqual(emittedCapabilities.map((entry) => entry.name).sort(), [
-      ...capabilityNames.map((name) => `${name}.api`), "index",
-    ].flatMap((name) => [`${name}.d.ts`, `${name}.js`]).sort());
-
-    for (const entry of emittedCapabilities) {
-      assert.equal(entry.isSymbolicLink(), false);
-      assert.equal(entry.isFile(), true);
-    }
-    const privateModules = [
-      ...capabilityNames.map((name) => `api/contracts/capabilities/${name}-api.contract`),
-      ...families.filter(({ name }) => name !== "accordion").map(({ name }) => `api/contracts/families/${name}-api.contract`),
-      "api/contracts/families/accordion/accordion-api.contract",
-      "api/contracts/families/accordion/accordion-family-api.contract",
-      "api/contracts/families/accordion/multiple-accordion-api.contract",
-      "capabilities/opening/exclusive-openable-group/runtime/exclusive-openable-group",
-      "capabilities/opening/openable/runtime/internal/openable-surface",
-      "capabilities/opening/openable/runtime/openable",
+    const privateModulePaths = [
+      ...capabilities.map((name) => `capabilities/${name}/contracts/${name}-api.contract`),
+      ...families.map((name) => `families/${name}/contracts/${name}-api.contract`),
+      "families/accordion/contracts/accordion-family-api.contract",
+      "families/accordion/contracts/multiple-accordion-api.contract",
+      exclusiveOpeningRuntime,
+      "capabilities/activation/runtime/activatable",
+      "capabilities/checking/runtime/checkable",
+      "capabilities/opening/runtime/internal/openable-surface",
+      openingRuntime,
+      "capabilities/progress/runtime/progressible",
       "capabilities/shared/runtime/capability-lifetime",
       "families/accordion/contracts/internal/accordion-surface.contract",
       "families/accordion/contracts/internal/multiple-accordion-surface.contract",
-      "families/accordion/runtime/accordion.model",
       "families/accordion/runtime/multiple-accordion.model",
       "families/button/contracts/internal/button-surface.contract",
       "families/button/runtime/button.model",
-      "families/modal/contracts/internal/modal-surface.contract",
-      "families/modal/runtime/modal.model",
       "families/select/contracts/internal/select-surface.contract",
       "families/select/runtime/select.model",
-      "families/sidebar/contracts/internal/sidebar-surface.contract",
-      "families/sidebar/runtime/sidebar.model",
-      "families/switch/contracts/internal/switch-surface.contract",
-      "families/switch/runtime/switch.model",
       "families/tabs/contracts/internal/tabs-surface.contract",
       "families/tabs/runtime/tabs.model",
       "shared/constants/capability-rejection-reasons.constant",
@@ -144,18 +126,45 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "shared/types/capability-rejection-reason.type",
       "shared/types/capability-unsubscribe.type",
     ];
-    for (const root of [packageRoot, installed]) {
-      assert.deepEqual((await readdir(join(root, "dist", "api", "contracts"))).sort(), ["capabilities", "families"]);
+    const retiredCapabilityTargets = [
+      ...capabilities.map((name) => `capabilities/api/${name}.api`),
+      "capabilities/activatable/api/activation.api",
+      "capabilities/checkable/api/checking.api",
+      "capabilities/opening/exclusive-openable-group/api/exclusive-opening.api",
+      "capabilities/opening/openable/api/opening.api",
+      "capabilities/progressible/api/progress.api",
+    ];
+    const retiredModules = [
+      ...retiredCapabilityTargets,
+      ...families.map((name) => `families/${name}/api/${name}.api`),
+      ...["accordion", "modal", "sidebar", "switch"].map((name) => `families/${name}/runtime/${name}.model`),
+      ...["modal", "sidebar", "switch"].map((name) => `families/${name}/contracts/internal/${name}-surface.contract`),
+    ];
 
-      for (const target of privateModules) {
+    for (const root of [packageRoot, installed]) {
+      const output = join(root, "dist");
+
+      assert.deepEqual((await readdir(output)).sort(), ["capabilities", "definitions", "families", "index.d.ts", "index.js", "shared"]);
+      for (const target of [...publicTargets, ...privateModulePaths]) {
         for (const extension of ["js", "d.ts"]) {
-          const artefact = await lstat(join(root, "dist", `${target}.${extension}`));
+          const artefact = await lstat(join(output, `${target}.${extension}`));
 
           assert.equal(artefact.isFile(), true, `${target}.${extension}`);
         }
       }
-      for (const previousDirectory of ["exclusive-openable-group", "openable"]) {
-        await assert.rejects(lstat(join(root, "dist", "capabilities", previousDirectory)), { code: "ENOENT" });
+
+      for (const target of retiredModules) {
+        for (const extension of ["js", "d.ts"]) {
+          await assert.rejects(lstat(join(output, `${target}.${extension}`)), { code: "ENOENT" });
+        }
+      }
+
+      for (const previousDirectory of [
+        "capabilities/activatable", "capabilities/api", "capabilities/checkable", "capabilities/exclusive-openable-group",
+        "capabilities/openable", "capabilities/opening/exclusive-openable-group", "capabilities/opening/openable",
+        "capabilities/progressible", ...families.map((name) => `families/${name}/definitions`),
+      ]) {
+        await assert.rejects(lstat(join(output, previousDirectory)), { code: "ENOENT" });
       }
     }
 
@@ -197,6 +206,31 @@ test("packed Components borrows the installed Core and exposes only the implemen
         .filter(([name]) => name.endsWith("ResultStatuses"))
         .map(([, vocabulary]) => vocabulary);
       assert.equal(new Set(statusVocabularies).size, statusVocabularies.length);
+
+      const families = await import("@luscious-garden/protea-components/families");
+      assert.deepEqual(Object.keys(families).sort(), [
+        "Accordion", "Button", "Modal", "Select", "Sidebar", "Switch", "Tabs",
+        "selectResultStatuses", "tabsResultStatuses",
+      ]);
+      for (const [name, value] of Object.entries(families)) {
+        assert.equal(value, components[name]);
+      }
+
+      const definitions = await import("@luscious-garden/protea-components/definitions");
+      const expectedDefinitions = {
+        AccordionDefinition: families.Accordion.definition,
+        ButtonDefinition: families.Button.definition,
+        ModalDefinition: families.Modal.definition,
+        MultipleAccordionDefinition: families.Accordion.multiple.definition,
+        SelectDefinition: families.Select.definition,
+        SidebarDefinition: families.Sidebar.definition,
+        SwitchDefinition: families.Switch.definition,
+        TabsDefinition: families.Tabs.definition,
+      };
+      assert.deepEqual(Object.keys(definitions).sort(), Object.keys(expectedDefinitions).sort());
+      for (const [name, value] of Object.entries(expectedDefinitions)) {
+        assert.equal(definitions[name], value);
+      }
 
       const capabilities = await import("@luscious-garden/protea-components/capabilities");
       assert.deepEqual(Object.keys(capabilities).sort(), [
@@ -431,20 +465,22 @@ test("packed Components borrows the installed Core and exposes only the implemen
       convenientMultiple.dispose();
       directMultiple.dispose();
 
-      await assert.rejects(import("@luscious-garden/protea-components/definitions"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
       for (const suffix of [
-        "api", "capabilities/openable", "families", "families/button", "families/modal",
+        "api", "capabilities/openable", "families/button", "families/modal",
         "families/sidebar", "families/switch", "capabilities/checkable", "shared", "package.json", "dist/index.js",
         "dist/api/button.api.js", "dist/api/checking.api.js", "dist/api/modal.api.js", "dist/api/sidebar.api.js", "dist/api/switch.api.js",
         "dist/shared/runtime/observation-listeners.js",
-        "definitions/unknown", "definitions/accordion/unknown", "definitions/accordion/accordion",
-        "definitions/multiple-accordion",
+        "families/index", "definitions/index", "definitions/unknown", "definitions/accordion/unknown",
+        "definitions/accordion/accordion", "dist/api/families/index.js", "dist/api/definitions/index.js",
+        "dist/api/definitions/accordion/multiple.definition.js",
+        "definitions/multiple-accordion", "accordion/multiple", "accordion/definitions",
         "instances/button", "button/runtime", "unknown", "opening", "checking", "activation",
         "progress", "definitions/progress", "capabilities/progressing",
         "dist/api/capabilities/progress.api.js", "dist/capabilities/progressible/runtime/progressible.js",
         "api/button.api", "families/button/definitions/button.definition",
         "api/families/button.api", "dist/api/families/button.api.js",
         "capabilities/shared", "capabilities/index", "capabilities/index.js", "capabilities/activation.api",
+        "capabilities/api", "capabilities/api/opening", "capabilities/opening/exclusive-opening",
         "capabilities/contracts/activation-api.contract", "capabilities/activatable/runtime/activatable",
         "api/capabilities/activation.api", "dist/api/capabilities/index.js", "dist/api/capabilities/activation.api.js",
         "families/modal/definitions/modal.definition", "families/sidebar/definitions/sidebar.definition",
@@ -458,17 +494,56 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "exclusive-opening", "capabilities/accordion", "capabilities/exclusive-openable-group",
         "dist/api/capabilities/exclusive-opening.api.js",
         "capability-lifetime", "capabilities/capability-lifetime", "capabilities/shared/runtime/capability-lifetime",
-        ...${JSON.stringify(privateModules.map((target) => `dist/${target}.js`))},
+        ...${JSON.stringify([...publicTargets, ...retiredCapabilityTargets].flatMap((target) => [target, `dist/${target}.js`]))},
+        ...${JSON.stringify(privateModulePaths.map((target) => `dist/${target}.js`))},
+        ...${JSON.stringify(families.map((name) => `dist/families/${name}/api/${name}.api.js`))},
         "dist/families/accordion/definitions/accordion.definition.js",
         "dist/families/accordion/definitions/multiple-accordion.definition.js",
       ]) {
-        await assert.rejects(import("@luscious-garden/protea-components/" + suffix), { code: "ERR_MODULE_NOT_FOUND" });
+        await assert.rejects(import("@luscious-garden/protea-components/" + suffix), { code: "ERR_MODULE_NOT_FOUND" }, suffix);
       }
     `], consumer);
 
     assert.equal(runtime.status, 0, `${runtime.stdout}\n${runtime.stderr}`);
     assert.equal(runtime.stdout, "");
     assert.equal(runtime.stderr, "");
+
+    const installedDist = await realpath(join(installed, "dist"));
+    const isolationProbe = `
+      import assert from "node:assert/strict";
+      import { registerHooks } from "node:module";
+
+      const [specifier, ownRuntime, siblingRuntime] = process.argv.slice(1);
+      const loaded = new Set();
+      const hooks = registerHooks({
+        load(url, context, nextLoad) {
+          const result = nextLoad(url, context);
+          loaded.add(url);
+          return result;
+        },
+      });
+
+      try {
+        await import(specifier);
+      } finally {
+        hooks.deregister();
+      }
+
+      assert.ok(loaded.has(ownRuntime), "Expected to load " + ownRuntime);
+      assert.equal(loaded.has(siblingRuntime), false, "Unexpected sibling runtime " + siblingRuntime);
+    `;
+
+    for (const [leaf, own, sibling] of [
+      ["opening", openingRuntime, exclusiveOpeningRuntime],
+      ["exclusive-opening", exclusiveOpeningRuntime, openingRuntime],
+    ]) {
+      const isolation = runNode([
+        "--input-type=module", "--eval", isolationProbe, `@luscious-garden/protea-components/capabilities/${leaf}`,
+        pathToFileURL(join(installedDist, `${own}.js`)).href, pathToFileURL(join(installedDist, `${sibling}.js`)).href,
+      ], consumer);
+
+      assert.equal(isolation.status, 0, `${leaf}\n${isolation.stdout}\n${isolation.stderr}`);
+    }
 
     await checkConsumerTypes(consumer, {
       "capability-consumer.ts": await readFile(new URL("./capability-consumer.test.ts", import.meta.url), "utf8"),

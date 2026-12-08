@@ -195,27 +195,29 @@ test("exclusive opening and Accordion preserve one committed open key through th
         assert.notEqual(convenient.sectionKeys, explicit.sectionKeys);
         assert.equal("memberKeys" in convenient, false);
         assert.equal(initiallyClosed.openKey, null);
+        assert.throws(() => Accordion.create({ sectionKeys, initialOpenKey: undefined }), TypeError);
 
         sectionKeys.reverse();
         assert.equal(Object.isFrozen(convenient.sectionKeys), true);
         assert.deepEqual(convenient.sectionKeys, ["one", "two"]);
         assert.equal(convenient.openKey, "one");
 
+        const { requestOpen, subscribeOpenChange } = convenient;
         const observations = [];
-        convenient.subscribeOpenChange((change) => {
+        subscribeOpenChange((change) => {
           assert.equal(convenient.openKey, change.current);
           observations.push(change);
         });
 
-        assert.deepEqual(convenient.requestOpen("two", true), changedResult);
-        assert.deepEqual(convenient.requestOpen("one", false), unchangedResult);
+        assert.deepEqual(requestOpen("two", true), changedResult);
+        assert.deepEqual(requestOpen("one", false), unchangedResult);
         assert.deepEqual(observations, [{ previous: "one", current: "two" }]);
         assert.equal(explicit.openKey, "one");
 
         convenient.dispose();
         assert.equal(convenient.lifecycle, "disposed");
         assert.equal(convenient.openKey, "two");
-        assert.deepEqual(convenient.requestOpen("two", false), rejection("disposed"));
+        assert.deepEqual(requestOpen("two", false), rejection("disposed"));
         assert.equal(observations.length, 1);
         assert.equal(explicit.lifecycle, "active");
         assert.deepEqual(explicit.requestOpen("one", false), changedResult);

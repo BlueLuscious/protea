@@ -36,22 +36,28 @@ current delivery commitment. Importance does not establish implementation order.
 
 Consider `Clickable` as a host contract if a concrete consumer needs to preserve the origin
 of a click or cancel its default action. The host owns the event and how it maps input to
-`activate()`. The [Activatable contract](packages/components/capabilities/activatable/index.md)
+`activate()`. The [Activatable contract](packages/components/capabilities/activation/index.md)
 owns acceptance of the logical request. A future review needs to specify event data and
 cancellation rules, and verify the mapping in the supported host.
 
 ## Component catalogue and loading
 
-A metadata-only catalogue manifest is conditional on a consumer that needs to enumerate families,
-such as an editor or authoring tool. Define the fields needed for discovery and derive them from
-their canonical owners. A component definition includes an executable recipe, so discovery should
-be able to read the selected metadata without evaluating those recipes.
+Consider an optional Components `/manifest` for metadata-only discovery when a consumer such as
+an editor needs to enumerate families. Define the required fields and derive them from their
+canonical owners. Definitions include executable recipes, so discovery should read metadata
+without loading the definition modules.
 
-Consider deferred loaders when a consumer needs to select a definition at runtime. Specify identity
-resolution, absence and loading failures, and verify that a successful load returns the same
-definition as the supported static import. Consider generating entry modules or catalogue projections
-when maintaining them by hand produces repeated edits or drift. Keep one authoring source and verify
-its projections against the packed package.
+An optional `/dynamic` could load a definition selected at runtime. Specify identity resolution,
+absence and loading failures, and verify that a successful load returns the same canonical
+definition as the supported static import. These two entries can be adopted independently.
+Consider generating entry modules or catalogue projections when manual maintenance produces
+repeated edits or drift. Keep one authoring source and verify its projections against the packed
+package.
+
+A candidate next pilot is an example selector that mounts only the selected family or variant.
+Measure evaluated modules, loading and mounting before and after deferred loading with matched
+selections and existing host options. Use the canonical definition with `Component.create`.
+The example owns its created instances, host connections and their cleanup when selection changes.
 
 ## Shared application state
 

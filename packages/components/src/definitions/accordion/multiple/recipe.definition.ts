@@ -1,0 +1,32 @@
+import { Component, type ComponentDefinition } from "@luscious-garden/protea-core";
+import type { IMultipleAccordionSurface } from "../../../families/accordion/contracts/internal/multiple-accordion-surface.contract.js";
+import { MultipleAccordionModel } from "../../../families/accordion/runtime/multiple-accordion.model.js";
+import type { MultipleAccordionOptionsType } from "../../../families/accordion/types/multiple-accordion-options.type.js";
+
+/**
+ * @description The prepared definition for Accordion's multiple opening policy.
+ * @remarks Setup creates one model on the supplied scope and exposes its flat surface.
+ * @see [Multiple Accordion construction](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/accordion/index.md#multiple-construction)
+ */
+export const MultipleAccordionDefinition: ComponentDefinition<
+  MultipleAccordionOptionsType,
+  IMultipleAccordionSurface
+> = Component.define({
+  identity: { namespace: "protea", name: "multiple-accordion" },
+
+  setup({ scope, options }) {
+    const model = new MultipleAccordionModel(scope, options);
+
+    return {
+      get sectionKeys() {
+        return model.sectionKeys;
+      },
+      get openKeys() {
+        return model.openKeys;
+      },
+
+      requestOpen: model.requestOpen.bind(model),
+      subscribeOpenChange: model.subscribeOpenChange.bind(model),
+    };
+  },
+});

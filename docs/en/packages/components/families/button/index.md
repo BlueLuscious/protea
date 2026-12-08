@@ -4,7 +4,7 @@ Status: **Portable Button definition, construction and runtime implemented**
 
 Button models a discrete application action with its own lifetime and explicit, observable
 availability. Its reviewed contract combines [ComponentInstance](../../../core/component/index.md) and
-[Activatable](../../capabilities/activatable/index.md). Activation fits the request/acceptance case;
+[Activatable](../../capabilities/activation/index.md). Activation fits the request/acceptance case;
 availability remains family-owned because a per-call guard cannot publish disabled changes.
 No implementation inheritance is required. Production interfaces/types and their generated
 declarations own signatures; the runtime implements the behaviour specified here.
@@ -51,7 +51,7 @@ describes cleanup and failure reporting.
 
 ## Runtime
 
-The [Button definition](../../../../../../packages/components/src/families/button/definitions/button.definition.ts)
+The [Button definition](../../../../../../packages/components/src/definitions/button/recipe.definition.ts)
 contains a typed inline `setup` returning
 [IButtonSurface](../../../../../../packages/components/src/families/button/contracts/internal/button-surface.contract.ts).
 Core calls it with the newly created scope and options. Setup creates a

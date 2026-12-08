@@ -1,7 +1,7 @@
 import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
-import { Activation } from "../../../api/capabilities/activation.api.js";
-import type { Activatable } from "../../../capabilities/activatable/contracts/activatable.contract.js";
-import type { ActivatableResultType } from "../../../capabilities/activatable/types/activatable-result.type.js";
+import { Activation } from "../../../capabilities/activation/api/index.js";
+import type { Activatable } from "../../../capabilities/activation/contracts/activatable.contract.js";
+import type { ActivatableResultType } from "../../../capabilities/activation/types/activatable-result.type.js";
 import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
 import type { ButtonDisabledChangeType } from "../types/button-disabled-change.type.js";

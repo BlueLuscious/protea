@@ -1,5 +1,5 @@
-import type { ComponentDefinition, ComponentInstance } from "@luscious-garden/protea-core";
-import type { ButtonOptionsType } from "../types/button-options.type.js";
+import type { ComponentInstance } from "@luscious-garden/protea-core";
+import type { ButtonDefinition } from "../../../definitions/button/recipe.definition.js";
 import type { IButtonSurface } from "./internal/button-surface.contract.js";
 
 /**
@@ -8,6 +8,4 @@ import type { IButtonSurface } from "./internal/button-surface.contract.js";
  * disabled value.
  * @see [Button](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/button/index.md)
  */
-export interface ButtonInstance extends ComponentInstance<
-  ComponentDefinition<ButtonOptionsType | undefined, IButtonSurface>
->, IButtonSurface {}
+export interface ButtonInstance extends ComponentInstance<typeof ButtonDefinition>, IButtonSurface {}

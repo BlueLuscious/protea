@@ -3,9 +3,10 @@
 This local page connects Accordion, Button, Modal, Select, Sidebar, Switch and Tabs to native HTML.
 Checking also supplies an independent checkbox. A simulated export projects an application-owned
 measurement through native progress and text. The page's
-[import map](index.html) maps the family specifiers to their files under
-`packages/components/dist/api/families/` and `@luscious-garden/protea-components/capabilities`
-to the built capability aggregate. The Core root supplies the page scope.
+[import map](index.html) maps each family specifier directly to
+`packages/components/dist/families/<family>/api/index.js` and
+`@luscious-garden/protea-components/capabilities`
+to `packages/components/dist/capabilities/index.js`. The Core root supplies the page scope.
 
 ## Run locally
 
@@ -77,7 +78,7 @@ as reported in WebKit. [HTML closing steps](https://html.spec.whatwg.org/multipa
    each effective opening change.
 
 The [example composition](main.mjs) connects a Button to an internal
-[Opening capability](../../docs/en/packages/components/capabilities/opening/openable/index.md).
+[Opening capability](../../docs/en/packages/components/capabilities/opening/index.md).
 Enter, Space and pointer activation use the native button's click path through the existing
 [Button binding](button.mjs). An accepted action requests open or close using the current
 `isOpen` value. Button acceptance and the opening outcome remain separate. Setup projects the
@@ -165,7 +166,7 @@ hosts require their own interaction and accessibility checks.
    Click its label again to clear it.
 
 The page gives this binary option its own scope and an internal
-[Checking capability](../../docs/en/packages/components/capabilities/checkable/index.md).
+[Checking capability](../../docs/en/packages/components/capabilities/checking/index.md).
 The native input supplies checkbox semantics. Its [checked-input binding](checked-input.mjs)
 forwards each native `change` once with `checked` as the requested target. Setup and effective
 change notifications project the checked value. After each request, the connection reads back
@@ -188,7 +189,7 @@ The [native connection](export-progress.mjs) uses `Progress` to create a scoped
 `Progressible` with a fixed total of three. The capability validates the measurement range
 and publishes effective changes. The [sample export operation](sample-export.mjs) reports
 integer counts that never decrease and owns the result of finalisation.
-[Progressible capability](../../docs/en/packages/components/capabilities/progressible/index.md).
+[Progressible capability](../../docs/en/packages/components/capabilities/progress/index.md).
 
 The connection reads the initial measurement and projects later notifications into the labelled
 `<progress>` and the visible count. Repeated reports produce no update. Reaching the total makes

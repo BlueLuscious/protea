@@ -12,19 +12,22 @@ contracts. The Components root also exposes these values and types.
 
 | Page | Owns |
 | --- | --- |
-| [Activatable](activatable/index.md) | Discrete action acceptance, guards and observation. |
-| [Checkable](checkable/index.md) | Checked state, authority, changes and request results. |
-| [ExclusiveOpenableGroup](opening/exclusive-openable-group/index.md) | Fixed member keys, one open member or none, requests and observation. |
-| [Openable](opening/openable/index.md) | Logical opening, state authority, changes and request results. |
-| [Progressible](progressible/index.md) | Accepted measurements, a fixed total, report results and change observation. |
+| [Activatable](activation/index.md) | Discrete action acceptance, guards and observation. |
+| [Checkable](checking/index.md) | Checked state, authority, changes and request results. |
+| [ExclusiveOpenableGroup](exclusive-opening/index.md) | Fixed member keys, one open member or none, requests and observation. |
+| [Openable](opening/index.md) | Logical opening, state authority, changes and request results. |
+| [Progressible](progress/index.md) | Accepted measurements, a fixed total, report results and change observation. |
 | [Shared](shared/index.md) | Private eligibility within a borrowed component lifetime. |
 
 ### Domain organisation
 
-Group closely related capabilities by domain when it makes their contracts and implementations
-easier to find. Each capability keeps ownership of its contracts and runtime. The guides mirror
-the source grouping. Public entry points are defined separately in the
-[API guide](../api/index.md#capability-entries).
+Each capability's source directory and guide use its public entry name. Its `api/index.ts`
+owns construction and public exports. Its `contracts/` and `runtime/` hold the contracts and
+their implementation. Opening governs the open state of one unit. ExclusiveOpening governs
+which member of a fixed group is open, if any.
+
+The aggregate at `src/capabilities/index.ts` re-exports each capability API. The
+[API guide](../api/index.md#capability-entries) defines the public entry points.
 
 ## Construction and composition
 
@@ -149,8 +152,8 @@ a different source. No manager, implicit membership or cross-component transacti
 An exception may follow committed state or accepted activation. Preserve the commitment and
 attempt remaining eligible observers; callers must not infer refusal, assume external rollback
 or automatically retry activation from that exception. The
-[Opening](opening/openable/index.md#delegation-and-finalisation) and
-[Checking](checkable/index.md#finalisation-and-failure) guides describe delegated outcomes.
+[Opening](opening/index.md#delegation-and-finalisation) and
+[Checking](checking/index.md#finalisation-and-failure) guides describe delegated outcomes.
 
 ## Evidence and limits
 

@@ -54,6 +54,11 @@ import type {
   ProgressibleResultType,
 } from "@luscious-garden/protea-components";
 
+// @ts-expect-error The built Opening module is private to the package.
+import { Opening as InternalOpening } from "@luscious-garden/protea-components/dist/capabilities/opening/api/index.js";
+
+void InternalOpening;
+
 declare const authority: OpenStateAuthority;
 declare const owner: ComponentLifetime & Openable & Activatable;
 declare const minimumComponent: ComponentLifetime;
