@@ -10,7 +10,7 @@ TypeScript owns signatures and emits declarations. These guides own semantics an
 
 The package is ESM-only and emits ES2022 JavaScript plus declarations to its owned `dist/`.
 Its root export resolves types to `dist/index.d.ts` and JavaScript to `dist/index.js`.
-There are no wildcard exports or supported private runtime imports. The initial `0.0.0`
+There are no wildcard exports or supported private runtime imports. The `0.0.0`
 package is private; its identity establishes no registry reservation or published release.
 
 Core has no production dependencies and requires no implicit Node, DOM or framework types.

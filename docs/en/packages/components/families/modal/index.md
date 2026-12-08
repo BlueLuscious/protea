@@ -4,8 +4,7 @@ Status: **Portable definition, construction and runtime implemented**
 
 Modal models a dialogue with its own lifetime and logical opening. A representative
 application opens a confirmation dialogue and connects a separate Button to its closing request.
-The model keeps that opening state and lifetime distinct from application work and the future
-host's actual modality, focus and representation.
+The model supplies logical opening and lifetime. The host owns modality, focus and representation.
 
 The Components root and `@luscious-garden/protea-components/modal` export the same frozen
 `Modal` object and the family types `ModalApi`, `ModalInstance` and `ModalOptionsType`.
@@ -22,16 +21,9 @@ value as `Modal.definition`. `Modal.create(options)` delegates to
 `Component.create(ModalDefinition, options)`. Both routes require `ModalOptionsType`, an alias
 of `OpenableOptionsType`, with an explicit control mode.
 
-| Mode | Required meaning |
-| --- | --- |
-| Internal | The model owns logical openness. Omitted initialOpen defaults to false; an explicitly supplied value must be boolean. An external authority is excluded. |
-| External | One borrowed OpenStateAuthority owns openness. Its authority is required; a second initialOpen value is excluded. |
-
-The existing option exclusions apply even when an excluded member is supplied as undefined.
-Unlike Button's initialDisabled option, internal initialOpen does not admit explicit undefined.
-Creation captures the mode, initial value and relevant source/callback references without
-freezing or adopting the caller's configuration. It cannot be reconfigured by mutating those
-options later. A supplied source must satisfy the complete
+With internal control, the model owns logical openness. With external control, the application
+supplies its owner. The [Opening options](../../capabilities/opening/index.md#state-authority-and-initial-value)
+own initial values, validation and capture. A supplied source must satisfy the
 [synchronous authority protocol](../../capabilities/opening/index.md#external-authority-protocol).
 
 Each creation returns a new active model with a private Core scope. Its caller owns disposal.
@@ -57,18 +49,9 @@ lifecycle and finalisation.
 
 ## Opening, results and observation
 
-The model provides isOpen, open, close and subscribeOpenChange under the existing Openable
-contract. An active idle request for an already effective target returns unchanged; an effective
-commitment returns changed after eligible synchronous delivery. Disposed and busy checks take
-precedence over target satisfaction. A live external refusal maps to denied rather than creating
-a second state writer or a queued request.
-
-No modal-specific result vocabulary, opening guard, toggle method or dismissal event is added.
-The [opening guide](../../capabilities/opening/index.md#results-and-request-ordering) owns exact
-outcomes and ordering; the [shared observation rules](../../capabilities/index.md#subscriptions-and-synchronous-delivery)
-own independent registrations, callback mutation, release and failures. Acceptance or commitment
-does not prove application-work completion, rendering or animation completion. An exception may
-follow commitment and does not establish refusal or rollback.
+Modal exposes `isOpen`, `open`, `close` and `subscribeOpenChange` under the
+[Opening request and observation contract](../../capabilities/opening/index.md#results-and-request-ordering).
+The host translates dismissal input into a closing request and projects the effective state.
 
 ## Collaboration and finalisation
 

@@ -64,18 +64,8 @@ The Button API delegates to the same Core construction call with `ButtonDefiniti
 instances retain that definition and have independent state and lifetimes. See
 [Button](families/button/index.md#construction-and-ownership) for configuration and disposal.
 
-Accordion, Modal, Select, Sidebar, Switch and Tabs accept the same two creation entries. Call the family's `create`
-with the required options or pass its prepared definition and the options to `Component.create`.
-The [Modal guide](families/modal/index.md#construction-and-state-authority) and
-[Sidebar guide](families/sidebar/index.md#construction-and-state-authority) describe their
-opening authority choices. The [Select guide](families/select/index.md#construction-and-ownership)
-describes fixed options and selection authority. The
-[Switch guide](families/switch/index.md#construction-and-ownership)
-describes its checked-state authority. The [Tabs guide](families/tabs/index.md#construction-and-ownership)
-describes local selection and fixed panel associations. The
-[Accordion guide](families/accordion/index.md) describes the default exclusive recipe and
-the [multiple entry](families/accordion/index.md#multiple-construction). Both support
-direct Core construction through their own prepared definitions. The
+All [families](families/index.md) support both creation routes with their own options. Each
+[Accordion mode](families/accordion/index.md) has a prepared definition. The
 [capabilities guide](capabilities/index.md#construction-and-composition) shows composition with a
 standalone scope.
 

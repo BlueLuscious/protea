@@ -36,15 +36,8 @@ explicit Core creation for both Accordion recipes and for Button, Modal, Select,
 and Tabs. It checks named subpath imports, inferred options and instance methods, definition and
 lifetime contracts, operation results and public family surfaces.
 
-The [web example](../../../../examples/web/README.md) owns the browser cases for the seven family
-imports and their use with native controls. Its
-[Tabs checks](../../../../examples/web/README.md#try-the-note-panels) cover manual activation,
-focus-only navigation and panel projection. Browser interaction and connection teardown require
-separate host evidence from the portable model gate.
-The [sample export](../../../../examples/web/README.md#try-the-sample-export) consumes a `Progressible`
-while keeping work finalisation with the application.
-The [FAQ comparison](../../../../examples/web/README.md#try-the-faq-accordion) projects
-exclusive and multiple Accordion states through native header buttons in independent cases.
+The [web example](../../../../examples/web/README.md) owns the native browser cases, including
+interaction and connection teardown. Browser evidence is collected at that host boundary.
 
 The [root tooling commands](../../tooling/index.md#installation-and-commands) run the checks in
 the pinned contributor environment. Portable model checks establish lifecycle and behaviour

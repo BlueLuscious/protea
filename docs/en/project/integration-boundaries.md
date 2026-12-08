@@ -2,25 +2,16 @@
 
 Status: **Local web example and prospective integration boundaries**
 
-This guide owns Protea's optional integration responsibilities. The portable
-[Core package](../packages/core/index.md) provides definition-based construction, lifetime and
-cleanup. [Components](../packages/components/index.md) provides the Opening, ExclusiveOpening,
-Activation, Checking and Progress capabilities and the Accordion, Button, Modal, Select, Sidebar,
-Switch and Tabs families.
-[Component direction](component-direction.md) describes family and variant boundaries.
-The [local web example](../../../examples/web/README.md) connects these families to native HTML
-through their public contracts. Its behaviour is scoped to the example page. The
-[Tabs case](../../../examples/web/README.md#try-the-note-panels) uses two enabled horizontal tabs
-with manual activation and an example-owned binding.
-The [Accordion comparison](../../../examples/web/README.md#try-the-faq-accordion) projects
-each FAQ's native headers and panels from its own committed group state, exclusive or multiple.
+The [packages](../packages/index.md) provide portable models and capabilities. The
+[local web example](../../../examples/web/README.md) connects them to native HTML through their
+public contracts. The example guide owns the supported browser interactions.
 
 ## Models, applications and hosts
 
-Portable models own their selected logical lifetime, requests, state authority and observations.
-Applications own their supplied collaborators, purpose and composition policy. A future adapter
-maps actual public model contracts to a host's public contracts and concrete representation.
-DOM, rendering, focus, scheduling, events and framework hooks stay with that integration.
+Portable models expose a logical lifetime, requests and observations. Each contract identifies
+whether state is model-owned or supplied by an application authority. Applications own their
+collaborators and composition policy. An adapter maps the model's public contract to the host's
+representation. DOM, rendering, focus, scheduling, events and framework hooks belong to the host.
 
 An integration for the native DOM can attach to elements supplied by the application. A
 framework adapter can use the same public model contracts through the framework's rendering

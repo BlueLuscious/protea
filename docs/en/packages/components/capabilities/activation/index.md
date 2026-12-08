@@ -61,9 +61,6 @@ cleanup with that fixed scope without gaining disposal authority over the parent
 collaborators. Disposing the parent cancels pending delivery; subscribe after finalisation throws
 without registration. Existing unsubscribe handles remain valid and idempotent.
 
-There is no independent dispose/detach/replace operation. A future persistent pressed or selected
-state needs its own justified contract; Pressable and browser gesture processing remain deferred.
-
 ## Qualification boundary
 
 Runtime checks exercise default acceptance, guard refusal/failure, finalisation during guard and

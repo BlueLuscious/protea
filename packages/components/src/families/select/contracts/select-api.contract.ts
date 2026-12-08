@@ -8,8 +8,7 @@ export interface SelectApi {
   readonly definition: typeof SelectDefinition;
   /**
    * @description Creates an active Select instance with its own scope.
-   * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts
-   * all registered releases and preserves the application-owned authority.
+   * @remarks On setup failure, Core finalises the new scope and preserves the borrowed authority.
    * @param config - The ordered choices and application-owned authority.
    * @returns A new Select instance whose caller owns disposal.
    */

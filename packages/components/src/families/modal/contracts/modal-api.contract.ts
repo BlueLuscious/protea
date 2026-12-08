@@ -8,8 +8,7 @@ export interface ModalApi {
   readonly definition: typeof ModalDefinition;
   /**
    * @description Creates an active Modal instance with its own scope.
-   * @remarks Setup failure exposes no partial instance. Core finalises the new scope, attempts
-   * all registered releases and preserves borrowed lifetimes.
+   * @remarks On setup failure, Core finalises the new scope and preserves the borrowed authority.
    * @param options - Logical opening configuration. The control mode is required.
    * @returns A new Modal instance whose caller owns disposal.
    */

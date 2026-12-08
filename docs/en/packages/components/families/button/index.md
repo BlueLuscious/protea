@@ -3,7 +3,7 @@
 Status: **Portable Button definition, construction and runtime implemented**
 
 Button models a discrete application action with its own lifetime and explicit, observable
-availability. Its reviewed contract combines [ComponentInstance](../../../core/component/index.md) and
+availability. Its contract combines [ComponentInstance](../../../core/component/index.md) and
 [Activatable](../../capabilities/activation/index.md). Activation fits the request/acceptance case;
 availability remains family-owned because a per-call guard cannot publish disabled changes.
 No implementation inheritance is required. Production interfaces/types and their generated

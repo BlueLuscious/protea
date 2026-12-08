@@ -59,76 +59,19 @@ across family and definition imports.
 
 ## Contract-led development
 
-The bounded review starts from each family's cases before implementation:
-
-1. Establish representative cases and each original family's purpose and exclusions.
-2. Define actions, state authority, construction, ownership, observation, lifecycle and failures.
-3. Express the resulting method contracts through interfaces and types at their real production
-   feature owners, with semantic guides and statically checked consumption examples.
-4. Compare those requirements with existing Core contracts. Identify family-owned behaviour,
-   justified reusable capabilities and responsibilities belonging to a future host.
-5. Implement and verify each family against its accepted contract.
-
-A method name alone establishes no shared capability. Review state authority, request/results,
-notification ordering, reentrancy and lifetime before composing a shared contract. Use the
-existing capabilities where their semantics fit. Incompatible Core changes follow the
-[public contract procedure](../../../project/index.md#public-contract-changes).
-
-Interface method signatures need no executable bodies. Do not substitute empty methods, throwing
-stubs, ambient declarations of unavailable factory values or a second prototype workspace for
-contracts. A declaration emitted from real TypeScript is distinct from an authored ambient
-promise of a runtime value. Static examples demonstrate type restrictions, not state transitions,
-cleanup or accessible host behaviour.
+Start from a representative family use. Define its state authority, requests, observations,
+lifetime and failures. Compose existing capabilities where their contracts fit. Verify changes
+through the public API and keep host responsibilities at the
+[integration boundary](../../../project/integration-boundaries.md). Changes to existing contracts
+follow the [public contract procedure](../../../project/index.md#public-contract-changes).
 
 ## Construction contracts and factories
 
-Each family API exposes its default prepared definition and a `create` operation that
-delegates to Core with that definition. `AccordionFamilyApi` also exposes the
-`MultipleAccordionApi` entry. Each family guide owns its parameter, result and lifetime
-relationships.
+Each family API exposes its default prepared definition and a `create` operation that delegates
+to Core with that definition. Accordion also exposes `Accordion.multiple`, which selects its
+own recipe. The [definitions guide](../definitions/index.md#setup-and-surface) explains how
+recipes compose the surface each family exposes.
 
-A future common factory interface remains an option when a real consumer needs to work with
-multiple factories. It must preserve the relationship between inputs and returned instances,
-including required/optional parameters and ownership. A shared create name alone does not justify
-the abstraction. A base implementation class additionally needs actual common behaviour or
-invariants; it is a separate decision from sharing an interface. Neither implies registration,
-lookup, a manager or a query API.
-
-## Initial families and evidence
-
-The reviewed cases and responsibility map are:
-
-| Case or requirement | Contract owner and decision |
-| --- | --- |
-| A FAQ permits one open section or all sections closed. | [Accordion](accordion/index.md) composes Core lifetime with a single [exclusive group](../capabilities/exclusive-opening/index.md). Header and panel elements belong to the host. |
-| A FAQ permits several sections to stay open. | [Multiple Accordion](accordion/index.md#multiple-requests-and-finalisation) owns the open section keys in captured section order. Header and panel elements belong to the host. |
-| A Save control becomes enabled and accepts a discrete action. | [Button](button/index.md) owns observable availability and combines `ComponentInstance` with `Activatable`. |
-| A dialogue is opened and closed, including an application-controlled source. | [Modal](modal/index.md) combines `ComponentInstance` with `Openable`. The model owns lifetime and the host supplies modality. |
-| A user requests one value from a fixed ordered set. | [Select](select/index.md) captures the options and observes the application's effective choice. |
-| A lateral region can be opened and closed independently of its visual positioning. | [Sidebar](sidebar/index.md) combines `ComponentInstance` with `Openable` for changeable presence. Permanently invariant visibility is outside this bounded contract. |
-| A two-state control reads local checked state or uses a shared preference from the application. | [Switch](switch/index.md) combines `ComponentInstance` with `Checkable` and retains an independent lifetime in either mode. |
-| A note detail switches between Preview and History within one destination. | [Tabs](tabs/index.md) owns one local choice and its captured panel association; the host supplies content and interaction. |
-| Each created family has an independent identity and finalisation authority. | Core supplies each built instance's lifetime and definition reference. The family API exposes the instance's disposal operation and keeps cleanup registration private. |
-| Modal/Sidebar choose internal or synchronous external control. | Their feature-owned options aliases reuse OpenableOptionsType without a second authority or state/result vocabulary. Options are required to make that choice explicit. |
-| Button needs observable disabled changes. | Button owns availability state, its setter and snapshots. Evaluate a separate capability when availability has a useful portable contract of its own. |
-| Button activation requests Modal closure. | Application-owned connection through public operations, with separate activation and closing results; no closeControl part or manager. |
-| Consumers need host input, naming, focus or layout. | Host responsibility, with its own implementation and evidence. |
-
-Each recipe receives its own scope and composes capabilities where their semantics fit. The
-package-level [shared runtime](../shared/index.md) supplies ordered delivery for family-owned
-availability, selection and reusable capabilities.
-
-The current Modal and Sidebar types are structurally compatible; their purposes and host obligations
-differ, but no nominal brand or runtime identity test is invented to distinguish them. Neither
-interface proves that an arbitrary structurally matching object obeys its semantics. Original
-families precede variants; the old static/floating Sidebar classification is not restored.
-
-The non-executed [family type consumer](../../../../../tests/distribution/family-consumer.test.ts)
-checks valid and invalid public consumption against fresh installed declarations under NodeNext
-and Bundler resolution. It uses the family APIs and their prepared definitions.
-
-The [Components quality guide](../quality.md) owns the packed family runtime, consumer and
-distribution checks.
-[Product direction](../../../project/component-direction.md) owns wider concepts and deferred
-families; [integration boundaries](../../../project/integration-boundaries.md) own future hosts,
-icons and motion. Portable models alone establish no rendered or accessible component support.
+Modal and Sidebar share `OpenableOptionsType` and are structurally compatible. Their distinct
+definitions describe different purposes for the host. The
+[Components quality guide](../quality.md) owns runtime and packed-consumer evidence.
