@@ -6,7 +6,7 @@ Status: **Exclusive opening over fixed member keys**
 `memberKeys` and `openKey`, `requestOpen(key, open)` and `subscribeOpenChange(listener)`.
 Import the frozen factory and its types from
 `@luscious-garden/protea-components/capabilities/exclusive-opening`, the capability aggregate
-or the Components root. The [API guide](../../api/index.md#capability-entries) lists the exports.
+or the Components root. The [API guide](../../exports.md#capability-entries) lists the exports.
 
 The capability owns one open member key or `null` when all members are closed. Opening a
 different member replaces that key in one commitment. It can be used directly or composed by

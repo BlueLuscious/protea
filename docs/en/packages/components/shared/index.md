@@ -51,7 +51,7 @@ releases one subscription. Repeated calls are harmless, including after finalisa
 owns the release obligation. The source retains its own lifetime, and other registrations,
 including repeat registrations of the same listener, remain independent.
 The shared contracts and rejection vocabulary remain available from the
-[capability aggregate and Components root](../api/index.md#capability-entries).
+[capability aggregate and Components root](../exports.md#capability-entries).
 `operationResultStatuses` remains private to the package.
 
 ## Runtime

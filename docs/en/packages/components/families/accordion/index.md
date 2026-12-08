@@ -11,7 +11,7 @@ Both recipes allow all sections to close.
 The Components root and `@luscious-garden/protea-components/accordion` export the same frozen
 `Accordion` object. Its `AccordionFamilyApi` contract extends the exclusive
 `AccordionApi` contract with the frozen `multiple` entry. The
-[package API](../../api/index.md#family-and-definition-entries) lists all named types and values.
+[package API](../../exports.md#family-and-definition-entries) lists all named types and values.
 Import `AccordionDefinition` from
 `@luscious-garden/protea-components/definitions/accordion` for explicit Core construction.
 Its identity is `{ namespace: "protea", name: "accordion" }` and it is the same value as

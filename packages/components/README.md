@@ -43,7 +43,7 @@ retains a validated measurement against a fixed total and publishes effective ch
 retains one open member key or none over a fixed set and commits replacements atomically.
 
 The [package guide](../../docs/en/packages/components/index.md) maps public responsibilities.
-The [API guide](../../docs/en/packages/components/api/index.md) shows both construction entries.
+The [API guide](../../docs/en/packages/components/exports.md) shows both construction entries.
 The [Core guide](../../docs/en/packages/core/index.md) owns the foundation that Components uses.
 
 The package builds ES2022 ESM and declarations. It depends on `@luscious-garden/protea-core` and

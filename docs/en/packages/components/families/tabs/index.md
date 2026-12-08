@@ -14,7 +14,7 @@ Components root. Import `TabsDefinition` from
 identity `{ namespace: "protea", name: "tabs" }` and is the same value as `Tabs.definition`.
 Both `Tabs.create(options)` and `Component.create(TabsDefinition, options)` create an independent
 `TabsInstance` with its own Core lifetime. The caller owns disposal. The
-[API guide](../../api/index.md#family-and-definition-entries) lists the public values and types.
+[API guide](../../exports.md#family-and-definition-entries) lists the public values and types.
 
 ```ts
 import { Tabs } from "@luscious-garden/protea-components/tabs";

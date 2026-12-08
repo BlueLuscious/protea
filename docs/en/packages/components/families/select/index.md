@@ -17,7 +17,7 @@ with identity `{ namespace: "protea", name: "select" }`. It is the same prepared
 `Select.definition`. Both `Select.create(config)` and
 `Component.create(SelectDefinition, config)` use it to create a `SelectInstance` with its own
 Core lifetime. The caller owns disposal. The
-[Components API guide](../../api/index.md#family-and-definition-entries) lists the exact exports.
+[Components API guide](../../exports.md#family-and-definition-entries) lists the exact exports.
 
 `SelectOptionsType` requires ordered `options` and a borrowed `SelectionAuthority`. Each
 `SelectOption` has a non-empty string `value` and an optional boolean `disabled`. Identity

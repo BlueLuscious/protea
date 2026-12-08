@@ -5,7 +5,7 @@ Status: **Determinate measurement with a fixed total**
 `Progress.create(scope, options)` returns a `Progressible` with readonly `value` and
 `total`, `report(value)` and `subscribeProgressChange(listener)`. Import the frozen factory
 and its types from `@luscious-garden/protea-components/capabilities/progress`, the capability
-aggregate or the Components root. The [API guide](../../api/index.md#capability-entries) lists
+aggregate or the Components root. The [API guide](../../exports.md#capability-entries) lists
 their matching exports.
 
 The capability owns the accepted measurement. The application owns the work and reports an

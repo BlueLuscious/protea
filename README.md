@@ -10,7 +10,7 @@ provides built-in families and reusable capabilities on that foundation.
 ## Usage
 
 Use the [Core API guide](docs/en/packages/core/api/index.md#usage) to define and create a custom
-component, or the [Components API guide](docs/en/packages/components/api/index.md#usage) to create
+component, or the [Components API guide](docs/en/packages/components/exports.md#usage) to create
 an instance from a built-in family. Both packages build ES2022 ESM with declarations and remain
 private and unpublished.
 
