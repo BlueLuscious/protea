@@ -16,9 +16,10 @@ The caller owns the active
 
 ## Construction and membership
 
-`ExclusiveOpenableGroupOptionsType` requires a non-empty `memberKeys` array of distinct,
-non-empty strings. Creation copies and freezes the keys, preserving order, case and spacing.
-The caller retains its input and later mutations do not reconfigure the group.
+`ExclusiveOpenableGroupOptionsType` takes a `memberKeys` array. Creation captures at least one
+key from the array's iterator, requires distinct non-empty strings and freezes the captured
+keys in iteration order. Case and spacing are preserved. The caller retains its input and
+later mutations do not reconfigure the group.
 
 Omit `initialOpenKey` to start with `openKey === null`. A supplied initial key must be a
 non-empty member string. Explicit `undefined` or `null`, malformed inputs and duplicate keys

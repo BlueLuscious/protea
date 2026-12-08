@@ -37,9 +37,9 @@ Import `Opening`, `Checking`, `Activation`, `ExclusiveOpening` and `Progress` to
 `/capabilities/checking`, `/capabilities/activation`, `/capabilities/exclusive-opening` and
 `/capabilities/progress`. They add portable behaviour to a supplied active Core scope.
 Opening and Checking can use internal state or a borrowed synchronous state authority.
-Activation reports action acceptance. [Progress](../../docs/en/packages/components/capabilities/progressible/index.md)
+Activation reports action acceptance. [Progress](../../docs/en/packages/components/capabilities/progress/index.md)
 retains a validated measurement against a fixed total and publishes effective changes.
-[ExclusiveOpening](../../docs/en/packages/components/capabilities/opening/exclusive-openable-group/index.md)
+[ExclusiveOpening](../../docs/en/packages/components/capabilities/exclusive-opening/index.md)
 retains one open member key or none over a fixed set and commits replacements atomically.
 
 The [package guide](../../docs/en/packages/components/index.md) maps public responsibilities.

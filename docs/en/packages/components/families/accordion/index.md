@@ -32,9 +32,10 @@ faq.requestOpen("storage", true);
 faq.dispose();
 ```
 
-`AccordionOptionsType` requires a non-empty `sectionKeys` array of unique non-empty strings.
-The instance exposes the captured frozen keys as `sectionKeys`, preserving order and exact
-comparison. Omit `initialOpenKey` to start closed. A supplied value must be a member string.
+`AccordionOptionsType` takes a `sectionKeys` array. The exclusive recipe uses
+[ExclusiveOpening's membership capture](../../capabilities/exclusive-opening/index.md#construction-and-membership)
+and exposes the frozen keys as `sectionKeys` in iteration order. Omit `initialOpenKey` to start
+closed. A supplied value must be a member string.
 Explicit `undefined` or `null`, malformed keys and duplicates raise `TypeError`. A well-formed
 unknown initial key raises `RangeError`. Changes to the caller's options do not reconfigure
 the instance. Initialisation emits no change.

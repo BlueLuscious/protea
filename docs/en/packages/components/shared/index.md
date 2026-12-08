@@ -17,14 +17,11 @@ vocabulary supplies immutable literals for these shared meanings.
 | `unchanged` | The requested state or reading is already effective and needs no new transition. |
 | `rejected` | An expected condition refused the operation, with a reason from its own contract. |
 
-Each feature explicitly selects entries into its own named frozen object and derives its status
-type from that object. The public objects remain distinct, while re-exports of the same feature
-retain the same identity. Selecting entries does not add other entries from the shared vocabulary.
-A feature can omit a shared entry, add a local status or own a separate vocabulary through an
-intentional change to its result contract.
-
-Opening, ExclusiveOpening, Checking, Progress, Select and Tabs select all three entries.
-Activation selects `rejected` and owns `activated` for acceptance of a discrete action.
+Opening, ExclusiveOpening, Checking, Progress, Select and Tabs select all three entries in
+feature-specific frozen objects and derive their status types from those objects. Re-exports of
+the same feature retain object identity. Multiple Accordion uses the shared literals directly
+in its result contract. Activation selects `rejected` and owns `activated` for acceptance of a
+discrete action.
 The shared meanings imply neither application-task completion nor rollback.
 An observer failure can follow commitment and is thrown separately from normal results.
 Feature result types keep each status as a separate discriminant branch and require a reason

@@ -7,8 +7,8 @@ live at `src/families/<family>/api/index.ts` and capability APIs at
 `src/capabilities/<capability>/api/index.ts`. Each capability API imports its runtime directly.
 The family and capability aggregates re-export those owners, and the root reuses both
 aggregates. Capability constructors receive an active scope from the caller. Each family
-instance receives its own scope from
-[Core](../../core/api/index.md). This guide owns the public entry catalogue. See the
+instance receives its own scope from [Core](../../core/api/index.md). This guide owns the public
+entry catalogue. See the
 [family](../families/index.md) and [capability](../capabilities/index.md) guides for semantics.
 
 ## Contracts and values
@@ -104,8 +104,8 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `selectResultStatuses`
 - `tabsResultStatuses`
 
-The same root exposes the public feature contracts and types mapped in the
-[package guide](../index.md#documentation).
+The root re-exports the public contracts and types from the
+[family entries](#family-and-definition-entries) and the [capability aggregate](#capability-entries).
 
 ### Aggregate entries
 

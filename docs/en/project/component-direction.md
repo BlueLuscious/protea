@@ -96,10 +96,11 @@ reentrancy, errors and release.
 
 The current [foundation](../packages/core/component/index.md) supplies one terminal component
 lifetime and explicit cleanup registration. [Capabilities](../packages/components/capabilities/index.md)
-borrow that fixed scope. Capabilities sharing a scope retain independent state and listeners.
+borrow that fixed scope. They retain their own local state and listener registrations. Capabilities
+that borrow the same external authority can observe the same effective state.
 Independent capability teardown and replacement remain deferred. `ComponentLifetime` and
 `ComponentScope` retain distinct consumer and resource-owner roles. `ComponentInstance`
-adds the definition association for models created by the new Core runtime. See the
+adds the definition association for models created by Core. See the
 [component foundation](../packages/core/component/index.md#identity-and-lifetime).
 
 Consider replacing a Modal's opening capability while the Modal remains alive. Closing it changes

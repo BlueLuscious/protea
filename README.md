@@ -3,41 +3,20 @@
 Protea is Garden's standalone UI component library project. It aims to provide reusable
 component behaviour, accessibility and composition with optional presentation and integrations.
 
-## Current status
+The [package guide](docs/en/packages/index.md) introduces the private Core and Components packages.
+Core provides definition-based construction, independent lifetimes and cleanup. Components
+provides built-in families and reusable capabilities on that foundation.
 
-The private [Core package](docs/en/packages/core/index.md), `@luscious-garden/protea-core`,
-provides definition-based construction, independent lifetimes and cleanup. Use `Component.define`
-and `Component.create` to build your own component types. See the
-[Core API guide](docs/en/packages/core/api/index.md#usage).
+## Usage
 
-The private [Components package](docs/en/packages/components/index.md),
-`@luscious-garden/protea-components`, uses Core to provide built-in component families and
-[reusable capabilities](docs/en/packages/components/capabilities/index.md). `Button.create()`
-supplies independent instances with observable availability and activation.
-[`Modal.create(options)`](docs/en/packages/components/families/modal/index.md) constructs a dialogue
-model with explicit opening authority.
-[`Select.create(config)`](docs/en/packages/components/families/select/index.md) observes an
-application-owned choice from a fixed set of options.
-[`Sidebar.create(options)`](docs/en/packages/components/families/sidebar/index.md) constructs
-a lateral region model with changeable logical presence.
-[`Switch.create(options)`](docs/en/packages/components/families/switch/index.md) constructs
-a two-state model with local checked state or an application-owned authority.
-[`Tabs.create(options)`](docs/en/packages/components/families/tabs/index.md) selects a local tab
-and its associated logical panel from a fixed set.
-[`Accordion.create(options)`](docs/en/packages/components/families/accordion/index.md) constructs
-fixed sections with exclusive opening. [`Accordion.multiple.create(options)`](docs/en/packages/components/families/accordion/index.md#multiple-construction)
-allows several sections to open over a fixed set.
-The [Progress capability](docs/en/packages/components/capabilities/progress/index.md) retains
-validated measurements against a fixed total and publishes effective changes.
-The [local web example](examples/web/README.md) connects Accordion, Button, Modal, Select, Sidebar,
-Switch and Tabs to native HTML, including a page-owned theme preference and manual note-panel selection.
+Use the [Core API guide](docs/en/packages/core/api/index.md#usage) to define and create a custom
+component, or the [Components API guide](docs/en/packages/components/api/index.md#usage) to create
+an instance from a built-in family. Both packages build ES2022 ESM with declarations and remain
+private and unpublished.
+
+Follow the [local web example](examples/web/README.md) to try Components with native HTML.
 The [integration guide](docs/en/project/integration-boundaries.md) describes host responsibilities
-and prospective adapters.
-
-Repository verification covers focused lint, strict production types, manifest/configuration
-formatting, bounded builds, public runtime regressions and fresh package consumers. Component
-and capability evidence establishes no accessible host interaction or framework compatibility.
-Both packages build ES2022 ESM with declarations and remain private and unpublished.
+and optional integrations.
 
 ## Development
 

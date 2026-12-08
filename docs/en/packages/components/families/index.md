@@ -2,19 +2,20 @@
 
 Status: **Portable Accordion, Button, Modal, Select, Sidebar, Switch and Tabs runtimes**
 
-The built-in families live under `src/families/<family>/` in [Components](../index.md).
-Each family owns its state, operations and composition. Core supplies
+The built-in family APIs, contracts and private models live under `src/families/<family>/` in
+[Components](../index.md). Their recipes live under `src/definitions/<family>/`. Each family owns
+its operations, composition and rules for local state or borrowed authorities. Core supplies
 portable lifetime and definition-based construction.
 
 | Guide | Responsibility |
 | --- | --- |
 | [Accordion](accordion/index.md) | Exclusive and multiple definitions over fixed, collapsible sections. |
-| [Button](button/index.md) | Incorporated definition, active instances, availability and activation. |
-| [Modal](modal/index.md) | Incorporated definition, dialogue lifetime and explicit opening authority. |
-| [Select](select/index.md) | Incorporated definition, fixed ordered options and application-owned single selection. |
-| [Sidebar](sidebar/index.md) | Incorporated definition, changeable logical presence and explicit opening authority. |
-| [Switch](switch/index.md) | Incorporated definition and retained checked state with internal or external authority. |
-| [Tabs](tabs/index.md) | Incorporated definition, fixed local selection and logical tab-to-panel association. |
+| [Button](button/index.md) | Observable availability and activation. |
+| [Modal](modal/index.md) | Dialogue lifetime and explicit opening authority. |
+| [Select](select/index.md) | Fixed ordered options and application-owned single selection. |
+| [Sidebar](sidebar/index.md) | Changeable logical presence and explicit opening authority. |
+| [Switch](switch/index.md) | Retained checked state with internal or external authority. |
+| [Tabs](tabs/index.md) | Fixed local selection and logical tab-to-panel association. |
 
 ## Module and public boundaries
 
@@ -124,14 +125,14 @@ The reviewed cases and responsibility map are:
 | A FAQ permits one open section or all sections closed. | [Accordion](accordion/index.md) composes Core lifetime with a single [exclusive group](../capabilities/exclusive-opening/index.md). Header and panel elements belong to the host. |
 | A FAQ permits several sections to stay open. | [Multiple Accordion](accordion/index.md#multiple-requests-and-finalisation) owns the open section keys in captured section order. Header and panel elements belong to the host. |
 | A Save control becomes enabled and accepts a discrete action. | [Button](button/index.md) owns observable availability and combines `ComponentInstance` with `Activatable`. |
-| A dialogue is opened and closed, including an application-controlled source. | [Modal](modal/index.md) combines `ComponentInstance` with `Openable`. The model owns lifetime, and a future host supplies actual modality. |
+| A dialogue is opened and closed, including an application-controlled source. | [Modal](modal/index.md) combines `ComponentInstance` with `Openable`. The model owns lifetime and the host supplies modality. |
 | A user requests one value from a fixed ordered set. | [Select](select/index.md) captures the options and observes the application's effective choice. |
 | A lateral region can be opened and closed independently of its visual positioning. | [Sidebar](sidebar/index.md) combines `ComponentInstance` with `Openable` for changeable presence. Permanently invariant visibility is outside this bounded contract. |
 | A two-state control reads local checked state or uses a shared preference from the application. | [Switch](switch/index.md) combines `ComponentInstance` with `Checkable` and retains an independent lifetime in either mode. |
 | A note detail switches between Preview and History within one destination. | [Tabs](tabs/index.md) owns one local choice and its captured panel association; the host supplies content and interaction. |
 | Each created family has an independent identity and finalisation authority. | Core supplies each built instance's lifetime and definition reference. The family API exposes the instance's disposal operation and keeps cleanup registration private. |
 | Modal/Sidebar choose internal or synchronous external control. | Their feature-owned options aliases reuse OpenableOptionsType without a second authority or state/result vocabulary. Options are required to make that choice explicit. |
-| Button needs observable disabled changes. | Family-owned state, setter and snapshots; one current consumer does not justify a new shared availability capability. |
+| Button needs observable disabled changes. | Button owns availability state, its setter and snapshots. Evaluate a separate capability when availability has a useful portable contract of its own. |
 | Button activation requests Modal closure. | Application-owned connection through public operations, with separate activation and closing results; no closeControl part or manager. |
 | Consumers need host input, naming, focus or layout. | Host responsibility, with its own implementation and evidence. |
 

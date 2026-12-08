@@ -16,6 +16,9 @@ guard is synchronous authorisation, not an action executor, persistent disabled-
 browser event handler or lifecycle owner. Its configured reference is captured at creation;
 mutating the original options object cannot replace it.
 
+The runtime also accepts an explicit `canActivate: undefined` as an omitted guard. Omit the
+property when compiling with `exactOptionalPropertyTypes`.
+
 Every accepted call is one new activation, including a repeated call after the preceding call
 has completed. Acceptance precedes notification, which precedes a normal result. Notification
 reports that acceptance; it does not prove navigation, application-work completion, rendering
