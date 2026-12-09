@@ -26,7 +26,7 @@ finalising other models or their borrowed authority.
 
 ## Runtime
 
-The [Switch definition](../../../../../../packages/components/src/definitions/switch/recipe.definition.ts)
+The [Switch definition](../../../../../../packages/components/src/families/api/switch/recipe.definition.ts)
 declares `ComponentDefinition<SwitchOptionsType, Checkable>`. Its inline setup calls
 `Checking.create` directly on Core's scope with the selected authority options.
 The definition projects a live `isChecked` getter and binds checked-state requests and observations

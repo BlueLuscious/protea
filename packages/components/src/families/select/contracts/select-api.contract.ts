@@ -1,4 +1,4 @@
-import type { SelectDefinition } from "../../../definitions/select/recipe.definition.js";
+import type { SelectDefinition } from "../../api/select/recipe.definition.js";
 import type { SelectOptionsType } from "../types/select-options.type.js";
 import type { SelectInstance } from "./select-instance.contract.js";
 

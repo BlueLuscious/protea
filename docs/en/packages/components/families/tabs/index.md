@@ -52,7 +52,7 @@ membership for its lifetime.
 
 ## Runtime
 
-The [Tabs definition](../../../../../../packages/components/src/definitions/tabs/recipe.definition.ts)
+The [Tabs definition](../../../../../../packages/components/src/families/api/tabs/recipe.definition.ts)
 contains a typed inline `setup` returning
 [ITabsSurface](../../../../../../packages/components/src/families/tabs/contracts/internal/tabs-surface.contract.ts).
 Setup creates a

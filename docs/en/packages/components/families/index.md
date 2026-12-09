@@ -2,10 +2,10 @@
 
 Status: **Portable Accordion, Button, Modal, Select, Sidebar, Switch and Tabs runtimes**
 
-The built-in family APIs, contracts and private models live under `src/families/<family>/` in
-[Components](../index.md). Each family owns its operations, composition and rules for local state
-or borrowed authorities. The [definitions feature](../definitions/index.md) owns the recipes that
-Core uses to create their instances.
+The built-in component families live under `src/families/` in [Components](../index.md).
+Each family owns its operations, composition and rules for local state or borrowed authorities.
+The [definitions guide](api/definitions/index.md) describes the recipes that Core uses to create
+their instances.
 
 | Guide | Responsibility |
 | --- | --- |
@@ -21,21 +21,21 @@ Core uses to create their instances.
 
 Families use the [Core component foundation](../../core/component/index.md) through Core's public
 package root. Within Components, family modules consume capability contracts and creation APIs
-from their owners in `src/capabilities/`. Each family's `api/` directory contains its
-executable API and selected public exports. Its `contracts/` directory contains the named
-API and instance contracts, and `types/` contains its data types.
+from their owners in `src/capabilities/`. Each factory and its recipe share the directory for
+their public key under `src/families/api/`. The family's own `contracts/` directory contains
+its named API and instance contracts, and `types/` contains its data types.
 
 ### Family construction convention
 
-The following files support construction under `src/families/<family>/`. The
-[definitions guide](../definitions/index.md#recipe-layout) owns recipe placement and setup.
+The following files support construction under `src/families/`. The
+[definitions guide](api/definitions/index.md#recipe-layout) owns recipe placement and setup.
 
 | File | Responsibility |
 | --- | --- |
-| `api/index.ts` | Exposes the frozen family API and selects its public values and types. |
-| `contracts/<family>-api.contract.ts` | Describes the family's public construction operations. |
-| `runtime/<family>.model.ts`, where needed | Owns family-specific state, policy or coordination. |
-| `contracts/internal/<family>-surface.contract.ts`, where needed | Declares custom family members projected by setup. |
+| `api/<key>/component.api.ts` | Owns the frozen factory and selects its public values and types. |
+| `<family>/contracts/<name>-api.contract.ts` | Describes the public construction operations. |
+| `<family>/runtime/<name>.model.ts`, where needed | Owns family-specific state, policy or coordination. |
+| `<family>/contracts/internal/<name>-surface.contract.ts`, where needed | Declares custom family members projected by setup. |
 
 Instance and API contracts reference their own prepared definition through `typeof`. For example,
 `ButtonInstance` combines
@@ -67,10 +67,11 @@ follow the [public contract procedure](../../../project/index.md#public-contract
 
 ## Construction contracts and factories
 
-Each family API exposes its default prepared definition and a `create` operation that delegates
-to Core with that definition. Accordion also exposes `Accordion.multiple`, which selects its
-own recipe. The [definitions guide](../definitions/index.md#setup-and-surface) explains how
-recipes compose the surface each family exposes.
+Each factory exposes its prepared definition and a `create` operation that delegates to Core
+with that definition. The [Accordion family](accordion/index.md#construction-and-ownership)
+provides `Accordion` for exclusive opening and `MultipleAccordion` for multiple opening. The
+[definitions guide](api/definitions/index.md#setup-and-surface) explains how recipes compose the
+surface each family exposes.
 
 Modal and Sidebar share `OpenableOptionsType` and are structurally compatible. Their distinct
 definitions describe different purposes for the host. The

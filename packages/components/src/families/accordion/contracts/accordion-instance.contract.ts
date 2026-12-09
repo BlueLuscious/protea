@@ -1,5 +1,5 @@
 import type { ComponentInstance } from "@luscious-garden/protea-core";
-import type { AccordionDefinition } from "../../../definitions/accordion/recipe.definition.js";
+import type { AccordionDefinition } from "../../api/accordion/recipe.definition.js";
 import type { IAccordionSurface } from "./internal/accordion-surface.contract.js";
 
 /**

@@ -37,7 +37,7 @@ responsibilities.
 | --- | --- |
 | [API and Exports](exports.md) | Public package entries, available symbols and usage. |
 | [Capabilities](capabilities/index.md) | Activation, individual and exclusive opening, checking and determinate progress over a borrowed lifetime. |
-| [Definitions](definitions/index.md) | Recipe placement, setup and surfaces for built-in families and variants. |
+| [Definitions](families/api/definitions/index.md) | Recipe placement, setup and surfaces for built-in families and variants. |
 | [Component Families](families/index.md) | Accordion, Button, Modal, Select, Sidebar, Switch and Tabs behaviour and contracts. |
 | [Shared](shared/index.md) | Result-status composition, rejection and observation-release contracts, and listener delivery across families and capabilities. |
 | [Quality](quality.md) | Runtime, declaration and packed-consumer evidence. |

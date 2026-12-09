@@ -1,9 +1,19 @@
 import * as core from "@luscious-garden/protea-core";
 import { Component, type ComponentInstance, type ComponentLifetime } from "@luscious-garden/protea-core";
-import { Accordion, Button, Modal, Select, Sidebar, Switch, Tabs, selectResultStatuses, tabsResultStatuses } from "@luscious-garden/protea-components";
+import {
+  Accordion,
+  Button,
+  Modal,
+  MultipleAccordion,
+  Select,
+  Sidebar,
+  Switch,
+  Tabs,
+  selectResultStatuses,
+  tabsResultStatuses,
+} from "@luscious-garden/protea-components";
 import type {
   AccordionApi,
-  AccordionFamilyApi,
   AccordionInstance,
   AccordionOptionsType,
   Activatable,
@@ -55,15 +65,17 @@ import type {
 import {
   Accordion as SubpathAccordion,
   type AccordionApi as SubpathAccordionApi,
-  type AccordionFamilyApi as SubpathAccordionFamilyApi,
   type AccordionInstance as SubpathAccordionInstance,
   type AccordionOptionsType as SubpathAccordionOptionsType,
+} from "@luscious-garden/protea-components/accordion";
+import {
+  MultipleAccordion as SubpathMultipleAccordion,
   type MultipleAccordionApi as SubpathMultipleAccordionApi,
   type MultipleAccordionChangeType as SubpathMultipleAccordionChangeType,
   type MultipleAccordionInstance as SubpathMultipleAccordionInstance,
   type MultipleAccordionOptionsType as SubpathMultipleAccordionOptionsType,
   type MultipleAccordionResultType as SubpathMultipleAccordionResultType,
-} from "@luscious-garden/protea-components/accordion";
+} from "@luscious-garden/protea-components/accordion/multiple";
 import {
   Button as SubpathButton,
   type ButtonApi as SubpathButtonApi,
@@ -131,9 +143,9 @@ import { AccordionDefinition as RootAccordionDefinition } from "@luscious-garden
 import { AccordionDefinition as FamilyAccordionDefinition } from "@luscious-garden/protea-components/accordion";
 // @ts-expect-error The nested definition has its own explicit route.
 import { MultipleAccordionDefinition as ExclusiveRouteMultipleDefinition } from "@luscious-garden/protea-components/definitions/accordion";
-// @ts-expect-error The family entry exposes the multiple API through Accordion.
+// @ts-expect-error The exclusive entry does not expose the multiple definition.
 import { MultipleAccordionDefinition as FamilyMultipleAccordionDefinition } from "@luscious-garden/protea-components/accordion";
-// @ts-expect-error The root exposes the multiple API through Accordion.
+// @ts-expect-error The root exposes the multiple API, with its definition on the API object.
 import { MultipleAccordionDefinition as RootMultipleAccordionDefinition } from "@luscious-garden/protea-components";
 // @ts-expect-error TabsDefinition is available through its definition route, not the root.
 import { TabsDefinition as RootTabsDefinition } from "@luscious-garden/protea-components";
@@ -142,7 +154,11 @@ import { Modal as DefinitionModal } from "@luscious-garden/protea-components/def
 // @ts-expect-error A family route does not expose its definition under a second named export.
 import { SidebarDefinition as FamilySidebarDefinition } from "@luscious-garden/protea-components/sidebar";
 // @ts-expect-error The built Switch recipe is private to the package.
-import { SwitchDefinition as InternalSwitchDefinition } from "@luscious-garden/protea-components/dist/definitions/switch/recipe.definition.js";
+import { SwitchDefinition as InternalSwitchDefinition } from "@luscious-garden/protea-components/dist/families/api/switch/recipe.definition.js";
+// @ts-expect-error The grouped construction contract was retired.
+export type { AccordionFamilyApi } from "@luscious-garden/protea-components";
+// @ts-expect-error The exclusive entry does not expose the multiple options.
+export type { MultipleAccordionOptionsType as ExclusiveEntryMultipleOptions } from "@luscious-garden/protea-components/accordion";
 
 void [
   RootButtonDefinition, RootAccordionDefinition, FamilyAccordionDefinition, RootTabsDefinition,
@@ -182,13 +198,15 @@ void [AccordionSurface, MultipleAccordionSurface, ButtonSurface, SelectSurface, 
 
 function consumeAggregates(): void {
   const buttonApi: FamiliesAggregate.ButtonApi = FamiliesAggregate.Button;
-  const accordionApi: FamiliesAggregate.AccordionFamilyApi = FamiliesAggregate.Accordion;
+  const accordionApi: FamiliesAggregate.AccordionApi = FamiliesAggregate.Accordion;
+  const multipleApi: FamiliesAggregate.MultipleAccordionApi = FamiliesAggregate.MultipleAccordion;
   const defaultDefinition: typeof ButtonDefinition = DefinitionsAggregate.ButtonDefinition;
   const statuses: typeof selectResultStatuses = FamiliesAggregate.selectResultStatuses;
 
   const button: ButtonInstance = buttonApi.create();
   const options: FamiliesAggregate.MultipleAccordionOptionsType = { sectionKeys: ["one"] };
-  const multiple: MultipleAccordionInstance = Component.create(DefinitionsAggregate.MultipleAccordionDefinition, options);
+  const multiple: MultipleAccordionInstance = multipleApi.create(options);
+  const multipleDefinition: typeof DefinitionsAggregate.MultipleAccordionDefinition = multiple.definition;
 
   // @ts-expect-error The family aggregate does not expose standalone capabilities.
   FamiliesAggregate.Opening;
@@ -201,7 +219,7 @@ function consumeAggregates(): void {
 
   button.dispose();
   multiple.dispose();
-  void [accordionApi, defaultDefinition, statuses];
+  void [accordionApi, defaultDefinition, multipleDefinition, statuses];
 }
 
 void consumeAggregates;
@@ -242,29 +260,35 @@ function consumeAccordion(): void {
   accordion.openKey = "one";
   // @ts-expect-error The family does not expose the capability's membership name.
   accordion.memberKeys;
+  // @ts-expect-error The exclusive instance reads one key.
+  accordion.openKeys;
+  // @ts-expect-error An exclusive instance retains the exclusive definition's options.
+  Component.create(accordion.definition, { sectionKeys: ["one"], initialOpenKeys: ["one"] });
+  // @ts-expect-error The root Accordion only exposes its own construction.
+  Accordion.multiple;
+  // @ts-expect-error The individual Accordion entry shares the same contract.
+  SubpathAccordion.multiple;
+  // @ts-expect-error Exclusive construction requires the singular initial key field when supplied.
+  subpathApi.create({ sectionKeys: ["one"], initialOpenKeys: ["one"] });
 }
 
 void consumeAccordion;
 
 function consumeMultipleAccordion(): void {
-  const family: AccordionFamilyApi = Accordion;
-  const subpathFamily: SubpathAccordionFamilyApi = SubpathAccordion;
-  const legacy: AccordionApi = { definition: family.definition, create: family.create };
-  const api: MultipleAccordionApi = family.multiple;
-  const subpathApi: SubpathMultipleAccordionApi = subpathFamily.multiple;
+  const api: MultipleAccordionApi = MultipleAccordion;
+  const subpathApi: SubpathMultipleAccordionApi = SubpathMultipleAccordion;
 
   const options: MultipleAccordionOptionsType = { sectionKeys: ["one", "two"], initialOpenKeys: ["two"] };
   const subpathOptions: SubpathMultipleAccordionOptionsType = { sectionKeys: options.sectionKeys };
-  const exclusive: AccordionInstance = legacy.create(subpathOptions);
   const multiple: MultipleAccordionInstance = api.create(options);
   const subpathMultiple: SubpathMultipleAccordionInstance = subpathApi.create(subpathOptions);
-  const direct = Component.create(api.definition, options);
+  const direct = Component.create(subpathApi.definition, options);
   const retainedDefinition: typeof MultipleAccordionDefinition = multiple.definition;
   const reading: readonly string[] = direct.openKeys;
 
   const result: MultipleAccordionResultType = direct.requestOpen("two", false);
   const subpathResult: SubpathMultipleAccordionResultType = subpathMultiple.requestOpen("one", true);
-  const release: CapabilityUnsubscribeType = multiple.subscribeOpenChange((change: MultipleAccordionChangeType) => {
+  const release: CapabilityUnsubscribeType = subpathMultiple.subscribeOpenChange((change: MultipleAccordionChangeType) => {
     const subpathChange: SubpathMultipleAccordionChangeType = change;
 
     void [subpathChange.previous, subpathChange.current];
@@ -272,28 +296,18 @@ function consumeMultipleAccordion(): void {
   release();
   void [retainedDefinition, reading, result, subpathResult];
 
-  // @ts-expect-error The legacy structural API retains only the exclusive members.
-  legacy.multiple;
-  // @ts-expect-error The exclusive instance reads one key.
-  exclusive.openKeys;
   // @ts-expect-error The multiple instance reads an array of keys.
   multiple.openKey;
   // @ts-expect-error An opening snapshot cannot be mutated.
   direct.openKeys.push("three");
-  // @ts-expect-error The nested API reference is readonly.
-  family.multiple = subpathApi;
-  // @ts-expect-error The exclusive recipe accepts its existing singular field.
-  family.create({ sectionKeys: ["one"], initialOpenKeys: ["one"] });
   // @ts-expect-error The multiple recipe accepts a list of initial open keys.
-  api.create({ sectionKeys: ["one"], initialOpenKey: "one" });
+  subpathApi.create({ sectionKeys: ["one"], initialOpenKey: "one" });
   // @ts-expect-error The multiple recipe distinguishes omission from explicit undefined.
   api.create({ sectionKeys: ["one"], initialOpenKeys: undefined });
   // @ts-expect-error Explicit Core construction still requires the multiple options.
   Component.create(MultipleAccordionDefinition);
   // @ts-expect-error The prepared definition governs the initial opening field.
   Component.create(MultipleAccordionDefinition, { sectionKeys: ["one"], initialOpenKey: "one" });
-  // @ts-expect-error An exclusive instance retains the exclusive definition's options.
-  Component.create(exclusive.definition, { sectionKeys: ["one"], initialOpenKeys: ["one"] });
 }
 
 void consumeMultipleAccordion;

@@ -53,7 +53,7 @@ release handles and opaque failures without external rollback.
 
 ## Runtime
 
-The [Sidebar definition](../../../../../../packages/components/src/definitions/sidebar/recipe.definition.ts)
+The [Sidebar definition](../../../../../../packages/components/src/families/api/sidebar/recipe.definition.ts)
 declares `ComponentDefinition<SidebarOptionsType, Openable>`. Its inline setup calls
 `Opening.create` directly on Core's scope with the selected authority options.
 The [shared Openable surface projection](../../../../../../packages/components/src/capabilities/opening/runtime/internal/openable-surface.ts)

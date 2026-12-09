@@ -1,5 +1,6 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
 import { Accordion } from "@luscious-garden/protea-components/accordion";
+import { MultipleAccordion } from "@luscious-garden/protea-components/accordion/multiple";
 import { Button } from "@luscious-garden/protea-components/button";
 import { bindButton } from "./button.mjs";
 
@@ -9,7 +10,7 @@ import { bindButton } from "./button.mjs";
  * the committed state, hiding closed panels before showing open panels. Failed setup releases
  * acquired connections and preserves the borrowed models.
  * @param {readonly { key: string, control: HTMLElement | null, panel: HTMLElement | null, button: import("@luscious-garden/protea-components/button").ButtonInstance }[]} bindings - The ordered host pairs and their borrowed Buttons.
- * @param {ReturnType<typeof Accordion.create | typeof Accordion.multiple.create>} model - The live group model in either opening mode.
+ * @param {ReturnType<typeof Accordion.create | typeof MultipleAccordion.create>} model - The live group model in either opening mode.
  * @returns {() => void} An idempotent detach that preserves the models and last projection.
  */
 export function bindAccordion(bindings, model) {
@@ -117,7 +118,7 @@ export function mountFaqs(lifetime) {
 
   /**
    * @param {string} prefix
-   * @param {typeof Accordion.create | typeof Accordion.multiple.create} create
+   * @param {typeof Accordion.create | typeof MultipleAccordion.create} create
    */
   function mountCase(prefix, create) {
     const faq = Scope.create();
@@ -146,5 +147,5 @@ export function mountFaqs(lifetime) {
   }
 
   mountCase("faq", Accordion.create);
-  mountCase("faq-multiple", Accordion.multiple.create);
+  mountCase("faq-multiple", MultipleAccordion.create);
 }

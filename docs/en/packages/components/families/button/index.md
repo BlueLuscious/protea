@@ -51,7 +51,7 @@ describes cleanup and failure reporting.
 
 ## Runtime
 
-The [Button definition](../../../../../../packages/components/src/definitions/button/recipe.definition.ts)
+The [Button definition](../../../../../../packages/components/src/families/api/button/recipe.definition.ts)
 contains a typed inline `setup` returning
 [IButtonSurface](../../../../../../packages/components/src/families/button/contracts/internal/button-surface.contract.ts).
 Core calls it with the newly created scope and options. Setup creates a
