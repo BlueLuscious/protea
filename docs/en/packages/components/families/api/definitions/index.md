@@ -1,0 +1,41 @@
+# Component Definitions
+
+Status: **Prepared recipes for the built-in families and variants**
+
+Each [family API directory](../../../../../../../packages/components/src/families/api/) contains
+the recipe that Core uses to create instances of that family or variant. The recipe supplies the
+`setup` that constructs per-instance behaviour. The
+[Core runtime guide](../../../../core/component/runtime/index.md) owns the construction and
+cleanup protocol. The [exports guide](../../../exports.md#family-and-definition-entries) lists the
+public names and import paths.
+
+## Recipe layout
+
+| Path under `src/families/api/` | Responsibility |
+| --- | --- |
+| `<family>/recipe.definition.ts` | Prepares the family's default definition. |
+| `<family>/<variant>/recipe.definition.ts` | Prepares a definition with its own options and surface for a variant. |
+| `definitions/index.ts` | Re-exports the prepared definitions for the package's definition aggregate. |
+
+The directory identifies the public key. For example, `accordion/recipe.definition.ts` prepares
+the exclusive definition and `accordion/multiple/recipe.definition.ts` prepares the
+[multiple variant](../../accordion/index.md#multiple-construction). The `component.api.ts` in
+each directory and the definition aggregate use the same prepared definition from its recipe.
+
+## Setup and surface
+
+Declare each prepared definition as `ComponentDefinition<Options, Surface>` and write its
+`setup` inline. The definition annotation supplies the setup context and return type. Inside
+setup, use Core's scope to compose capabilities or create a private model. Import needed
+contracts, capability APIs and family runtime directly from their owners.
+
+Reuse a capability contract as the surface when it describes every member returned by setup.
+Modal and Sidebar use `Openable`, and Switch uses `Checkable`. Families that add or adapt
+members declare a surface contract under their own `contracts/internal/`. For example, Button
+adds availability to activation. The [family guide](../../index.md#family-construction-convention)
+owns the family contracts and private models.
+
+Return live getters and operations that keep the model or capability as their receiver. Core
+combines that surface with the common instance members and owns scope creation and finalisation.
+Follow the [Core surface rules](../../../../core/component/runtime/index.md#flat-public-surface) and
+[Garden's JSDoc requirements](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#jsdoc-requirements).

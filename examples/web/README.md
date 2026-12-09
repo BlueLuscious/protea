@@ -3,8 +3,9 @@
 This local page connects Accordion, Button, Modal, Select, Sidebar, Switch and Tabs to native HTML.
 Checking also supplies an independent checkbox. A simulated export projects an application-owned
 measurement through native progress and text. The page's
-[import map](index.html) maps each family specifier directly to
-`packages/components/dist/families/<family>/api/index.js` and
+[import map](index.html) maps each family factory directly to
+`packages/components/dist/families/api/<key>/component.api.js`, using the family or variant key
+from its import specifier. It also maps
 `@luscious-garden/protea-components/capabilities`
 to `packages/components/dist/capabilities/index.js`. The Core root supplies the page scope.
 

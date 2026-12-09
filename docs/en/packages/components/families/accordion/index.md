@@ -8,18 +8,17 @@ Both recipes allow all sections to close.
 
 ## Construction and ownership
 
-The Components root and `@luscious-garden/protea-components/accordion` export the same frozen
-`Accordion` object. Its `AccordionFamilyApi` contract extends the exclusive
-`AccordionApi` contract with the frozen `multiple` entry. The
-[package API](../../exports.md#family-and-definition-entries) lists all named types and values.
-Import `AccordionDefinition` from
-`@luscious-garden/protea-components/definitions/accordion` for explicit Core construction.
-Its identity is `{ namespace: "protea", name: "accordion" }` and it is the same value as
-`Accordion.definition`.
+Import `Accordion` from `@luscious-garden/protea-components/accordion` for exclusive opening.
+The Components root and `/families` export the same frozen factory. Import `AccordionDefinition`
+from `@luscious-garden/protea-components/definitions/accordion` for explicit Core construction.
+It is the same value as `Accordion.definition` and has identity
+`{ namespace: "protea", name: "accordion" }`. The
+[exports guide](../../exports.md#family-and-definition-entries) lists the factory and definition
+entries for both modes.
 
-Both `Accordion.create(options)` and `Component.create(AccordionDefinition, options)` create
-an independent active `AccordionInstance` with exclusive opening. For either recipe,
-the caller owns disposal. Failed creation finalises that attempt's scope and preserves
+The exclusive factory and `Component.create(AccordionDefinition, options)` create independent
+active `AccordionInstance` models with exclusive opening. For either recipe, the caller owns
+disposal. Failed creation finalises that attempt's scope and preserves
 other models and caller-owned data under the
 [Core setup protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 
@@ -46,19 +45,21 @@ group.
 
 ## Multiple construction
 
-`Accordion.multiple.create(options)` creates a `MultipleAccordionInstance`. Import
+Import `MultipleAccordion` from `@luscious-garden/protea-components/accordion/multiple` for
+multiple opening. The Components root and `/families` export the same frozen factory. Its
+`create(options)` returns an independent `MultipleAccordionInstance`. Import
 `MultipleAccordionDefinition` from `@luscious-garden/protea-components/definitions/accordion/multiple`
 to create the same variant through Core. The definition has identity
 `{ namespace: "protea", name: "multiple-accordion" }` and is the same value retained by
-`Accordion.multiple.definition` and by each multiple instance.
+`MultipleAccordion.definition` and by each multiple instance.
 
 ```ts
 import { Component } from "@luscious-garden/protea-core";
-import { Accordion } from "@luscious-garden/protea-components/accordion";
+import { MultipleAccordion } from "@luscious-garden/protea-components/accordion/multiple";
 import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion/multiple";
 
 const options = { sectionKeys: ["usage", "storage", "privacy"], initialOpenKeys: ["usage"] };
-const faq = Accordion.multiple.create(options);
+const faq = MultipleAccordion.create(options);
 const otherFaq = Component.create(MultipleAccordionDefinition, options);
 
 faq.requestOpen("storage", true);
@@ -81,7 +82,7 @@ an observation. Each instance owns its state even when callers reuse the same op
 
 ## Runtime
 
-The [Accordion definition](../../../../../../packages/components/src/definitions/accordion/recipe.definition.ts)
+The [Accordion definition](../../../../../../packages/components/src/families/api/accordion/recipe.definition.ts)
 contains a typed inline `setup` returning
 [IAccordionSurface](../../../../../../packages/components/src/families/accordion/contracts/internal/accordion-surface.contract.ts).
 Setup captures and adapts the section options, then calls `ExclusiveOpening.create` directly
@@ -90,7 +91,7 @@ and `subscribeOpenChange`, using the group's result and change types. The defini
 the group's member keys as `sectionKeys` alongside a live `openKey` getter and bound operations.
 Core assembles the public instance.
 
-The [multiple definition](../../../../../../packages/components/src/definitions/accordion/multiple/recipe.definition.ts)
+The [multiple definition](../../../../../../packages/components/src/families/api/accordion/multiple/recipe.definition.ts)
 creates a [MultipleAccordionModel](../../../../../../packages/components/src/families/accordion/runtime/multiple-accordion.model.ts)
 on its Core scope. The model owns the open collection and uses
 [ObservationListeners](../../shared/index.md#runtime) for delivery. Its
@@ -148,8 +149,9 @@ committed before disposal during its delivery still returns `changed` if deliver
 ## Host boundary
 
 The [web example](../../../../../../examples/web/README.md#try-the-faq-accordion) shows the same
-three-section text FAQ in exclusive and multiple modes. Each case uses native header buttons and
-one group-change subscription. The host maps section keys to header and panel identifiers and projects
+three-section text FAQ with `Accordion` from `/accordion` and `MultipleAccordion` from
+`/accordion/multiple`. Each case uses native header buttons and one group-change subscription.
+The host maps section keys to header and panel identifiers and projects
 `aria-expanded` and `hidden` from the same committed state. Native Enter, Space, Tab and
 Shift+Tab supply the selected input path.
 The [WAI accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) describes heading,

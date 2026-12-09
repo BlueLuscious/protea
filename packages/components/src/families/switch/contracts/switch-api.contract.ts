@@ -1,4 +1,4 @@
-import type { SwitchDefinition } from "../../../definitions/switch/recipe.definition.js";
+import type { SwitchDefinition } from "../../api/switch/recipe.definition.js";
 import type { SwitchOptionsType } from "../types/switch-options.type.js";
 import type { SwitchInstance } from "./switch-instance.contract.js";
 

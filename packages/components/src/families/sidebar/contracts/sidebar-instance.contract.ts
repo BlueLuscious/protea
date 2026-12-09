@@ -1,6 +1,6 @@
 import type { ComponentInstance } from "@luscious-garden/protea-core";
 import type { Openable } from "../../../capabilities/opening/contracts/openable.contract.js";
-import type { SidebarDefinition } from "../../../definitions/sidebar/recipe.definition.js";
+import type { SidebarDefinition } from "../../api/sidebar/recipe.definition.js";
 
 /**
  * @description A Sidebar instance with an independent lifetime and changeable logical opening.

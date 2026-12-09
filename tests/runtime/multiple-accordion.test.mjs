@@ -9,6 +9,7 @@ test("multiple Accordion preserves independent ordered section states through th
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
         import { Accordion } from "@luscious-garden/protea-components/accordion";
+        import { MultipleAccordion } from "@luscious-garden/protea-components/accordion/multiple";
         import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion/multiple";
 
         const changed = { status: "changed" };
@@ -24,7 +25,7 @@ test("multiple Accordion preserves independent ordered section states through th
 
     await context.test("shares one definition across both creation routes with independent lifetimes", () => {
       check(`
-        const { create, definition } = Accordion.multiple;
+        const { create, definition } = MultipleAccordion;
         const options = { sectionKeys: ["one", "two"], initialOpenKeys: ["two"] };
         const convenient = create(options);
         const direct = Component.create(MultipleAccordionDefinition, options);
@@ -58,7 +59,7 @@ test("multiple Accordion preserves independent ordered section states through th
       check(`
         const sectionKeys = ["A", "a", " B "];
         const initialOpenKeys = [" B ", "A"];
-        const faq = Accordion.multiple.create({ sectionKeys, initialOpenKeys });
+        const faq = MultipleAccordion.create({ sectionKeys, initialOpenKeys });
         const originalSections = faq.sectionKeys;
         const originalReading = faq.openKeys;
         const { requestOpen, subscribeOpenChange } = faq;
@@ -110,7 +111,7 @@ test("multiple Accordion preserves independent ordered section states through th
     await context.test("rejects invalid inputs without changing existing section state", () => {
       check(`
         const sectionKeys = ["A", "B"];
-        const active = Accordion.multiple.create({ sectionKeys, initialOpenKeys: ["B"] });
+        const active = MultipleAccordion.create({ sectionKeys, initialOpenKeys: ["B"] });
         const original = active.openKeys;
         for (const options of [
           undefined, null, [], {}, { sectionKeys: "A" }, { sectionKeys: [] }, { sectionKeys: new Array(1) },
@@ -120,12 +121,12 @@ test("multiple Accordion preserves independent ordered section states through th
           { sectionKeys, initialOpenKeys: [""] }, { sectionKeys, initialOpenKeys: ["A", "A"] },
           { sectionKeys, initialOpenKeys: ["unknown", "A", "A"] },
         ]) {
-          assert.throws(() => Accordion.multiple.create(options), TypeError);
+          assert.throws(() => MultipleAccordion.create(options), TypeError);
         }
         assert.throws(() => Component.create(MultipleAccordionDefinition, { sectionKeys, initialOpenKeys: ["a"] }), RangeError);
 
-        const omitted = Accordion.multiple.create({ sectionKeys });
-        const empty = Accordion.multiple.create({ sectionKeys, initialOpenKeys: [] });
+        const omitted = MultipleAccordion.create({ sectionKeys });
+        const empty = MultipleAccordion.create({ sectionKeys, initialOpenKeys: [] });
         assert.deepEqual(omitted.openKeys, []);
         assert.deepEqual(empty.openKeys, []);
 
@@ -153,8 +154,8 @@ test("multiple Accordion preserves independent ordered section states through th
 
     await context.test("delivers eligible callbacks after failures and clears local occupation", () => {
       check(`
-        const faq = Accordion.multiple.create({ sectionKeys: ["A", "B"], initialOpenKeys: ["A"] });
-        const sibling = Accordion.multiple.create({ sectionKeys: ["A"] });
+        const faq = MultipleAccordion.create({ sectionKeys: ["A", "B"], initialOpenKeys: ["A"] });
+        const sibling = MultipleAccordion.create({ sectionKeys: ["A"] });
         const calls = [];
         const nested = [];
         const releaseFailure = faq.subscribeOpenChange(() => {
@@ -186,7 +187,7 @@ test("multiple Accordion preserves independent ordered section states through th
 
     await context.test("finalisation during delivery preserves the committed reading and skips pending callbacks", () => {
       check(`
-        const faq = Accordion.multiple.create({ sectionKeys: ["A", "B"] });
+        const faq = MultipleAccordion.create({ sectionKeys: ["A", "B"] });
         const originalSections = faq.sectionKeys;
         const calls = [];
         const release = faq.subscribeOpenChange(({ current }) => {

@@ -1,5 +1,5 @@
 import type { ComponentInstance } from "@luscious-garden/protea-core";
-import type { ButtonDefinition } from "../../../definitions/button/recipe.definition.js";
+import type { ButtonDefinition } from "../../api/button/recipe.definition.js";
 import type { IButtonSurface } from "./internal/button-surface.contract.js";
 
 /**

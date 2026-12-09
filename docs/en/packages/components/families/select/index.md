@@ -32,7 +32,7 @@ when instances borrow the same authority.
 
 ## Runtime
 
-The [Select definition](../../../../../../packages/components/src/definitions/select/recipe.definition.ts)
+The [Select definition](../../../../../../packages/components/src/families/api/select/recipe.definition.ts)
 contains a typed inline `setup` returning
 [ISelectSurface](../../../../../../packages/components/src/families/select/contracts/internal/select-surface.contract.ts).
 Setup creates a

@@ -1,6 +1,6 @@
 import type { ComponentInstance } from "@luscious-garden/protea-core";
 import type { Openable } from "../../../capabilities/opening/contracts/openable.contract.js";
-import type { ModalDefinition } from "../../../definitions/modal/recipe.definition.js";
+import type { ModalDefinition } from "../../api/modal/recipe.definition.js";
 
 /**
  * @description A Modal instance with an independent lifetime and logical opening under a fixed authority.

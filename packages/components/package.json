@@ -36,19 +36,19 @@
       "default": "./dist/families/index.js"
     },
     "./definitions": {
-      "types": "./dist/definitions/index.d.ts",
-      "import": "./dist/definitions/index.js",
-      "default": "./dist/definitions/index.js"
+      "types": "./dist/families/api/definitions/index.d.ts",
+      "import": "./dist/families/api/definitions/index.js",
+      "default": "./dist/families/api/definitions/index.js"
     },
     "./definitions/*": {
-      "types": "./dist/definitions/*/recipe.definition.d.ts",
-      "import": "./dist/definitions/*/recipe.definition.js",
-      "default": "./dist/definitions/*/recipe.definition.js"
+      "types": "./dist/families/api/*/recipe.definition.d.ts",
+      "import": "./dist/families/api/*/recipe.definition.js",
+      "default": "./dist/families/api/*/recipe.definition.js"
     },
     "./*": {
-      "types": "./dist/families/*/api/index.d.ts",
-      "import": "./dist/families/*/api/index.js",
-      "default": "./dist/families/*/api/index.js"
+      "types": "./dist/families/api/*/component.api.d.ts",
+      "import": "./dist/families/api/*/component.api.js",
+      "default": "./dist/families/api/*/component.api.js"
     }
   },
   "files": [

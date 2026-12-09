@@ -39,7 +39,7 @@ late-release obligations.
 
 ## Runtime
 
-The [Modal definition](../../../../../../packages/components/src/definitions/modal/recipe.definition.ts)
+The [Modal definition](../../../../../../packages/components/src/families/api/modal/recipe.definition.ts)
 declares `ComponentDefinition<ModalOptionsType, Openable>`. Its inline setup receives Core's
 fresh scope and the required authority options, then calls `Opening.create` directly.
 The [shared Openable surface projection](../../../../../../packages/components/src/capabilities/opening/runtime/internal/openable-surface.ts)
