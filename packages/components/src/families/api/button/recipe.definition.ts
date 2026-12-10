@@ -16,14 +16,15 @@ export const ButtonDefinition: ComponentDefinition<
 
   setup({ scope, options }) {
     const model = new ButtonModel(scope, options);
+    const availability = model.availability;
 
     return {
       get isDisabled() {
-        return model.isDisabled;
+        return availability.isDisabled;
       },
 
-      setDisabled: model.setDisabled.bind(model),
-      subscribeDisabledChange: model.subscribeDisabledChange.bind(model),
+      setDisabled: availability.setDisabled.bind(availability),
+      subscribeDisabledChange: availability.subscribeDisabledChange.bind(availability),
       activate: model.activate.bind(model),
       subscribeActivation: model.subscribeActivation.bind(model),
     };

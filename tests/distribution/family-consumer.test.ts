@@ -9,6 +9,7 @@ import {
   Sidebar,
   Switch,
   Tabs,
+  ToggleButton,
   selectResultStatuses,
   tabsResultStatuses,
 } from "@luscious-garden/protea-components";
@@ -61,6 +62,7 @@ import type {
   TabsOptionsType,
   TabsResultStatusType,
   TabsResultType,
+  ToggleButtonInstance,
 } from "@luscious-garden/protea-components";
 import {
   Accordion as SubpathAccordion,
@@ -83,6 +85,15 @@ import {
   type ButtonInstance as SubpathButtonInstance,
   type ButtonOptionsType as SubpathButtonOptionsType,
 } from "@luscious-garden/protea-components/button";
+import {
+  ToggleButton as SubpathToggleButton,
+  type ButtonDisabledChangeType as ToggleButtonDisabledChangeType,
+  type ToggleButtonApi,
+  type ToggleButtonInstance as SubpathToggleButtonInstance,
+  type ToggleButtonOptionsType,
+  type ToggleButtonPressedChangeType,
+  type ToggleButtonResultType,
+} from "@luscious-garden/protea-components/button/toggle";
 import {
   Modal as SubpathModal,
   type ModalApi as SubpathModalApi,
@@ -129,6 +140,7 @@ import * as DefinitionsAggregate from "@luscious-garden/protea-components/defini
 import { AccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion";
 import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion/multiple";
 import { ButtonDefinition } from "@luscious-garden/protea-components/definitions/button";
+import { ToggleButtonDefinition } from "@luscious-garden/protea-components/definitions/button/toggle";
 import { ModalDefinition } from "@luscious-garden/protea-components/definitions/modal";
 import { SidebarDefinition } from "@luscious-garden/protea-components/definitions/sidebar";
 import { SwitchDefinition } from "@luscious-garden/protea-components/definitions/switch";
@@ -659,6 +671,71 @@ function consumeSubpaths(opening: OpenStateAuthority, checking: CheckedStateAuth
 }
 
 void consumeSubpaths;
+
+function consumeToggleButton(): void {
+  const variantApi: ToggleButtonApi = ToggleButton;
+  const aggregateApi: FamiliesAggregate.ToggleButtonApi = SubpathToggleButton;
+  const definition: typeof ToggleButtonDefinition = DefinitionsAggregate.ToggleButtonDefinition;
+  const options: ToggleButtonOptionsType = { initialPressed: true, initialDisabled: undefined };
+  const convenient: SubpathToggleButtonInstance = variantApi.create(options);
+  const direct = Component.create(definition, { initialPressed: undefined, initialDisabled: true });
+  const defaultVariant: ToggleButtonInstance = aggregateApi.create();
+  const defaultDirect: ToggleButtonInstance = Component.create(ToggleButtonDefinition);
+  const directDefinition: typeof ToggleButtonDefinition = direct.definition;
+  const pressed: boolean = direct.isPressed;
+  const disabled: boolean = direct.isDisabled;
+
+  const unsubscribePressed: CapabilityUnsubscribeType = direct.subscribePressedChange((change) => {
+    const transition: ToggleButtonPressedChangeType = change;
+
+    // @ts-expect-error Pressed changes are readonly.
+    transition.current = false;
+  });
+  const unsubscribeDisabled: CapabilityUnsubscribeType = direct.subscribeDisabledChange((change) => {
+    const transition: ToggleButtonDisabledChangeType = change;
+    const familyTransition: ButtonDisabledChangeType = transition;
+
+    void familyTransition;
+  });
+  direct.setDisabled(false);
+  const result: ToggleButtonResultType = direct.toggle();
+  if (result.status === "rejected") {
+    const reason: CapabilityRejectionReasonType = result.reason;
+
+    void reason;
+  } else {
+    const status: "changed" = result.status;
+
+    void status;
+  }
+
+  // @ts-expect-error A toggle always changes its boolean when accepted.
+  const unchanged: ToggleButtonResultType = { status: "unchanged" };
+  // @ts-expect-error Pressed changes describe opposite values.
+  const repeated: ToggleButtonPressedChangeType = { previous: true, current: true };
+  // @ts-expect-error Variant options are readonly configuration.
+  options.initialPressed = true;
+  // @ts-expect-error The pressed state changes through a request.
+  direct.isPressed = false;
+  // @ts-expect-error ToggleButton exposes a state-changing toggle instead of activation.
+  direct.activate();
+  // @ts-expect-error The base Button API does not offer toggle construction.
+  SubpathButton.toggle;
+  // @ts-expect-error Core creation requires boolean initial pressed values.
+  Component.create(ToggleButtonDefinition, { initialPressed: "pressed" });
+  // @ts-expect-error Variant creation requires boolean initial disabled values.
+  SubpathToggleButton.create({ initialDisabled: "disabled" });
+
+  unsubscribePressed();
+  unsubscribeDisabled();
+  convenient.dispose();
+  direct.dispose();
+  defaultVariant.dispose();
+  defaultDirect.dispose();
+  void [directDefinition, pressed, disabled, unchanged, repeated];
+}
+
+void consumeToggleButton;
 
 function consumeSelect(authority: SelectionAuthority): void {
   const leafAuthority: SubpathSelectionAuthority = authority;

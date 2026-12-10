@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, lstat, readFile, readdir, realpath } from "node:fs/promises";
+import { access, lstat, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
@@ -24,8 +24,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
     const families = ["accordion", "button", "modal", "select", "sidebar", "switch", "tabs"];
     const multipleAccordionKey = "accordion/multiple";
-    const constructionKeys = [...families, multipleAccordionKey];
-    const definitionKeys = [...families, multipleAccordionKey];
+    const toggleButtonKey = "button/toggle";
+    const constructionKeys = [...families, multipleAccordionKey, toggleButtonKey];
+    const definitionKeys = [...families, multipleAccordionKey, toggleButtonKey];
     const constructionTargets = constructionKeys.map((key) => `families/api/${key}/component.api`);
     const definitionTargets = definitionKeys.map((key) => `families/api/${key}/recipe.definition`);
     const capabilities = ["activation", "checking", "exclusive-opening", "opening", "progress"];
@@ -64,7 +65,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 25);
+    assert.equal(expectedRoutes.length, 27);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -121,6 +122,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ...capabilities.map((name) => `capabilities/${name}/contracts/${name}-api.contract`),
       ...families.map((name) => `families/${name}/contracts/${name}-api.contract`),
       "families/accordion/contracts/multiple-accordion-api.contract",
+      "families/button/contracts/toggle-button-api.contract",
       exclusiveOpeningRuntime,
       "capabilities/activation/runtime/activatable",
       "capabilities/checking/runtime/checkable",
@@ -131,8 +133,12 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "families/accordion/contracts/internal/accordion-surface.contract",
       "families/accordion/contracts/internal/multiple-accordion-surface.contract",
       "families/accordion/runtime/multiple-accordion.model",
+      "families/button/contracts/internal/button-availability.contract",
       "families/button/contracts/internal/button-surface.contract",
+      "families/button/contracts/internal/toggle-button-surface.contract",
       "families/button/runtime/button.model",
+      "families/button/runtime/internal/button-availability",
+      "families/button/runtime/toggle-button.model",
       "families/select/contracts/internal/select-surface.contract",
       "families/select/runtime/select.model",
       "families/tabs/contracts/internal/tabs-surface.contract",
@@ -191,7 +197,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
     assert.equal(manifest.peerDependencies, undefined);
     assert.equal(manifest.optionalDependencies, undefined);
 
-    const runtime = runNode(["--input-type=module", "--eval", `
+    const runtimeFixture = join(consumer, "runtime.mjs");
+    await writeFile(runtimeFixture, `
       import assert from "node:assert/strict";
       import { createRequire } from "node:module";
       import { fileURLToPath } from "node:url";
@@ -205,7 +212,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       );
       assert.deepEqual(Object.keys(components).sort(), [
         "Accordion", "Activation", "Button", "Checking", "ExclusiveOpening", "Modal", "MultipleAccordion", "Opening", "Progress",
-        "Select", "Sidebar", "Switch", "Tabs", "activatableResultStatuses", "capabilityRejectionReasons",
+        "Select", "Sidebar", "Switch", "Tabs", "ToggleButton", "activatableResultStatuses", "capabilityRejectionReasons",
         "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "openableResultStatuses",
         "progressibleResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
@@ -228,7 +235,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const families = await import("@luscious-garden/protea-components/families");
       assert.deepEqual(Object.keys(families).sort(), [
-        "Accordion", "Button", "Modal", "MultipleAccordion", "Select", "Sidebar", "Switch", "Tabs",
+        "Accordion", "Button", "Modal", "MultipleAccordion", "Select", "Sidebar", "Switch", "Tabs", "ToggleButton",
         "selectResultStatuses", "tabsResultStatuses",
       ]);
       for (const [name, value] of Object.entries(families)) {
@@ -245,6 +252,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         SidebarDefinition: families.Sidebar.definition,
         SwitchDefinition: families.Switch.definition,
         TabsDefinition: families.Tabs.definition,
+        ToggleButtonDefinition: families.ToggleButton.definition,
       };
       assert.deepEqual(Object.keys(definitions).sort(), Object.keys(expectedDefinitions).sort());
       for (const [name, value] of Object.entries(expectedDefinitions)) {
@@ -378,6 +386,35 @@ test("packed Components borrows the installed Core and exposes only the implemen
         assert.equal(direct.lifecycle, "disposed");
       }
 
+      const toggleEntry = await import("@luscious-garden/protea-components/button/toggle");
+      const toggleDefinitions = await import("@luscious-garden/protea-components/definitions/button/toggle");
+      assert.deepEqual(Object.keys(toggleEntry), ["ToggleButton"]);
+      assert.deepEqual(Object.keys(toggleDefinitions), ["ToggleButtonDefinition"]);
+      assert.equal(toggleEntry.ToggleButton, components.ToggleButton);
+      const toggleDefinition = toggleDefinitions.ToggleButtonDefinition;
+      assert.equal(toggleDefinition, definitions.ToggleButtonDefinition);
+      assert.equal(toggleDefinition, toggleEntry.ToggleButton.definition);
+      assert.deepEqual(toggleDefinition.identity, { namespace: "protea", name: "toggle-button" });
+
+      const convenientToggle = toggleEntry.ToggleButton.create({ initialPressed: true, initialDisabled: true });
+      const directToggle = Component.create(toggleDefinition);
+      assert.notEqual(convenientToggle, directToggle);
+      assert.equal(convenientToggle.definition, toggleDefinition);
+      assert.equal(directToggle.definition, toggleDefinition);
+      assert.equal(convenientToggle.isPressed, true);
+      assert.deepEqual(convenientToggle.toggle(), { status: "rejected", reason: "denied" });
+      assert.equal(directToggle.isPressed, false);
+      assert.equal(directToggle.isDisabled, false);
+      convenientToggle.setDisabled(false);
+      assert.deepEqual(convenientToggle.toggle(), { status: "changed" });
+      assert.equal(convenientToggle.isPressed, false);
+      convenientToggle.dispose();
+      assert.deepEqual(convenientToggle.toggle(), { status: "rejected", reason: "disposed" });
+      assert.equal(directToggle.lifecycle, "active");
+      assert.deepEqual(directToggle.toggle(), { status: "changed" });
+      assert.equal(directToggle.isPressed, true);
+      directToggle.dispose();
+
       const selectEntry = await import("@luscious-garden/protea-components/select");
       const selectDefinitions = await import("@luscious-garden/protea-components/definitions/select");
       assert.deepEqual(Object.keys(selectEntry), ["Select", "selectResultStatuses"]);
@@ -501,7 +538,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "definitions/accordion/accordion", "dist/api/families/index.js", "dist/api/definitions/index.js",
         "dist/api/definitions/accordion/multiple.definition.js",
         "definitions/multiple-accordion", "accordion/exclusive", "accordion/unknown", "accordion/definitions",
-        "instances/button", "button/runtime", "unknown", "opening", "checking", "activation",
+        "instances/button", "button/runtime", "toggle-button", "definitions/toggle-button",
+        "unknown", "opening", "checking", "activation",
         "progress", "definitions/progress", "capabilities/progressing",
         "dist/api/capabilities/progress.api.js", "dist/capabilities/progressible/runtime/progressible.js",
         "api/button.api", "families/button/definitions/button.definition",
@@ -530,8 +568,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ]) {
         await assert.rejects(import("@luscious-garden/protea-components/" + suffix), { code: "ERR_MODULE_NOT_FOUND" }, suffix);
       }
-    `], consumer);
+    `);
 
+    const runtime = runNode([runtimeFixture], consumer);
     assert.equal(runtime.status, 0, `${runtime.stdout}\n${runtime.stderr}`);
     assert.equal(runtime.stdout, "");
     assert.equal(runtime.stderr, "");
@@ -569,6 +608,12 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const multipleRecipe = "families/api/accordion/multiple/recipe.definition";
     const exclusiveFactory = "families/api/accordion/component.api";
     const multipleFactory = "families/api/accordion/multiple/component.api";
+    const buttonRecipe = "families/api/button/recipe.definition";
+    const buttonFactory = "families/api/button/component.api";
+    const buttonModel = "families/button/runtime/button.model";
+    const toggleRecipe = `families/api/${toggleButtonKey}/recipe.definition`;
+    const toggleFactory = `families/api/${toggleButtonKey}/component.api`;
+    const toggleModel = "families/button/runtime/toggle-button.model";
     const moduleUrls = (targets) => targets.map((target) => pathToFileURL(join(installedDist, `${target}.js`)).href);
 
     for (const [leaf, expected, excluded] of [
@@ -578,6 +623,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       [multipleAccordionKey, [multipleRecipe], [exclusiveRecipe, exclusiveFactory]],
       ["definitions/accordion", [exclusiveRecipe], [exclusiveFactory, multipleRecipe, multipleFactory]],
       [`definitions/${multipleAccordionKey}`, [multipleRecipe], [multipleFactory, exclusiveRecipe, exclusiveFactory]],
+      ["button", [buttonFactory, buttonRecipe, buttonModel], [toggleFactory, toggleRecipe, toggleModel, "families/index"]],
+      [toggleButtonKey, [toggleFactory, toggleRecipe, toggleModel], [buttonFactory, buttonRecipe, buttonModel, "families/index"]],
+      [`definitions/${toggleButtonKey}`, [toggleRecipe, toggleModel], [toggleFactory, buttonFactory, buttonRecipe, buttonModel]],
       ["definitions", definitionTargets, constructionTargets],
     ]) {
       const isolation = runNode([

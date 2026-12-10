@@ -19,14 +19,14 @@ vocabulary supplies immutable literals for these shared meanings.
 
 Opening, ExclusiveOpening, Checking, Progress, Select and Tabs select all three entries in
 feature-specific frozen objects and derive their status types from those objects. Re-exports of
-the same feature retain object identity. Multiple Accordion uses the shared literals directly
-in its result contract. Activation selects `rejected` and owns `activated` for acceptance of a
-discrete action.
+the same feature retain object identity. Multiple Accordion and ToggleButton use the shared
+literals directly in their result contracts. Activation selects `rejected` and owns `activated`
+for acceptance of a discrete action.
 The shared meanings imply neither application-task completion nor rollback.
 An observer failure can follow commitment and is thrown separately from normal results.
 Feature result types keep each status as a separate discriminant branch and require a reason
 only on rejection. Progress and ExclusiveOpening admit only `disposed` and `busy` as reasons.
-Activation, Opening, Checking, Select and Tabs also admit `denied`.
+Activation, Opening, Checking, Select, Tabs and ToggleButton also admit `denied`.
 
 ## Rejection reasons
 
@@ -60,7 +60,7 @@ Each owner chooses its payload, eligibility and when to deliver or clear registr
 
 | Class | Responsibility | Relations |
 | --- | --- | --- |
-| `ObservationListeners` | Registers independent listeners, attempts each eligible callback in delivery order and clears registrations on request. | Used by [Openable](../capabilities/opening/index.md), [Activatable](../capabilities/activation/index.md), [Checkable](../capabilities/checking/index.md), [ExclusiveOpenableGroup](../capabilities/exclusive-opening/index.md), [Progressible](../capabilities/progress/index.md), [multiple Accordion](../families/accordion/index.md#multiple-requests-and-finalisation), [Button availability](../families/button/index.md), [Select](../families/select/index.md) and [Tabs](../families/tabs/index.md). |
+| `ObservationListeners` | Registers independent listeners, attempts each eligible callback in delivery order and clears registrations on request. | Used by [Openable](../capabilities/opening/index.md), [Activatable](../capabilities/activation/index.md), [Checkable](../capabilities/checking/index.md), [ExclusiveOpenableGroup](../capabilities/exclusive-opening/index.md), [Progressible](../capabilities/progress/index.md), [multiple Accordion](../families/accordion/index.md#multiple-requests-and-finalisation), [Button availability](../families/button/index.md#availability-and-changes), [ToggleButton](../families/button/index.md#toggle-requests-and-finalisation), [Select](../families/select/index.md) and [Tabs](../families/tabs/index.md). |
 
 Subscribing while active records one registration for future deliveries. The helper neither invokes
 the listener immediately nor merges repeated subscriptions to the same function. An inactive owner

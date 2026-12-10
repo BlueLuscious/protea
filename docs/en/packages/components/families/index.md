@@ -10,7 +10,7 @@ their instances.
 | Guide | Responsibility |
 | --- | --- |
 | [Accordion](accordion/index.md) | Exclusive and multiple definitions over fixed, collapsible sections. |
-| [Button](button/index.md) | Observable availability and activation. |
+| [Button](button/index.md) | Observable availability with discrete activation or retained pressed state. |
 | [Modal](modal/index.md) | Dialogue lifetime and explicit opening authority. |
 | [Select](select/index.md) | Fixed ordered options and application-owned single selection. |
 | [Sidebar](sidebar/index.md) | Changeable logical presence and explicit opening authority. |
@@ -49,8 +49,9 @@ Modal and Sidebar compose Opening directly in setup and reuse its shared surface
 Switch creates Checking and projects its live state and bound operations. Exclusive Accordion
 adapts its section options to ExclusiveOpening and projects the group's members as section keys.
 
-Button, Select, Tabs and multiple Accordion retain private models for availability policy,
-external selection coordination, local tab selection and ordered open membership respectively.
+Button and ToggleButton share private availability policy and own their distinct requests.
+Select, Tabs and multiple Accordion retain private models for external selection coordination,
+local tab selection and ordered open membership respectively.
 Each family guide owns the details of its composition and public surface. Private models follow
 [Garden's symbol and role naming](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#symbols-and-files).
 
@@ -70,8 +71,9 @@ follow the [public contract procedure](../../../project/index.md#public-contract
 Each factory exposes its prepared definition and a `create` operation that delegates to Core
 with that definition. The [Accordion family](accordion/index.md#construction-and-ownership)
 provides `Accordion` for exclusive opening and `MultipleAccordion` for multiple opening. The
-[definitions guide](api/definitions/index.md#setup-and-surface) explains how recipes compose the
-surface each family exposes.
+[Button family](button/index.md) provides `Button` for discrete activation and `ToggleButton` for
+retained pressed state. The [definitions guide](api/definitions/index.md#setup-and-surface)
+explains how recipes compose the surface each family exposes.
 
 Modal and Sidebar share `OpenableOptionsType` and are structurally compatible. Their distinct
 definitions describe different purposes for the host. The

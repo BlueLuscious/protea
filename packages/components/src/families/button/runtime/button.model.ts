@@ -1,29 +1,21 @@
-import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
+import type { ComponentScope } from "@luscious-garden/protea-core";
 import { Activation } from "../../../capabilities/activation/api/index.js";
 import type { Activatable } from "../../../capabilities/activation/contracts/activatable.contract.js";
 import type { ActivatableResultType } from "../../../capabilities/activation/types/activatable-result.type.js";
 import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
-import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
-import type { ButtonDisabledChangeType } from "../types/button-disabled-change.type.js";
 import type { ButtonOptionsType } from "../types/button-options.type.js";
+import { ButtonAvailability } from "./internal/button-availability.js";
 
-/** @description The internal Button model that owns availability and delegates activation. */
+/** @description The internal Button model that coordinates availability and activation. */
 export class ButtonModel {
-  /** @description The Core-owned scope used for lifetime checks and cleanup registration. */
-  readonly #scope: ComponentScope;
+  /** @description The instance's observable disabled policy on its Core-owned scope. */
+  readonly availability: ButtonAvailability;
   /** @description Activation bound to this model's lifetime and current disabled policy. */
   readonly #activation: Activatable;
-  /** @description Independent observers of effective availability changes. */
-  readonly #disabledListeners: ObservationListeners<[ButtonDisabledChangeType]>;
-  /** @description The last committed application-set disabled policy. */
-  #isDisabled: boolean;
-  /** @description Whether availability delivery currently excludes nested writes. */
-  #notifyingDisabled = false;
 
   /**
    * @description Initialises the Button model on the supplied scope.
-   * @remarks Validates availability before registering cleanup. Activation reads the current
-   * disabled state through its guard.
+   * @remarks Activation reads the current disabled state through its guard.
    * @param scope - The active scope supplied by Core for this instance.
    * @param options - The initial availability configuration. Omission or undefined starts enabled.
    */
@@ -32,72 +24,8 @@ export class ButtonModel {
       throw new TypeError("Button options must be an object.");
     }
 
-    const initialDisabled = options?.initialDisabled;
-    if (initialDisabled !== undefined && typeof initialDisabled !== "boolean") {
-      throw new TypeError("Initial Button availability must be a boolean.");
-    }
-
-    this.#isDisabled = initialDisabled ?? false;
-    this.#scope = scope;
-
-    this.#disabledListeners = new ObservationListeners(() => this.#isActive());
-    scope.addCleanup(() => this.#disabledListeners.clear());
-
-    this.#activation = Activation.create(scope, { canActivate: () => !this.#isDisabled });
-  }
-
-  /**
-   * @description Reads this model's last committed disabled policy.
-   * @returns The current policy, retained after finalisation.
-   */
-  get isDisabled(): boolean {
-    return this.#isDisabled;
-  }
-
-  /**
-   * @description Commits a differing disabled policy and delivers one frozen transition.
-   * @remarks Terminal, invalid and reentrant writes throw before mutation. Commitment survives
-   * callback failure; occupation is cleared after delivery even when an observer throws.
-   * @param disabled - The application's next disabled policy.
-   * @returns No value.
-   */
-  setDisabled(disabled: boolean): void {
-    if (!this.#isActive()) {
-      throw new Error("Cannot change availability after Button finalisation.");
-    }
-
-    if (typeof disabled !== "boolean") {
-      throw new TypeError("Button availability must be a boolean.");
-    }
-
-    if (this.#notifyingDisabled) {
-      throw new Error("Cannot change availability during its notification delivery.");
-    }
-
-    if (disabled === this.#isDisabled) {
-      return;
-    }
-
-    const change: ButtonDisabledChangeType = disabled
-      ? Object.freeze({ previous: false, current: true })
-      : Object.freeze({ previous: true, current: false });
-    this.#isDisabled = disabled;
-    this.#notifyingDisabled = true;
-
-    try {
-      this.#disabledListeners.deliver(change);
-    } finally {
-      this.#notifyingDisabled = false;
-    }
-  }
-
-  /**
-   * @description Registers independent observation of future effective disabled changes.
-   * @param listener - Borrowed synchronous observer, without an initial replay.
-   * @returns An idempotent operation releasing only this registration.
-   */
-  subscribeDisabledChange(listener: (change: ButtonDisabledChangeType) => void): CapabilityUnsubscribeType {
-    return this.#disabledListeners.subscribe(listener);
+    this.availability = new ButtonAvailability(scope, options?.initialDisabled);
+    this.#activation = Activation.create(scope, { canActivate: () => !this.availability.isDisabled });
   }
 
   /**
@@ -115,13 +43,5 @@ export class ButtonModel {
    */
   subscribeActivation(listener: () => void): CapabilityUnsubscribeType {
     return this.#activation.subscribeActivation(listener);
-  }
-
-  /**
-   * @description Checks the private lifetime before new availability work or observation delivery.
-   * @returns Whether the model remains logically active.
-   */
-  #isActive(): boolean {
-    return this.#scope.lifecycle === componentLifecycleStates.active;
   }
 }
