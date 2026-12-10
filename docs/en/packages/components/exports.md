@@ -31,6 +31,8 @@ the other public contracts. `AccordionApi` and `MultipleAccordionApi` both live 
 | `MultipleAccordionApi` | `MultipleAccordion.create(options)` | A fresh `MultipleAccordionInstance` with fixed sections and an ordered collection of open keys. |
 | `ButtonApi` | `Button.definition` | The prepared definition shared by all built-in Button instances. |
 | `ButtonApi` | `Button.create(options?)` | A fresh `ButtonInstance` using that definition. |
+| `ToggleButtonApi` | `ToggleButton.definition` | The prepared definition shared by all ToggleButton instances. |
+| `ToggleButtonApi` | `ToggleButton.create(options?)` | A fresh `ToggleButtonInstance` with retained pressed state and observable availability. |
 | `ModalApi` | `Modal.definition` | The prepared definition shared by all built-in Modal instances. |
 | `ModalApi` | `Modal.create(options)` | A fresh `ModalInstance` with an explicit opening authority. |
 | `SelectApi` | `Select.definition` | The prepared definition shared by all built-in Select instances. |
@@ -84,6 +86,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `Sidebar`
 - `Switch`
 - `Tabs`
+- `ToggleButton`
 - `activatableResultStatuses`
 - `capabilityRejectionReasons`
 - `checkableResultStatuses`
@@ -98,18 +101,18 @@ The root re-exports the public contracts and types from the
 
 ### Aggregate entries
 
-The exact `/families` entry collects the eight construction APIs listed below, including both
-`Accordion` and `MultipleAccordion`, along with their public types, `selectResultStatuses` and
-`tabsResultStatuses`. It resolves to
+The exact `/families` entry collects the construction APIs listed below with their public types,
+`selectResultStatuses` and `tabsResultStatuses`. It resolves to
 `dist/families/index.js`, with its matching declaration. The root re-exports that same
 aggregate alongside `/capabilities`.
 
 The exact `/definitions` entry resolves to `dist/families/api/definitions/index.js`, with its
-matching declaration. It exports these eight prepared definitions by name:
+matching declaration. It exports these prepared definitions by name:
 
 - `AccordionDefinition`
 - `MultipleAccordionDefinition`
 - `ButtonDefinition`
+- `ToggleButtonDefinition`
 - `ModalDefinition`
 - `SelectDefinition`
 - `SidebarDefinition`
@@ -137,6 +140,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/accordion` | `Accordion` | `AccordionApi`, `AccordionInstance`, `AccordionOptionsType` |
 | `/accordion/multiple` | `MultipleAccordion` | `MultipleAccordionApi`, `MultipleAccordionInstance`, `MultipleAccordionOptionsType`, `MultipleAccordionChangeType`, `MultipleAccordionResultType` |
 | `/button` | `Button` | `ButtonApi`, `ButtonInstance`, `ButtonOptionsType`, `ButtonDisabledChangeType` |
+| `/button/toggle` | `ToggleButton` | `ToggleButtonApi`, `ToggleButtonInstance`, `ToggleButtonOptionsType`, `ToggleButtonPressedChangeType`, `ToggleButtonResultType`, `ButtonDisabledChangeType` |
 | `/modal` | `Modal` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
 | `/select` | `Select`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectOptionsType`, `SelectionAuthority`, `SelectChangeType`, `SelectResultStatusType`, `SelectResultType` |
 | `/sidebar` | `Sidebar` | `SidebarApi`, `SidebarInstance`, `SidebarOptionsType` |
@@ -145,6 +149,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/definitions/accordion` | `AccordionDefinition` | — |
 | `/definitions/accordion/multiple` | `MultipleAccordionDefinition` | — |
 | `/definitions/button` | `ButtonDefinition` | — |
+| `/definitions/button/toggle` | `ToggleButtonDefinition` | — |
 | `/definitions/modal` | `ModalDefinition` | — |
 | `/definitions/select` | `SelectDefinition` | — |
 | `/definitions/sidebar` | `SidebarDefinition` | — |
@@ -153,8 +158,8 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 
 Each factory keeps the same object identity across the root, `/families` and its individual
 entry. Its `definition` is the same prepared value exported by `/definitions` and the
-corresponding definition entry. `/accordion` loads the exclusive recipe and
-`/accordion/multiple` loads the multiple recipe.
+corresponding definition entry. Each Button and Accordion variant has its own factory and recipe
+entry, so the individual entries load their own construction graphs.
 Use `typeof ButtonDefinition` or the corresponding value's type when a definition type is needed.
 
 ### Capability entries

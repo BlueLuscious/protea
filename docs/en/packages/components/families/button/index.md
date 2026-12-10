@@ -1,9 +1,11 @@
 # Button
 
-Status: **Portable Button definition, construction and runtime implemented**
+Status: **Portable Button and ToggleButton runtimes**
 
-Button models a discrete application action with its own lifetime and explicit, observable
-availability. Its contract combines [ComponentInstance](../../../core/component/index.md) and
+The Button family provides `Button` for a discrete application action and
+[ToggleButton](#toggle-button) for retained pressed state. Each instance has its own lifetime and
+observable availability. The discrete Button contract combines
+[ComponentInstance](../../../core/component/index.md) and
 [Activatable](../../capabilities/activation/index.md). Activation fits the request/acceptance case;
 availability remains family-owned because a per-call guard cannot publish disabled changes.
 No implementation inheritance is required. Production interfaces/types and their generated
@@ -56,13 +58,13 @@ contains a typed inline `setup` returning
 [IButtonSurface](../../../../../../packages/components/src/families/button/contracts/internal/button-surface.contract.ts).
 Core calls it with the newly created scope and options. Setup creates a
 [ButtonModel](../../../../../../packages/components/src/families/button/runtime/button.model.ts)
-and directly returns a live `isDisabled` getter and operations bound to that model. Core then
-assembles the public instance with its definition, lifecycle and disposal.
+and projects its activation operations alongside a live getter and operations from its
+availability model. Core assembles the public instance with its definition, lifecycle and disposal.
 
-`ButtonModel` owns disabled state and availability delivery, registers its cleanup and composes
-`Activatable` through `Activation.create` on the same scope. The class remains private to
-Components. The definition owns the projection while the instance contract owns the public surface.
-The [shared observation runtime](../../shared/index.md#runtime) delivers availability changes.
+`ButtonModel` composes `Activatable` and the family's private
+[ButtonAvailability](../../../../../../packages/components/src/families/button/runtime/internal/button-availability.ts)
+on the same scope. Availability owns the disabled state and its delivery and cleanup. The
+definition owns the projection while the instance contract owns the public surface.
 
 ## Activation and input
 
@@ -180,3 +182,73 @@ getter exercises failure during setup while preserving existing models.
 
 The [Components quality guide](../../quality.md) owns the packed runtime and declaration checks.
 Accessible interaction, browser input and rendering require evidence at a host boundary.
+
+## Toggle Button
+
+`ToggleButton` models a control with a retained boolean pressed state. For a favourites filter,
+the application can use `isPressed` to decide which notes to show. The host owns the control's
+label, input handling and representation of pressed and disabled state.
+
+### Toggle construction
+
+Import `ToggleButton` from `@luscious-garden/protea-components/button/toggle`. The Components root
+and `/families` export the same frozen factory. Import `ToggleButtonDefinition` from
+`@luscious-garden/protea-components/definitions/button/toggle` for explicit Core construction. It
+has identity `{ namespace: "protea", name: "toggle-button" }` and is the same definition retained by
+`ToggleButton.definition` and each instance. Both creation paths allocate independent scopes,
+state and registrations. The caller owns disposal.
+
+```ts
+import { Component } from "@luscious-garden/protea-core";
+import { ToggleButton } from "@luscious-garden/protea-components/button/toggle";
+import { ToggleButtonDefinition } from "@luscious-garden/protea-components/definitions/button/toggle";
+
+const favourites = ToggleButton.create();
+const other = Component.create(ToggleButtonDefinition);
+
+favourites.toggle();
+favourites.isPressed; // true
+other.isPressed; // false
+favourites.dispose();
+other.dispose();
+```
+
+Omit options or pass `undefined` to start enabled and unpressed. Supplied options must be a
+non-null, non-array object. Omitted or `undefined` `initialPressed` and `initialDisabled` each
+default to `false`. Other supplied values must be booleans. Invalid option shapes or values throw
+`TypeError`. Creation reads each option once and emits no initial change.
+
+The [toggle recipe](../../../../../../packages/components/src/families/api/button/toggle/recipe.definition.ts)
+composes [ToggleButtonModel](../../../../../../packages/components/src/families/button/runtime/toggle-button.model.ts)
+on Core's scope. The model owns the pressed value and uses the same private availability runtime
+as Button. Setup returns live getters and bound operations. The
+[instance contract](../../../../../../packages/components/src/families/button/contracts/toggle-button-instance.contract.ts)
+combines that surface with Core's common members.
+
+### Toggle requests and finalisation
+
+`toggle()` checks these conditions in order:
+
+| Condition | `ToggleButtonResultType` |
+| --- | --- |
+| The instance is disposed. | `rejected` with `disposed`. |
+| A toggle request or its pressed delivery is in progress. | `rejected` with `busy`. |
+| The instance is active, idle and disabled. | `rejected` with `denied`. |
+| The instance is active, idle and enabled. | Invert `isPressed`, deliver the change and return `changed`. |
+
+`subscribePressedChange` delivers a frozen `ToggleButtonPressedChangeType` with opposite
+`previous` and `current` booleans after the new value commits. Each registration follows the
+[shared synchronous delivery rules](../../capabilities/index.md#subscriptions-and-synchronous-delivery).
+Observer failure propagates after all remaining eligible observers have run. The new value
+remains committed. If an observer disposes the instance, pending callbacks are cancelled and the
+result is still `changed` on normal completion.
+
+`isDisabled`, `setDisabled` and `subscribeDisabledChange` follow the
+[Button availability rules](#availability-and-changes). A pressed observer may change idle
+availability. A nested toggle during pressed delivery is `busy` while the instance is active,
+including after the observer disables it. An availability observer can toggle an idle model
+according to the new disabled value. Changes to availability preserve the pressed value.
+
+After finalisation, both readings retain their last values. Toggle requests return `disposed` as
+their rejection reason, new subscriptions and availability writes throw, and existing releases
+remain idempotent. Finalisation emits no synthetic transition.

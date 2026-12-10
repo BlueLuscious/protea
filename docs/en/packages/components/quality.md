@@ -16,6 +16,7 @@ This page owns conformance evidence for `@luscious-garden/protea-components`. Th
 | [Exclusive group and Accordion runtime](../../../../tests/runtime/exclusive-openable-group.test.mjs) | Captured keys, initial opening, atomic replacement, repeated and stale close requests, validation, observation, reentrancy, cleanup and family composition through both construction routes. | [ExclusiveOpening](capabilities/exclusive-opening/index.md) and [Accordion](families/accordion/index.md). |
 | [Multiple Accordion runtime](../../../../tests/runtime/multiple-accordion.test.mjs) | Both construction routes, immutable ordered snapshots, validation, request outcomes, synchronous observation, reentrancy, observer failure and finalisation. | [Multiple Accordion](families/accordion/index.md#multiple-requests-and-finalisation). |
 | [Button runtime](../../../../tests/runtime/button.test.mjs) | Independent lifetime, availability, activation, listener changes and terminal behaviour through `Button.create`. | [Button](families/button/index.md). |
+| [ToggleButton runtime](../../../../tests/runtime/toggle-button.test.mjs) | Both construction routes, independent state, pressed inversion, availability, observation, reentrancy, failure and finalisation. | [ToggleButton](families/button/index.md#toggle-button). |
 | [Modal runtime](../../../../tests/runtime/modal.test.mjs) | Shared definition and independent instances, internal and external opening authority, failed setup, terminal projection and application-owned Button collaboration. | [Modal](families/modal/index.md). |
 | [Select runtime](../../../../tests/runtime/select.test.mjs) | Both creation routes, captured options, selection authority, request results, change delivery, protocol failures and independent cleanup. | [Select](families/select/index.md). |
 | [Sidebar runtime](../../../../tests/runtime/sidebar.test.mjs) | Shared definition and independent instances, changeable logical presence, internal and external opening authority, and ownership and cleanup boundaries. | [Sidebar](families/sidebar/index.md). |
@@ -32,9 +33,10 @@ The [capability fixture](../../../../tests/distribution/capability-consumer.test
 aggregate and individual imports, authority modes, request results, vocabularies and scope ownership.
 It also checks determinate progress configuration, readings and report outcomes.
 The [family fixture](../../../../tests/distribution/family-consumer.test.ts) checks family and
-explicit Core creation for both Accordion recipes and for Button, Modal, Select, Sidebar, Switch
-and Tabs. It checks named subpath imports, inferred options and instance methods, definition and
-lifetime contracts, operation results and public family surfaces.
+explicit Core creation for both Accordion and Button recipes and for Modal, Select, Sidebar,
+Switch and Tabs. It checks named subpath imports, inferred options and instance methods, definition
+and lifetime contracts, operation results and public family surfaces. Fresh Node imports exercise
+the isolation of the individual Button variant and definition entries.
 
 The [web example](../../../../examples/web/README.md) owns the native browser cases, including
 interaction and connection teardown. Browser evidence is collected at that host boundary.
