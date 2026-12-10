@@ -1,8 +1,8 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Modal, Select, Sidebar, Switch and Tabs to native HTML.
-Checking also supplies an independent checkbox. A simulated export projects an application-owned
-measurement through native progress and text. The page's
+This local page connects Accordion, Button, Modal, Select, Sidebar, Switch, Tabs and ToggleButton
+to native HTML. Checking also supplies an independent checkbox. A simulated export projects an
+application-owned measurement through native progress and text. The page's
 [import map](index.html) maps each family factory directly to
 `packages/components/dist/families/api/<key>/component.api.js`, using the family or variant key
 from its import specifier. It also maps
@@ -174,6 +174,25 @@ change notifications project the checked value. After each request, the connecti
 the effective state, including after a refusal or failure. The review choice lasts until the
 page reloads, independently of Tabs, help and theme.
 
+## Try the favourites filter
+
+1. Reload the page and find **Filter notes**. **Favourites only** starts enabled and unpressed
+   (`aria-pressed="false"`). All three notes are visible.
+2. Click **Favourites only**. **Draft outline** is hidden and the two favourites, **API guide**
+   and **Release checklist**, remain visible. The button has the same label and
+   `aria-pressed="true"`.
+3. Focus **Favourites only**, using Tab or Shift+Tab if needed. Press Enter to show all three
+   notes, then Space to show only favourites again. Each key changes the filter once and
+   leaves focus on the button.
+4. With the button pressed, check **Disable favourites filter**. The button becomes disabled and
+   retains its pressed state and the filtered list, including when you try clicking it. Clear
+   the checkbox to enable it again. The next activation shows all three notes.
+
+The [native binding](toggle-button.mjs) calls `toggle()` once per native click. It projects the
+pressed state to `aria-pressed` and availability to the native `disabled` property. The application
+owns the notes and filters their list using the committed pressed state.
+[ToggleButton contract](../../docs/en/packages/components/families/button/index.md#toggle-button).
+
 ## Try the sample export
 
 1. Reload the page. **Records processed** starts at **0 of 3** and the action is
@@ -235,13 +254,18 @@ the help Switch supplies both from its existing instance. Each connection owns o
 and scope. Ending the checkbox case releases its connection and finalises its scope independently
 of the other cases.
 
+The [favourites case](favourites.mjs) owns its ToggleButton, the list projection and the
+availability checkbox's `change` listener. Its native binding borrows the ToggleButton and
+owns the click listener and the pressed and disabled subscriptions. Detach releases those
+connections. The page owns the case scope, whose finalisation also disposes the ToggleButton.
+
 The sample export case owns the scope borrowed by its progress capability. It registers its
 measurement subscription, Button, activation subscription and native connection with that scope.
 Ending the case releases those resources. The host retains the last rendering and the other
 examples retain their own lifetimes.
 
 Each binding borrows a live model and returns an idempotent detach function. Detach attempts
-to release its DOM listeners and model subscription. A detached view stops receiving model
+to release its DOM listeners and model subscriptions. A detached view stops receiving model
 updates. A native control that remains in the page can still respond locally. The caller can
 still use the model, attach it to another view and dispose it. If setup fails, the binding
 invalidates its callbacks and attempts any releases it acquired.

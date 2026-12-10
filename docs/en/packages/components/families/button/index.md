@@ -252,3 +252,6 @@ according to the new disabled value. Changes to availability preserve the presse
 After finalisation, both readings retain their last values. Toggle requests return `disposed` as
 their rejection reason, new subscriptions and availability writes throw, and existing releases
 remain idempotent. Finalisation emits no synthetic transition.
+
+The [native favourites filter](../../../../../../examples/web/README.md#try-the-favourites-filter)
+demonstrates pointer and keyboard input, pressed-state projection and availability.
