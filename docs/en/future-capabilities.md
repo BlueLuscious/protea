@@ -15,11 +15,13 @@ defaults need a demonstrated consumer.
 
 Importance follows the distinction used by Aster's
 [future-capabilities guide](https://github.com/BlueLuscious/aster/blob/master/docs/en/future-capabilities.md):
-`P2` is conditional on a demonstrated consumer or measured need, and `P4` is deferred without a
-current delivery commitment. Importance does not establish implementation order.
+`P1` marks high-value work to consider once its foundations are stable. `P2` is conditional on a
+demonstrated consumer or measured need, and `P4` is deferred without a current delivery commitment.
+Importance does not establish implementation order.
 
 | Importance | Opportunity | Evidence needed |
 | --- | --- | --- |
+| `P1` | [Shared logical events and operation hooks](#shared-logical-events-and-operation-hooks). | A concrete operation needs observable stages, cancellation or shared subscription semantics beyond its current contract. |
 | `P2` | Resolve component definitions by logical identity. | A consumer needs to select a definition by name and optional namespace. Its lookup scope and handling of duplicate identities can be defined. |
 | `P2` | Identify component instances outside their in-memory references. | A consumer needs to correlate the same instance across a boundary where its object reference is unavailable. |
 | `P2` | Inspect shared descriptive metadata on component definitions. | A consumer such as a catalogue or authoring tool needs specific descriptive fields across multiple definitions. |
@@ -32,6 +34,25 @@ current delivery commitment. Importance does not establish implementation order.
 | `P4` | Framework adapters, Icon/Aster and motion integrations. | Stable public contracts and one supported host/provider scenario exist. |
 | `P4` | [Host click input](#host-click-input) (`Clickable` candidate). | A host consumer needs reusable event-origin information or default-action cancellation. |
 | `P2` | Shared development tooling. | Common mechanisms can serve the observed repositories while their product policies remain separate. |
+
+## Shared logical events and operation hooks
+
+Evaluate a typed event mechanism for families, variants and custom components. Start with the
+existing [synchronous subscriptions](packages/components/capabilities/index.md#subscriptions-and-synchronous-delivery).
+Compare keeping the shared mechanism in Components with providing a portable primitive in Core
+that custom component authors can use. Decide who owns event names and payloads, and share them
+across variants when their meaning matches.
+
+Use [Draggable's action lifecycle](https://shopify.github.io/draggable/docs/file/src/Draggable/Draggable.js.html)
+as a reference for observable stages. Compare an observation before or after a change, a hook that
+can veto a request before commitment, and a wrapper that records the outcome of an attempt.
+Define which stages a real operation needs, when its state becomes effective, and how cancellation,
+errors, reentrancy, asynchronous work and subscription cleanup interact. A starting case could
+compare ToggleButton's committed pressed change with Modal's logical close and host transition.
+
+Keep portable events independent of the DOM. A host may project them as native custom events or
+framework callbacks and report gesture, rendering or animation completion through its own
+contract. Follow the [integration boundaries](project/integration-boundaries.md#requests-and-observations).
 
 ## Host click input
 
