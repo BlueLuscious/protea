@@ -22,20 +22,31 @@ intact.
 
 ## Vocabulary and responsibility
 
-These concepts distinguish product responsibilities without requiring matching classes or packages:
+The vocabulary below describes product responsibilities. A family can fulfil them through several
+implementation objects.
 
 | Concept | Meaning and owner |
 | --- | --- |
-| Component | An individual model with a defined purpose and contract; the [foundation](../packages/core/component/index.md) owns identity and lifetime. |
-| Family and variant | Related purposes and justified behavioural/structural differences; their actual component owner selects obligations and composition. |
+| Component | A UI unit with a defined purpose and contract. Protea supplies the headless behaviour of built-in components through [Components](../packages/components/index.md). |
+| Family | Related components that serve the same purpose. The family owns their public behaviour and composition. |
+| Variant | A member of a family with a distinct behavioural or structural guarantee. |
+| Model | The logical state and operations of a component. A model can compose capabilities and work with state supplied by an external authority. |
+| Definition | The reusable identity and construction recipe for a component type. |
+| Instance | The live object returned by creation, with its own identity and lifetime and a reference to the definition used to create it. The [Core foundation](../packages/core/component/index.md) owns this construction contract. |
 | Capability | A narrow reusable behaviour. The [capability guides](../packages/components/capabilities/index.md) own activation, individual and exclusive opening, checking, determinate progress and their resource boundaries. |
 | Behaviour and controller | Behaviour is promised observable meaning. A controller is a possible implementation mechanism needing real responsibility, state and consumers; the two terms do not require parallel abstractions. |
 | Manager and coordination | A manager may own justified scoped membership/lookup. Family/application coordination policy uses public operations; neither automatically owns member state or lifetime. |
 | Part | A composition role with explicitly selected representation, retention, borrowing, replacement and cleanup. |
 | Configuration and state | Configuration supplies creation/use inputs; state is an authoritative condition with its own owner and observation rules. Neither implies a universal options object or state store. |
-| Presentation | Optional visual expression distinct from behavioural identity, with concrete [integration responsibilities](integration-boundaries.md). |
+| Presentation | The form a component takes in a host, including its structure, interaction and visual treatment. |
+| Design | The intended structure and arrangement of a presentation, such as a centred dialogue or a sheet. |
+| Style | The visual treatment of a presentation, such as colour, typography and spacing. |
 | Contract and API | A contract defines semantic obligations and limits; API names/types express the consumable surface owned by production source and generated declarations. |
 | Request and effective change | Asking an owner for work is distinct from authorisation, commitment and any subsequent visual completion. |
+
+A headless instance is ready to use from application logic. An adapter connects that instance to
+the host's rendering and lifecycle. A ready-to-mount presentation also supplies the host
+structure and interaction. See the [integration boundaries](integration-boundaries.md#models-applications-and-hosts).
 
 Contracts remain independent of concrete implementation classes. Capabilities consume the
 component lifetime and resource boundary. The construction feature depends only on that
