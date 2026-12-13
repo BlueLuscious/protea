@@ -26,6 +26,7 @@ Importance does not establish implementation order.
 | `P2` | Identify component instances outside their in-memory references. | A consumer needs to correlate the same instance across a boundary where its object reference is unavailable. |
 | `P2` | Inspect shared descriptive metadata on component definitions. | A consumer such as a catalogue or authoring tool needs specific descriptive fields across multiple definitions. |
 | `P2` | General shared-state integration across independent components. | A consumer needs an integration beyond the existing synchronous checked-state and selection authorities and demonstrates the required state, timing and ownership. |
+| `P2` | [Native and custom web presentations](#native-and-custom-web-presentations). | A concrete web control has a presentation or interaction need that justifies a custom view and its host responsibilities. |
 | `P2` | Responsive representation or control replacement. | A concrete host needs different controls at different breakpoints while preserving application state and correct interaction semantics. |
 | `P4` | Conversion between component families. | A case cannot reasonably be served by representation changes, composition or replacement. |
 | `P2` | Independent capability distribution. | Consumers need capabilities independently of the family catalogue and an actual dependency, loading, support or release requirement justifies extraction. |
@@ -101,6 +102,21 @@ manager. Consider a reusable Theme Manager API when an independent consumer need
 preference, effective-theme and observation semantics.
 That consumer should help establish which state is portable, who supplies the system preference
 and who owns host projection and connection cleanup.
+
+## Native and custom web presentations
+
+During DOM integration work, compare a native HTML control with an optional custom view over
+the same portable model. Evaluate styling the native control, accepting caller-supplied markup
+and supplying reusable HTML `<template>` markup. Select is a candidate for comparing both
+presentations through one selection contract.
+
+Verify that both presentations preserve the model's state and request semantics. Check keyboard
+interaction, focus, accessible name and state, and form participation where applicable. The host
+owns those guarantees and binding cleanup under the
+[integration boundaries](project/integration-boundaries.md#presentation-and-motion).
+
+A centred dialogue and a bottom sheet can share one opening model. Consider a portable variant
+when the application needs a distinct observable guarantee, such as state for named sheet positions.
 
 ## Responsive representation and family conversion
 
