@@ -14,6 +14,7 @@ import { bindDisclosure } from "./disclosure.mjs";
 import { mountSampleExport } from "./export-progress.mjs";
 import { mountFavourites } from "./favourites.mjs";
 import { bindModal } from "./modal.mjs";
+import { mountNoteFields } from "./note-fields.mjs";
 import { bindSidebar } from "./sidebar.mjs";
 import { bindTabs } from "./tabs.mjs";
 import { mountTheme } from "./theme.mjs";
@@ -273,6 +274,7 @@ function mountExample() {
     mountNotePanels(lifetime);
     mountNoteReview(lifetime);
     mountFavourites(lifetime);
+    mountNoteFields(lifetime);
     mountSampleExport(lifetime);
     mountFaqs(lifetime);
 

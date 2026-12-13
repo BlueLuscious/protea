@@ -25,7 +25,8 @@
           "@luscious-garden/protea-components/select": "../../packages/components/dist/families/api/select/component.api.js",
           "@luscious-garden/protea-components/sidebar": "../../packages/components/dist/families/api/sidebar/component.api.js",
           "@luscious-garden/protea-components/switch": "../../packages/components/dist/families/api/switch/component.api.js",
-          "@luscious-garden/protea-components/tabs": "../../packages/components/dist/families/api/tabs/component.api.js"
+          "@luscious-garden/protea-components/tabs": "../../packages/components/dist/families/api/tabs/component.api.js",
+          "@luscious-garden/protea-components/text-field": "../../packages/components/dist/families/api/text-field/component.api.js"
         }
       }
     </script>
@@ -122,6 +123,19 @@
         <li>Draft outline</li>
         <li data-favourite>Release checklist</li>
       </ul>
+    </section>
+
+    <section aria-labelledby="note-text-fields-title">
+      <h2 id="note-text-fields-title">Note text fields</h2>
+      <p>
+        <label for="note-title-input">Note title</label>
+        <input id="note-title-input" type="text">
+      </p>
+      <p>
+        <label for="note-body-input">Note body</label>
+        <textarea id="note-body-input" rows="3"></textarea>
+      </p>
+      <button id="load-sample-note" type="button">Load sample note</button>
     </section>
 
     <section aria-labelledby="export-title">

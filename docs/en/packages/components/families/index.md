@@ -1,6 +1,6 @@
 # Component Families
 
-Status: **Portable Accordion, Button, Modal, Select, Sidebar, Switch and Tabs runtimes**
+Status: **Portable Accordion, Button, Modal, Select, Sidebar, Switch, Tabs and TextField runtimes**
 
 The built-in component families live under `src/families/` in [Components](../index.md).
 Each family owns its operations, composition and rules for local state or borrowed authorities.
@@ -16,6 +16,7 @@ their instances.
 | [Sidebar](sidebar/index.md) | Changeable logical presence and explicit opening authority. |
 | [Switch](switch/index.md) | Retained checked state with internal or external authority. |
 | [Tabs](tabs/index.md) | Fixed local selection and logical tab-to-panel association. |
+| [TextField](text-field/index.md) | Retained observable string value. |
 
 ## Module and public boundaries
 
@@ -50,8 +51,8 @@ Switch creates Checking and projects its live state and bound operations. Exclus
 adapts its section options to ExclusiveOpening and projects the group's members as section keys.
 
 Button and ToggleButton share private availability policy and own their distinct requests.
-Select, Tabs and multiple Accordion retain private models for external selection coordination,
-local tab selection and ordered open membership respectively.
+Select, Tabs, TextField and multiple Accordion retain private models for external selection
+coordination, local tab selection, text value and ordered open membership respectively.
 Each family guide owns the details of its composition and public surface. Private models follow
 [Garden's symbol and role naming](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#symbols-and-files).
 

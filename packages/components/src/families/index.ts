@@ -7,3 +7,4 @@ export * from "./api/select/component.api.js";
 export * from "./api/sidebar/component.api.js";
 export * from "./api/switch/component.api.js";
 export * from "./api/tabs/component.api.js";
+export * from "./api/text-field/component.api.js";
