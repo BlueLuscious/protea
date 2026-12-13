@@ -1,8 +1,8 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Modal, Select, Sidebar, Switch, Tabs and ToggleButton
-to native HTML. Checking also supplies an independent checkbox. A simulated export projects an
-application-owned measurement through native progress and text. The page's
+This local page connects Accordion, Button, Modal, Select, Sidebar, Switch, Tabs, TextField and
+ToggleButton to native HTML. Checking also supplies an independent checkbox. A simulated export
+projects an application-owned measurement through native progress and text. The page's
 [import map](index.html) maps each family factory directly to
 `packages/components/dist/families/api/<key>/component.api.js`, using the family or variant key
 from its import specifier. It also maps
@@ -193,6 +193,22 @@ pressed state to `aria-pressed` and availability to the native `disabled` proper
 owns the notes and filters their list using the committed pressed state.
 [ToggleButton contract](../../docs/en/packages/components/families/button/index.md#toggle-button).
 
+## Try the note text fields
+
+1. Reload the page and find **Note text fields**. **Note title** and **Note body** start empty.
+2. Type a title. Tab to **Note body** and type several lines using Enter. Edit either field with
+   the browser's usual selection and caret controls. Each field retains its own value.
+3. Activate **Load sample note**. The title becomes **Release notes**. The body shows
+   **Review the draft.** and **Share the final version.** on separate lines. Resume editing
+   either field.
+
+The example uses independent [TextField](../../docs/en/packages/components/families/text-field/index.md)
+instances for the native `<input type="text">` and `<textarea>`. The text binding reads the
+native value on an edit and requests the completed text after input method composition.
+For model-driven updates it checks which values the control can represent. The title input
+accepts values without CR or LF, and the textarea represents line breaks as LF. The host reports
+an error for an unrepresentable model value and retains the last projection.
+
 ## Try the sample export
 
 1. Reload the page. **Records processed** starts at **0 of 3** and the action is
@@ -258,6 +274,10 @@ The [favourites case](favourites.mjs) owns its ToggleButton, the list projection
 availability checkbox's `change` listener. Its native binding borrows the ToggleButton and
 owns the click listener and the pressed and disabled subscriptions. Detach releases those
 connections. The page owns the case scope, whose finalisation also disposes the ToggleButton.
+
+The [note text case](note-fields.mjs) owns both TextField instances and the sample-load action.
+Each [text binding](text-field.mjs) borrows its field and owns the native editing listeners and
+the value subscription. Ending the case detaches those connections and disposes the models.
 
 The sample export case owns the scope borrowed by its progress capability. It registers its
 measurement subscription, Button, activation subscription and native connection with that scope.

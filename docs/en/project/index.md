@@ -29,7 +29,7 @@ own their state, construction and ownership.
 [Component direction](component-direction.md) owns independent Sidebar axes and wider composition
 questions.
 The [web example](../../../examples/web/README.md) connects Accordion, Button, Modal, Select, Sidebar,
-Switch and Tabs to native HTML. Its [theme case](../../../examples/web/README.md#try-theme-selection)
+Switch, Tabs and TextField to native HTML. Its [theme case](../../../examples/web/README.md#try-theme-selection)
 uses Select with an application-owned preference. Its
 [note panels](../../../examples/web/README.md#try-the-note-panels) use local Tabs selection and
 manual host activation.

@@ -79,5 +79,7 @@ finalisation emits no change.
 A host owns native value projection, labels, focus, caret, selection and input method
 composition. It defines which strings its control can represent under the
 [integration boundaries](../../../../project/integration-boundaries.md#models-applications-and-hosts).
+The [note text fields example](../../../../../../examples/web/README.md#try-the-note-text-fields)
+uses a native text input for the title and a textarea for the body.
 The [Components quality guide](../../quality.md#checks) owns portable runtime and packed-consumer
 evidence.
