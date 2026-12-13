@@ -21,6 +21,7 @@ This page owns conformance evidence for `@luscious-garden/protea-components`. Th
 | [Select runtime](../../../../tests/runtime/select.test.mjs) | Both creation routes, captured options, selection authority, request results, change delivery, protocol failures and independent cleanup. | [Select](families/select/index.md). |
 | [Sidebar runtime](../../../../tests/runtime/sidebar.test.mjs) | Shared definition and independent instances, changeable logical presence, internal and external opening authority, and ownership and cleanup boundaries. | [Sidebar](families/sidebar/index.md). |
 | [Tabs runtime](../../../../tests/runtime/tabs.test.mjs) | Both creation routes, captured tab-to-panel associations, local selection, disabled and invalid targets, observation, reentrancy and finalisation. | [Tabs](families/tabs/index.md). |
+| [TextField runtime](../../../../tests/runtime/text-field.test.mjs) | Both creation routes, independent values, exact string handling, validation, observation, reentrancy, failure and finalisation. | [TextField](families/text-field/index.md). |
 | [Type and distribution checks](../../../../tests/distribution/components-package.test.mjs) | Archive inclusion, concrete packed Core dependency, exact public exports, identity across root, family, definition and capability entries, independent creation, private subpaths and declarations under NodeNext and Bundler. | [API](exports.md) and [package boundary](index.md#boundary). |
 
 Each independent Components consumer builds and packs Core and Components, installs both actual
@@ -34,9 +35,9 @@ aggregate and individual imports, authority modes, request results, vocabularies
 It also checks determinate progress configuration, readings and report outcomes.
 The [family fixture](../../../../tests/distribution/family-consumer.test.ts) checks family and
 explicit Core creation for both Accordion and Button recipes and for Modal, Select, Sidebar,
-Switch and Tabs. It checks named subpath imports, inferred options and instance methods, definition
-and lifetime contracts, operation results and public family surfaces. Fresh Node imports exercise
-the isolation of the individual Button variant and definition entries.
+Switch, Tabs and TextField. It checks named subpath imports, inferred options and instance
+methods, definition and lifetime contracts, operation results and public family surfaces. Fresh
+Node imports exercise the isolation of the individual Button variant and TextField entries.
 
 The [web example](../../../../examples/web/README.md) owns the native browser cases, including
 interaction and connection teardown. Browser evidence is collected at that host boundary.

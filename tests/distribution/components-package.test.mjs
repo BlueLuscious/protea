@@ -22,7 +22,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     assert.equal(manifest.private, true);
     assert.equal(manifest.sideEffects, false);
 
-    const families = ["accordion", "button", "modal", "select", "sidebar", "switch", "tabs"];
+    const families = ["accordion", "button", "modal", "select", "sidebar", "switch", "tabs", "text-field"];
     const multipleAccordionKey = "accordion/multiple";
     const toggleButtonKey = "button/toggle";
     const constructionKeys = [...families, multipleAccordionKey, toggleButtonKey];
@@ -65,7 +65,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 27);
+    assert.equal(expectedRoutes.length, 29);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -143,6 +143,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "families/select/runtime/select.model",
       "families/tabs/contracts/internal/tabs-surface.contract",
       "families/tabs/runtime/tabs.model",
+      "families/text-field/contracts/internal/text-field-surface.contract",
+      "families/text-field/runtime/text-field.model",
       "shared/constants/capability-rejection-reasons.constant",
       "shared/constants/operation-result-statuses.constant",
       "shared/types/capability-rejection-reason.type",
@@ -212,7 +214,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       );
       assert.deepEqual(Object.keys(components).sort(), [
         "Accordion", "Activation", "Button", "Checking", "ExclusiveOpening", "Modal", "MultipleAccordion", "Opening", "Progress",
-        "Select", "Sidebar", "Switch", "Tabs", "ToggleButton", "activatableResultStatuses", "capabilityRejectionReasons",
+        "Select", "Sidebar", "Switch", "Tabs", "TextField", "ToggleButton", "activatableResultStatuses", "capabilityRejectionReasons",
         "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "openableResultStatuses",
         "progressibleResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
@@ -235,7 +237,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const families = await import("@luscious-garden/protea-components/families");
       assert.deepEqual(Object.keys(families).sort(), [
-        "Accordion", "Button", "Modal", "MultipleAccordion", "Select", "Sidebar", "Switch", "Tabs", "ToggleButton",
+        "Accordion", "Button", "Modal", "MultipleAccordion", "Select", "Sidebar", "Switch", "Tabs", "TextField", "ToggleButton",
         "selectResultStatuses", "tabsResultStatuses",
       ]);
       for (const [name, value] of Object.entries(families)) {
@@ -252,6 +254,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         SidebarDefinition: families.Sidebar.definition,
         SwitchDefinition: families.Switch.definition,
         TabsDefinition: families.Tabs.definition,
+        TextFieldDefinition: families.TextField.definition,
         ToggleButtonDefinition: families.ToggleButton.definition,
       };
       assert.deepEqual(Object.keys(definitions).sort(), Object.keys(expectedDefinitions).sort());
@@ -529,6 +532,31 @@ test("packed Components borrows the installed Core and exposes only the implemen
       convenientMultiple.dispose();
       directMultiple.dispose();
 
+      const textFieldEntry = await import("@luscious-garden/protea-components/text-field");
+      const textFieldDefinitions = await import("@luscious-garden/protea-components/definitions/text-field");
+      assert.deepEqual(Object.keys(textFieldEntry), ["TextField"]);
+      assert.deepEqual(Object.keys(textFieldDefinitions), ["TextFieldDefinition"]);
+      const { TextField } = textFieldEntry;
+      const { TextFieldDefinition } = textFieldDefinitions;
+      assert.equal(TextField, families.TextField);
+      assert.equal(TextField, components.TextField);
+      assert.equal(TextFieldDefinition, definitions.TextFieldDefinition);
+      assert.equal(TextFieldDefinition, TextField.definition);
+      assert.deepEqual(TextFieldDefinition.identity, { namespace: "protea", name: "text-field" });
+
+      const title = TextField.create();
+      const body = Component.create(TextFieldDefinition, { initialValue: "Body" });
+      assert.equal(title.definition, TextFieldDefinition);
+      assert.equal(body.definition, TextFieldDefinition);
+      assert.equal(title.value, "");
+      assert.equal(body.value, "Body");
+      assert.deepEqual(title.requestValue("Title"), { status: "changed" });
+      assert.equal(title.value, "Title");
+      assert.equal(body.value, "Body");
+      title.dispose();
+      assert.equal(body.lifecycle, "active");
+      body.dispose();
+
       for (const suffix of [
         "api", "capabilities/openable", "families/button", "families/modal",
         "families/sidebar", "families/switch", "capabilities/checkable", "shared", "package.json", "dist/index.js",
@@ -614,6 +642,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const toggleRecipe = `families/api/${toggleButtonKey}/recipe.definition`;
     const toggleFactory = `families/api/${toggleButtonKey}/component.api`;
     const toggleModel = "families/button/runtime/toggle-button.model";
+    const textFieldRecipe = "families/api/text-field/recipe.definition";
+    const textFieldFactory = "families/api/text-field/component.api";
+    const textFieldModel = "families/text-field/runtime/text-field.model";
+    const unrelatedTextFieldEntries = publicTargets.filter((target) => target !== textFieldFactory && target !== textFieldRecipe);
     const moduleUrls = (targets) => targets.map((target) => pathToFileURL(join(installedDist, `${target}.js`)).href);
 
     for (const [leaf, expected, excluded] of [
@@ -626,6 +658,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ["button", [buttonFactory, buttonRecipe, buttonModel], [toggleFactory, toggleRecipe, toggleModel, "families/index"]],
       [toggleButtonKey, [toggleFactory, toggleRecipe, toggleModel], [buttonFactory, buttonRecipe, buttonModel, "families/index"]],
       [`definitions/${toggleButtonKey}`, [toggleRecipe, toggleModel], [toggleFactory, buttonFactory, buttonRecipe, buttonModel]],
+      ["text-field", [textFieldFactory, textFieldRecipe, textFieldModel], unrelatedTextFieldEntries],
+      ["definitions/text-field", [textFieldRecipe, textFieldModel], [textFieldFactory, ...unrelatedTextFieldEntries]],
       ["definitions", definitionTargets, constructionTargets],
     ]) {
       const isolation = runNode([

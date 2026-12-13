@@ -43,6 +43,8 @@ the other public contracts. `AccordionApi` and `MultipleAccordionApi` both live 
 | `SwitchApi` | `Switch.create(options)` | A fresh `SwitchInstance` with an explicit checked-state authority. |
 | `TabsApi` | `Tabs.definition` | The prepared definition shared by all built-in Tabs instances. |
 | `TabsApi` | `Tabs.create(options)` | A fresh `TabsInstance` with fixed tab-to-panel associations and model-owned selection. |
+| `TextFieldApi` | `TextField.definition` | The prepared definition shared by all TextField instances. |
+| `TextFieldApi` | `TextField.create(options?)` | A fresh `TextFieldInstance` with a model-owned string value. |
 
 ## Usage
 
@@ -86,6 +88,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `Sidebar`
 - `Switch`
 - `Tabs`
+- `TextField`
 - `ToggleButton`
 - `activatableResultStatuses`
 - `capabilityRejectionReasons`
@@ -118,6 +121,7 @@ matching declaration. It exports these prepared definitions by name:
 - `SidebarDefinition`
 - `SwitchDefinition`
 - `TabsDefinition`
+- `TextFieldDefinition`
 
 Both aggregates forward the same bindings as their individual entries. Importing them prepares
 the included definitions. Instance creation acquires a scope and runs setup.
@@ -146,6 +150,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/sidebar` | `Sidebar` | `SidebarApi`, `SidebarInstance`, `SidebarOptionsType` |
 | `/switch` | `Switch` | `SwitchApi`, `SwitchInstance`, `SwitchOptionsType` |
 | `/tabs` | `Tabs`, `tabsResultStatuses` | `TabsApi`, `TabsInstance`, `TabOption`, `TabsOptionsType`, `TabsChangeType`, `TabsResultStatusType`, `TabsResultType` |
+| `/text-field` | `TextField` | `TextFieldApi`, `TextFieldInstance`, `TextFieldOptionsType`, `TextFieldValueChangeType`, `TextFieldResultType` |
 | `/definitions/accordion` | `AccordionDefinition` | — |
 | `/definitions/accordion/multiple` | `MultipleAccordionDefinition` | — |
 | `/definitions/button` | `ButtonDefinition` | — |
@@ -155,6 +160,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/definitions/sidebar` | `SidebarDefinition` | — |
 | `/definitions/switch` | `SwitchDefinition` | — |
 | `/definitions/tabs` | `TabsDefinition` | — |
+| `/definitions/text-field` | `TextFieldDefinition` | — |
 
 Each factory keeps the same object identity across the root, `/families` and its individual
 entry. Its `definition` is the same prepared value exported by `/definitions` and the

@@ -1,10 +1,10 @@
 # Components
 
-Status: **Private Accordion, Button, Modal, Select, Sidebar, Switch, Tabs and capability runtimes**
+Status: **Private Accordion, Button, Modal, Select, Sidebar, Switch, Tabs, TextField and capability runtimes**
 
 `@luscious-garden/protea-components` owns Protea's portable built-in families and reusable
-capabilities. Accordion, Button, Modal, Select, Sidebar, Switch and Tabs have prepared definitions and create live
-instances.
+capabilities. Accordion, Button, Modal, Select, Sidebar, Switch, Tabs and TextField have
+prepared definitions and create live instances.
 
 ## Boundary
 
@@ -38,6 +38,6 @@ responsibilities.
 | [API and Exports](exports.md) | Public package entries, available symbols and usage. |
 | [Capabilities](capabilities/index.md) | Activation, individual and exclusive opening, checking and determinate progress over a borrowed lifetime. |
 | [Definitions](families/api/definitions/index.md) | Recipe placement, setup and surfaces for built-in families and variants. |
-| [Component Families](families/index.md) | Accordion, Button, Modal, Select, Sidebar, Switch and Tabs behaviour and contracts. |
+| [Component Families](families/index.md) | Accordion, Button, Modal, Select, Sidebar, Switch, Tabs and TextField behaviour and contracts. |
 | [Shared](shared/index.md) | Result-status composition, rejection and observation-release contracts, and listener delivery across families and capabilities. |
 | [Quality](quality.md) | Runtime, declaration and packed-consumer evidence. |

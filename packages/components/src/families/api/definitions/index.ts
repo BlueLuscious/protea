@@ -7,3 +7,4 @@ export { SelectDefinition } from "../select/recipe.definition.js";
 export { SidebarDefinition } from "../sidebar/recipe.definition.js";
 export { SwitchDefinition } from "../switch/recipe.definition.js";
 export { TabsDefinition } from "../tabs/recipe.definition.js";
+export { TextFieldDefinition } from "../text-field/recipe.definition.js";

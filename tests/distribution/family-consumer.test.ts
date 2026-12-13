@@ -9,6 +9,7 @@ import {
   Sidebar,
   Switch,
   Tabs,
+  TextField,
   ToggleButton,
   selectResultStatuses,
   tabsResultStatuses,
@@ -62,6 +63,11 @@ import type {
   TabsOptionsType,
   TabsResultStatusType,
   TabsResultType,
+  TextFieldApi,
+  TextFieldInstance,
+  TextFieldOptionsType,
+  TextFieldResultType,
+  TextFieldValueChangeType,
   ToggleButtonInstance,
 } from "@luscious-garden/protea-components";
 import {
@@ -135,6 +141,14 @@ import {
   type TabsResultStatusType as SubpathTabsResultStatusType,
   type TabsResultType as SubpathTabsResultType,
 } from "@luscious-garden/protea-components/tabs";
+import {
+  TextField as SubpathTextField,
+  type TextFieldApi as SubpathTextFieldApi,
+  type TextFieldInstance as SubpathTextFieldInstance,
+  type TextFieldOptionsType as SubpathTextFieldOptionsType,
+  type TextFieldResultType as SubpathTextFieldResultType,
+  type TextFieldValueChangeType as SubpathTextFieldValueChangeType,
+} from "@luscious-garden/protea-components/text-field";
 import * as FamiliesAggregate from "@luscious-garden/protea-components/families";
 import * as DefinitionsAggregate from "@luscious-garden/protea-components/definitions";
 import { AccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion";
@@ -146,6 +160,7 @@ import { SidebarDefinition } from "@luscious-garden/protea-components/definition
 import { SwitchDefinition } from "@luscious-garden/protea-components/definitions/switch";
 import { SelectDefinition } from "@luscious-garden/protea-components/definitions/select";
 import { TabsDefinition } from "@luscious-garden/protea-components/definitions/tabs";
+import { TextFieldDefinition } from "@luscious-garden/protea-components/definitions/text-field";
 
 // @ts-expect-error Named definitions are available through their explicit routes, not the root.
 import { ButtonDefinition as RootButtonDefinition } from "@luscious-garden/protea-components";
@@ -900,6 +915,61 @@ function consumeTabs(): void {
 
 void consumeTabs;
 
+function consumeTextField(): void {
+  const api: TextFieldApi = SubpathTextField;
+  const subpathApi: SubpathTextFieldApi = TextField;
+  const aggregateApi: FamiliesAggregate.TextFieldApi = FamiliesAggregate.TextField;
+  const definition: typeof TextFieldDefinition = DefinitionsAggregate.TextFieldDefinition;
+  const options: TextFieldOptionsType = { initialValue: "Title" };
+  const subpathOptions: SubpathTextFieldOptionsType = { initialValue: undefined };
+  const title: TextFieldInstance = api.create(options);
+  const body: SubpathTextFieldInstance = subpathApi.create(subpathOptions);
+  const aggregateField: FamiliesAggregate.TextFieldInstance = aggregateApi.create();
+  const direct = Component.create(definition);
+  const directDefinition: typeof TextFieldDefinition = direct.definition;
+  const value: string = direct.value;
+
+  const result: TextFieldResultType = direct.requestValue("New value");
+  const subpathResult: SubpathTextFieldResultType = result;
+  if (subpathResult.status === "rejected") {
+    const reason: "busy" | "disposed" = subpathResult.reason;
+
+    void reason;
+  } else {
+    // @ts-expect-error Successful and equal-value requests do not carry a rejection reason.
+    subpathResult.reason;
+  }
+
+  const release: CapabilityUnsubscribeType = body.subscribeValueChange((change) => {
+    const rootChange: TextFieldValueChangeType = change;
+    const subpathChange: SubpathTextFieldValueChangeType = rootChange;
+    const previous: string = subpathChange.previous;
+    const current: string = subpathChange.current;
+
+    // @ts-expect-error Committed value snapshots are readonly.
+    subpathChange.current = previous;
+    void current;
+  });
+
+  // @ts-expect-error The logical value changes through a request.
+  direct.value = "Replacement";
+  // @ts-expect-error Value requests require primitive strings.
+  direct.requestValue(1);
+  // @ts-expect-error Core creation requires a string initial value when supplied.
+  Component.create(TextFieldDefinition, { initialValue: false });
+  // @ts-expect-error TextField only rejects requests for lifetime or reentrancy.
+  const denied: TextFieldResultType = { status: "rejected", reason: "denied" };
+  void [directDefinition, value, denied];
+
+  release();
+  title.dispose();
+  body.dispose();
+  aggregateField.dispose();
+  direct.dispose();
+}
+
+void consumeTextField;
+
 const changedOutcome = { status: "changed" } as const;
 const unchangedOutcome = { status: "unchanged" } as const;
 void [
@@ -907,4 +977,6 @@ void [
   unchangedOutcome satisfies Extract<SelectResultType, { status: "unchanged" }>,
   changedOutcome satisfies Extract<TabsResultType, { status: "changed" }>,
   unchangedOutcome satisfies Extract<TabsResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<TextFieldResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<TextFieldResultType, { status: "unchanged" }>,
 ];
