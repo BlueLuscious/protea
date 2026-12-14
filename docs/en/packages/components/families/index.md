@@ -1,6 +1,6 @@
 # Component Families
 
-Status: **Portable Accordion, Button, Modal, Select, Sidebar, Switch, Tabs and TextField runtimes**
+Status: **Portable Accordion, Button, Modal, NumberField, Select, Sidebar, Switch, Tabs and TextField runtimes**
 
 The built-in component families live under `src/families/` in [Components](../index.md).
 Each family owns its operations, composition and rules for local state or borrowed authorities.
@@ -12,6 +12,7 @@ their instances.
 | [Accordion](accordion/index.md) | Exclusive and multiple definitions over fixed, collapsible sections. |
 | [Button](button/index.md) | Observable availability with discrete activation or retained pressed state. |
 | [Modal](modal/index.md) | Dialogue lifetime and explicit opening authority. |
+| [NumberField](number-field/index.md) | Retained observable safe-integer value. |
 | [Select](select/index.md) | Fixed ordered options and application-owned single selection. |
 | [Sidebar](sidebar/index.md) | Changeable logical presence and explicit opening authority. |
 | [Switch](switch/index.md) | Retained checked state with internal or external authority. |
@@ -51,8 +52,9 @@ Switch creates Checking and projects its live state and bound operations. Exclus
 adapts its section options to ExclusiveOpening and projects the group's members as section keys.
 
 Button and ToggleButton share private availability policy and own their distinct requests.
-Select, Tabs, TextField and multiple Accordion retain private models for external selection
-coordination, local tab selection, text value and ordered open membership respectively.
+Select, Tabs and multiple Accordion retain private models for external selection coordination,
+local tab selection and ordered open membership respectively. TextField and NumberField keep
+their value rules and use the same [private runtime for committed values](../shared/index.md#runtime).
 Each family guide owns the details of its composition and public surface. Private models follow
 [Garden's symbol and role naming](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#symbols-and-files).
 

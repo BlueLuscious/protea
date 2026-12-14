@@ -1,7 +1,4 @@
-/** @description A frozen snapshot of a committed change to a TextField's value. */
-export type TextFieldValueChangeType = {
-  /** @description The exact string before the change. */
-  readonly previous: string;
-  /** @description The exact committed string. */
-  readonly current: string;
-};
+import type { TConfirmedValueChange } from "../../../shared/types/internal/confirmed-value-change.type.js";
+
+/** @description A frozen snapshot of a committed change to a TextField's exact string value. */
+export type TextFieldValueChangeType = TConfirmedValueChange<string>;

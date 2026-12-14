@@ -22,14 +22,14 @@ Its [API guide](../packages/core/api/index.md) owns usage and exports. Its
 [component guide](../packages/core/component/index.md) owns the contracts, lifetime and cleanup
 registration. The [Components package](../packages/components/index.md) uses Core for activation,
 individual and exclusive opening, checking and determinate progress over borrowed scopes and
-to build Accordion, Button, Modal, Select, Sidebar, Switch, Tabs and TextField instances from
-their prepared definitions. The
+to build Accordion, Button, Modal, NumberField, Select, Sidebar, Switch, Tabs and TextField
+instances from their prepared definitions. The
 [family guides](../packages/components/families/index.md)
 own their state, construction and ownership.
 [Component direction](component-direction.md) owns independent Sidebar axes and wider composition
 questions.
-The [web example](../../../examples/web/README.md) connects Accordion, Button, Modal, Select, Sidebar,
-Switch, Tabs and TextField to native HTML. Its [theme case](../../../examples/web/README.md#try-theme-selection)
+The [web example](../../../examples/web/README.md) connects Accordion, Button, Modal, NumberField,
+Select, Sidebar, Switch, Tabs and TextField to native HTML. Its [theme case](../../../examples/web/README.md#try-theme-selection)
 uses Select with an application-owned preference. Its
 [note panels](../../../examples/web/README.md#try-the-note-panels) use local Tabs selection and
 manual host activation.

@@ -3,8 +3,9 @@
 Status: **Implemented in Components**
 
 The shared feature owns result-status composition, rejection and observation-release contracts,
-and synchronous listener delivery across Components families and capabilities. Each operation
-retains its state, request rules, result payloads and applicable rejection reasons.
+and synchronous listener delivery across Components families and capabilities. It also supports
+families that own a committed value. Each operation retains its request rules, result payloads
+and applicable rejection reasons.
 
 ## Operation result statuses
 
@@ -19,13 +20,14 @@ vocabulary supplies immutable literals for these shared meanings.
 
 Opening, ExclusiveOpening, Checking, Progress, Select and Tabs select all three entries in
 feature-specific frozen objects and derive their status types from those objects. Re-exports of
-the same feature retain object identity. Multiple Accordion, ToggleButton and TextField use
-the shared literals directly in their result contracts. Activation selects `rejected` and owns
+the same feature retain object identity. Multiple Accordion, ToggleButton, TextField and NumberField
+use the shared literals directly in their result contracts. Activation selects `rejected` and owns
 `activated` for acceptance of a discrete action.
 The shared meanings imply neither application-task completion nor rollback.
 An observer failure can follow commitment and is thrown separately from normal results.
 Feature result types keep each status as a separate discriminant branch and require a reason
-only on rejection. Progress, ExclusiveOpening and TextField admit `disposed` and `busy` as reasons.
+only on rejection. Progress, ExclusiveOpening, TextField and NumberField admit `disposed` and
+`busy` as reasons.
 Activation, Opening, Checking, Select, Tabs and ToggleButton also admit `denied`.
 
 ## Rejection reasons
@@ -60,7 +62,8 @@ Each owner chooses its payload, eligibility and when to deliver or clear registr
 
 | Class | Responsibility | Relations |
 | --- | --- | --- |
-| `ObservationListeners` | Registers independent listeners, attempts each eligible callback in delivery order and clears registrations on request. | Used by [Openable](../capabilities/opening/index.md), [Activatable](../capabilities/activation/index.md), [Checkable](../capabilities/checking/index.md), [ExclusiveOpenableGroup](../capabilities/exclusive-opening/index.md), [Progressible](../capabilities/progress/index.md), [multiple Accordion](../families/accordion/index.md#multiple-requests-and-finalisation), [Button availability](../families/button/index.md#availability-and-changes), [ToggleButton](../families/button/index.md#toggle-requests-and-finalisation), [Select](../families/select/index.md), [Tabs](../families/tabs/index.md) and [TextField](../families/text-field/index.md). |
+| `ObservationListeners` | Registers independent listeners, attempts each eligible callback in delivery order and clears registrations on request. | Used by [Openable](../capabilities/opening/index.md), [Activatable](../capabilities/activation/index.md), [Checkable](../capabilities/checking/index.md), [ExclusiveOpenableGroup](../capabilities/exclusive-opening/index.md), [Progressible](../capabilities/progress/index.md), [multiple Accordion](../families/accordion/index.md#multiple-requests-and-finalisation), [Button availability](../families/button/index.md#availability-and-changes), [ToggleButton](../families/button/index.md#toggle-requests-and-finalisation), [Select](../families/select/index.md), [Tabs](../families/tabs/index.md) and `ConfirmedValue`. |
+| [`ConfirmedValue`](../../../../../packages/components/src/shared/runtime/confirmed-value.ts) | Owns the last confirmed value, consumes the family's validation and normalisation, and delivers effective changes within the component scope. | Private runtime for [TextField](../families/text-field/index.md) and [NumberField](../families/number-field/index.md). |
 
 Subscribing while active records one registration for future deliveries. The helper neither invokes
 the listener immediately nor merges repeated subscriptions to the same function. An inactive owner

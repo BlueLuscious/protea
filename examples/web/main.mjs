@@ -13,6 +13,7 @@ import { bindCheckedInput } from "./checked-input.mjs";
 import { bindDisclosure } from "./disclosure.mjs";
 import { mountSampleExport } from "./export-progress.mjs";
 import { mountFavourites } from "./favourites.mjs";
+import { mountInventoryAdjustment } from "./inventory-adjustment.mjs";
 import { bindModal } from "./modal.mjs";
 import { mountNoteFields } from "./note-fields.mjs";
 import { bindSidebar } from "./sidebar.mjs";
@@ -275,6 +276,7 @@ function mountExample() {
     mountNoteReview(lifetime);
     mountFavourites(lifetime);
     mountNoteFields(lifetime);
+    mountInventoryAdjustment(lifetime);
     mountSampleExport(lifetime);
     mountFaqs(lifetime);
 

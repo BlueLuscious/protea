@@ -22,7 +22,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     assert.equal(manifest.private, true);
     assert.equal(manifest.sideEffects, false);
 
-    const families = ["accordion", "button", "modal", "select", "sidebar", "switch", "tabs", "text-field"];
+    const families = ["accordion", "button", "modal", "number-field", "select", "sidebar", "switch", "tabs", "text-field"];
     const multipleAccordionKey = "accordion/multiple";
     const toggleButtonKey = "button/toggle";
     const constructionKeys = [...families, multipleAccordionKey, toggleButtonKey];
@@ -65,7 +65,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 29);
+    assert.equal(expectedRoutes.length, 31);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -139,6 +139,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "families/button/runtime/button.model",
       "families/button/runtime/internal/button-availability",
       "families/button/runtime/toggle-button.model",
+      "families/number-field/contracts/internal/number-field-surface.contract",
+      "families/number-field/runtime/number-field.model",
       "families/select/contracts/internal/select-surface.contract",
       "families/select/runtime/select.model",
       "families/tabs/contracts/internal/tabs-surface.contract",
@@ -147,6 +149,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "families/text-field/runtime/text-field.model",
       "shared/constants/capability-rejection-reasons.constant",
       "shared/constants/operation-result-statuses.constant",
+      "shared/runtime/confirmed-value",
       "shared/types/capability-rejection-reason.type",
       "shared/types/capability-unsubscribe.type",
     ];
@@ -213,8 +216,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
         fileURLToPath(import.meta.resolve("@luscious-garden/protea-core")),
       );
       assert.deepEqual(Object.keys(components).sort(), [
-        "Accordion", "Activation", "Button", "Checking", "ExclusiveOpening", "Modal", "MultipleAccordion", "Opening", "Progress",
-        "Select", "Sidebar", "Switch", "Tabs", "TextField", "ToggleButton", "activatableResultStatuses", "capabilityRejectionReasons",
+        "Accordion", "Activation", "Button", "Checking", "ExclusiveOpening", "Modal", "MultipleAccordion", "NumberField",
+        "Opening", "Progress", "Select", "Sidebar", "Switch", "Tabs", "TextField", "ToggleButton",
+        "activatableResultStatuses", "capabilityRejectionReasons",
         "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "openableResultStatuses",
         "progressibleResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
@@ -237,8 +241,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const families = await import("@luscious-garden/protea-components/families");
       assert.deepEqual(Object.keys(families).sort(), [
-        "Accordion", "Button", "Modal", "MultipleAccordion", "Select", "Sidebar", "Switch", "Tabs", "TextField", "ToggleButton",
-        "selectResultStatuses", "tabsResultStatuses",
+        "Accordion", "Button", "Modal", "MultipleAccordion", "NumberField", "Select", "Sidebar", "Switch", "Tabs",
+        "TextField", "ToggleButton", "selectResultStatuses", "tabsResultStatuses",
       ]);
       for (const [name, value] of Object.entries(families)) {
         assert.equal(value, components[name]);
@@ -250,6 +254,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         ButtonDefinition: families.Button.definition,
         ModalDefinition: families.Modal.definition,
         MultipleAccordionDefinition: families.MultipleAccordion.definition,
+        NumberFieldDefinition: families.NumberField.definition,
         SelectDefinition: families.Select.definition,
         SidebarDefinition: families.Sidebar.definition,
         SwitchDefinition: families.Switch.definition,
@@ -557,6 +562,14 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(body.lifecycle, "active");
       body.dispose();
 
+      const numberFieldEntry = await import("@luscious-garden/protea-components/number-field");
+      const numberFieldDefinitions = await import("@luscious-garden/protea-components/definitions/number-field");
+      assert.deepEqual(Object.keys(numberFieldEntry), ["NumberField"]);
+      assert.deepEqual(Object.keys(numberFieldDefinitions), ["NumberFieldDefinition"]);
+      assert.equal(numberFieldEntry.NumberField, families.NumberField);
+      assert.equal(numberFieldDefinitions.NumberFieldDefinition, definitions.NumberFieldDefinition);
+      assert.deepEqual(definitions.NumberFieldDefinition.identity, { namespace: "protea", name: "number-field" });
+
       for (const suffix of [
         "api", "capabilities/openable", "families/button", "families/modal",
         "families/sidebar", "families/switch", "capabilities/checkable", "shared", "package.json", "dist/index.js",
@@ -642,10 +655,19 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const toggleRecipe = `families/api/${toggleButtonKey}/recipe.definition`;
     const toggleFactory = `families/api/${toggleButtonKey}/component.api`;
     const toggleModel = "families/button/runtime/toggle-button.model";
+    const confirmedValueRuntime = "shared/runtime/confirmed-value";
+    const numberFieldRecipe = "families/api/number-field/recipe.definition";
+    const numberFieldFactory = "families/api/number-field/component.api";
+    const numberFieldModel = "families/number-field/runtime/number-field.model";
     const textFieldRecipe = "families/api/text-field/recipe.definition";
     const textFieldFactory = "families/api/text-field/component.api";
     const textFieldModel = "families/text-field/runtime/text-field.model";
-    const unrelatedTextFieldEntries = publicTargets.filter((target) => target !== textFieldFactory && target !== textFieldRecipe);
+    const numberFieldModules = [numberFieldRecipe, numberFieldModel, confirmedValueRuntime];
+    const textFieldModules = [textFieldRecipe, textFieldModel, confirmedValueRuntime];
+    const unrelatedNumberFieldEntries = publicTargets
+      .filter((target) => target !== numberFieldFactory && target !== numberFieldRecipe);
+    const unrelatedTextFieldEntries = publicTargets
+      .filter((target) => target !== textFieldFactory && target !== textFieldRecipe);
     const moduleUrls = (targets) => targets.map((target) => pathToFileURL(join(installedDist, `${target}.js`)).href);
 
     for (const [leaf, expected, excluded] of [
@@ -658,8 +680,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ["button", [buttonFactory, buttonRecipe, buttonModel], [toggleFactory, toggleRecipe, toggleModel, "families/index"]],
       [toggleButtonKey, [toggleFactory, toggleRecipe, toggleModel], [buttonFactory, buttonRecipe, buttonModel, "families/index"]],
       [`definitions/${toggleButtonKey}`, [toggleRecipe, toggleModel], [toggleFactory, buttonFactory, buttonRecipe, buttonModel]],
-      ["text-field", [textFieldFactory, textFieldRecipe, textFieldModel], unrelatedTextFieldEntries],
-      ["definitions/text-field", [textFieldRecipe, textFieldModel], [textFieldFactory, ...unrelatedTextFieldEntries]],
+      ["number-field", [numberFieldFactory, ...numberFieldModules], [...unrelatedNumberFieldEntries, textFieldModel]],
+      ["definitions/number-field", numberFieldModules, [numberFieldFactory, ...unrelatedNumberFieldEntries, textFieldModel]],
+      ["text-field", [textFieldFactory, ...textFieldModules], [...unrelatedTextFieldEntries, numberFieldModel]],
+      ["definitions/text-field", textFieldModules, [textFieldFactory, ...unrelatedTextFieldEntries, numberFieldModel]],
       ["definitions", definitionTargets, constructionTargets],
     ]) {
       const isolation = runNode([

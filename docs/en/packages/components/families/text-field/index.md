@@ -42,7 +42,8 @@ Unicode and line endings.
 
 The [definition](../../../../../../packages/components/src/families/api/text-field/recipe.definition.ts)
 creates a [TextFieldModel](../../../../../../packages/components/src/families/text-field/runtime/text-field.model.ts)
-on Core's scope and projects its live getter and bound operations. The
+on Core's scope and projects its live getter and bound operations. The model supplies its
+string validation to the [shared committed-value runtime](../../shared/index.md#runtime). The
 [instance contract](../../../../../../packages/components/src/families/text-field/contracts/text-field-instance.contract.ts)
 combines that surface with Core's common members. Core finalises the new scope when preparation
 fails. See the [Core setup protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
