@@ -22,6 +22,7 @@
           "@luscious-garden/protea-components/button/toggle": "../../packages/components/dist/families/api/button/toggle/component.api.js",
           "@luscious-garden/protea-components/capabilities": "../../packages/components/dist/capabilities/index.js",
           "@luscious-garden/protea-components/modal": "../../packages/components/dist/families/api/modal/component.api.js",
+          "@luscious-garden/protea-components/number-field": "../../packages/components/dist/families/api/number-field/component.api.js",
           "@luscious-garden/protea-components/select": "../../packages/components/dist/families/api/select/component.api.js",
           "@luscious-garden/protea-components/sidebar": "../../packages/components/dist/families/api/sidebar/component.api.js",
           "@luscious-garden/protea-components/switch": "../../packages/components/dist/families/api/switch/component.api.js",
@@ -136,6 +137,20 @@
         <textarea id="note-body-input" rows="3"></textarea>
       </p>
       <button id="load-sample-note" type="button">Load sample note</button>
+    </section>
+
+    <section aria-labelledby="inventory-adjustment-title">
+      <h2 id="inventory-adjustment-title">Inventory adjustment</h2>
+      <p>
+        <label for="inventory-adjustment">Inventory adjustment</label>
+        <input id="inventory-adjustment" type="number" min="-20" max="20" step="1" required
+          aria-describedby="inventory-adjustment-help inventory-adjustment-feedback">
+      </p>
+      <p id="inventory-adjustment-help">Enter a whole number from -20 to 20.</p>
+      <button id="apply-adjustment" type="button">Apply adjustment</button>
+      <button id="cancel-adjustment" type="button">Cancel edit</button>
+      <p id="inventory-adjustment-feedback" role="status" aria-atomic="true"></p>
+      <p><output id="confirmed-adjustment" for="inventory-adjustment" aria-atomic="true"></output></p>
     </section>
 
     <section aria-labelledby="export-title">

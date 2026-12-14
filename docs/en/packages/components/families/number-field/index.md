@@ -84,5 +84,7 @@ The host owns editing interaction, validity feedback and draft text such as an i
 minus sign. It sends a number when the workflow confirms a draft. The application determines
 which values are appropriate for its task and how to use committed changes under the
 [integration boundaries](../../../../project/integration-boundaries.md#models-applications-and-hosts).
+The [inventory adjustment example](../../../../../../examples/web/README.md#try-the-inventory-adjustment)
+uses a native number input with explicit confirmation and cancellation.
 The [Components quality guide](../../quality.md#checks) owns portable runtime and packed-consumer
 evidence.

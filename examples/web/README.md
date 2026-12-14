@@ -1,9 +1,9 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Modal, Select, Sidebar, Switch, Tabs, TextField and
-ToggleButton to native HTML. Checking also supplies an independent checkbox. A simulated export
-projects an application-owned measurement through native progress and text. The page's
-[import map](index.html) maps each family factory directly to
+This local page connects Accordion, Button, Modal, NumberField, Select, Sidebar, Switch, Tabs,
+TextField and ToggleButton to native HTML. Checking also supplies an independent checkbox.
+A simulated export projects an application-owned measurement through native progress and text.
+The page's [import map](index.html) maps each family factory directly to
 `packages/components/dist/families/api/<key>/component.api.js`, using the family or variant key
 from its import specifier. It also maps
 `@luscious-garden/protea-components/capabilities`
@@ -209,6 +209,25 @@ For model-driven updates it checks which values the control can represent. The t
 accepts values without CR or LF, and the textarea represents line breaks as LF. The host reports
 an error for an unrepresentable model value and retains the last projection.
 
+## Try the inventory adjustment
+
+1. Reload the page. **Inventory adjustment** starts at `4` and the output reads
+   **Confirmed adjustment: 4**.
+2. Use Tab to focus the field. Replace `4` with `-`, then type `7`. The output still shows
+   the confirmed value `4` while you edit and tab away from the input.
+3. Activate **Apply adjustment** with Enter. The output becomes **Confirmed adjustment: -7**.
+   Apply the same value again to keep the current confirmation.
+4. Enter `21`, `1.5` or `-`, or clear the field, then apply. The page reports the invalid input and
+   keeps **Confirmed adjustment: -7**. Correct the draft or activate **Cancel edit** to restore
+   `-7` and clear the feedback.
+
+The native number input owns the draft and reports validity for the example's whole-number
+range of `-20` to `20`. Incomplete input such as `-` can read as empty while native validity
+indicates bad input. The [number binding](number-field.mjs) uses that validity information
+when applying a draft. The [NumberField model](../../docs/en/packages/components/families/number-field/index.md)
+holds the confirmed integer. The application projects its initial value and observes effective
+changes to update the output.
+
 ## Try the sample export
 
 1. Reload the page. **Records processed** starts at **0 of 3** and the action is
@@ -278,6 +297,11 @@ connections. The page owns the case scope, whose finalisation also disposes the 
 The [note text case](note-fields.mjs) owns both TextField instances and the sample-load action.
 Each [text binding](text-field.mjs) borrows its field and owns the native editing listeners and
 the value subscription. Ending the case detaches those connections and disposes the models.
+
+The [inventory adjustment case](inventory-adjustment.mjs) owns its NumberField and the subscription
+that updates the output. The native connection borrows the model and owns the input and action
+listeners and its value subscription. Ending the case releases both subscriptions, removes the
+native listeners and disposes the field.
 
 The sample export case owns the scope borrowed by its progress capability. It registers its
 measurement subscription, Button, activation subscription and native connection with that scope.
