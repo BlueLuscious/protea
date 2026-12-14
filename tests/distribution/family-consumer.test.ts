@@ -5,6 +5,7 @@ import {
   Button,
   Modal,
   MultipleAccordion,
+  NumberField,
   Select,
   Sidebar,
   Switch,
@@ -39,6 +40,11 @@ import type {
   MultipleAccordionInstance,
   MultipleAccordionOptionsType,
   MultipleAccordionResultType,
+  NumberFieldApi,
+  NumberFieldInstance,
+  NumberFieldOptionsType,
+  NumberFieldResultType,
+  NumberFieldValueChangeType,
   Openable,
   OpenableResultType,
   OpenStateAuthority,
@@ -107,6 +113,14 @@ import {
   type ModalOptionsType as SubpathModalOptionsType,
 } from "@luscious-garden/protea-components/modal";
 import {
+  NumberField as SubpathNumberField,
+  type NumberFieldApi as SubpathNumberFieldApi,
+  type NumberFieldInstance as SubpathNumberFieldInstance,
+  type NumberFieldOptionsType as SubpathNumberFieldOptionsType,
+  type NumberFieldResultType as SubpathNumberFieldResultType,
+  type NumberFieldValueChangeType as SubpathNumberFieldValueChangeType,
+} from "@luscious-garden/protea-components/number-field";
+import {
   Sidebar as SubpathSidebar,
   type SidebarApi as SubpathSidebarApi,
   type SidebarInstance as SubpathSidebarInstance,
@@ -156,6 +170,7 @@ import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/
 import { ButtonDefinition } from "@luscious-garden/protea-components/definitions/button";
 import { ToggleButtonDefinition } from "@luscious-garden/protea-components/definitions/button/toggle";
 import { ModalDefinition } from "@luscious-garden/protea-components/definitions/modal";
+import { NumberFieldDefinition } from "@luscious-garden/protea-components/definitions/number-field";
 import { SidebarDefinition } from "@luscious-garden/protea-components/definitions/sidebar";
 import { SwitchDefinition } from "@luscious-garden/protea-components/definitions/switch";
 import { SelectDefinition } from "@luscious-garden/protea-components/definitions/select";
@@ -970,6 +985,67 @@ function consumeTextField(): void {
 
 void consumeTextField;
 
+function consumeNumberField(): void {
+  const api: NumberFieldApi = SubpathNumberField;
+  const subpathApi: SubpathNumberFieldApi = NumberField;
+  const aggregateApi: FamiliesAggregate.NumberFieldApi = FamiliesAggregate.NumberField;
+  const definition: typeof NumberFieldDefinition = DefinitionsAggregate.NumberFieldDefinition;
+  const options: NumberFieldOptionsType = { initialValue: -7 };
+  const subpathOptions: SubpathNumberFieldOptionsType = { initialValue: 0 };
+  const field: NumberFieldInstance = api.create(options);
+  const subpathField: SubpathNumberFieldInstance = subpathApi.create(subpathOptions);
+  const aggregateField: FamiliesAggregate.NumberFieldInstance = aggregateApi.create(options);
+  const direct = Component.create(definition, options);
+  const directDefinition: typeof NumberFieldDefinition = direct.definition;
+  const value: number = direct.value;
+
+  const result: NumberFieldResultType = direct.requestValue(4);
+  const subpathResult: SubpathNumberFieldResultType = result;
+  if (subpathResult.status === "rejected") {
+    const reason: "busy" | "disposed" = subpathResult.reason;
+
+    void reason;
+  } else {
+    // @ts-expect-error Successful and equal-value requests do not carry a rejection reason.
+    subpathResult.reason;
+  }
+
+  const release: CapabilityUnsubscribeType = subpathField.subscribeValueChange((change) => {
+    const rootChange: NumberFieldValueChangeType = change;
+    const subpathChange: SubpathNumberFieldValueChangeType = rootChange;
+    const previous: number = subpathChange.previous;
+    const current: number = subpathChange.current;
+
+    // @ts-expect-error Confirmed value snapshots are readonly.
+    subpathChange.current = previous;
+    void current;
+  });
+
+  // @ts-expect-error The confirmed value changes through a request.
+  direct.value = 5;
+  // @ts-expect-error Value requests require a number.
+  direct.requestValue("5");
+  // @ts-expect-error The family factory requires explicit creation options.
+  api.create();
+  // @ts-expect-error Core creation requires explicit options for this definition.
+  Component.create(NumberFieldDefinition);
+  // @ts-expect-error A NumberField options object requires an initial value.
+  api.create({});
+  // @ts-expect-error The initial value cannot be undefined.
+  Component.create(NumberFieldDefinition, { initialValue: undefined });
+  // @ts-expect-error NumberField only rejects requests for lifetime or reentrancy.
+  const denied: NumberFieldResultType = { status: "rejected", reason: "denied" };
+  void [directDefinition, value, denied];
+
+  release();
+  field.dispose();
+  subpathField.dispose();
+  aggregateField.dispose();
+  direct.dispose();
+}
+
+void consumeNumberField;
+
 const changedOutcome = { status: "changed" } as const;
 const unchangedOutcome = { status: "unchanged" } as const;
 void [
@@ -979,4 +1055,6 @@ void [
   unchangedOutcome satisfies Extract<TabsResultType, { status: "unchanged" }>,
   changedOutcome satisfies Extract<TextFieldResultType, { status: "changed" }>,
   unchangedOutcome satisfies Extract<TextFieldResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<NumberFieldResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<NumberFieldResultType, { status: "unchanged" }>,
 ];

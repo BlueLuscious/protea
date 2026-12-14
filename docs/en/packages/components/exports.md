@@ -35,6 +35,8 @@ the other public contracts. `AccordionApi` and `MultipleAccordionApi` both live 
 | `ToggleButtonApi` | `ToggleButton.create(options?)` | A fresh `ToggleButtonInstance` with retained pressed state and observable availability. |
 | `ModalApi` | `Modal.definition` | The prepared definition shared by all built-in Modal instances. |
 | `ModalApi` | `Modal.create(options)` | A fresh `ModalInstance` with an explicit opening authority. |
+| `NumberFieldApi` | `NumberField.definition` | The prepared definition shared by all NumberField instances. |
+| `NumberFieldApi` | `NumberField.create(options)` | A fresh `NumberFieldInstance` with a model-owned safe integer. |
 | `SelectApi` | `Select.definition` | The prepared definition shared by all built-in Select instances. |
 | `SelectApi` | `Select.create(config)` | A fresh `SelectInstance` with fixed options and an application-owned selection authority. |
 | `SidebarApi` | `Sidebar.definition` | The prepared definition shared by all built-in Sidebar instances. |
@@ -82,6 +84,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `ExclusiveOpening`
 - `Modal`
 - `MultipleAccordion`
+- `NumberField`
 - `Opening`
 - `Progress`
 - `Select`
@@ -117,6 +120,7 @@ matching declaration. It exports these prepared definitions by name:
 - `ButtonDefinition`
 - `ToggleButtonDefinition`
 - `ModalDefinition`
+- `NumberFieldDefinition`
 - `SelectDefinition`
 - `SidebarDefinition`
 - `SwitchDefinition`
@@ -146,6 +150,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/button` | `Button` | `ButtonApi`, `ButtonInstance`, `ButtonOptionsType`, `ButtonDisabledChangeType` |
 | `/button/toggle` | `ToggleButton` | `ToggleButtonApi`, `ToggleButtonInstance`, `ToggleButtonOptionsType`, `ToggleButtonPressedChangeType`, `ToggleButtonResultType`, `ButtonDisabledChangeType` |
 | `/modal` | `Modal` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
+| `/number-field` | `NumberField` | `NumberFieldApi`, `NumberFieldInstance`, `NumberFieldOptionsType`, `NumberFieldValueChangeType`, `NumberFieldResultType` |
 | `/select` | `Select`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectOptionsType`, `SelectionAuthority`, `SelectChangeType`, `SelectResultStatusType`, `SelectResultType` |
 | `/sidebar` | `Sidebar` | `SidebarApi`, `SidebarInstance`, `SidebarOptionsType` |
 | `/switch` | `Switch` | `SwitchApi`, `SwitchInstance`, `SwitchOptionsType` |
@@ -156,6 +161,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/definitions/button` | `ButtonDefinition` | — |
 | `/definitions/button/toggle` | `ToggleButtonDefinition` | — |
 | `/definitions/modal` | `ModalDefinition` | — |
+| `/definitions/number-field` | `NumberFieldDefinition` | — |
 | `/definitions/select` | `SelectDefinition` | — |
 | `/definitions/sidebar` | `SidebarDefinition` | — |
 | `/definitions/switch` | `SwitchDefinition` | — |
