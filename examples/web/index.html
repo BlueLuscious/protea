@@ -23,6 +23,7 @@
           "@luscious-garden/protea-components/capabilities": "../../packages/components/dist/capabilities/index.js",
           "@luscious-garden/protea-components/modal": "../../packages/components/dist/families/api/modal/component.api.js",
           "@luscious-garden/protea-components/number-field": "../../packages/components/dist/families/api/number-field/component.api.js",
+          "@luscious-garden/protea-components/radio-group": "../../packages/components/dist/families/api/radio-group/component.api.js",
           "@luscious-garden/protea-components/select": "../../packages/components/dist/families/api/select/component.api.js",
           "@luscious-garden/protea-components/sidebar": "../../packages/components/dist/families/api/sidebar/component.api.js",
           "@luscious-garden/protea-components/switch": "../../packages/components/dist/families/api/switch/component.api.js",
@@ -112,6 +113,15 @@
         <label for="review-note">Mark release notes as reviewed</label>
       </p>
     </section>
+
+    <fieldset id="note-order">
+      <legend>Note order</legend>
+      <label><input id="note-order-title" type="radio" name="note-order" value="title"> Title</label>
+      <label><input id="note-order-priority" type="radio" name="note-order" value="priority" disabled> Priority</label>
+      <label><input id="note-order-recent" type="radio" name="note-order" value="recent"> Most recent</label>
+    </fieldset>
+    <p><output id="note-order-selection" for="note-order-title note-order-priority note-order-recent"
+      aria-atomic="true"></output></p>
 
     <section aria-labelledby="filter-notes-title">
       <h2 id="filter-notes-title">Filter notes</h2>
