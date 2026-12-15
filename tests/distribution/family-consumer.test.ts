@@ -6,12 +6,12 @@ import {
   Checkbox,
   Modal,
   MultipleAccordion,
-  NumberField,
+  NumberInput,
   RadioGroup,
   Select,
   Sidebar,
   Tabs,
-  TextField,
+  TextInput,
   ToggleButton,
   radioGroupResultStatuses,
   selectResultStatuses,
@@ -45,11 +45,11 @@ import type {
   MultipleAccordionInstance,
   MultipleAccordionOptionsType,
   MultipleAccordionResultType,
-  NumberFieldApi,
-  NumberFieldInstance,
-  NumberFieldOptionsType,
-  NumberFieldResultType,
-  NumberFieldValueChangeType,
+  NumberInputApi,
+  NumberInputInstance,
+  NumberInputOptionsType,
+  NumberInputResultType,
+  NumberInputValueChangeType,
   Openable,
   OpenableResultType,
   OpenStateAuthority,
@@ -78,11 +78,11 @@ import type {
   TabsOptionsType,
   TabsResultStatusType,
   TabsResultType,
-  TextFieldApi,
-  TextFieldInstance,
-  TextFieldOptionsType,
-  TextFieldResultType,
-  TextFieldValueChangeType,
+  TextInputApi,
+  TextInputInstance,
+  TextInputOptionsType,
+  TextInputResultType,
+  TextInputValueChangeType,
   ToggleButtonInstance,
 } from "@luscious-garden/protea-components";
 import {
@@ -128,13 +128,13 @@ import {
   type ModalOptionsType as SubpathModalOptionsType,
 } from "@luscious-garden/protea-components/modal";
 import {
-  NumberField as SubpathNumberField,
-  type NumberFieldApi as SubpathNumberFieldApi,
-  type NumberFieldInstance as SubpathNumberFieldInstance,
-  type NumberFieldOptionsType as SubpathNumberFieldOptionsType,
-  type NumberFieldResultType as SubpathNumberFieldResultType,
-  type NumberFieldValueChangeType as SubpathNumberFieldValueChangeType,
-} from "@luscious-garden/protea-components/number-field";
+  NumberInput as SubpathNumberInput,
+  type NumberInputApi as SubpathNumberInputApi,
+  type NumberInputInstance as SubpathNumberInputInstance,
+  type NumberInputOptionsType as SubpathNumberInputOptionsType,
+  type NumberInputResultType as SubpathNumberInputResultType,
+  type NumberInputValueChangeType as SubpathNumberInputValueChangeType,
+} from "@luscious-garden/protea-components/input/number";
 import {
   RadioGroup as SubpathRadioGroup,
   radioGroupResultStatuses as subpathRadioGroupResultStatuses,
@@ -176,14 +176,15 @@ import {
   type TabsResultType as SubpathTabsResultType,
 } from "@luscious-garden/protea-components/tabs";
 import {
-  TextField as SubpathTextField,
-  type TextFieldApi as SubpathTextFieldApi,
-  type TextFieldInstance as SubpathTextFieldInstance,
-  type TextFieldOptionsType as SubpathTextFieldOptionsType,
-  type TextFieldResultType as SubpathTextFieldResultType,
-  type TextFieldValueChangeType as SubpathTextFieldValueChangeType,
-} from "@luscious-garden/protea-components/text-field";
+  TextInput as SubpathTextInput,
+  type TextInputApi as SubpathTextInputApi,
+  type TextInputInstance as SubpathTextInputInstance,
+  type TextInputOptionsType as SubpathTextInputOptionsType,
+  type TextInputResultType as SubpathTextInputResultType,
+  type TextInputValueChangeType as SubpathTextInputValueChangeType,
+} from "@luscious-garden/protea-components/input/text";
 import * as FamiliesAggregate from "@luscious-garden/protea-components/families";
+import * as InputFamily from "@luscious-garden/protea-components/families/input";
 import * as DefinitionsAggregate from "@luscious-garden/protea-components/definitions";
 import { AccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion";
 import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion/multiple";
@@ -191,12 +192,12 @@ import { ButtonDefinition } from "@luscious-garden/protea-components/definitions
 import { ToggleButtonDefinition } from "@luscious-garden/protea-components/definitions/button/toggle";
 import { CheckboxDefinition } from "@luscious-garden/protea-components/definitions/checkbox";
 import { ModalDefinition } from "@luscious-garden/protea-components/definitions/modal";
-import { NumberFieldDefinition } from "@luscious-garden/protea-components/definitions/number-field";
+import { NumberInputDefinition } from "@luscious-garden/protea-components/definitions/input/number";
 import { RadioGroupDefinition } from "@luscious-garden/protea-components/definitions/radio-group";
 import { SidebarDefinition } from "@luscious-garden/protea-components/definitions/sidebar";
 import { SelectDefinition } from "@luscious-garden/protea-components/definitions/select";
 import { TabsDefinition } from "@luscious-garden/protea-components/definitions/tabs";
-import { TextFieldDefinition } from "@luscious-garden/protea-components/definitions/text-field";
+import { TextInputDefinition } from "@luscious-garden/protea-components/definitions/input/text";
 
 // @ts-expect-error Named definitions are available through their explicit routes, not the root.
 import { ButtonDefinition as RootButtonDefinition } from "@luscious-garden/protea-components";
@@ -222,6 +223,20 @@ import { CheckboxDefinition as InternalCheckboxDefinition } from "@luscious-gard
 import { Switch as RetiredSwitch } from "@luscious-garden/protea-components/switch";
 // @ts-expect-error The former Switch definition route has been retired.
 import { SwitchDefinition as RetiredSwitchDefinition } from "@luscious-garden/protea-components/definitions/switch";
+// @ts-expect-error The former TextField construction route has been retired.
+import { TextField as RetiredTextField } from "@luscious-garden/protea-components/text-field";
+// @ts-expect-error The former NumberField construction route has been retired.
+import { NumberField as RetiredNumberField } from "@luscious-garden/protea-components/number-field";
+// @ts-expect-error The former TextField definition route has been retired.
+import { TextFieldDefinition as RetiredTextFieldDefinition } from "@luscious-garden/protea-components/definitions/text-field";
+// @ts-expect-error The former NumberField definition route has been retired.
+import { NumberFieldDefinition as RetiredNumberFieldDefinition } from "@luscious-garden/protea-components/definitions/number-field";
+// @ts-expect-error Input variants have construction routes. The bare input route was retired.
+import * as RetiredInputEntry from "@luscious-garden/protea-components/input";
+// @ts-expect-error The package root exposes the two variants without a dispatcher.
+import { Input as RetiredRootInput } from "@luscious-garden/protea-components";
+// @ts-expect-error The package root does not expose the retired dispatcher contract.
+export type { InputApi as RetiredRootInputApi } from "@luscious-garden/protea-components";
 // @ts-expect-error The grouped construction contract was retired.
 export type { AccordionFamilyApi } from "@luscious-garden/protea-components";
 // @ts-expect-error The exclusive entry does not expose the multiple options.
@@ -231,7 +246,13 @@ void [
   RootButtonDefinition, RootAccordionDefinition, FamilyAccordionDefinition, RootTabsDefinition,
   DefinitionModal, FamilySidebarDefinition, InternalCheckboxDefinition, RetiredSwitch, RetiredSwitchDefinition,
   ExclusiveRouteMultipleDefinition, FamilyMultipleAccordionDefinition, RootMultipleAccordionDefinition,
+  RetiredTextField, RetiredNumberField, RetiredTextFieldDefinition, RetiredNumberFieldDefinition,
+  RetiredInputEntry, RetiredRootInput,
 ];
+// @ts-expect-error The families aggregate exposes the two Input variants without a dispatcher.
+FamiliesAggregate.Input;
+// @ts-expect-error The Input family aggregate exposes only the two variant factories.
+InputFamily.Input;
 // @ts-expect-error The family pattern does not expose the opening capability API.
 import { Opening as SubpathOpening } from "@luscious-garden/protea-components/opening";
 // @ts-expect-error The family pattern does not expose the checking capability API.
@@ -955,22 +976,24 @@ function consumeTabs(): void {
 
 void consumeTabs;
 
-function consumeTextField(): void {
-  const api: TextFieldApi = SubpathTextField;
-  const subpathApi: SubpathTextFieldApi = TextField;
-  const aggregateApi: FamiliesAggregate.TextFieldApi = FamiliesAggregate.TextField;
-  const definition: typeof TextFieldDefinition = DefinitionsAggregate.TextFieldDefinition;
-  const options: TextFieldOptionsType = { initialValue: "Title" };
-  const subpathOptions: SubpathTextFieldOptionsType = { initialValue: undefined };
-  const title: TextFieldInstance = api.create(options);
-  const body: SubpathTextFieldInstance = subpathApi.create(subpathOptions);
-  const aggregateField: FamiliesAggregate.TextFieldInstance = aggregateApi.create();
+function consumeTextInput(): void {
+  const api: TextInputApi = SubpathTextInput;
+  const subpathApi: SubpathTextInputApi = TextInput;
+  const aggregateApi: FamiliesAggregate.TextInputApi = FamiliesAggregate.TextInput;
+  const familyApi: InputFamily.TextInputApi = InputFamily.TextInput;
+  const definition: typeof TextInputDefinition = DefinitionsAggregate.TextInputDefinition;
+  const options: TextInputOptionsType = { initialValue: "Title" };
+  const subpathOptions: SubpathTextInputOptionsType = { initialValue: undefined };
+  const title: TextInputInstance = api.create(options);
+  const body: SubpathTextInputInstance = subpathApi.create(subpathOptions);
+  const aggregateField: FamiliesAggregate.TextInputInstance = aggregateApi.create();
+  const familyInput: InputFamily.TextInputInstance = familyApi.create();
   const direct = Component.create(definition);
-  const directDefinition: typeof TextFieldDefinition = direct.definition;
+  const directDefinition: typeof TextInputDefinition = direct.definition;
   const value: string = direct.value;
 
-  const result: TextFieldResultType = direct.requestValue("New value");
-  const subpathResult: SubpathTextFieldResultType = result;
+  const result: TextInputResultType = direct.requestValue("New value");
+  const subpathResult: SubpathTextInputResultType = result;
   if (subpathResult.status === "rejected") {
     const reason: "busy" | "disposed" = subpathResult.reason;
 
@@ -981,8 +1004,8 @@ function consumeTextField(): void {
   }
 
   const release: CapabilityUnsubscribeType = body.subscribeValueChange((change) => {
-    const rootChange: TextFieldValueChangeType = change;
-    const subpathChange: SubpathTextFieldValueChangeType = rootChange;
+    const rootChange: TextInputValueChangeType = change;
+    const subpathChange: SubpathTextInputValueChangeType = rootChange;
     const previous: string = subpathChange.previous;
     const current: string = subpathChange.current;
 
@@ -996,36 +1019,39 @@ function consumeTextField(): void {
   // @ts-expect-error Value requests require primitive strings.
   direct.requestValue(1);
   // @ts-expect-error Core creation requires a string initial value when supplied.
-  Component.create(TextFieldDefinition, { initialValue: false });
-  // @ts-expect-error TextField only rejects requests for lifetime or reentrancy.
-  const denied: TextFieldResultType = { status: "rejected", reason: "denied" };
+  Component.create(TextInputDefinition, { initialValue: false });
+  // @ts-expect-error TextInput only rejects requests for lifetime or reentrancy.
+  const denied: TextInputResultType = { status: "rejected", reason: "denied" };
   void [directDefinition, value, denied];
 
   release();
   title.dispose();
   body.dispose();
   aggregateField.dispose();
+  familyInput.dispose();
   direct.dispose();
 }
 
-void consumeTextField;
+void consumeTextInput;
 
-function consumeNumberField(): void {
-  const api: NumberFieldApi = SubpathNumberField;
-  const subpathApi: SubpathNumberFieldApi = NumberField;
-  const aggregateApi: FamiliesAggregate.NumberFieldApi = FamiliesAggregate.NumberField;
-  const definition: typeof NumberFieldDefinition = DefinitionsAggregate.NumberFieldDefinition;
-  const options: NumberFieldOptionsType = { initialValue: -7 };
-  const subpathOptions: SubpathNumberFieldOptionsType = { initialValue: 0 };
-  const field: NumberFieldInstance = api.create(options);
-  const subpathField: SubpathNumberFieldInstance = subpathApi.create(subpathOptions);
-  const aggregateField: FamiliesAggregate.NumberFieldInstance = aggregateApi.create(options);
+function consumeNumberInput(): void {
+  const api: NumberInputApi = SubpathNumberInput;
+  const subpathApi: SubpathNumberInputApi = NumberInput;
+  const aggregateApi: FamiliesAggregate.NumberInputApi = FamiliesAggregate.NumberInput;
+  const familyApi: InputFamily.NumberInputApi = InputFamily.NumberInput;
+  const definition: typeof NumberInputDefinition = DefinitionsAggregate.NumberInputDefinition;
+  const options: NumberInputOptionsType = { initialValue: -7 };
+  const subpathOptions: SubpathNumberInputOptionsType = { initialValue: 0 };
+  const field: NumberInputInstance = api.create(options);
+  const subpathField: SubpathNumberInputInstance = subpathApi.create(subpathOptions);
+  const aggregateField: FamiliesAggregate.NumberInputInstance = aggregateApi.create(options);
+  const familyInput: InputFamily.NumberInputInstance = familyApi.create(options);
   const direct = Component.create(definition, options);
-  const directDefinition: typeof NumberFieldDefinition = direct.definition;
+  const directDefinition: typeof NumberInputDefinition = direct.definition;
   const value: number = direct.value;
 
-  const result: NumberFieldResultType = direct.requestValue(4);
-  const subpathResult: SubpathNumberFieldResultType = result;
+  const result: NumberInputResultType = direct.requestValue(4);
+  const subpathResult: SubpathNumberInputResultType = result;
   if (subpathResult.status === "rejected") {
     const reason: "busy" | "disposed" = subpathResult.reason;
 
@@ -1036,8 +1062,8 @@ function consumeNumberField(): void {
   }
 
   const release: CapabilityUnsubscribeType = subpathField.subscribeValueChange((change) => {
-    const rootChange: NumberFieldValueChangeType = change;
-    const subpathChange: SubpathNumberFieldValueChangeType = rootChange;
+    const rootChange: NumberInputValueChangeType = change;
+    const subpathChange: SubpathNumberInputValueChangeType = rootChange;
     const previous: number = subpathChange.previous;
     const current: number = subpathChange.current;
 
@@ -1053,23 +1079,24 @@ function consumeNumberField(): void {
   // @ts-expect-error The family factory requires explicit creation options.
   api.create();
   // @ts-expect-error Core creation requires explicit options for this definition.
-  Component.create(NumberFieldDefinition);
-  // @ts-expect-error A NumberField options object requires an initial value.
+  Component.create(NumberInputDefinition);
+  // @ts-expect-error A NumberInput options object requires an initial value.
   api.create({});
   // @ts-expect-error The initial value cannot be undefined.
-  Component.create(NumberFieldDefinition, { initialValue: undefined });
-  // @ts-expect-error NumberField only rejects requests for lifetime or reentrancy.
-  const denied: NumberFieldResultType = { status: "rejected", reason: "denied" };
+  Component.create(NumberInputDefinition, { initialValue: undefined });
+  // @ts-expect-error NumberInput only rejects requests for lifetime or reentrancy.
+  const denied: NumberInputResultType = { status: "rejected", reason: "denied" };
   void [directDefinition, value, denied];
 
   release();
   field.dispose();
   subpathField.dispose();
   aggregateField.dispose();
+  familyInput.dispose();
   direct.dispose();
 }
 
-void consumeNumberField;
+void consumeNumberInput;
 
 function consumeRadioGroup(): void {
   const title: RadioChoice = { key: "title" };
@@ -1151,10 +1178,10 @@ void [
   unchangedOutcome satisfies Extract<SelectResultType, { status: "unchanged" }>,
   changedOutcome satisfies Extract<TabsResultType, { status: "changed" }>,
   unchangedOutcome satisfies Extract<TabsResultType, { status: "unchanged" }>,
-  changedOutcome satisfies Extract<TextFieldResultType, { status: "changed" }>,
-  unchangedOutcome satisfies Extract<TextFieldResultType, { status: "unchanged" }>,
-  changedOutcome satisfies Extract<NumberFieldResultType, { status: "changed" }>,
-  unchangedOutcome satisfies Extract<NumberFieldResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<TextInputResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<TextInputResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<NumberInputResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<NumberInputResultType, { status: "unchanged" }>,
   changedOutcome satisfies Extract<RadioGroupResultType, { status: "changed" }>,
   unchangedOutcome satisfies Extract<RadioGroupResultType, { status: "unchanged" }>,
 ];

@@ -35,6 +35,11 @@
       "import": "./dist/families/index.js",
       "default": "./dist/families/index.js"
     },
+    "./families/*": {
+      "types": "./dist/families/api/*/family.api.d.ts",
+      "import": "./dist/families/api/*/family.api.js",
+      "default": "./dist/families/api/*/family.api.js"
+    },
     "./definitions": {
       "types": "./dist/families/api/definitions/index.d.ts",
       "import": "./dist/families/api/definitions/index.js",

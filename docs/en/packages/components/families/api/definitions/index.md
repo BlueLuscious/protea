@@ -2,8 +2,8 @@
 
 Status: **Prepared recipes for the built-in families and variants**
 
-Each [family API directory](../../../../../../../packages/components/src/families/api/) contains
-the recipe that Core uses to create instances of that family or variant. The recipe supplies the
+Each concrete [family or variant API directory](../../../../../../../packages/components/src/families/api/)
+contains the recipe that Core uses to create its instances. The recipe supplies the
 `setup` that constructs per-instance behaviour. The
 [Core runtime guide](../../../../core/component/runtime/index.md) owns the construction and
 cleanup protocol. The [exports guide](../../../exports.md#family-and-definition-entries) lists the
@@ -21,6 +21,8 @@ The directory identifies the public key. For example, `accordion/recipe.definiti
 the exclusive definition and `accordion/multiple/recipe.definition.ts` prepares the
 [multiple variant](../../accordion/index.md#multiple-construction). The `component.api.ts` in
 each directory and the definition aggregate use the same prepared definition from its recipe.
+The [Input family](../../input/index.md#construction-and-ownership) uses separate recipes under
+`input/text` and `input/number`.
 
 ## Setup and surface
 

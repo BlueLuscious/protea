@@ -12,6 +12,7 @@ root resolves declarations to `dist/index.d.ts` and runtime imports to `dist/ind
 [manifest](../../../../packages/components/package.json) maps family, definition and capability
 entries to their emitted modules. The exact `/families`, `/definitions` and `/capabilities`
 entries collect the family exports, prepared definitions and capability exports respectively.
+The `/families/input` entry collects the `TextInput` and `NumberInput` factories and types.
 The root reuses the family and capability aggregates.
 The [exports guide](exports.md#package-exports) lists the supported entries and named exports.
 Physical source and build paths remain internal. The package is private at `0.0.0`.
@@ -38,5 +39,5 @@ responsibilities.
 | [Capabilities](capabilities/index.md) | Activation, individual and exclusive opening, checking and determinate progress over a borrowed lifetime. |
 | [Definitions](families/api/definitions/index.md) | Recipe placement, setup and surfaces for built-in families and variants. |
 | [Component Families](families/index.md) | Built-in family behaviour and contracts. |
-| [Shared](shared/index.md) | Result-status composition, rejection and observation-release contracts, listener delivery and committed-value runtime. |
+| [Shared](shared/index.md) | Result-status composition, rejection and observation-release contracts, and listener delivery. |
 | [Quality](quality.md) | Runtime, declaration and packed-consumer evidence. |

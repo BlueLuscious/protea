@@ -1,0 +1,41 @@
+import type { ComponentScope } from "@luscious-garden/protea-core";
+import { ConfirmedValue } from "./confirmed-value.js";
+import type { NumberInputOptionsType } from "../types/number-input-options.type.js";
+
+/** @description The internal NumberInput model for one confirmed safe integer. */
+export class NumberInputModel extends ConfirmedValue<number> {
+  /**
+   * @description Validates the options and captures the initial integer on the supplied scope.
+   * @param scope - The active scope supplied by Core for this instance.
+   * @param options - Configuration with a required initial value.
+   * @throws {TypeError} If the options shape is invalid or the initial value is missing or non-numeric.
+   * @throws {RangeError} If the initial number is not a safe integer.
+   */
+  constructor(scope: ComponentScope, options: NumberInputOptionsType) {
+    if (options === null || typeof options !== "object" || Array.isArray(options)) {
+      throw new TypeError("NumberInput options must be an object with an initial value.");
+    }
+
+    const initialValue = NumberInputModel.#normaliseValue(options.initialValue);
+    super(scope, initialValue, NumberInputModel.#normaliseValue);
+  }
+
+  /**
+   * @description Validates a NumberInput value and normalises signed zero.
+   * @param candidate - The supplied value.
+   * @returns A safe integer with zero represented as positive zero.
+   * @throws {TypeError} If the supplied value is not a primitive number.
+   * @throws {RangeError} If the supplied number is not a safe integer.
+   */
+  static #normaliseValue(candidate: unknown): number {
+    if (typeof candidate !== "number") {
+      throw new TypeError("NumberInput value must be a number.");
+    }
+
+    if (!Number.isSafeInteger(candidate)) {
+      throw new RangeError("NumberInput value must be a safe integer.");
+    }
+
+    return candidate === 0 ? 0 : candidate;
+  }
+}

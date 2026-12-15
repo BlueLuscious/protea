@@ -1,7 +1,7 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Checkbox, Modal, NumberField, RadioGroup, Select,
-Sidebar, Tabs, TextField and ToggleButton to native HTML.
+This local page connects Accordion, Button, Checkbox, Modal, NumberInput, RadioGroup, Select,
+Sidebar, Tabs, TextInput and ToggleButton to native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
 The page's [import map](index.html) maps each family factory directly to
 `packages/components/dist/families/api/<key>/component.api.js`, using the family or variant key
@@ -224,7 +224,7 @@ owns the notes and filters their list using the committed pressed state.
    **Review the draft.** and **Share the final version.** on separate lines. Resume editing
    either field.
 
-The example uses independent [TextField](../../docs/en/packages/components/families/text-field/index.md)
+The example uses independent [TextInput](../../docs/en/packages/components/families/input/text/index.md)
 instances for the native `<input type="text">` and `<textarea>`. The text binding reads the
 native value on an edit and requests the completed text after input method composition.
 For model-driven updates it checks which values the control can represent. The title input
@@ -245,8 +245,8 @@ an error for an unrepresentable model value and retains the last projection.
 
 The native number input owns the draft and reports validity for the example's whole-number
 range of `-20` to `20`. Incomplete input such as `-` can read as empty while native validity
-indicates bad input. The [number binding](number-field.mjs) uses that validity information
-when applying a draft. The [NumberField model](../../docs/en/packages/components/families/number-field/index.md)
+indicates bad input. The [number binding](number-input.mjs) uses that validity information
+when applying a draft. The [NumberInput model](../../docs/en/packages/components/families/input/number/index.md)
 holds the confirmed integer. The application projects its initial value and observes effective
 changes to update the output.
 
@@ -318,14 +318,14 @@ availability checkbox's `change` listener. Its native binding borrows the Toggle
 owns the click listener and the pressed and disabled subscriptions. Detach releases those
 connections. The page owns the case scope, whose finalisation also disposes the ToggleButton.
 
-The [note text case](note-fields.mjs) owns both TextField instances and the sample-load action.
-Each [text binding](text-field.mjs) borrows its field and owns the native editing listeners and
+The [note text case](note-fields.mjs) owns both TextInput instances and the sample-load action.
+Each [text binding](text-input.mjs) borrows its model and owns the native editing listeners and
 the value subscription. Ending the case detaches those connections and disposes the models.
 
-The [inventory adjustment case](inventory-adjustment.mjs) owns its NumberField and the subscription
+The [inventory adjustment case](inventory-adjustment.mjs) owns its NumberInput and the subscription
 that updates the output. The native connection borrows the model and owns the input and action
 listeners and its value subscription. Ending the case releases both subscriptions, removes the
-native listeners and disposes the field.
+native listeners and disposes the model.
 
 The sample export case owns the scope borrowed by its progress capability. It registers its
 measurement subscription, Button, activation subscription and native connection with that scope.
