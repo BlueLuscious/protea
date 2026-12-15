@@ -4,6 +4,7 @@ export * from "./api/button/component.api.js";
 export * from "./api/button/toggle/component.api.js";
 export * from "./api/modal/component.api.js";
 export * from "./api/number-field/component.api.js";
+export * from "./api/radio-group/component.api.js";
 export * from "./api/select/component.api.js";
 export * from "./api/sidebar/component.api.js";
 export * from "./api/switch/component.api.js";

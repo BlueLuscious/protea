@@ -4,6 +4,7 @@ export { ButtonDefinition } from "../button/recipe.definition.js";
 export { ToggleButtonDefinition } from "../button/toggle/recipe.definition.js";
 export { ModalDefinition } from "../modal/recipe.definition.js";
 export { NumberFieldDefinition } from "../number-field/recipe.definition.js";
+export { RadioGroupDefinition } from "../radio-group/recipe.definition.js";
 export { SelectDefinition } from "../select/recipe.definition.js";
 export { SidebarDefinition } from "../sidebar/recipe.definition.js";
 export { SwitchDefinition } from "../switch/recipe.definition.js";

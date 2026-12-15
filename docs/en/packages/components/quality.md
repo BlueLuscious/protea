@@ -19,6 +19,7 @@ This page owns conformance evidence for `@luscious-garden/protea-components`. Th
 | [ToggleButton runtime](../../../../tests/runtime/toggle-button.test.mjs) | Both construction routes, independent state, pressed inversion, availability, observation, reentrancy, failure and finalisation. | [ToggleButton](families/button/index.md#toggle-button). |
 | [Modal runtime](../../../../tests/runtime/modal.test.mjs) | Shared definition and independent instances, internal and external opening authority, failed setup, terminal projection and application-owned Button collaboration. | [Modal](families/modal/index.md). |
 | [NumberField runtime](../../../../tests/runtime/number-field.test.mjs) | Both creation routes, independent values, required initial values, safe-integer boundaries, zero normalisation, observation, reentrancy, failure and finalisation. | [NumberField](families/number-field/index.md). |
+| [RadioGroup runtime](../../../../tests/runtime/radio-group.test.mjs) | Both creation routes, captured choices, initially empty selection, atomic replacement, disabled and invalid keys, observation, reentrancy and finalisation. | [RadioGroup](families/radio-group/index.md). |
 | [Select runtime](../../../../tests/runtime/select.test.mjs) | Both creation routes, captured options, selection authority, request results, change delivery, protocol failures and independent cleanup. | [Select](families/select/index.md). |
 | [Sidebar runtime](../../../../tests/runtime/sidebar.test.mjs) | Shared definition and independent instances, changeable logical presence, internal and external opening authority, and ownership and cleanup boundaries. | [Sidebar](families/sidebar/index.md). |
 | [Tabs runtime](../../../../tests/runtime/tabs.test.mjs) | Both creation routes, captured tab-to-panel associations, local selection, disabled and invalid targets, observation, reentrancy and finalisation. | [Tabs](families/tabs/index.md). |
@@ -36,10 +37,10 @@ aggregate and individual imports, authority modes, request results, vocabularies
 It also checks determinate progress configuration, readings and report outcomes.
 The [family fixture](../../../../tests/distribution/family-consumer.test.ts) checks family and
 explicit Core creation for both Accordion and Button recipes and for Modal, NumberField,
-Select, Sidebar, Switch, Tabs and TextField. It checks named subpath imports, inferred options
-and instance methods, definition and lifetime contracts, operation results and public family
-surfaces. Fresh Node imports exercise the isolation of the individual Button variant, NumberField
-and TextField entries.
+RadioGroup, Select, Sidebar, Switch, Tabs and TextField. It checks named subpath imports, inferred
+options and instance methods, definition and lifetime contracts, operation results and public
+family surfaces. Fresh Node imports exercise the isolation of the individual Button variant,
+NumberField, RadioGroup and TextField entries.
 
 The [web example](../../../../examples/web/README.md) owns the native browser cases, including
 interaction and connection teardown. Browser evidence is collected at that host boundary.

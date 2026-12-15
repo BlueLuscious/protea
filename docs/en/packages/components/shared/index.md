@@ -18,8 +18,8 @@ vocabulary supplies immutable literals for these shared meanings.
 | `unchanged` | The requested state or reading is already effective and needs no new transition. |
 | `rejected` | An expected condition refused the operation, with a reason from its own contract. |
 
-Opening, ExclusiveOpening, Checking, Progress, Select and Tabs select all three entries in
-feature-specific frozen objects and derive their status types from those objects. Re-exports of
+Opening, ExclusiveOpening, Checking, Progress, RadioGroup, Select and Tabs select all three entries
+in feature-specific frozen objects and derive their status types from those objects. Re-exports of
 the same feature retain object identity. Multiple Accordion, ToggleButton, TextField and NumberField
 use the shared literals directly in their result contracts. Activation selects `rejected` and owns
 `activated` for acceptance of a discrete action.
@@ -28,7 +28,7 @@ An observer failure can follow commitment and is thrown separately from normal r
 Feature result types keep each status as a separate discriminant branch and require a reason
 only on rejection. Progress, ExclusiveOpening, TextField and NumberField admit `disposed` and
 `busy` as reasons.
-Activation, Opening, Checking, Select, Tabs and ToggleButton also admit `denied`.
+Activation, Opening, Checking, RadioGroup, Select, Tabs and ToggleButton also admit `denied`.
 
 ## Rejection reasons
 
@@ -40,7 +40,7 @@ Families and capabilities use the reasons applicable to their operations.
 | --- | --- |
 | `disposed` | The captured owner has ended its logical lifetime. |
 | `busy` | The owner is already processing a request or report or delivering a notification. |
-| `denied` | The applicable policy refused the request, such as an activation guard, an external authority or a disabled target in Select or Tabs. |
+| `denied` | The applicable policy refused the request, such as an activation guard, an external authority or a disabled choice. |
 
 These are expected rejection reasons. Each operation owns validation and refusal precedence.
 The [capability composition guide](../capabilities/index.md#results-and-named-vocabularies)

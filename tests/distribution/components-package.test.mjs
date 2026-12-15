@@ -22,7 +22,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
     assert.equal(manifest.private, true);
     assert.equal(manifest.sideEffects, false);
 
-    const families = ["accordion", "button", "modal", "number-field", "select", "sidebar", "switch", "tabs", "text-field"];
+    const families = [
+      "accordion", "button", "modal", "number-field", "radio-group", "select", "sidebar", "switch", "tabs", "text-field",
+    ];
     const multipleAccordionKey = "accordion/multiple";
     const toggleButtonKey = "button/toggle";
     const constructionKeys = [...families, multipleAccordionKey, toggleButtonKey];
@@ -65,7 +67,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 31);
+    assert.equal(expectedRoutes.length, 33);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -141,6 +143,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "families/button/runtime/toggle-button.model",
       "families/number-field/contracts/internal/number-field-surface.contract",
       "families/number-field/runtime/number-field.model",
+      "families/radio-group/contracts/internal/radio-group-surface.contract",
+      "families/radio-group/runtime/radio-group.model",
       "families/select/contracts/internal/select-surface.contract",
       "families/select/runtime/select.model",
       "families/tabs/contracts/internal/tabs-surface.contract",
@@ -217,10 +221,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
       );
       assert.deepEqual(Object.keys(components).sort(), [
         "Accordion", "Activation", "Button", "Checking", "ExclusiveOpening", "Modal", "MultipleAccordion", "NumberField",
-        "Opening", "Progress", "Select", "Sidebar", "Switch", "Tabs", "TextField", "ToggleButton",
+        "Opening", "Progress", "RadioGroup", "Select", "Sidebar", "Switch", "Tabs", "TextField", "ToggleButton",
         "activatableResultStatuses", "capabilityRejectionReasons",
         "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "openableResultStatuses",
-        "progressibleResultStatuses", "selectResultStatuses", "tabsResultStatuses",
+        "progressibleResultStatuses", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
       assert.equal(typeof components.Activation.create, "function");
       assert.equal(typeof components.Checking.create, "function");
@@ -241,8 +245,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const families = await import("@luscious-garden/protea-components/families");
       assert.deepEqual(Object.keys(families).sort(), [
-        "Accordion", "Button", "Modal", "MultipleAccordion", "NumberField", "Select", "Sidebar", "Switch", "Tabs",
-        "TextField", "ToggleButton", "selectResultStatuses", "tabsResultStatuses",
+        "Accordion", "Button", "Modal", "MultipleAccordion", "NumberField", "RadioGroup", "Select", "Sidebar", "Switch",
+        "Tabs", "TextField", "ToggleButton", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
       for (const [name, value] of Object.entries(families)) {
         assert.equal(value, components[name]);
@@ -255,6 +259,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         ModalDefinition: families.Modal.definition,
         MultipleAccordionDefinition: families.MultipleAccordion.definition,
         NumberFieldDefinition: families.NumberField.definition,
+        RadioGroupDefinition: families.RadioGroup.definition,
         SelectDefinition: families.Select.definition,
         SidebarDefinition: families.Sidebar.definition,
         SwitchDefinition: families.Switch.definition,
@@ -570,6 +575,16 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(numberFieldDefinitions.NumberFieldDefinition, definitions.NumberFieldDefinition);
       assert.deepEqual(definitions.NumberFieldDefinition.identity, { namespace: "protea", name: "number-field" });
 
+      const radioGroupEntry = await import("@luscious-garden/protea-components/radio-group");
+      const radioGroupDefinitions = await import("@luscious-garden/protea-components/definitions/radio-group");
+      assert.deepEqual(Object.keys(radioGroupEntry), ["RadioGroup", "radioGroupResultStatuses"]);
+      assert.deepEqual(Object.keys(radioGroupDefinitions), ["RadioGroupDefinition"]);
+      assert.equal(radioGroupEntry.RadioGroup, families.RadioGroup);
+      assert.equal(radioGroupEntry.radioGroupResultStatuses, families.radioGroupResultStatuses);
+      assert.deepEqual(radioGroupEntry.radioGroupResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
+      assert.equal(radioGroupDefinitions.RadioGroupDefinition, definitions.RadioGroupDefinition);
+      assert.deepEqual(definitions.RadioGroupDefinition.identity, { namespace: "protea", name: "radio-group" });
+
       for (const suffix of [
         "api", "capabilities/openable", "families/button", "families/modal",
         "families/sidebar", "families/switch", "capabilities/checkable", "shared", "package.json", "dist/index.js",
@@ -659,6 +674,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const numberFieldRecipe = "families/api/number-field/recipe.definition";
     const numberFieldFactory = "families/api/number-field/component.api";
     const numberFieldModel = "families/number-field/runtime/number-field.model";
+    const radioGroupRecipe = "families/api/radio-group/recipe.definition";
+    const radioGroupFactory = "families/api/radio-group/component.api";
+    const radioGroupModel = "families/radio-group/runtime/radio-group.model";
     const textFieldRecipe = "families/api/text-field/recipe.definition";
     const textFieldFactory = "families/api/text-field/component.api";
     const textFieldModel = "families/text-field/runtime/text-field.model";
@@ -666,6 +684,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const textFieldModules = [textFieldRecipe, textFieldModel, confirmedValueRuntime];
     const unrelatedNumberFieldEntries = publicTargets
       .filter((target) => target !== numberFieldFactory && target !== numberFieldRecipe);
+    const unrelatedRadioGroupEntries = publicTargets
+      .filter((target) => target !== radioGroupFactory && target !== radioGroupRecipe);
     const unrelatedTextFieldEntries = publicTargets
       .filter((target) => target !== textFieldFactory && target !== textFieldRecipe);
     const moduleUrls = (targets) => targets.map((target) => pathToFileURL(join(installedDist, `${target}.js`)).href);
@@ -682,6 +702,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       [`definitions/${toggleButtonKey}`, [toggleRecipe, toggleModel], [toggleFactory, buttonFactory, buttonRecipe, buttonModel]],
       ["number-field", [numberFieldFactory, ...numberFieldModules], [...unrelatedNumberFieldEntries, textFieldModel]],
       ["definitions/number-field", numberFieldModules, [numberFieldFactory, ...unrelatedNumberFieldEntries, textFieldModel]],
+      ["radio-group", [radioGroupFactory, radioGroupRecipe, radioGroupModel], unrelatedRadioGroupEntries],
+      ["definitions/radio-group", [radioGroupRecipe, radioGroupModel], [radioGroupFactory, ...unrelatedRadioGroupEntries]],
       ["text-field", [textFieldFactory, ...textFieldModules], [...unrelatedTextFieldEntries, numberFieldModel]],
       ["definitions/text-field", textFieldModules, [textFieldFactory, ...unrelatedTextFieldEntries, numberFieldModel]],
       ["definitions", definitionTargets, constructionTargets],
