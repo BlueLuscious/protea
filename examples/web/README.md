@@ -1,8 +1,7 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Modal, NumberField, RadioGroup, Select, Sidebar,
-Switch, Tabs, TextField and ToggleButton to native HTML. Checking also supplies an independent
-checkbox.
+This local page connects Accordion, Button, Checkbox, Modal, NumberField, RadioGroup, Select,
+Sidebar, Tabs, TextField and ToggleButton to native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
 The page's [import map](index.html) maps each family factory directly to
 `packages/components/dist/families/api/<key>/component.api.js`, using the family or variant key
@@ -97,9 +96,10 @@ initial state. The opening observer then updates visibility and `aria-expanded` 
    same preference regardless of which one changes it.
 
 The [checked-input binding](checked-input.mjs) forwards one native change and restores the effective
-checked value if the request is refused. **Show help** retains its switch semantics. A page-owned
-Checking capability supplies the value. The application's authority connects that value to Switch
-and to the Button's activation action.
+checked value if the request is refused. The host gives **Show help** switch semantics with
+`role="switch"`. A page-owned Checking capability supplies the value. The application's authority
+connects the value to a [Checkbox](../../docs/en/packages/components/families/checkbox/index.md)
+instance and to the Button's activation action.
 
 ## Try theme selection
 
@@ -167,9 +167,9 @@ hosts require their own interaction and accessibility checks.
    note panel and change the help or theme preference. The review choice stays checked.
    Click its label again to clear it.
 
-The page gives this binary option its own scope and an internal
-[Checking capability](../../docs/en/packages/components/capabilities/checking/index.md).
-The native input supplies checkbox semantics. Its [checked-input binding](checked-input.mjs)
+The page creates a [Checkbox](../../docs/en/packages/components/families/checkbox/index.md)
+instance that owns the review state. The native input supplies checkbox semantics. Its
+[checked-input binding](checked-input.mjs)
 forwards each native `change` once with `checked` as the requested target. Setup and effective
 change notifications project the checked value. After each request, the connection reads back
 the effective state, including after a refusal or failure. The review choice lasts until the
@@ -304,12 +304,10 @@ ends input forwarding and projection while preserving the models and last render
 Ending the case finalises its models independently of the other examples, without requesting
 a synthetic close. The supplied elements retain their caller ownership.
 
-The checkbox case owns its scope and registers its checked-input connection's detach with
-that scope. The shared binding borrows the checked-state contract and its lifetime separately;
-the help Switch supplies both from its existing instance. Each connection owns one native
-`change` listener and one checked-state subscription. Detaching it preserves the borrowed model
-and scope. Ending the checkbox case releases its connection and finalises its scope independently
-of the other cases.
+The page owns separate Checkbox instances for help and review and registers their connections
+for teardown. Each [checked-input connection](checked-input.mjs) borrows its instance and owns
+one native `change` listener and one checked-state subscription. Detaching the connection
+preserves the borrowed instance. Page teardown releases the connections and disposes both models.
 
 The [note order case](radio-group.mjs) owns its RadioGroup and the subscription that updates the
 output. The binding borrows that model and owns the native `change` handling and its projection

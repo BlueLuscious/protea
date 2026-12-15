@@ -30,7 +30,7 @@ setup, use Core's scope to compose capabilities or create a private model. Impor
 contracts, capability APIs and family runtime directly from their owners.
 
 Reuse a capability contract as the surface when it describes every member returned by setup.
-Modal and Sidebar use `Openable`, and Switch uses `Checkable`. Families that add or adapt
+Modal and Sidebar use `Openable`, and Checkbox uses `Checkable`. Families that add or adapt
 members declare a surface contract under their own `contracts/internal/`. For example, Button
 adds availability to activation. The [family guide](../../index.md#family-construction-convention)
 owns the family contracts and private models.

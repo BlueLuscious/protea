@@ -23,7 +23,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     assert.equal(manifest.sideEffects, false);
 
     const families = [
-      "accordion", "button", "modal", "number-field", "radio-group", "select", "sidebar", "switch", "tabs", "text-field",
+      "accordion", "button", "checkbox", "modal", "number-field", "radio-group", "select", "sidebar", "tabs", "text-field",
     ];
     const multipleAccordionKey = "accordion/multiple";
     const toggleButtonKey = "button/toggle";
@@ -171,8 +171,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "families/accordion/contracts/accordion-family-api.contract",
       "families/accordion/exclusive/api/index",
       ...retiredEntryTargets,
-      ...["accordion", "modal", "sidebar", "switch"].map((name) => `families/${name}/runtime/${name}.model`),
-      ...["modal", "sidebar", "switch"].map((name) => `families/${name}/contracts/internal/${name}-surface.contract`),
+      ...["accordion", "checkbox", "modal", "sidebar"].map((name) => `families/${name}/runtime/${name}.model`),
+      ...["checkbox", "modal", "sidebar"].map((name) => `families/${name}/contracts/internal/${name}-surface.contract`),
     ];
 
     for (const root of [packageRoot, installed]) {
@@ -196,7 +196,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       for (const previousDirectory of [
         "capabilities/activatable", "capabilities/api", "capabilities/checkable", "capabilities/exclusive-openable-group",
         "capabilities/openable", "capabilities/opening/exclusive-openable-group", "capabilities/opening/openable",
-        "capabilities/progressible", ...families.map((name) => `families/${name}/definitions`),
+        "capabilities/progressible", "families/api/switch", "families/switch",
+        ...families.map((name) => `families/${name}/definitions`),
       ]) {
         await assert.rejects(lstat(join(output, previousDirectory)), { code: "ENOENT" });
       }
@@ -220,17 +221,17 @@ test("packed Components borrows the installed Core and exposes only the implemen
         fileURLToPath(import.meta.resolve("@luscious-garden/protea-core")),
       );
       assert.deepEqual(Object.keys(components).sort(), [
-        "Accordion", "Activation", "Button", "Checking", "ExclusiveOpening", "Modal", "MultipleAccordion", "NumberField",
-        "Opening", "Progress", "RadioGroup", "Select", "Sidebar", "Switch", "Tabs", "TextField", "ToggleButton",
+        "Accordion", "Activation", "Button", "Checkbox", "Checking", "ExclusiveOpening", "Modal", "MultipleAccordion",
+        "NumberField", "Opening", "Progress", "RadioGroup", "Select", "Sidebar", "Tabs", "TextField", "ToggleButton",
         "activatableResultStatuses", "capabilityRejectionReasons",
         "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "openableResultStatuses",
         "progressibleResultStatuses", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
       assert.equal(typeof components.Activation.create, "function");
+      assert.equal(typeof components.Checkbox.create, "function");
       assert.equal(typeof components.Checking.create, "function");
       assert.equal(typeof components.Opening.create, "function");
       assert.equal(typeof components.Progress.create, "function");
-      assert.equal(typeof components.Switch.create, "function");
       assert.deepEqual(components.openableResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
       assert.deepEqual(components.checkableResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
       assert.deepEqual(components.exclusiveOpenableGroupResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
@@ -245,7 +246,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const families = await import("@luscious-garden/protea-components/families");
       assert.deepEqual(Object.keys(families).sort(), [
-        "Accordion", "Button", "Modal", "MultipleAccordion", "NumberField", "RadioGroup", "Select", "Sidebar", "Switch",
+        "Accordion", "Button", "Checkbox", "Modal", "MultipleAccordion", "NumberField", "RadioGroup", "Select", "Sidebar",
         "Tabs", "TextField", "ToggleButton", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
       for (const [name, value] of Object.entries(families)) {
@@ -256,13 +257,13 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const expectedDefinitions = {
         AccordionDefinition: families.Accordion.definition,
         ButtonDefinition: families.Button.definition,
+        CheckboxDefinition: families.Checkbox.definition,
         ModalDefinition: families.Modal.definition,
         MultipleAccordionDefinition: families.MultipleAccordion.definition,
         NumberFieldDefinition: families.NumberField.definition,
         RadioGroupDefinition: families.RadioGroup.definition,
         SelectDefinition: families.Select.definition,
         SidebarDefinition: families.Sidebar.definition,
-        SwitchDefinition: families.Switch.definition,
         TabsDefinition: families.Tabs.definition,
         TextFieldDefinition: families.TextField.definition,
         ToggleButtonDefinition: families.ToggleButton.definition,
@@ -343,7 +344,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       explicit.dispose();
       assert.deepEqual(explicit.activate(), { status: "rejected", reason: "disposed" });
 
-      for (const name of ["Button", "Modal", "Sidebar", "Switch"]) {
+      for (const name of ["Button", "Checkbox", "Modal", "Sidebar"]) {
         const family = name.toLowerCase();
         const entry = await import("@luscious-garden/protea-components/" + family);
         const definitions = await import("@luscious-garden/protea-components/definitions/" + family);
@@ -378,7 +379,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
           assert.equal(direct.lifecycle, "active");
           direct.setDisabled(false);
           assert.deepEqual(direct.activate(), { status: "activated" });
-        } else if (name === "Switch") {
+        } else if (name === "Checkbox") {
           assert.deepEqual(convenient.requestChecked(true), { status: "changed" });
           assert.equal(direct.isChecked, false);
           convenient.dispose();
@@ -587,7 +588,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       for (const suffix of [
         "api", "capabilities/openable", "families/button", "families/modal",
-        "families/sidebar", "families/switch", "capabilities/checkable", "shared", "package.json", "dist/index.js",
+        "families/sidebar", "families/switch", "switch", "definitions/switch", "capabilities/checkable", "shared", "package.json",
+        "dist/index.js",
         "dist/api/button.api.js", "dist/api/checking.api.js", "dist/api/modal.api.js", "dist/api/sidebar.api.js", "dist/api/switch.api.js",
         "dist/shared/runtime/observation-listeners.js",
         "families/index", "definitions/index", "definitions/unknown", "definitions/accordion/unknown",

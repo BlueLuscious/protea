@@ -3,13 +3,13 @@ import { Component, type ComponentInstance, type ComponentLifetime } from "@lusc
 import {
   Accordion,
   Button,
+  Checkbox,
   Modal,
   MultipleAccordion,
   NumberField,
   RadioGroup,
   Select,
   Sidebar,
-  Switch,
   Tabs,
   TextField,
   ToggleButton,
@@ -31,6 +31,9 @@ import type {
   CapabilityUnsubscribeType,
   Checkable,
   CheckableResultType,
+  CheckboxApi,
+  CheckboxInstance,
+  CheckboxOptionsType,
   CheckedStateAuthority,
   ExclusiveOpenableGroupChangeType,
   ExclusiveOpenableGroupResultType,
@@ -68,9 +71,6 @@ import type {
   SidebarApi,
   SidebarInstance,
   SidebarOptionsType,
-  SwitchApi,
-  SwitchInstance,
-  SwitchOptionsType,
   TabOption,
   TabsApi,
   TabsChangeType,
@@ -116,6 +116,12 @@ import {
   type ToggleButtonResultType,
 } from "@luscious-garden/protea-components/button/toggle";
 import {
+  Checkbox as SubpathCheckbox,
+  type CheckboxApi as SubpathCheckboxApi,
+  type CheckboxInstance as SubpathCheckboxInstance,
+  type CheckboxOptionsType as SubpathCheckboxOptionsType,
+} from "@luscious-garden/protea-components/checkbox";
+import {
   Modal as SubpathModal,
   type ModalApi as SubpathModalApi,
   type ModalInstance as SubpathModalInstance,
@@ -146,12 +152,6 @@ import {
   type SidebarInstance as SubpathSidebarInstance,
   type SidebarOptionsType as SubpathSidebarOptionsType,
 } from "@luscious-garden/protea-components/sidebar";
-import {
-  Switch as SubpathSwitch,
-  type SwitchApi as SubpathSwitchApi,
-  type SwitchInstance as SubpathSwitchInstance,
-  type SwitchOptionsType as SubpathSwitchOptionsType,
-} from "@luscious-garden/protea-components/switch";
 import {
   Select as SubpathSelect,
   selectResultStatuses as subpathSelectResultStatuses,
@@ -189,11 +189,11 @@ import { AccordionDefinition } from "@luscious-garden/protea-components/definiti
 import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion/multiple";
 import { ButtonDefinition } from "@luscious-garden/protea-components/definitions/button";
 import { ToggleButtonDefinition } from "@luscious-garden/protea-components/definitions/button/toggle";
+import { CheckboxDefinition } from "@luscious-garden/protea-components/definitions/checkbox";
 import { ModalDefinition } from "@luscious-garden/protea-components/definitions/modal";
 import { NumberFieldDefinition } from "@luscious-garden/protea-components/definitions/number-field";
 import { RadioGroupDefinition } from "@luscious-garden/protea-components/definitions/radio-group";
 import { SidebarDefinition } from "@luscious-garden/protea-components/definitions/sidebar";
-import { SwitchDefinition } from "@luscious-garden/protea-components/definitions/switch";
 import { SelectDefinition } from "@luscious-garden/protea-components/definitions/select";
 import { TabsDefinition } from "@luscious-garden/protea-components/definitions/tabs";
 import { TextFieldDefinition } from "@luscious-garden/protea-components/definitions/text-field";
@@ -216,8 +216,12 @@ import { TabsDefinition as RootTabsDefinition } from "@luscious-garden/protea-co
 import { Modal as DefinitionModal } from "@luscious-garden/protea-components/definitions/modal";
 // @ts-expect-error A family route does not expose its definition under a second named export.
 import { SidebarDefinition as FamilySidebarDefinition } from "@luscious-garden/protea-components/sidebar";
-// @ts-expect-error The built Switch recipe is private to the package.
-import { SwitchDefinition as InternalSwitchDefinition } from "@luscious-garden/protea-components/dist/families/api/switch/recipe.definition.js";
+// @ts-expect-error The built Checkbox recipe is private to the package.
+import { CheckboxDefinition as InternalCheckboxDefinition } from "@luscious-garden/protea-components/dist/families/api/checkbox/recipe.definition.js";
+// @ts-expect-error The former Switch construction route has been retired.
+import { Switch as RetiredSwitch } from "@luscious-garden/protea-components/switch";
+// @ts-expect-error The former Switch definition route has been retired.
+import { SwitchDefinition as RetiredSwitchDefinition } from "@luscious-garden/protea-components/definitions/switch";
 // @ts-expect-error The grouped construction contract was retired.
 export type { AccordionFamilyApi } from "@luscious-garden/protea-components";
 // @ts-expect-error The exclusive entry does not expose the multiple options.
@@ -225,7 +229,7 @@ export type { MultipleAccordionOptionsType as ExclusiveEntryMultipleOptions } fr
 
 void [
   RootButtonDefinition, RootAccordionDefinition, FamilyAccordionDefinition, RootTabsDefinition,
-  DefinitionModal, FamilySidebarDefinition, InternalSwitchDefinition,
+  DefinitionModal, FamilySidebarDefinition, InternalCheckboxDefinition, RetiredSwitch, RetiredSwitchDefinition,
   ExclusiveRouteMultipleDefinition, FamilyMultipleAccordionDefinition, RootMultipleAccordionDefinition,
 ];
 // @ts-expect-error The family pattern does not expose the opening capability API.
@@ -588,16 +592,16 @@ function consumeFamilies(authority: OpenStateAuthority): void {
 
 void consumeFamilies;
 
-function consumeSwitch(authority: CheckedStateAuthority): void {
-  const api: SwitchApi = Switch;
-  const internal: SwitchOptionsType = { control: "internal", initialChecked: true };
-  const external: SwitchOptionsType = { control: "external", authority };
+function consumeCheckbox(authority: CheckedStateAuthority): void {
+  const api: CheckboxApi = Checkbox;
+  const internal: CheckboxOptionsType = { control: "internal", initialChecked: true };
+  const external: CheckboxOptionsType = { control: "external", authority };
 
-  const local: SwitchInstance = api.create(internal);
-  const delegated: SwitchInstance = api.create(external);
-  const explicitLocal = Component.create(Switch.definition, internal);
-  const explicitDelegated = Component.create(Switch.definition, external);
-  const definition: typeof Switch.definition = explicitDelegated.definition;
+  const local: CheckboxInstance = api.create(internal);
+  const delegated: CheckboxInstance = api.create(external);
+  const explicitLocal = Component.create(Checkbox.definition, internal);
+  const explicitDelegated = Component.create(Checkbox.definition, external);
+  const definition: typeof Checkbox.definition = explicitDelegated.definition;
   const instance: ComponentInstance = explicitLocal;
   const checking: Checkable = explicitDelegated;
   const checked: boolean = local.isChecked;
@@ -608,29 +612,29 @@ function consumeSwitch(authority: CheckedStateAuthority): void {
   release();
   void [definition, instance, checking, result];
 
-  // @ts-expect-error Switch requires an explicit control mode.
-  Switch.create();
+  // @ts-expect-error Checkbox requires an explicit control mode.
+  Checkbox.create();
   // @ts-expect-error Core creation requires the same explicit control mode.
-  Component.create(Switch.definition);
+  Component.create(Checkbox.definition);
   // @ts-expect-error External control cannot add a separate initial value.
-  Switch.create({ control: "external", authority, initialChecked: true });
+  Checkbox.create({ control: "external", authority, initialChecked: true });
   // @ts-expect-error External control requires an authority through Core construction too.
-  Component.create(Switch.definition, { control: "external" });
+  Component.create(Checkbox.definition, { control: "external" });
   // @ts-expect-error Options for logical opening are not checked-state options.
-  Component.create(Switch.definition, { control: "internal", initialOpen: true });
-  // @ts-expect-error Switch exposes an explicit checked-state request rather than opening.
+  Component.create(Checkbox.definition, { control: "internal", initialOpen: true });
+  // @ts-expect-error Checkbox exposes an explicit checked-state request rather than opening.
   local.open();
   // @ts-expect-error The borrowed authority does not make the family view writable.
   delegated.isChecked = true;
   // @ts-expect-error The prepared family definition is readonly.
   api.definition = definition;
-  // @ts-expect-error The foundation does not export a Switch family.
-  core.Switch;
-  // @ts-expect-error The Switch API is a factory object.
-  new Switch();
+  // @ts-expect-error The foundation does not export a Checkbox family.
+  core.Checkbox;
+  // @ts-expect-error The Checkbox API is a factory object.
+  new Checkbox();
 }
 
-void consumeSwitch;
+void consumeCheckbox;
 
 function consumeSubpaths(opening: OpenStateAuthority, checking: CheckedStateAuthority): void {
   const buttonApi: SubpathButtonApi = Button;
@@ -665,14 +669,14 @@ function consumeSubpaths(opening: OpenStateAuthority, checking: CheckedStateAuth
   const sidebarOpen: boolean = inferredSidebar.isOpen;
   const sidebarResult: OpenableResultType = inferredSidebar.open();
 
-  const switchApi: SubpathSwitchApi = Switch;
-  const switchOptions: SubpathSwitchOptionsType = { control: "external", authority: checking };
-  const model: SubpathSwitchInstance = SubpathSwitch.create(switchOptions);
-  const rootSwitch: SwitchInstance = model;
-  const inferredSwitch = Component.create(SwitchDefinition, { control: "internal" });
-  const switchDefinition: typeof SwitchDefinition = model.definition;
-  const checked: boolean = inferredSwitch.isChecked;
-  const switchResult: CheckableResultType = inferredSwitch.requestChecked(true);
+  const checkboxApi: SubpathCheckboxApi = Checkbox;
+  const checkboxOptions: SubpathCheckboxOptionsType = { control: "external", authority: checking };
+  const model: SubpathCheckboxInstance = SubpathCheckbox.create(checkboxOptions);
+  const rootCheckbox: CheckboxInstance = model;
+  const inferredCheckbox = Component.create(CheckboxDefinition, { control: "internal" });
+  const checkboxDefinition: typeof CheckboxDefinition = model.definition;
+  const checked: boolean = inferredCheckbox.isChecked;
+  const checkboxResult: CheckableResultType = inferredCheckbox.requestChecked(true);
 
   // Equivalent opening surfaces retain structural compatibility across the new routes.
   const modalFromSidebar: SubpathModalInstance = inferredSidebar;
@@ -682,7 +686,7 @@ function consumeSubpaths(opening: OpenStateAuthority, checking: CheckedStateAuth
   void [buttonApi, rootButton, explicitButton, disabled, activation, change, buttonDefinition,
     modalApi, rootModal, modalDefinition, modalOpen, modalResult,
     sidebarApi, rootSidebar, sidebarDefinition, sidebarOpen, sidebarResult,
-    switchApi, rootSwitch, switchDefinition, checked, switchResult,
+    checkboxApi, rootCheckbox, checkboxDefinition, checked, checkboxResult,
     modalFromSidebar, sidebarFromModal, modalFromSidebarDefinition, sidebarFromModalDefinition];
 
   // @ts-expect-error The extracted definition preserves Button's boolean configuration.
@@ -709,16 +713,16 @@ function consumeSubpaths(opening: OpenStateAuthority, checking: CheckedStateAuth
   Component.create(SidebarDefinition, { control: "external", authority: opening, initialOpen: true });
   // @ts-expect-error External Sidebar control cannot omit its authority.
   SubpathSidebar.create({ control: "external" });
-  // @ts-expect-error Switch requires explicit options through its family route.
-  SubpathSwitch.create();
-  // @ts-expect-error Switch requires explicit options through its definition route.
-  Component.create(SwitchDefinition);
-  // @ts-expect-error External Switch state cannot add a competing initial value.
-  Component.create(SwitchDefinition, { control: "external", authority: checking, initialChecked: true });
-  // @ts-expect-error Internal Switch state excludes an external authority.
-  SubpathSwitch.create({ control: "internal", authority: checking });
-  // @ts-expect-error Extracting the definition does not add opening to Switch's surface.
-  inferredSwitch.open();
+  // @ts-expect-error Checkbox requires explicit options through its family route.
+  SubpathCheckbox.create();
+  // @ts-expect-error Checkbox requires explicit options through its definition route.
+  Component.create(CheckboxDefinition);
+  // @ts-expect-error External Checkbox state cannot add a competing initial value.
+  Component.create(CheckboxDefinition, { control: "external", authority: checking, initialChecked: true });
+  // @ts-expect-error Internal Checkbox state excludes an external authority.
+  SubpathCheckbox.create({ control: "internal", authority: checking });
+  // @ts-expect-error Extracting the definition does not add opening to Checkbox's surface.
+  inferredCheckbox.open();
 }
 
 void consumeSubpaths;

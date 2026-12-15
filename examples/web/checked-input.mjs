@@ -4,13 +4,13 @@ import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
  * @description Projects borrowed checked state onto a native input and forwards its changes.
  * @remarks Reads back the effective value after input, including after a refusal or failure.
  * @param {HTMLInputElement} control - The caller's native checkbox input.
- * @param {import("@luscious-garden/protea-components/capabilities/checking").Checkable} checkable - The checked-state model.
- * @param {import("@luscious-garden/protea-core").ComponentLifetime} lifetime - The model's lifetime.
+ * @param {import("@luscious-garden/protea-components/capabilities/checking").Checkable &
+ * import("@luscious-garden/protea-core").ComponentLifetime} model - The live checked-state model.
  * @returns {() => void} An idempotent detach of the listener and subscription.
  */
-export function bindCheckedInput(control, checkable, lifetime) {
+export function bindCheckedInput(control, model) {
   if (!(control instanceof HTMLInputElement) || control.type !== "checkbox" ||
-    lifetime.lifecycle !== componentLifecycleStates.active) {
+    model.lifecycle !== componentLifecycleStates.active) {
     throw new Error("The checked input binding requires a native checkbox and a live model.");
   }
 
@@ -19,7 +19,7 @@ export function bindCheckedInput(control, checkable, lifetime) {
 
   function isLive() {
     return connection.lifecycle === componentLifecycleStates.active &&
-      lifetime.lifecycle === componentLifecycleStates.active;
+      model.lifecycle === componentLifecycleStates.active;
   }
 
   function projectChecked(isChecked) {
@@ -30,7 +30,7 @@ export function bindCheckedInput(control, checkable, lifetime) {
 
   function projectCurrent() {
     if (isLive()) {
-      projectChecked(checkable.isChecked);
+      projectChecked(model.isChecked);
     }
   }
 
@@ -40,7 +40,7 @@ export function bindCheckedInput(control, checkable, lifetime) {
     }
 
     try {
-      checkable.requestChecked(control.checked);
+      model.requestChecked(control.checked);
     } catch (error) {
       try {
         projectCurrent();
@@ -54,7 +54,7 @@ export function bindCheckedInput(control, checkable, lifetime) {
   }
 
   try {
-    connection.addCleanup(checkable.subscribeCheckedChange(({ current }) => projectChecked(current)));
+    connection.addCleanup(model.subscribeCheckedChange(({ current }) => projectChecked(current)));
     connection.addCleanup(() => control.removeEventListener("change", requestChange));
     control.addEventListener("change", requestChange);
 

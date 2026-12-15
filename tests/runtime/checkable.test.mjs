@@ -4,13 +4,15 @@ import { runNode, withComponentsConsumer } from "../shared/core-candidate.mjs";
 
 const authorityFixture = new URL("../shared/open-state-authority.mjs", import.meta.url).href;
 
-test("Checking and Switch preserve checked-state authority through the packed public API", async (context) => {
+test("Checking and Checkbox preserve checked-state authority through the packed public API", async (context) => {
   await withComponentsConsumer("protea-checkable-runtime-test", async ({ consumer }) => {
     function check(source) {
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component, Scope } from "@luscious-garden/protea-core";
-        import { Button, Checking, Switch, checkableResultStatuses } from "@luscious-garden/protea-components";
+        import { Button, Checking, checkableResultStatuses } from "@luscious-garden/protea-components";
+        import { Checkbox } from "@luscious-garden/protea-components/checkbox";
+        import { CheckboxDefinition } from "@luscious-garden/protea-components/definitions/checkbox";
         import { createOpenStateAuthority } from ${JSON.stringify(authorityFixture)};
 
         function createCheckedStateAuthority(initialChecked = false, hooks = {}) {
@@ -316,7 +318,7 @@ test("Checking and Switch preserve checked-state authority through the packed pu
           { control: "external" }, { control: "external", authority: {} },
         ]) {
           assert.throws(() => Checking.create(scope, options));
-          assert.throws(() => Switch.create(options));
+          assert.throws(() => Checkbox.create(options));
         }
         assert.equal(source.stats.subscriptions, 0);
         assert.equal(scope.lifecycle, "active");
@@ -352,14 +354,15 @@ test("Checking and Switch preserve checked-state authority through the packed pu
       `);
     });
 
-    await context.test("both Switch entry points create independent internal models with a flat surface", () => {
+    await context.test("both Checkbox entry points create independent internal models with a flat surface", () => {
       check(`
-        const first = Switch.create({ control: "internal", initialChecked: true });
-        const second = Component.create(Switch.definition, { control: "internal" });
+        const first = Checkbox.create({ control: "internal", initialChecked: true });
+        const second = Component.create(CheckboxDefinition, { control: "internal" });
         assert.notEqual(first, second);
-        assert.deepEqual(Switch.definition.identity, { namespace: "protea", name: "switch" });
+        assert.equal(Checkbox.definition, CheckboxDefinition);
+        assert.deepEqual(CheckboxDefinition.identity, { namespace: "protea", name: "checkbox" });
         for (const instance of [first, second]) {
-          assert.equal(instance.definition, Switch.definition);
+          assert.equal(instance.definition, Checkbox.definition);
           assert.equal(instance.lifecycle, "active");
           assert.deepEqual(Object.keys(instance).sort(), [
             "definition", "dispose", "isChecked", "lifecycle", "requestChecked", "subscribeCheckedChange",
@@ -389,13 +392,13 @@ test("Checking and Switch preserve checked-state authority through the packed pu
       `);
     });
 
-    await context.test("both external Switch entries observe a shared application authority and dispose independently", () => {
+    await context.test("both external Checkbox entries observe a shared application authority and dispose independently", () => {
       check(`
         let permitted = false;
         const source = createCheckedStateAuthority(false, { allow: () => permitted });
         const options = { control: "external", authority: source.authority };
-        const first = Switch.create(options);
-        const second = Component.create(Switch.definition, options);
+        const first = Checkbox.create(options);
+        const second = Component.create(CheckboxDefinition, options);
         const button = Button.create();
         const firstChanges = [];
         const secondChanges = [];

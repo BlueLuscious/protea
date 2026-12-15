@@ -33,6 +33,8 @@ the other public contracts. `AccordionApi` and `MultipleAccordionApi` both live 
 | `ButtonApi` | `Button.create(options?)` | A fresh `ButtonInstance` using that definition. |
 | `ToggleButtonApi` | `ToggleButton.definition` | The prepared definition shared by all ToggleButton instances. |
 | `ToggleButtonApi` | `ToggleButton.create(options?)` | A fresh `ToggleButtonInstance` with retained pressed state and observable availability. |
+| `CheckboxApi` | `Checkbox.definition` | The prepared definition shared by all Checkbox instances. |
+| `CheckboxApi` | `Checkbox.create(options)` | A fresh `CheckboxInstance` with an explicit checked-state authority. |
 | `ModalApi` | `Modal.definition` | The prepared definition shared by all built-in Modal instances. |
 | `ModalApi` | `Modal.create(options)` | A fresh `ModalInstance` with an explicit opening authority. |
 | `NumberFieldApi` | `NumberField.definition` | The prepared definition shared by all NumberField instances. |
@@ -43,8 +45,6 @@ the other public contracts. `AccordionApi` and `MultipleAccordionApi` both live 
 | `SelectApi` | `Select.create(config)` | A fresh `SelectInstance` with fixed options and an application-owned selection authority. |
 | `SidebarApi` | `Sidebar.definition` | The prepared definition shared by all built-in Sidebar instances. |
 | `SidebarApi` | `Sidebar.create(options)` | A fresh `SidebarInstance` with an explicit opening authority. |
-| `SwitchApi` | `Switch.definition` | The prepared definition shared by all built-in Switch instances. |
-| `SwitchApi` | `Switch.create(options)` | A fresh `SwitchInstance` with an explicit checked-state authority. |
 | `TabsApi` | `Tabs.definition` | The prepared definition shared by all built-in Tabs instances. |
 | `TabsApi` | `Tabs.create(options)` | A fresh `TabsInstance` with fixed tab-to-panel associations and model-owned selection. |
 | `TextFieldApi` | `TextField.definition` | The prepared definition shared by all TextField instances. |
@@ -82,6 +82,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `Accordion`
 - `Activation`
 - `Button`
+- `Checkbox`
 - `Checking`
 - `ExclusiveOpening`
 - `Modal`
@@ -92,7 +93,6 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `RadioGroup`
 - `Select`
 - `Sidebar`
-- `Switch`
 - `Tabs`
 - `TextField`
 - `ToggleButton`
@@ -123,12 +123,12 @@ matching declaration. It exports these prepared definitions by name:
 - `MultipleAccordionDefinition`
 - `ButtonDefinition`
 - `ToggleButtonDefinition`
+- `CheckboxDefinition`
 - `ModalDefinition`
 - `NumberFieldDefinition`
 - `RadioGroupDefinition`
 - `SelectDefinition`
 - `SidebarDefinition`
-- `SwitchDefinition`
 - `TabsDefinition`
 - `TextFieldDefinition`
 
@@ -154,24 +154,24 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/accordion/multiple` | `MultipleAccordion` | `MultipleAccordionApi`, `MultipleAccordionInstance`, `MultipleAccordionOptionsType`, `MultipleAccordionChangeType`, `MultipleAccordionResultType` |
 | `/button` | `Button` | `ButtonApi`, `ButtonInstance`, `ButtonOptionsType`, `ButtonDisabledChangeType` |
 | `/button/toggle` | `ToggleButton` | `ToggleButtonApi`, `ToggleButtonInstance`, `ToggleButtonOptionsType`, `ToggleButtonPressedChangeType`, `ToggleButtonResultType`, `ButtonDisabledChangeType` |
+| `/checkbox` | `Checkbox` | `CheckboxApi`, `CheckboxInstance`, `CheckboxOptionsType` |
 | `/modal` | `Modal` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
 | `/number-field` | `NumberField` | `NumberFieldApi`, `NumberFieldInstance`, `NumberFieldOptionsType`, `NumberFieldValueChangeType`, `NumberFieldResultType` |
 | `/radio-group` | `RadioGroup`, `radioGroupResultStatuses` | `RadioGroupApi`, `RadioGroupInstance`, `RadioChoice`, `RadioGroupOptionsType`, `RadioGroupChangeType`, `RadioGroupResultStatusType`, `RadioGroupResultType` |
 | `/select` | `Select`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectOptionsType`, `SelectionAuthority`, `SelectChangeType`, `SelectResultStatusType`, `SelectResultType` |
 | `/sidebar` | `Sidebar` | `SidebarApi`, `SidebarInstance`, `SidebarOptionsType` |
-| `/switch` | `Switch` | `SwitchApi`, `SwitchInstance`, `SwitchOptionsType` |
 | `/tabs` | `Tabs`, `tabsResultStatuses` | `TabsApi`, `TabsInstance`, `TabOption`, `TabsOptionsType`, `TabsChangeType`, `TabsResultStatusType`, `TabsResultType` |
 | `/text-field` | `TextField` | `TextFieldApi`, `TextFieldInstance`, `TextFieldOptionsType`, `TextFieldValueChangeType`, `TextFieldResultType` |
 | `/definitions/accordion` | `AccordionDefinition` | — |
 | `/definitions/accordion/multiple` | `MultipleAccordionDefinition` | — |
 | `/definitions/button` | `ButtonDefinition` | — |
 | `/definitions/button/toggle` | `ToggleButtonDefinition` | — |
+| `/definitions/checkbox` | `CheckboxDefinition` | — |
 | `/definitions/modal` | `ModalDefinition` | — |
 | `/definitions/number-field` | `NumberFieldDefinition` | — |
 | `/definitions/radio-group` | `RadioGroupDefinition` | — |
 | `/definitions/select` | `SelectDefinition` | — |
 | `/definitions/sidebar` | `SidebarDefinition` | — |
-| `/definitions/switch` | `SwitchDefinition` | — |
 | `/definitions/tabs` | `TabsDefinition` | — |
 | `/definitions/text-field` | `TextFieldDefinition` | — |
 
