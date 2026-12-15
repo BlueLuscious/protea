@@ -3,10 +3,10 @@ export { MultipleAccordionDefinition } from "../accordion/multiple/recipe.defini
 export { ButtonDefinition } from "../button/recipe.definition.js";
 export { ToggleButtonDefinition } from "../button/toggle/recipe.definition.js";
 export { CheckboxDefinition } from "../checkbox/recipe.definition.js";
+export { NumberInputDefinition } from "../input/number/recipe.definition.js";
+export { TextInputDefinition } from "../input/text/recipe.definition.js";
 export { ModalDefinition } from "../modal/recipe.definition.js";
-export { NumberFieldDefinition } from "../number-field/recipe.definition.js";
 export { RadioGroupDefinition } from "../radio-group/recipe.definition.js";
 export { SelectDefinition } from "../select/recipe.definition.js";
 export { SidebarDefinition } from "../sidebar/recipe.definition.js";
 export { TabsDefinition } from "../tabs/recipe.definition.js";
-export { TextFieldDefinition } from "../text-field/recipe.definition.js";

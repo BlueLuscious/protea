@@ -12,20 +12,19 @@ their instances.
 | [Accordion](accordion/index.md) | Exclusive and multiple definitions over fixed, collapsible sections. |
 | [Button](button/index.md) | Observable availability with discrete activation or retained pressed state. |
 | [Checkbox](checkbox/index.md) | Retained boolean checked state with internal or external authority. |
+| [Input](input/index.md) | Text and number editors with observable confirmed values. |
 | [Modal](modal/index.md) | Dialogue lifetime and explicit opening authority. |
-| [NumberField](number-field/index.md) | Retained observable safe-integer value. |
 | [RadioGroup](radio-group/index.md) | Fixed ordered choices and an optional local selection. |
 | [Select](select/index.md) | Fixed ordered options and application-owned single selection. |
 | [Sidebar](sidebar/index.md) | Changeable logical presence and explicit opening authority. |
 | [Tabs](tabs/index.md) | Fixed local selection and logical tab-to-panel association. |
-| [TextField](text-field/index.md) | Retained observable string value. |
 
 ## Module and public boundaries
 
 Families use the [Core component foundation](../../core/component/index.md) through Core's public
 package root. Within Components, family modules consume capability contracts and creation APIs
-from their owners in `src/capabilities/`. Each factory and its recipe share the directory for
-their public key under `src/families/api/`. The family's own `contracts/` directory contains
+from their owners in `src/capabilities/`. Each concrete factory and its recipe share the
+directory for their public key under `src/families/api/`. The family's own `contracts/` directory contains
 its named API and instance contracts, and `types/` contains its data types.
 
 ### Family construction convention
@@ -54,8 +53,8 @@ adapts its section options to ExclusiveOpening and projects the group's members 
 
 Button and ToggleButton share private availability policy and own their distinct requests.
 RadioGroup and Tabs own local selection in private models, and Select coordinates an external
-selection authority. Multiple Accordion owns ordered open membership. TextField and NumberField
-keep their value rules and use the same [private runtime for committed values](../shared/index.md#runtime).
+selection authority. Multiple Accordion owns ordered open membership. TextInput and NumberInput
+keep their value rules and share the [Input runtime for confirmed values](input/index.md#runtime).
 Each family guide owns the details of its composition and public surface. Private models follow
 [Garden's symbol and role naming](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#symbols-and-files).
 
@@ -72,11 +71,13 @@ follow the [public contract procedure](../../../project/index.md#public-contract
 
 ## Construction contracts and factories
 
-Each factory exposes its prepared definition and a `create` operation that delegates to Core
+Each concrete factory exposes its prepared definition and a `create` operation that delegates to Core
 with that definition. The [Accordion family](accordion/index.md#construction-and-ownership)
 provides `Accordion` for exclusive opening and `MultipleAccordion` for multiple opening. The
 [Button family](button/index.md) provides `Button` for discrete activation and `ToggleButton` for
-retained pressed state. The [definitions guide](api/definitions/index.md#setup-and-surface)
+retained pressed state. The [Input family](input/index.md#construction-and-ownership) provides
+`TextInput` and `NumberInput` with their own factories and definitions. The
+[definitions guide](api/definitions/index.md#setup-and-surface)
 explains how recipes compose the surface each family exposes.
 
 Modal and Sidebar share `OpenableOptionsType` and are structurally compatible. Their distinct

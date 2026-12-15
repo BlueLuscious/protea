@@ -22,15 +22,15 @@ test("packed Components borrows the installed Core and exposes only the implemen
     assert.equal(manifest.private, true);
     assert.equal(manifest.sideEffects, false);
 
-    const families = [
-      "accordion", "button", "checkbox", "modal", "number-field", "radio-group", "select", "sidebar", "tabs", "text-field",
-    ];
+    const families = ["accordion", "button", "checkbox", "modal", "radio-group", "select", "sidebar", "tabs"];
+    const familyAggregateKeys = ["input"];
     const multipleAccordionKey = "accordion/multiple";
     const toggleButtonKey = "button/toggle";
-    const constructionKeys = [...families, multipleAccordionKey, toggleButtonKey];
-    const definitionKeys = [...families, multipleAccordionKey, toggleButtonKey];
+    const inputVariantKeys = ["input/number", "input/text"];
+    const constructionKeys = [...families, multipleAccordionKey, toggleButtonKey, ...inputVariantKeys];
     const constructionTargets = constructionKeys.map((key) => `families/api/${key}/component.api`);
-    const definitionTargets = definitionKeys.map((key) => `families/api/${key}/recipe.definition`);
+    const definitionTargets = constructionKeys.map((key) => `families/api/${key}/recipe.definition`);
+    const familyAggregateTargets = familyAggregateKeys.map((key) => `families/api/${key}/family.api`);
     const capabilities = ["activation", "checking", "exclusive-opening", "opening", "progress"];
     const openingRuntime = "capabilities/opening/runtime/openable";
     const exclusiveOpeningRuntime = "capabilities/exclusive-opening/runtime/exclusive-openable-group";
@@ -41,6 +41,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "./definitions": "families/api/definitions/index",
       "./definitions/*": "families/api/*/recipe.definition",
       "./families": "families/index",
+      "./families/*": "families/api/*/family.api",
       "./*": "families/api/*/component.api",
     };
 
@@ -60,14 +61,15 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const expectedRoutes = [
       ".", "./capabilities", "./definitions", "./families",
       ...constructionKeys.map((key) => `./${key}`),
-      ...definitionKeys.map((key) => `./definitions/${key}`),
+      ...constructionKeys.map((key) => `./definitions/${key}`),
+      ...familyAggregateKeys.map((key) => `./families/${key}`),
       ...capabilities.map((name) => `./capabilities/${name}`),
     ].sort();
     const installedOutputs = await readdir(join(installed, "dist"), { recursive: true, withFileTypes: true });
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 33);
+    assert.equal(expectedRoutes.length, 34);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -97,15 +99,20 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ...Object.values(publicEntries).filter((target) => !target.includes("*")),
       ...constructionTargets,
       ...definitionTargets,
+      ...familyAggregateTargets,
       ...capabilities.map((name) => `capabilities/${name}/api/index`),
     ];
     const retiredEntryTargets = [
       ...constructionKeys.map((key) => `families/${key}/api/index`),
       "families/accordion/api/multiple-accordion.api",
+      "families/api/input/component.api",
+      "families/api/input/create-input",
+      "families/input/constants/input-kinds.constant",
+      "families/input/contracts/input-api.contract",
       ...constructionKeys.map((key) => `families/api/${key}/index`),
       "definitions/index",
-      ...definitionKeys.map((key) => `definitions/${key}/index`),
-      ...definitionKeys.map((key) => `definitions/${key}/recipe.definition`),
+      ...constructionKeys.map((key) => `definitions/${key}/index`),
+      ...constructionKeys.map((key) => `definitions/${key}/recipe.definition`),
     ];
     const source = join(packageRoot, "src");
 
@@ -141,19 +148,21 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "families/button/runtime/button.model",
       "families/button/runtime/internal/button-availability",
       "families/button/runtime/toggle-button.model",
-      "families/number-field/contracts/internal/number-field-surface.contract",
-      "families/number-field/runtime/number-field.model",
+      "families/input/contracts/number-input-api.contract",
+      "families/input/contracts/text-input-api.contract",
+      "families/input/contracts/internal/number-input-surface.contract",
+      "families/input/contracts/internal/text-input-surface.contract",
+      "families/input/runtime/confirmed-value",
+      "families/input/runtime/number-input.model",
+      "families/input/runtime/text-input.model",
       "families/radio-group/contracts/internal/radio-group-surface.contract",
       "families/radio-group/runtime/radio-group.model",
       "families/select/contracts/internal/select-surface.contract",
       "families/select/runtime/select.model",
       "families/tabs/contracts/internal/tabs-surface.contract",
       "families/tabs/runtime/tabs.model",
-      "families/text-field/contracts/internal/text-field-surface.contract",
-      "families/text-field/runtime/text-field.model",
       "shared/constants/capability-rejection-reasons.constant",
       "shared/constants/operation-result-statuses.constant",
-      "shared/runtime/confirmed-value",
       "shared/types/capability-rejection-reason.type",
       "shared/types/capability-unsubscribe.type",
     ];
@@ -170,6 +179,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ...families.map((name) => `families/${name}/api/${name}.api`),
       "families/accordion/contracts/accordion-family-api.contract",
       "families/accordion/exclusive/api/index",
+      "shared/runtime/confirmed-value",
+      "shared/types/internal/confirmed-value-change.type",
+      "shared/types/internal/confirmed-value-result.type",
       ...retiredEntryTargets,
       ...["accordion", "checkbox", "modal", "sidebar"].map((name) => `families/${name}/runtime/${name}.model`),
       ...["checkbox", "modal", "sidebar"].map((name) => `families/${name}/contracts/internal/${name}-surface.contract`),
@@ -197,6 +209,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "capabilities/activatable", "capabilities/api", "capabilities/checkable", "capabilities/exclusive-openable-group",
         "capabilities/openable", "capabilities/opening/exclusive-openable-group", "capabilities/opening/openable",
         "capabilities/progressible", "families/api/switch", "families/switch",
+        "families/api/number-field", "families/api/text-field", "families/number-field", "families/text-field",
         ...families.map((name) => `families/${name}/definitions`),
       ]) {
         await assert.rejects(lstat(join(output, previousDirectory)), { code: "ENOENT" });
@@ -222,7 +235,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       );
       assert.deepEqual(Object.keys(components).sort(), [
         "Accordion", "Activation", "Button", "Checkbox", "Checking", "ExclusiveOpening", "Modal", "MultipleAccordion",
-        "NumberField", "Opening", "Progress", "RadioGroup", "Select", "Sidebar", "Tabs", "TextField", "ToggleButton",
+        "NumberInput", "Opening", "Progress", "RadioGroup", "Select", "Sidebar", "Tabs", "TextInput", "ToggleButton",
         "activatableResultStatuses", "capabilityRejectionReasons",
         "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "openableResultStatuses",
         "progressibleResultStatuses", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
@@ -246,8 +259,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const families = await import("@luscious-garden/protea-components/families");
       assert.deepEqual(Object.keys(families).sort(), [
-        "Accordion", "Button", "Checkbox", "Modal", "MultipleAccordion", "NumberField", "RadioGroup", "Select", "Sidebar",
-        "Tabs", "TextField", "ToggleButton", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
+        "Accordion", "Button", "Checkbox", "Modal", "MultipleAccordion", "NumberInput", "RadioGroup", "Select",
+        "Sidebar", "Tabs", "TextInput", "ToggleButton", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
       for (const [name, value] of Object.entries(families)) {
         assert.equal(value, components[name]);
@@ -260,12 +273,12 @@ test("packed Components borrows the installed Core and exposes only the implemen
         CheckboxDefinition: families.Checkbox.definition,
         ModalDefinition: families.Modal.definition,
         MultipleAccordionDefinition: families.MultipleAccordion.definition,
-        NumberFieldDefinition: families.NumberField.definition,
+        NumberInputDefinition: families.NumberInput.definition,
         RadioGroupDefinition: families.RadioGroup.definition,
         SelectDefinition: families.Select.definition,
         SidebarDefinition: families.Sidebar.definition,
         TabsDefinition: families.Tabs.definition,
-        TextFieldDefinition: families.TextField.definition,
+        TextInputDefinition: families.TextInput.definition,
         ToggleButtonDefinition: families.ToggleButton.definition,
       };
       assert.deepEqual(Object.keys(definitions).sort(), Object.keys(expectedDefinitions).sort());
@@ -543,22 +556,26 @@ test("packed Components borrows the installed Core and exposes only the implemen
       convenientMultiple.dispose();
       directMultiple.dispose();
 
-      const textFieldEntry = await import("@luscious-garden/protea-components/text-field");
-      const textFieldDefinitions = await import("@luscious-garden/protea-components/definitions/text-field");
-      assert.deepEqual(Object.keys(textFieldEntry), ["TextField"]);
-      assert.deepEqual(Object.keys(textFieldDefinitions), ["TextFieldDefinition"]);
-      const { TextField } = textFieldEntry;
-      const { TextFieldDefinition } = textFieldDefinitions;
-      assert.equal(TextField, families.TextField);
-      assert.equal(TextField, components.TextField);
-      assert.equal(TextFieldDefinition, definitions.TextFieldDefinition);
-      assert.equal(TextFieldDefinition, TextField.definition);
-      assert.deepEqual(TextFieldDefinition.identity, { namespace: "protea", name: "text-field" });
+      const inputFamily = await import("@luscious-garden/protea-components/families/input");
+      assert.deepEqual(Object.keys(inputFamily), ["NumberInput", "TextInput"]);
 
-      const title = TextField.create();
-      const body = Component.create(TextFieldDefinition, { initialValue: "Body" });
-      assert.equal(title.definition, TextFieldDefinition);
-      assert.equal(body.definition, TextFieldDefinition);
+      const textInputEntry = await import("@luscious-garden/protea-components/input/text");
+      const textInputDefinitions = await import("@luscious-garden/protea-components/definitions/input/text");
+      assert.deepEqual(Object.keys(textInputEntry), ["TextInput"]);
+      assert.deepEqual(Object.keys(textInputDefinitions), ["TextInputDefinition"]);
+      const { TextInput } = textInputEntry;
+      const { TextInputDefinition } = textInputDefinitions;
+      assert.equal(TextInput, families.TextInput);
+      assert.equal(TextInput, components.TextInput);
+      assert.equal(TextInput, inputFamily.TextInput);
+      assert.equal(TextInputDefinition, definitions.TextInputDefinition);
+      assert.equal(TextInputDefinition, TextInput.definition);
+      assert.deepEqual(TextInputDefinition.identity, { namespace: "protea", name: "text-input" });
+
+      const title = inputFamily.TextInput.create();
+      const body = Component.create(TextInputDefinition, { initialValue: "Body" });
+      assert.equal(title.definition, TextInputDefinition);
+      assert.equal(body.definition, TextInputDefinition);
       assert.equal(title.value, "");
       assert.equal(body.value, "Body");
       assert.deepEqual(title.requestValue("Title"), { status: "changed" });
@@ -568,13 +585,28 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(body.lifecycle, "active");
       body.dispose();
 
-      const numberFieldEntry = await import("@luscious-garden/protea-components/number-field");
-      const numberFieldDefinitions = await import("@luscious-garden/protea-components/definitions/number-field");
-      assert.deepEqual(Object.keys(numberFieldEntry), ["NumberField"]);
-      assert.deepEqual(Object.keys(numberFieldDefinitions), ["NumberFieldDefinition"]);
-      assert.equal(numberFieldEntry.NumberField, families.NumberField);
-      assert.equal(numberFieldDefinitions.NumberFieldDefinition, definitions.NumberFieldDefinition);
-      assert.deepEqual(definitions.NumberFieldDefinition.identity, { namespace: "protea", name: "number-field" });
+      const numberInputEntry = await import("@luscious-garden/protea-components/input/number");
+      const numberInputDefinitions = await import("@luscious-garden/protea-components/definitions/input/number");
+      assert.deepEqual(Object.keys(numberInputEntry), ["NumberInput"]);
+      assert.deepEqual(Object.keys(numberInputDefinitions), ["NumberInputDefinition"]);
+      const { NumberInput } = numberInputEntry;
+      const { NumberInputDefinition } = numberInputDefinitions;
+      assert.equal(NumberInput, families.NumberInput);
+      assert.equal(NumberInput, inputFamily.NumberInput);
+      assert.equal(NumberInputDefinition, definitions.NumberInputDefinition);
+      assert.equal(NumberInputDefinition, NumberInput.definition);
+      assert.deepEqual(NumberInputDefinition.identity, { namespace: "protea", name: "number-input" });
+
+      const numeric = inputFamily.NumberInput.create({ initialValue: -0 });
+      const directNumber = Component.create(NumberInputDefinition, { initialValue: -7 });
+      assert.equal(numeric.definition, NumberInputDefinition);
+      assert.equal(directNumber.definition, NumberInputDefinition);
+      assert.equal(numeric.value, 0);
+      assert.deepEqual(numeric.requestValue(12), { status: "changed" });
+      assert.equal(directNumber.value, -7);
+      numeric.dispose();
+      assert.equal(directNumber.lifecycle, "active");
+      directNumber.dispose();
 
       const radioGroupEntry = await import("@luscious-garden/protea-components/radio-group");
       const radioGroupDefinitions = await import("@luscious-garden/protea-components/definitions/radio-group");
@@ -597,6 +629,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "dist/api/definitions/accordion/multiple.definition.js",
         "definitions/multiple-accordion", "accordion/exclusive", "accordion/unknown", "accordion/definitions",
         "instances/button", "button/runtime", "toggle-button", "definitions/toggle-button",
+        "text-field", "number-field", "definitions/text-field", "definitions/number-field",
+        "input", "text-input", "number-input", "definitions/input", "input/unknown",
         "unknown", "opening", "checking", "activation",
         "progress", "definitions/progress", "capabilities/progressing",
         "dist/api/capabilities/progress.api.js", "dist/capabilities/progressible/runtime/progressible.js",
@@ -672,24 +706,34 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const toggleRecipe = `families/api/${toggleButtonKey}/recipe.definition`;
     const toggleFactory = `families/api/${toggleButtonKey}/component.api`;
     const toggleModel = "families/button/runtime/toggle-button.model";
-    const confirmedValueRuntime = "shared/runtime/confirmed-value";
-    const numberFieldRecipe = "families/api/number-field/recipe.definition";
-    const numberFieldFactory = "families/api/number-field/component.api";
-    const numberFieldModel = "families/number-field/runtime/number-field.model";
+    const inputAggregate = "families/api/input/family.api";
+    const confirmedValueRuntime = "families/input/runtime/confirmed-value";
+    const numberInputRecipe = "families/api/input/number/recipe.definition";
+    const numberInputFactory = "families/api/input/number/component.api";
+    const numberInputModel = "families/input/runtime/number-input.model";
     const radioGroupRecipe = "families/api/radio-group/recipe.definition";
     const radioGroupFactory = "families/api/radio-group/component.api";
     const radioGroupModel = "families/radio-group/runtime/radio-group.model";
-    const textFieldRecipe = "families/api/text-field/recipe.definition";
-    const textFieldFactory = "families/api/text-field/component.api";
-    const textFieldModel = "families/text-field/runtime/text-field.model";
-    const numberFieldModules = [numberFieldRecipe, numberFieldModel, confirmedValueRuntime];
-    const textFieldModules = [textFieldRecipe, textFieldModel, confirmedValueRuntime];
-    const unrelatedNumberFieldEntries = publicTargets
-      .filter((target) => target !== numberFieldFactory && target !== numberFieldRecipe);
+    const textInputRecipe = "families/api/input/text/recipe.definition";
+    const textInputFactory = "families/api/input/text/component.api";
+    const textInputModel = "families/input/runtime/text-input.model";
+    const numberInputModules = [numberInputRecipe, numberInputModel, confirmedValueRuntime];
+    const textInputModules = [textInputRecipe, textInputModel, confirmedValueRuntime];
+    const inputModules = [...new Set([
+      inputAggregate,
+      numberInputFactory,
+      textInputFactory,
+      ...numberInputModules,
+      ...textInputModules,
+    ])];
+    const unrelatedInputEntries = publicTargets
+      .filter((target) => !inputModules.includes(target));
+    const unrelatedNumberInputEntries = publicTargets
+      .filter((target) => target !== numberInputFactory && target !== numberInputRecipe);
     const unrelatedRadioGroupEntries = publicTargets
       .filter((target) => target !== radioGroupFactory && target !== radioGroupRecipe);
-    const unrelatedTextFieldEntries = publicTargets
-      .filter((target) => target !== textFieldFactory && target !== textFieldRecipe);
+    const unrelatedTextInputEntries = publicTargets
+      .filter((target) => target !== textInputFactory && target !== textInputRecipe);
     const moduleUrls = (targets) => targets.map((target) => pathToFileURL(join(installedDist, `${target}.js`)).href);
 
     for (const [leaf, expected, excluded] of [
@@ -702,13 +746,14 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ["button", [buttonFactory, buttonRecipe, buttonModel], [toggleFactory, toggleRecipe, toggleModel, "families/index"]],
       [toggleButtonKey, [toggleFactory, toggleRecipe, toggleModel], [buttonFactory, buttonRecipe, buttonModel, "families/index"]],
       [`definitions/${toggleButtonKey}`, [toggleRecipe, toggleModel], [toggleFactory, buttonFactory, buttonRecipe, buttonModel]],
-      ["number-field", [numberFieldFactory, ...numberFieldModules], [...unrelatedNumberFieldEntries, textFieldModel]],
-      ["definitions/number-field", numberFieldModules, [numberFieldFactory, ...unrelatedNumberFieldEntries, textFieldModel]],
+      ["families/input", inputModules, unrelatedInputEntries],
+      ["input/number", [numberInputFactory, ...numberInputModules], [...unrelatedNumberInputEntries, textInputModel]],
+      ["definitions/input/number", numberInputModules, [numberInputFactory, ...unrelatedNumberInputEntries, textInputModel]],
       ["radio-group", [radioGroupFactory, radioGroupRecipe, radioGroupModel], unrelatedRadioGroupEntries],
       ["definitions/radio-group", [radioGroupRecipe, radioGroupModel], [radioGroupFactory, ...unrelatedRadioGroupEntries]],
-      ["text-field", [textFieldFactory, ...textFieldModules], [...unrelatedTextFieldEntries, numberFieldModel]],
-      ["definitions/text-field", textFieldModules, [textFieldFactory, ...unrelatedTextFieldEntries, numberFieldModel]],
-      ["definitions", definitionTargets, constructionTargets],
+      ["input/text", [textInputFactory, ...textInputModules], [...unrelatedTextInputEntries, numberInputModel]],
+      ["definitions/input/text", textInputModules, [textInputFactory, ...unrelatedTextInputEntries, numberInputModel]],
+      ["definitions", definitionTargets, [...constructionTargets, ...familyAggregateTargets]],
     ]) {
       const isolation = runNode([
         "--input-type=module", "--eval", isolationProbe, `@luscious-garden/protea-components/${leaf}`,

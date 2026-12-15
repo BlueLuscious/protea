@@ -1,9 +1,9 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
-import { TextField } from "@luscious-garden/protea-components/text-field";
-import { bindTextField } from "./text-field.mjs";
+import { TextInput } from "@luscious-garden/protea-components/input/text";
+import { bindTextInput } from "./text-input.mjs";
 
 /**
- * @description Owns two independent TextFields and connects the note's native text controls.
+ * @description Owns two independent TextInput instances and connects the note's native text controls.
  * @remarks The application owns the sample replacement. The bindings forward edits and project values.
  * @param {import("@luscious-garden/protea-core").ComponentScope} lifetime - The page owner.
  * @returns No value.
@@ -21,9 +21,9 @@ export function mountNoteFields(lifetime) {
   const connection = Scope.create();
   lifetime.addCleanup(connection.dispose);
 
-  const title = TextField.create();
+  const title = TextInput.create();
   lifetime.addCleanup(title.dispose);
-  const body = TextField.create();
+  const body = TextInput.create();
   lifetime.addCleanup(body.dispose);
 
   function loadSample() {
@@ -33,8 +33,8 @@ export function mountNoteFields(lifetime) {
     }
   }
 
-  connection.addCleanup(bindTextField(titleControl, title));
-  connection.addCleanup(bindTextField(bodyControl, body));
+  connection.addCleanup(bindTextInput(titleControl, title));
+  connection.addCleanup(bindTextInput(bodyControl, body));
   connection.addCleanup(() => loadControl.removeEventListener("click", loadSample));
   loadControl.addEventListener("click", loadSample);
 }

@@ -3,8 +3,9 @@
 Status: **Public family and capability construction implemented**
 
 Each family and capability owns its frozen construction API and public contract. Family APIs
-live at `src/families/api/<key>/component.api.ts` beside their `recipe.definition.ts`. The key
-can include a variant, as in `accordion/multiple`. Capability APIs live at
+live at `src/families/api/<key>/component.api.ts`. A concrete family or variant keeps its
+`recipe.definition.ts` beside its factory. The key can include a variant, as in
+`accordion/multiple` or `input/text`. Capability APIs live at
 `src/capabilities/<capability>/api/index.ts` and import their runtimes directly.
 The family and capability aggregates re-export those owners, and the root reuses both
 aggregates. Capability constructors receive an active scope from the caller. Each family
@@ -35,10 +36,12 @@ the other public contracts. `AccordionApi` and `MultipleAccordionApi` both live 
 | `ToggleButtonApi` | `ToggleButton.create(options?)` | A fresh `ToggleButtonInstance` with retained pressed state and observable availability. |
 | `CheckboxApi` | `Checkbox.definition` | The prepared definition shared by all Checkbox instances. |
 | `CheckboxApi` | `Checkbox.create(options)` | A fresh `CheckboxInstance` with an explicit checked-state authority. |
+| `TextInputApi` | `TextInput.definition` | The prepared definition for the text editor. |
+| `TextInputApi` | `TextInput.create(options?)` | A fresh `TextInputInstance` with a model-owned string value. |
+| `NumberInputApi` | `NumberInput.definition` | The prepared definition for the number editor. |
+| `NumberInputApi` | `NumberInput.create(options)` | A fresh `NumberInputInstance` with a model-owned safe integer. |
 | `ModalApi` | `Modal.definition` | The prepared definition shared by all built-in Modal instances. |
 | `ModalApi` | `Modal.create(options)` | A fresh `ModalInstance` with an explicit opening authority. |
-| `NumberFieldApi` | `NumberField.definition` | The prepared definition shared by all NumberField instances. |
-| `NumberFieldApi` | `NumberField.create(options)` | A fresh `NumberFieldInstance` with a model-owned safe integer. |
 | `RadioGroupApi` | `RadioGroup.definition` | The prepared definition shared by all RadioGroup instances. |
 | `RadioGroupApi` | `RadioGroup.create(options)` | A fresh `RadioGroupInstance` with fixed choices and an optional local selection. |
 | `SelectApi` | `Select.definition` | The prepared definition shared by all built-in Select instances. |
@@ -47,8 +50,6 @@ the other public contracts. `AccordionApi` and `MultipleAccordionApi` both live 
 | `SidebarApi` | `Sidebar.create(options)` | A fresh `SidebarInstance` with an explicit opening authority. |
 | `TabsApi` | `Tabs.definition` | The prepared definition shared by all built-in Tabs instances. |
 | `TabsApi` | `Tabs.create(options)` | A fresh `TabsInstance` with fixed tab-to-panel associations and model-owned selection. |
-| `TextFieldApi` | `TextField.definition` | The prepared definition shared by all TextField instances. |
-| `TextFieldApi` | `TextField.create(options?)` | A fresh `TextFieldInstance` with a model-owned string value. |
 
 ## Usage
 
@@ -70,7 +71,7 @@ The Button API delegates to the same Core construction call with `ButtonDefiniti
 instances retain that definition and have independent state and lifetimes. See
 [Button](families/button/index.md#construction-and-ownership) for configuration and disposal.
 
-All [families](families/index.md) support both creation routes with their own options. Each
+All concrete [families and variants](families/index.md) support both creation routes with their own options. Each
 [Accordion mode](families/accordion/index.md) has a prepared definition. The
 [capabilities guide](capabilities/index.md#construction-and-composition) shows composition with a
 standalone scope.
@@ -87,14 +88,14 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `ExclusiveOpening`
 - `Modal`
 - `MultipleAccordion`
-- `NumberField`
+- `NumberInput`
 - `Opening`
 - `Progress`
 - `RadioGroup`
 - `Select`
 - `Sidebar`
 - `Tabs`
-- `TextField`
+- `TextInput`
 - `ToggleButton`
 - `activatableResultStatuses`
 - `capabilityRejectionReasons`
@@ -124,13 +125,13 @@ matching declaration. It exports these prepared definitions by name:
 - `ButtonDefinition`
 - `ToggleButtonDefinition`
 - `CheckboxDefinition`
+- `NumberInputDefinition`
+- `TextInputDefinition`
 - `ModalDefinition`
-- `NumberFieldDefinition`
 - `RadioGroupDefinition`
 - `SelectDefinition`
 - `SidebarDefinition`
 - `TabsDefinition`
-- `TextFieldDefinition`
 
 Both aggregates forward the same bindings as their individual entries. Importing them prepares
 the included definitions. Instance creation acquires a scope and runs setup.
@@ -140,9 +141,9 @@ Use an individual family, variant or definition entry when only that entry's mod
 
 The `./*` wildcard resolves each family or variant key to `dist/families/api/*/component.api.js`.
 The `./definitions/*` wildcard resolves each definition key to
-`dist/families/api/*/recipe.definition.js`.
-Both patterns provide matching declarations and capture the whole key, such as
-`accordion/multiple` from `/accordion/multiple` or `/definitions/accordion/multiple`.
+`dist/families/api/*/recipe.definition.js`. The `./families/*` wildcard resolves each family
+aggregate to `dist/families/api/*/family.api.js`. These patterns provide matching declarations
+and capture the whole key, such as `input/number` from `/input/number` or `/definitions/input/number`.
 
 The [definitions guide](families/api/definitions/index.md#recipe-layout) owns recipe placement and
 authoring.
@@ -155,30 +156,32 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/button` | `Button` | `ButtonApi`, `ButtonInstance`, `ButtonOptionsType`, `ButtonDisabledChangeType` |
 | `/button/toggle` | `ToggleButton` | `ToggleButtonApi`, `ToggleButtonInstance`, `ToggleButtonOptionsType`, `ToggleButtonPressedChangeType`, `ToggleButtonResultType`, `ButtonDisabledChangeType` |
 | `/checkbox` | `Checkbox` | `CheckboxApi`, `CheckboxInstance`, `CheckboxOptionsType` |
+| `/input/number` | `NumberInput` | `NumberInputApi`, `NumberInputInstance`, `NumberInputOptionsType`, `NumberInputValueChangeType`, `NumberInputResultType` |
+| `/input/text` | `TextInput` | `TextInputApi`, `TextInputInstance`, `TextInputOptionsType`, `TextInputValueChangeType`, `TextInputResultType` |
+| `/families/input` | `TextInput`, `NumberInput` | Public types from `/input/text` and `/input/number`. |
 | `/modal` | `Modal` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
-| `/number-field` | `NumberField` | `NumberFieldApi`, `NumberFieldInstance`, `NumberFieldOptionsType`, `NumberFieldValueChangeType`, `NumberFieldResultType` |
 | `/radio-group` | `RadioGroup`, `radioGroupResultStatuses` | `RadioGroupApi`, `RadioGroupInstance`, `RadioChoice`, `RadioGroupOptionsType`, `RadioGroupChangeType`, `RadioGroupResultStatusType`, `RadioGroupResultType` |
 | `/select` | `Select`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectOptionsType`, `SelectionAuthority`, `SelectChangeType`, `SelectResultStatusType`, `SelectResultType` |
 | `/sidebar` | `Sidebar` | `SidebarApi`, `SidebarInstance`, `SidebarOptionsType` |
 | `/tabs` | `Tabs`, `tabsResultStatuses` | `TabsApi`, `TabsInstance`, `TabOption`, `TabsOptionsType`, `TabsChangeType`, `TabsResultStatusType`, `TabsResultType` |
-| `/text-field` | `TextField` | `TextFieldApi`, `TextFieldInstance`, `TextFieldOptionsType`, `TextFieldValueChangeType`, `TextFieldResultType` |
 | `/definitions/accordion` | `AccordionDefinition` | — |
 | `/definitions/accordion/multiple` | `MultipleAccordionDefinition` | — |
 | `/definitions/button` | `ButtonDefinition` | — |
 | `/definitions/button/toggle` | `ToggleButtonDefinition` | — |
 | `/definitions/checkbox` | `CheckboxDefinition` | — |
+| `/definitions/input/number` | `NumberInputDefinition` | — |
+| `/definitions/input/text` | `TextInputDefinition` | — |
 | `/definitions/modal` | `ModalDefinition` | — |
-| `/definitions/number-field` | `NumberFieldDefinition` | — |
 | `/definitions/radio-group` | `RadioGroupDefinition` | — |
 | `/definitions/select` | `SelectDefinition` | — |
 | `/definitions/sidebar` | `SidebarDefinition` | — |
 | `/definitions/tabs` | `TabsDefinition` | — |
-| `/definitions/text-field` | `TextFieldDefinition` | — |
 
 Each factory keeps the same object identity across the root, `/families` and its individual
-entry. Its `definition` is the same prepared value exported by `/definitions` and the
-corresponding definition entry. Each Button and Accordion variant has its own factory and recipe
-entry, so the individual entries load their own construction graphs.
+entry. A concrete factory's `definition` is the same prepared value exported by `/definitions`
+and its individual definition entry. Each Button, Accordion and Input variant has its own
+factory and recipe entry. The [Input family aggregate](families/input/index.md#construction-and-ownership)
+re-exports the two editor factories and their types.
 Use `typeof ButtonDefinition` or the corresponding value's type when a definition type is needed.
 
 ### Capability entries
