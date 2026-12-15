@@ -16,6 +16,7 @@ import { mountFavourites } from "./favourites.mjs";
 import { mountInventoryAdjustment } from "./inventory-adjustment.mjs";
 import { bindModal } from "./modal.mjs";
 import { mountNoteFields } from "./note-fields.mjs";
+import { mountNoteOrder } from "./radio-group.mjs";
 import { bindSidebar } from "./sidebar.mjs";
 import { bindTabs } from "./tabs.mjs";
 import { mountTheme } from "./theme.mjs";
@@ -274,6 +275,7 @@ function mountExample() {
     mountTheme(lifetime, listenerOptions);
     mountNotePanels(lifetime);
     mountNoteReview(lifetime);
+    mountNoteOrder(lifetime);
     mountFavourites(lifetime);
     mountNoteFields(lifetime);
     mountInventoryAdjustment(lifetime);

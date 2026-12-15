@@ -6,12 +6,14 @@ import {
   Modal,
   MultipleAccordion,
   NumberField,
+  RadioGroup,
   Select,
   Sidebar,
   Switch,
   Tabs,
   TextField,
   ToggleButton,
+  radioGroupResultStatuses,
   selectResultStatuses,
   tabsResultStatuses,
 } from "@luscious-garden/protea-components";
@@ -48,6 +50,13 @@ import type {
   Openable,
   OpenableResultType,
   OpenStateAuthority,
+  RadioChoice,
+  RadioGroupApi,
+  RadioGroupChangeType,
+  RadioGroupInstance,
+  RadioGroupOptionsType,
+  RadioGroupResultStatusType,
+  RadioGroupResultType,
   SelectApi,
   SelectChangeType,
   SelectInstance,
@@ -121,6 +130,17 @@ import {
   type NumberFieldValueChangeType as SubpathNumberFieldValueChangeType,
 } from "@luscious-garden/protea-components/number-field";
 import {
+  RadioGroup as SubpathRadioGroup,
+  radioGroupResultStatuses as subpathRadioGroupResultStatuses,
+  type RadioChoice as SubpathRadioChoice,
+  type RadioGroupApi as SubpathRadioGroupApi,
+  type RadioGroupChangeType as SubpathRadioGroupChangeType,
+  type RadioGroupInstance as SubpathRadioGroupInstance,
+  type RadioGroupOptionsType as SubpathRadioGroupOptionsType,
+  type RadioGroupResultStatusType as SubpathRadioGroupResultStatusType,
+  type RadioGroupResultType as SubpathRadioGroupResultType,
+} from "@luscious-garden/protea-components/radio-group";
+import {
   Sidebar as SubpathSidebar,
   type SidebarApi as SubpathSidebarApi,
   type SidebarInstance as SubpathSidebarInstance,
@@ -171,6 +191,7 @@ import { ButtonDefinition } from "@luscious-garden/protea-components/definitions
 import { ToggleButtonDefinition } from "@luscious-garden/protea-components/definitions/button/toggle";
 import { ModalDefinition } from "@luscious-garden/protea-components/definitions/modal";
 import { NumberFieldDefinition } from "@luscious-garden/protea-components/definitions/number-field";
+import { RadioGroupDefinition } from "@luscious-garden/protea-components/definitions/radio-group";
 import { SidebarDefinition } from "@luscious-garden/protea-components/definitions/sidebar";
 import { SwitchDefinition } from "@luscious-garden/protea-components/definitions/switch";
 import { SelectDefinition } from "@luscious-garden/protea-components/definitions/select";
@@ -1046,6 +1067,79 @@ function consumeNumberField(): void {
 
 void consumeNumberField;
 
+function consumeRadioGroup(): void {
+  const title: RadioChoice = { key: "title" };
+  const recent: SubpathRadioChoice = { key: "recent", disabled: false };
+  const api: RadioGroupApi = SubpathRadioGroup;
+  const subpathApi: SubpathRadioGroupApi = RadioGroup;
+  const aggregateApi: FamiliesAggregate.RadioGroupApi = FamiliesAggregate.RadioGroup;
+  const definition: typeof RadioGroupDefinition = DefinitionsAggregate.RadioGroupDefinition;
+  const options: RadioGroupOptionsType = { choices: [title, recent] };
+  const subpathOptions: SubpathRadioGroupOptionsType = { ...options, initialSelectedKey: recent.key };
+  const group: RadioGroupInstance = api.create(options);
+  const subpathGroup: SubpathRadioGroupInstance = subpathApi.create(subpathOptions);
+  const aggregateGroup: FamiliesAggregate.RadioGroupInstance = aggregateApi.create(options);
+  const direct: RadioGroupInstance = Component.create(definition, options);
+  const directDefinition: typeof RadioGroupDefinition = direct.definition;
+  const selectedKey: string | null = direct.selectedKey;
+  const captured: readonly SubpathRadioChoice[] = direct.choices;
+
+  const result: RadioGroupResultType = direct.requestSelection(title.key);
+  const subpathResult: SubpathRadioGroupResultType = result;
+  const status: RadioGroupResultStatusType = subpathRadioGroupResultStatuses.changed;
+  const subpathStatus: SubpathRadioGroupResultStatusType = radioGroupResultStatuses.unchanged;
+
+  if (subpathResult.status === radioGroupResultStatuses.rejected) {
+    const reason: CapabilityRejectionReasonType = subpathResult.reason;
+
+    void reason;
+  } else {
+    // @ts-expect-error Only rejected results carry a reason.
+    subpathResult.reason;
+  }
+
+  const release: CapabilityUnsubscribeType = subpathGroup.subscribeSelectionChange((change) => {
+    const rootChange: RadioGroupChangeType = change;
+    const subpathChange: SubpathRadioGroupChangeType = rootChange;
+    const previous: string | null = subpathChange.previous;
+    const current: string = subpathChange.current;
+
+    // @ts-expect-error Selection snapshots are readonly.
+    subpathChange.current = title.key;
+    void [previous, current];
+  });
+
+  // @ts-expect-error The family factory requires choices.
+  api.create();
+  // @ts-expect-error Core creation requires options for this definition.
+  Component.create(RadioGroupDefinition);
+  // @ts-expect-error The options object requires choices.
+  api.create({});
+  // @ts-expect-error Omit the initial key to start empty.
+  api.create({ ...options, initialSelectedKey: undefined });
+  // @ts-expect-error A supplied disabled flag must be boolean.
+  api.create({ choices: [{ key: "title", disabled: undefined }] });
+  // @ts-expect-error Selection requests require a string.
+  group.requestSelection(null);
+  // @ts-expect-error The committed key changes through a request.
+  group.selectedKey = recent.key;
+  // @ts-expect-error The captured list is readonly.
+  group.choices.push(recent);
+  // @ts-expect-error The captured records are readonly.
+  title.disabled = true;
+  // @ts-expect-error The family result vocabulary is readonly.
+  subpathRadioGroupResultStatuses.changed = "changed";
+  void [directDefinition, selectedKey, captured, status, subpathStatus];
+
+  release();
+  group.dispose();
+  subpathGroup.dispose();
+  aggregateGroup.dispose();
+  direct.dispose();
+}
+
+void consumeRadioGroup;
+
 const changedOutcome = { status: "changed" } as const;
 const unchangedOutcome = { status: "unchanged" } as const;
 void [
@@ -1057,4 +1151,6 @@ void [
   unchangedOutcome satisfies Extract<TextFieldResultType, { status: "unchanged" }>,
   changedOutcome satisfies Extract<NumberFieldResultType, { status: "changed" }>,
   unchangedOutcome satisfies Extract<NumberFieldResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<RadioGroupResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<RadioGroupResultType, { status: "unchanged" }>,
 ];

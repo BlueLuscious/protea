@@ -37,6 +37,8 @@ the other public contracts. `AccordionApi` and `MultipleAccordionApi` both live 
 | `ModalApi` | `Modal.create(options)` | A fresh `ModalInstance` with an explicit opening authority. |
 | `NumberFieldApi` | `NumberField.definition` | The prepared definition shared by all NumberField instances. |
 | `NumberFieldApi` | `NumberField.create(options)` | A fresh `NumberFieldInstance` with a model-owned safe integer. |
+| `RadioGroupApi` | `RadioGroup.definition` | The prepared definition shared by all RadioGroup instances. |
+| `RadioGroupApi` | `RadioGroup.create(options)` | A fresh `RadioGroupInstance` with fixed choices and an optional local selection. |
 | `SelectApi` | `Select.definition` | The prepared definition shared by all built-in Select instances. |
 | `SelectApi` | `Select.create(config)` | A fresh `SelectInstance` with fixed options and an application-owned selection authority. |
 | `SidebarApi` | `Sidebar.definition` | The prepared definition shared by all built-in Sidebar instances. |
@@ -87,6 +89,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `NumberField`
 - `Opening`
 - `Progress`
+- `RadioGroup`
 - `Select`
 - `Sidebar`
 - `Switch`
@@ -99,6 +102,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `exclusiveOpenableGroupResultStatuses`
 - `openableResultStatuses`
 - `progressibleResultStatuses`
+- `radioGroupResultStatuses`
 - `selectResultStatuses`
 - `tabsResultStatuses`
 
@@ -108,7 +112,7 @@ The root re-exports the public contracts and types from the
 ### Aggregate entries
 
 The exact `/families` entry collects the construction APIs listed below with their public types,
-`selectResultStatuses` and `tabsResultStatuses`. It resolves to
+`radioGroupResultStatuses`, `selectResultStatuses` and `tabsResultStatuses`. It resolves to
 `dist/families/index.js`, with its matching declaration. The root re-exports that same
 aggregate alongside `/capabilities`.
 
@@ -121,6 +125,7 @@ matching declaration. It exports these prepared definitions by name:
 - `ToggleButtonDefinition`
 - `ModalDefinition`
 - `NumberFieldDefinition`
+- `RadioGroupDefinition`
 - `SelectDefinition`
 - `SidebarDefinition`
 - `SwitchDefinition`
@@ -151,6 +156,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/button/toggle` | `ToggleButton` | `ToggleButtonApi`, `ToggleButtonInstance`, `ToggleButtonOptionsType`, `ToggleButtonPressedChangeType`, `ToggleButtonResultType`, `ButtonDisabledChangeType` |
 | `/modal` | `Modal` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
 | `/number-field` | `NumberField` | `NumberFieldApi`, `NumberFieldInstance`, `NumberFieldOptionsType`, `NumberFieldValueChangeType`, `NumberFieldResultType` |
+| `/radio-group` | `RadioGroup`, `radioGroupResultStatuses` | `RadioGroupApi`, `RadioGroupInstance`, `RadioChoice`, `RadioGroupOptionsType`, `RadioGroupChangeType`, `RadioGroupResultStatusType`, `RadioGroupResultType` |
 | `/select` | `Select`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectOptionsType`, `SelectionAuthority`, `SelectChangeType`, `SelectResultStatusType`, `SelectResultType` |
 | `/sidebar` | `Sidebar` | `SidebarApi`, `SidebarInstance`, `SidebarOptionsType` |
 | `/switch` | `Switch` | `SwitchApi`, `SwitchInstance`, `SwitchOptionsType` |
@@ -162,6 +168,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/definitions/button/toggle` | `ToggleButtonDefinition` | — |
 | `/definitions/modal` | `ModalDefinition` | — |
 | `/definitions/number-field` | `NumberFieldDefinition` | — |
+| `/definitions/radio-group` | `RadioGroupDefinition` | — |
 | `/definitions/select` | `SelectDefinition` | — |
 | `/definitions/sidebar` | `SidebarDefinition` | — |
 | `/definitions/switch` | `SwitchDefinition` | — |

@@ -1,7 +1,8 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Modal, NumberField, Select, Sidebar, Switch, Tabs,
-TextField and ToggleButton to native HTML. Checking also supplies an independent checkbox.
+This local page connects Accordion, Button, Modal, NumberField, RadioGroup, Select, Sidebar,
+Switch, Tabs, TextField and ToggleButton to native HTML. Checking also supplies an independent
+checkbox.
 A simulated export projects an application-owned measurement through native progress and text.
 The page's [import map](index.html) maps each family factory directly to
 `packages/components/dist/families/api/<key>/component.api.js`, using the family or variant key
@@ -174,6 +175,27 @@ change notifications project the checked value. After each request, the connecti
 the effective state, including after a refusal or failure. The review choice lasts until the
 page reloads, independently of Tabs, help and theme.
 
+## Try the note order preference
+
+1. Reload the page and find **Note order**. The group lists **Title**, **Priority** and
+   **Most recent**, in that order. Priority is disabled and all three options start unchecked.
+   The output reads **Note order: No preference selected.**
+2. Use Tab to enter the group from before it. A radio can have focus while the group is still
+   unselected. With Title focused, press Space. Title is checked and the output reads
+   **Note order: Title.**
+3. Press Right. The browser skips the disabled choice, then focuses and checks Most recent.
+   The output reads **Note order: Most recent.** Press Space again on that radio to confirm
+   that repeating the selection leaves it checked. Clicking Priority keeps the same selection.
+4. Click the **Title** label. Title replaces Most recent as the only checked option and the
+   output reports Title again.
+
+The native `fieldset`, `legend` and labels identify the group and its choices. A shared `name`
+groups the radios for the browser's keyboard interaction. The [RadioGroup binding](radio-group.mjs)
+forwards the newly checked choice and projects all checked states from the committed key. After
+a refusal or failure it restores the model's effective selection. The page observes the portable
+[RadioGroup](../../docs/en/packages/components/families/radio-group/index.md) and reports the
+preference independently of the notes list.
+
 ## Try the favourites filter
 
 1. Reload the page and find **Filter notes**. **Favourites only** starts enabled and unpressed
@@ -288,6 +310,10 @@ the help Switch supplies both from its existing instance. Each connection owns o
 `change` listener and one checked-state subscription. Detaching it preserves the borrowed model
 and scope. Ending the checkbox case releases its connection and finalises its scope independently
 of the other cases.
+
+The [note order case](radio-group.mjs) owns its RadioGroup and the subscription that updates the
+output. The binding borrows that model and owns the native `change` handling and its projection
+subscription. Ending the case releases those connections and disposes the model.
 
 The [favourites case](favourites.mjs) owns its ToggleButton, the list projection and the
 availability checkbox's `change` listener. Its native binding borrows the ToggleButton and
