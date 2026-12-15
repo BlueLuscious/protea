@@ -11,7 +11,7 @@ This page owns conformance evidence for `@luscious-garden/protea-components`. Th
 | Evidence | Guarantees exercised | Behaviour authority |
 | --- | --- | --- |
 | [Opening](../../../../tests/runtime/openable.test.mjs), [activation](../../../../tests/runtime/activatable.test.mjs) and [composition](../../../../tests/runtime/capability-composition.test.mjs) | State authority, request results, observations, reentrancy, failed setup, and independent or explicitly shared capability state. | [Capabilities](capabilities/index.md). |
-| [Checking and Switch runtime](../../../../tests/runtime/checkable.test.mjs) | Direct capability creation and both Switch entry points, internal and external control, checked-state observation, refusal, reentrancy, failed setup and disposal. | [Checking](capabilities/checking/index.md) and [Switch](families/switch/index.md). |
+| [Checking and Checkbox runtime](../../../../tests/runtime/checkable.test.mjs) | Direct capability creation and both Checkbox construction routes, internal and external control, checked-state observation, refusal, reentrancy, failed setup and disposal. | [Checking](capabilities/checking/index.md) and [Checkbox](families/checkbox/index.md). |
 | [Progress runtime](../../../../tests/runtime/progressible.test.mjs) | Captured fixed totals, initial values, report validation, fractional and decreasing measurements, repeats, observation, reentrancy, failed setup and disposal. | [Progressible](capabilities/progress/index.md). |
 | [Exclusive group and Accordion runtime](../../../../tests/runtime/exclusive-openable-group.test.mjs) | Captured keys, initial opening, atomic replacement, repeated and stale close requests, validation, observation, reentrancy, cleanup and family composition through both construction routes. | [ExclusiveOpening](capabilities/exclusive-opening/index.md) and [Accordion](families/accordion/index.md). |
 | [Multiple Accordion runtime](../../../../tests/runtime/multiple-accordion.test.mjs) | Both construction routes, immutable ordered snapshots, validation, request outcomes, synchronous observation, reentrancy, observer failure and finalisation. | [Multiple Accordion](families/accordion/index.md#multiple-requests-and-finalisation). |
@@ -36,8 +36,8 @@ The [capability fixture](../../../../tests/distribution/capability-consumer.test
 aggregate and individual imports, authority modes, request results, vocabularies and scope ownership.
 It also checks determinate progress configuration, readings and report outcomes.
 The [family fixture](../../../../tests/distribution/family-consumer.test.ts) checks family and
-explicit Core creation for both Accordion and Button recipes and for Modal, NumberField,
-RadioGroup, Select, Sidebar, Switch, Tabs and TextField. It checks named subpath imports, inferred
+explicit Core creation for both Accordion and Button recipes and for Checkbox, Modal, NumberField,
+RadioGroup, Select, Sidebar, Tabs and TextField. It checks named subpath imports, inferred
 options and instance methods, definition and lifetime contracts, operation results and public
 family surfaces. Fresh Node imports exercise the isolation of the individual Button variant,
 NumberField, RadioGroup and TextField entries.

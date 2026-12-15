@@ -3,9 +3,9 @@ import {
   Checking, Opening, checkableResultStatuses, openableResultStatuses,
 } from "@luscious-garden/protea-components/capabilities";
 import { Button } from "@luscious-garden/protea-components/button";
+import { Checkbox } from "@luscious-garden/protea-components/checkbox";
 import { Modal } from "@luscious-garden/protea-components/modal";
 import { Sidebar } from "@luscious-garden/protea-components/sidebar";
-import { Switch } from "@luscious-garden/protea-components/switch";
 import { Tabs } from "@luscious-garden/protea-components/tabs";
 import { mountFaqs } from "./accordion.mjs";
 import { bindButton } from "./button.mjs";
@@ -125,7 +125,7 @@ function mountEditor(lifetime, listenerOptions) {
 }
 
 /**
- * @description Connects Switch and Button to one application-owned help preference and projects the disclosure state.
+ * @description Connects Checkbox and Button to one application-owned help preference and projects the disclosure state.
  * @param {import("@luscious-garden/protea-core").ComponentScope} lifetime - The page owner.
  * @returns No value.
  */
@@ -159,9 +159,9 @@ function mountHelp(lifetime) {
     subscribeCheckedChange: preference.subscribeCheckedChange.bind(preference),
   };
 
-  const model = Switch.create({ control: "external", authority });
+  const model = Checkbox.create({ control: "external", authority });
   lifetime.addCleanup(model.dispose);
-  lifetime.addCleanup(bindCheckedInput(control, model, model));
+  lifetime.addCleanup(bindCheckedInput(control, model));
   lifetime.addCleanup(authority.subscribeCheckedChange(({ current }) => projectHelp(current)));
 
   projectHelp(authority.isChecked);
@@ -223,18 +223,16 @@ function mountNotePanels(lifetime) {
 }
 
 /**
- * @description Owns the independent review checkbox's checked state and connection.
+ * @description Owns the review Checkbox and connects its native checkbox input.
  * @param {import("@luscious-garden/protea-core").ComponentScope} lifetime - The page owner.
  * @returns No value.
  */
 function mountNoteReview(lifetime) {
   const control = document.getElementById("review-note");
 
-  const review = Scope.create();
+  const review = Checkbox.create({ control: "internal" });
   lifetime.addCleanup(review.dispose);
-
-  const checking = Checking.create(review, { control: "internal" });
-  review.addCleanup(bindCheckedInput(control, checking, review));
+  lifetime.addCleanup(bindCheckedInput(control, review));
 }
 
 /**

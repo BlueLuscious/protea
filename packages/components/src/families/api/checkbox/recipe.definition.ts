@@ -1,15 +1,15 @@
 import { Component, type ComponentDefinition } from "@luscious-garden/protea-core";
 import { Checking } from "../../../capabilities/checking/api/index.js";
 import type { Checkable } from "../../../capabilities/checking/contracts/checkable.contract.js";
-import type { SwitchOptionsType } from "../../switch/types/switch-options.type.js";
+import type { CheckboxOptionsType } from "../../checkbox/types/checkbox-options.type.js";
 
 /**
- * @description The prepared Switch definition used by the family API and explicit Core creation.
+ * @description The prepared Checkbox definition used by the family API and explicit Core creation.
  * @remarks Each setup creates Checking on the supplied scope and exposes its checked state.
- * @see [Switch construction](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/switch/index.md#construction-and-ownership)
+ * @see [Checkbox construction](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/checkbox/index.md#construction-and-ownership)
  */
-export const SwitchDefinition: ComponentDefinition<SwitchOptionsType, Checkable> = Component.define({
-  identity: { namespace: "protea", name: "switch" },
+export const CheckboxDefinition: ComponentDefinition<CheckboxOptionsType, Checkable> = Component.define({
+  identity: { namespace: "protea", name: "checkbox" },
 
   setup({ scope, options }) {
     const checking = Checking.create(scope, options);

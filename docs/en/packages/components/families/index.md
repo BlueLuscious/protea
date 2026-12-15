@@ -11,12 +11,12 @@ their instances.
 | --- | --- |
 | [Accordion](accordion/index.md) | Exclusive and multiple definitions over fixed, collapsible sections. |
 | [Button](button/index.md) | Observable availability with discrete activation or retained pressed state. |
+| [Checkbox](checkbox/index.md) | Retained boolean checked state with internal or external authority. |
 | [Modal](modal/index.md) | Dialogue lifetime and explicit opening authority. |
 | [NumberField](number-field/index.md) | Retained observable safe-integer value. |
 | [RadioGroup](radio-group/index.md) | Fixed ordered choices and an optional local selection. |
 | [Select](select/index.md) | Fixed ordered options and application-owned single selection. |
 | [Sidebar](sidebar/index.md) | Changeable logical presence and explicit opening authority. |
-| [Switch](switch/index.md) | Retained checked state with internal or external authority. |
 | [Tabs](tabs/index.md) | Fixed local selection and logical tab-to-panel association. |
 | [TextField](text-field/index.md) | Retained observable string value. |
 
@@ -49,7 +49,7 @@ contracts diverge. Follow
 [Garden's JSDoc requirements](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#jsdoc-requirements).
 
 Modal and Sidebar compose Opening directly in setup and reuse its shared surface projection.
-Switch creates Checking and projects its live state and bound operations. Exclusive Accordion
+Checkbox creates Checking and projects its live state and bound operations. Exclusive Accordion
 adapts its section options to ExclusiveOpening and projects the group's members as section keys.
 
 Button and ToggleButton share private availability policy and own their distinct requests.

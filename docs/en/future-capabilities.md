@@ -87,11 +87,11 @@ The example owns its created instances, host connections and their cleanup when 
 
 ## Shared application state
 
-The [Switch guide](packages/components/families/switch/index.md#checked-state-and-collaboration)
+The [Checkbox guide](packages/components/families/checkbox/index.md#checked-state-and-collaboration)
 owns the current composition. An application supplies the checked-state authority and can connect
 Button activation to that same authority. Each model retains its own lifetime.
 
-A future responsive host could present a mobile Switch and a desktop Button for one theme
+A future responsive host could present a mobile switch and a desktop Button for one theme
 preference. The host can project the effective preference independently of which control sends the
 request. A generic state engine or binding needs a concrete case beyond the current authority
 contracts. Review initial reads, update ordering, feedback loops and cleanup at the owner of
@@ -126,8 +126,8 @@ instead remain independent while observing the same application state.
 
 Conversion between families is a separate, deferred possibility. Before offering it, define
 compatible source/target contracts, identity, definition association, transferable state, retained
-references, subscriptions, resource ownership and failed-conversion behaviour. A Button becoming
-a Switch must not imply that their APIs, interaction or accessibility obligations are interchangeable.
+references, subscriptions, resource ownership and failed-conversion behaviour. Converting a Button
+to a Checkbox would require mapping a discrete action to an explicit request over checked state.
 No current conversion operation or compatibility matrix is promised.
 
 ## Independent capability distribution
@@ -161,6 +161,23 @@ A family that borrows a control must specify its ownership, multiplicity, retent
 and release when setup fails or either model ends. Shared controls need explicit fan-out or
 exclusivity rules. A manager or registry needs a discovery or membership consumer and an explicit
 scope. State and disposal authority stay with their existing owners unless deliberately transferred.
+
+### Scoped instance discovery and presentation identity
+
+A host inspector or coordinator may need to find mounted controls by an application-assigned
+identifier, family or presentation. A Checkbox presented as a switch and one presented as a
+checkbox share a definition. Their live model references identify the instances. A label such as
+`switch` identifies a host presentation and belongs to its registration, so one model can be
+mounted in more than one view.
+
+For a concrete consumer, compare a collection scoped to one family with a collection scoped to
+an application area that spans families. Define key uniqueness, borrowed and owned registrations,
+detachment, model disposal and partial creation failure. A manager that owns the created models
+can compose the existing factories. Record diagnostic context only when the consumer needs it.
+
+Measure representative lookup, creation, registration and removal workloads before adding
+indexes for family or presentation. Account for retained memory and release costs alongside
+lookup latency.
 
 ## Existing proposal owners
 
