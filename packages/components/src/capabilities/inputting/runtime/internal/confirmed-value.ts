@@ -14,7 +14,10 @@ import type { TInputtableDenial } from "../../types/internal/inputtable-denial.t
  * @typeParam Value - The primitive value accepted by the domain.
  * @typeParam Refusal - The optional pre-commitment denial returned by the domain policy.
  */
-export class ConfirmedValue<Value extends InputtableValueType, Refusal extends TInputtableDenial = never> {
+export class ConfirmedValue<
+  Value extends InputtableValueType,
+  Refusal extends TInputtableDenial = never,
+> {
   /** @description Eligibility of this runtime within its borrowed scope. */
   readonly #lifetime: CapabilityLifetime;
   /** @description Validates and prepares a value or returns a domain refusal. */

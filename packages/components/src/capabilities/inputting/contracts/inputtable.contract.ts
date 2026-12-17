@@ -7,7 +7,9 @@ import type { InputtableValueType } from "../types/inputtable-value.type.js";
  * @description An observable confirmed value within a borrowed component lifetime.
  * @typeParam Value - The value domain admitted by the owner.
  */
-export interface Inputtable<Value extends InputtableValueType> {
+export interface Inputtable<
+  Value extends InputtableValueType,
+> {
   /** @description The confirmed value, retaining its last reading after finalisation. */
   readonly value: Value;
   /**

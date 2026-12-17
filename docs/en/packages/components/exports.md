@@ -37,6 +37,8 @@ the other public contracts. `AccordionApi` and `MultipleAccordionApi` both live 
 | `ToggleButtonApi` | `ToggleButton.create(options?)` | A fresh `ToggleButtonInstance` with retained pressed state and observable availability. |
 | `CheckboxApi` | `Checkbox.definition` | The prepared definition shared by all Checkbox instances. |
 | `CheckboxApi` | `Checkbox.create(options)` | A fresh `CheckboxInstance` with an explicit checked-state authority. |
+| `InputApi` | `Input.definition` | The canonical prepared definition of the generic editor. |
+| `InputApi` | `Input.create(options)` | A fresh `InputInstance<Value>` with a caller-supplied admission rule. |
 | `TextInputApi` | `TextInput.definition` | The prepared definition for the text editor. |
 | `TextInputApi` | `TextInput.create(options?)` | A fresh `TextInputInstance` with a model-owned string value. |
 | `NumberInputApi` | `NumberInput.definition` | The prepared definition for the number editor. |
@@ -87,6 +89,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `Checkbox`
 - `Checking`
 - `ExclusiveOpening`
+- `Input`
 - `Inputting`
 - `Modal`
 - `MultipleAccordion`
@@ -128,6 +131,7 @@ matching declaration. It exports these prepared definitions by name:
 - `ButtonDefinition`
 - `ToggleButtonDefinition`
 - `CheckboxDefinition`
+- `InputDefinition`
 - `NumberInputDefinition`
 - `TextInputDefinition`
 - `ModalDefinition`
@@ -159,9 +163,10 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/button` | `Button` | `ButtonApi`, `ButtonInstance`, `ButtonOptionsType`, `ButtonDisabledChangeType` |
 | `/button/toggle` | `ToggleButton` | `ToggleButtonApi`, `ToggleButtonInstance`, `ToggleButtonOptionsType`, `ToggleButtonPressedChangeType`, `ToggleButtonResultType`, `ButtonDisabledChangeType` |
 | `/checkbox` | `Checkbox` | `CheckboxApi`, `CheckboxInstance`, `CheckboxOptionsType` |
+| `/input` | `Input` | `InputApi`, `InputOptionsType`, `InputInstance` |
 | `/input/number` | `NumberInput` | `NumberInputApi`, `NumberInputInstance`, `NumberInputOptionsType`, `NumberInputValueChangeType`, `NumberInputResultType` |
 | `/input/text` | `TextInput` | `TextInputApi`, `TextInputInstance`, `TextInputOptionsType`, `TextInputValueChangeType`, `TextInputResultType` |
-| `/families/input` | `TextInput`, `NumberInput` | Public types from `/input/text` and `/input/number`. |
+| `/families/input` | `Input`, `TextInput`, `NumberInput` | Public types from `/input`, `/input/text` and `/input/number`. |
 | `/modal` | `Modal` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
 | `/radio-group` | `RadioGroup`, `radioGroupResultStatuses` | `RadioGroupApi`, `RadioGroupInstance`, `RadioChoice`, `RadioGroupOptionsType`, `RadioGroupChangeType`, `RadioGroupResultStatusType`, `RadioGroupResultType` |
 | `/select` | `Select`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectOptionsType`, `SelectionAuthority`, `SelectChangeType`, `SelectResultStatusType`, `SelectResultType` |
@@ -172,6 +177,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/definitions/button` | `ButtonDefinition` | — |
 | `/definitions/button/toggle` | `ToggleButtonDefinition` | — |
 | `/definitions/checkbox` | `CheckboxDefinition` | — |
+| `/definitions/input` | `InputDefinition` | — |
 | `/definitions/input/number` | `NumberInputDefinition` | — |
 | `/definitions/input/text` | `TextInputDefinition` | — |
 | `/definitions/modal` | `ModalDefinition` | — |
@@ -184,7 +190,7 @@ Each factory keeps the same object identity across the root, `/families` and its
 entry. A concrete factory's `definition` is the same prepared value exported by `/definitions`
 and its individual definition entry. Each Button, Accordion and Input variant has its own
 factory and recipe entry. The [Input family aggregate](families/input/index.md#construction-and-ownership)
-re-exports the two editor factories and their types.
+re-exports the three editor factories and their types.
 Use `typeof ButtonDefinition` or the corresponding value's type when a definition type is needed.
 
 ### Capability entries

@@ -1,6 +1,6 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Checkbox, Modal, NumberInput, RadioGroup, Select,
+This local page connects Accordion, Button, Checkbox, Input, Modal, NumberInput, RadioGroup, Select,
 Sidebar, Tabs, TextInput and ToggleButton to native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
 The page's [import map](index.html) maps each family factory directly to
@@ -250,6 +250,20 @@ when applying a draft. The [NumberInput model](../../docs/en/packages/components
 holds the confirmed integer. The application projects its initial value and observes effective
 changes to update the output.
 
+## Try the volume control
+
+1. Reload the page. **Volume** starts at `50` and the output reads **Confirmed volume: 50%**.
+2. Move the range control with the pointer or focus it and use the arrow keys. Each admitted
+   whole-number value is confirmed and the output reflects it immediately.
+3. Use Home and End to reach the minimum `0` and maximum `100`. The inventory adjustment and
+   the note text fields retain their independent values.
+
+The [volume case](volume.mjs) uses the [generic Input](../../docs/en/packages/components/families/input/index.md#generic-editor-construction)
+with an application-supplied rule accepting whole numbers from `0` to `100`. The host forwards
+native `input` events as requests, observes effective changes and reads back the confirmed value
+after each request. The output reflects the model's current value, including when it declines a
+request.
+
 ## Try the sample export
 
 1. Reload the page. **Records processed** starts at **0 of 3** and the action is
@@ -326,6 +340,10 @@ The [inventory adjustment case](inventory-adjustment.mjs) owns its NumberInput a
 that updates the output. The native connection borrows the model and owns the input and action
 listeners and its value subscription. Ending the case releases both subscriptions, removes the
 native listeners and disposes the model.
+
+The [volume case](volume.mjs) registers its connection and generic Input instance with the page
+scope. The connection owns the native `input` listener and confirmed-value subscription. Ending
+the page detaches both before disposing the model and preserves the last projected value.
 
 The sample export case owns the scope borrowed by its progress capability. It registers its
 measurement subscription, Button, activation subscription and native connection with that scope.

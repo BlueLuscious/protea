@@ -4,7 +4,9 @@ import type { InputtableValueType } from "./inputtable-value.type.js";
  * @description Configures an initial confirmed value and its domain policy.
  * @typeParam Value - The value domain admitted by the supplied predicate.
  */
-export type InputtableOptionsType<Value extends InputtableValueType> = {
+export type InputtableOptionsType<
+  Value extends InputtableValueType,
+> = {
   /** @description The initial value, which must be admitted by the supplied predicate. */
   readonly initialValue: Value;
   /**

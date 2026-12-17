@@ -3,6 +3,7 @@ export { MultipleAccordionDefinition } from "../accordion/multiple/recipe.defini
 export { ButtonDefinition } from "../button/recipe.definition.js";
 export { ToggleButtonDefinition } from "../button/toggle/recipe.definition.js";
 export { CheckboxDefinition } from "../checkbox/recipe.definition.js";
+export { InputDefinition } from "../input/recipe.definition.js";
 export { NumberInputDefinition } from "../input/number/recipe.definition.js";
 export { TextInputDefinition } from "../input/text/recipe.definition.js";
 export { ModalDefinition } from "../modal/recipe.definition.js";

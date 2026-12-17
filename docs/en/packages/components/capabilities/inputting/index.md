@@ -121,4 +121,7 @@ Each creation owns independent state and subscriptions even when a rule is share
 finalises its instance scope when a recipe fails. The [Core runtime guide](../../../core/component/runtime/index.md#flat-public-surface)
 owns how the recipe's surface becomes the component instance. The
 [Input family](../../families/input/index.md#runtime) shares the private confirmed-value runtime
-and supplies specialised validation and normalisation.
+owned by Inputting. Its specialised models supply validation and normalisation.
+
+Use the [generic Input editor](../../families/input/index.md#generic-editor-construction) to create
+an owned component with this same admission, request and observation contract.
