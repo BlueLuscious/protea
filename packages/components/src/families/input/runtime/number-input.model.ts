@@ -1,5 +1,6 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
-import { ConfirmedValue } from "./confirmed-value.js";
+import { ConfirmedValue } from "../../../capabilities/inputting/runtime/internal/confirmed-value.js";
+import { CapabilityLifetime } from "../../../capabilities/shared/runtime/capability-lifetime.js";
 import type { NumberInputOptionsType } from "../types/number-input-options.type.js";
 
 /** @description The internal NumberInput model for one confirmed safe integer. */
@@ -17,7 +18,7 @@ export class NumberInputModel extends ConfirmedValue<number> {
     }
 
     const initialValue = NumberInputModel.#normaliseValue(options.initialValue);
-    super(scope, initialValue, NumberInputModel.#normaliseValue);
+    super(scope, new CapabilityLifetime(scope, "NumberInput"), initialValue, NumberInputModel.#normaliseValue);
   }
 
   /**

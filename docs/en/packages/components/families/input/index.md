@@ -33,10 +33,11 @@ and definition entries.
 ## Runtime
 
 Each definition creates its variant model on Core's scope and projects its live `value` getter
-and bound operations. The family uses one private
-[`ConfirmedValue`](../../../../../../packages/components/src/families/input/runtime/confirmed-value.ts)
-implementation for comparison, commitment, observation and cleanup. Each model supplies its
-own initial-value and request rules. Core assembles the public instance and finalises its scope
+and bound operations. The family shares the private
+[`ConfirmedValue`](../../../../../../packages/components/src/capabilities/inputting/runtime/internal/confirmed-value.ts)
+implementation with the [Inputting capability](../../capabilities/inputting/index.md) for
+comparison, commitment, observation and cleanup. Each family model supplies its own initial-value
+and request validation. Core assembles the public instance and finalises its scope
 if preparation fails. See the
 [Core setup protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 

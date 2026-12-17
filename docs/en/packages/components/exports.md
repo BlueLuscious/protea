@@ -24,6 +24,7 @@ the other public contracts. `AccordionApi` and `MultipleAccordionApi` both live 
 | `ActivationApi` | `Activation.create(scope, options?)` | `Activatable`, bound to the borrowed scope. |
 | `CheckingApi` | `Checking.create(scope, options)` | `Checkable`, bound to the borrowed scope and selected state authority. |
 | `ExclusiveOpeningApi` | `ExclusiveOpening.create(scope, options)` | `ExclusiveOpenableGroup`, bound to the borrowed scope over captured member keys. |
+| `InputtingApi` | `Inputting.create(scope, options)` | `Inputtable<Value>`, bound to the borrowed scope with a caller-supplied admission rule. |
 | `OpeningApi` | `Opening.create(scope, options)` | `Openable`, bound to the borrowed scope and selected authority. |
 | `ProgressApi` | `Progress.create(scope, options)` | `Progressible`, bound to the borrowed scope with a fixed total and accepted value. |
 | `AccordionApi` | `Accordion.definition` | The prepared definition for exclusive Accordion instances. |
@@ -86,6 +87,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `Checkbox`
 - `Checking`
 - `ExclusiveOpening`
+- `Inputting`
 - `Modal`
 - `MultipleAccordion`
 - `NumberInput`
@@ -101,6 +103,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `capabilityRejectionReasons`
 - `checkableResultStatuses`
 - `exclusiveOpenableGroupResultStatuses`
+- `inputtableResultStatuses`
 - `openableResultStatuses`
 - `progressibleResultStatuses`
 - `radioGroupResultStatuses`
@@ -194,6 +197,7 @@ and their contracts.
 | `/capabilities/activation` | `Activation`, `activatableResultStatuses` | `ActivationApi`, `Activatable`, `ActivatableOptionsType`, `ActivatableResultStatusType`, `ActivatableResultType` |
 | `/capabilities/checking` | `Checking`, `checkableResultStatuses` | `CheckingApi`, `Checkable`, `CheckedStateAuthority`, `CheckableChangeType`, `CheckableOptionsType`, `CheckableResultStatusType`, `CheckableResultType` |
 | `/capabilities/exclusive-opening` | `ExclusiveOpening`, `exclusiveOpenableGroupResultStatuses` | `ExclusiveOpeningApi`, `ExclusiveOpenableGroup`, `ExclusiveOpenableGroupOptionsType`, `ExclusiveOpenableGroupChangeType`, `ExclusiveOpenableGroupResultStatusType`, `ExclusiveOpenableGroupResultType` |
+| `/capabilities/inputting` | `Inputting`, `inputtableResultStatuses` | `InputtingApi`, `Inputtable`, `InputtableValueType`, `InputtableOptionsType`, `InputtableValueChangeType`, `InputtableResultStatusType`, `InputtableResultType` |
 | `/capabilities/opening` | `Opening`, `openableResultStatuses` | `OpeningApi`, `Openable`, `OpenStateAuthority`, `OpenableChangeType`, `OpenableOptionsType`, `OpenableResultStatusType`, `OpenableResultType` |
 | `/capabilities/progress` | `Progress`, `progressibleResultStatuses` | `ProgressApi`, `Progressible`, `ProgressibleOptionsType`, `ProgressibleChangeType`, `ProgressibleResultStatusType`, `ProgressibleResultType` |
 

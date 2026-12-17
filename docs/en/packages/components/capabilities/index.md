@@ -1,6 +1,6 @@
 # Reusable Capabilities
 
-Status: **Portable activation, individual and exclusive opening, checking and determinate progress runtimes**
+Status: **Portable activation, individual and exclusive opening, checking, confirmed-value editing and determinate progress runtimes**
 
 Capabilities supply narrow behaviour to a model and borrow a [ComponentScope](../../core/component/index.md)
 for lifetime and release registration. Each capability retains its own state and registrations.
@@ -15,6 +15,7 @@ contracts. The Components root also exposes these values and types.
 | [Activatable](activation/index.md) | Discrete action acceptance, guards and observation. |
 | [Checkable](checking/index.md) | Checked state, authority, changes and request results. |
 | [ExclusiveOpenableGroup](exclusive-opening/index.md) | Fixed member keys, one open member or none, requests and observation. |
+| [Inputtable](inputting/index.md) | Confirmed values, caller-supplied admission rules, requests and observation. |
 | [Openable](opening/index.md) | Logical opening, state authority, changes and request results. |
 | [Progressible](progress/index.md) | Accepted measurements, a fixed total, report results and change observation. |
 | [Shared](shared/index.md) | Private eligibility within a borrowed component lifetime. |
@@ -32,7 +33,7 @@ The aggregate at `src/capabilities/index.ts` re-exports each capability API. The
 ## Construction and composition
 
 `Activation.create(scope, options?)`, `Opening.create(scope, options)`,
-`Checking.create(scope, options)`, `Progress.create(scope, options)` and
+`Checking.create(scope, options)`, `Inputting.create(scope, options)`, `Progress.create(scope, options)` and
 `ExclusiveOpening.create(scope, options)` require an active
 conforming `ComponentScope`. The caller retains disposal authority. A capability borrows the
 scope for terminal observation and cleanup registration. See the
@@ -115,7 +116,8 @@ Unexpected exceptions are not members of the result unions and do not establish 
 Opening and checked-change subscribers receive previous/current booleans for one effective transition.
 Exclusive-group subscribers receive previous/current member keys, with `null` for no open member.
 Progress change subscribers receive numeric previous/current readings. Activation subscribers receive
-acceptance without a universal payload. Rejected and unchanged operations produce no change
+acceptance without a universal payload. Inputting subscribers receive previous/current confirmed
+values of the selected type. Rejected and unchanged operations produce no change
 notification. Their results carry those distinctions.
 
 Capabilities use the [shared observation runtime](../shared/index.md#runtime) for
@@ -141,8 +143,9 @@ successful synchronous release. Repeated disposal does not retry failures.
 
 Opening and Checking preserve their last observed values at finalisation. Finalisation retires
 the capability's source registration while the borrowed source retains its value and unrelated
-registrations. The progress capability retains its accepted value and fixed total. Observers
-receive effective changes or accepted actions during the active lifetime. Exclusive groups retain
+registrations. The progress capability retains its accepted value and fixed total. Inputting retains
+its last confirmed value. Observers receive effective changes or accepted actions during the active
+lifetime. Exclusive groups retain
 their captured membership and last open key without a synthetic close.
 
 An application subscription on another model remains application-owned even if its target ends.

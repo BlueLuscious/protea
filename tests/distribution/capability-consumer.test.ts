@@ -1,14 +1,16 @@
-import { Scope, type ComponentLifetime } from "@luscious-garden/protea-core";
+import { Component, Scope, type ComponentLifetime } from "@luscious-garden/protea-core";
 import {
   Activation,
   Checking,
   ExclusiveOpening,
+  Inputting,
   Opening,
   Progress,
   activatableResultStatuses,
   capabilityRejectionReasons,
   checkableResultStatuses,
   exclusiveOpenableGroupResultStatuses,
+  inputtableResultStatuses,
   openableResultStatuses,
   progressibleResultStatuses,
 } from "@luscious-garden/protea-components";
@@ -16,6 +18,7 @@ import * as capabilityEntries from "@luscious-garden/protea-components/capabilit
 import * as activationEntry from "@luscious-garden/protea-components/capabilities/activation";
 import * as checkingEntry from "@luscious-garden/protea-components/capabilities/checking";
 import * as exclusiveOpeningEntry from "@luscious-garden/protea-components/capabilities/exclusive-opening";
+import * as inputtingEntry from "@luscious-garden/protea-components/capabilities/inputting";
 import * as openingEntry from "@luscious-garden/protea-components/capabilities/opening";
 import * as progressEntry from "@luscious-garden/protea-components/capabilities/progress";
 import type {
@@ -39,6 +42,13 @@ import type {
   ExclusiveOpenableGroupResultStatusType,
   ExclusiveOpenableGroupResultType,
   ExclusiveOpeningApi,
+  Inputtable,
+  InputtableOptionsType,
+  InputtableResultStatusType,
+  InputtableResultType,
+  InputtableValueChangeType,
+  InputtableValueType,
+  InputtingApi,
   Openable,
   OpenableChangeType,
   OpeningApi,
@@ -56,8 +66,10 @@ import type {
 
 // @ts-expect-error The built Opening module is private to the package.
 import { Opening as InternalOpening } from "@luscious-garden/protea-components/dist/capabilities/opening/api/index.js";
+// @ts-expect-error The built Inputtable runtime is private to the package.
+import { Inputtable as InternalInputtable } from "@luscious-garden/protea-components/dist/capabilities/inputting/runtime/inputtable.js";
 
-void InternalOpening;
+void [InternalOpening, InternalInputtable];
 
 declare const authority: OpenStateAuthority;
 declare const owner: ComponentLifetime & Openable & Activatable;
@@ -461,6 +473,123 @@ function consumeExclusiveOpening(): void {
 
 void consumeExclusiveOpening;
 
+function consumeInputting(): void {
+  const rootApi: InputtingApi = Inputting;
+  const aggregateApi: capabilityEntries.InputtingApi = capabilityEntries.Inputting;
+  const leafApi: inputtingEntry.InputtingApi = inputtingEntry.Inputting;
+  const options: InputtableOptionsType<number> = {
+    initialValue: 50,
+    accepts: (candidate: unknown): candidate is number =>
+      typeof candidate === "number" && Number.isInteger(candidate) && candidate >= 0 && candidate <= 100,
+  };
+  const aggregateOptions: capabilityEntries.InputtableOptionsType<number> = options;
+  const leafOptions: inputtingEntry.InputtableOptionsType<number> = aggregateOptions;
+
+  const editable: Inputtable<number> = rootApi.create(scope, options);
+  const aggregateEditable: capabilityEntries.Inputtable<number> = aggregateApi.create(scope, aggregateOptions);
+  const leafEditable: inputtingEntry.Inputtable<number> = leafApi.create(scope, leafOptions);
+  const value: InputtableValueType = editable.value;
+  const aggregateValue: capabilityEntries.InputtableValueType = value;
+  const leafValue: inputtingEntry.InputtableValueType = aggregateValue;
+
+  const result: InputtableResultType = editable.requestValue(75);
+  const aggregateResult: capabilityEntries.InputtableResultType = aggregateEditable.requestValue(75);
+  const leafResult: inputtingEntry.InputtableResultType = leafEditable.requestValue(120);
+  const status: InputtableResultStatusType = inputtableResultStatuses.changed;
+  const aggregateStatus: capabilityEntries.InputtableResultStatusType = capabilityEntries.inputtableResultStatuses.unchanged;
+  const leafStatus: inputtingEntry.InputtableResultStatusType = inputtingEntry.inputtableResultStatuses.rejected;
+
+  const release: CapabilityUnsubscribeType = editable.subscribeValueChange((change) => {
+    const rootChange: InputtableValueChangeType<number> = change;
+    const aggregateChange: capabilityEntries.InputtableValueChangeType<number> = rootChange;
+    const leafChange: inputtingEntry.InputtableValueChangeType<number> = aggregateChange;
+    const readings: [number, number] = [leafChange.previous, leafChange.current];
+    // @ts-expect-error The capability exposes a readonly committed change.
+    change.current = 100;
+    void readings;
+  });
+  release();
+
+  if (result.status === "rejected") {
+    const reason: "busy" | "disposed" | "denied" = result.reason;
+    void reason;
+  } else {
+    // @ts-expect-error A successful result has no rejection reason.
+    result.reason;
+  }
+
+  const inferred = Inputting.create(scope, {
+    initialValue: 0,
+    accepts: (candidate: unknown): candidate is number => typeof candidate === "number" && candidate >= 0,
+  });
+  inferred.requestValue(75);
+  const inferredValue: number = inferred.value;
+  const text = Inputting.create(scope, { initialValue: "", accepts: (candidate: unknown) => typeof candidate === "string" });
+  text.requestValue("Second");
+
+  const volumeDefinition = Component.define({
+    identity: { name: "volume" },
+    setup({ scope: volumeScope }) {
+      const model = leafApi.create(volumeScope, options);
+
+      return {
+        unit: "%" as const,
+        get value() { return model.value; },
+        requestValue: model.requestValue.bind(model),
+        subscribeValueChange: model.subscribeValueChange.bind(model),
+      };
+    },
+  });
+  const volume = Component.create(volumeDefinition);
+  const volumeValue: number = volume.value;
+  const volumeUnit: "%" = volume.unit;
+  const volumeRelease = volume.subscribeValueChange(({ current }) => {
+    const committed: number = current;
+    void committed;
+  });
+  volume.requestValue(75);
+  volumeRelease();
+  volume.dispose();
+
+  // @ts-expect-error Numeric requests cannot accept strings.
+  inferred.requestValue("75");
+  // @ts-expect-error String requests cannot accept numbers.
+  text.requestValue(75);
+  // @ts-expect-error A numeric editor cannot be widened to an editor that accepts strings too.
+  const widened: Inputtable<InputtableValueType> = editable;
+  // @ts-expect-error The custom volume surface retains its numeric request domain.
+  volume.requestValue("75");
+  // @ts-expect-error The confirmed value cannot be assigned directly.
+  editable.value = 100;
+  // @ts-expect-error The capability exposes readonly operations.
+  editable.requestValue = editable.requestValue;
+  // @ts-expect-error The capability cannot finalise its borrowed scope.
+  editable.dispose();
+  // @ts-expect-error A type contract has no exported runtime value.
+  inputtingEntry.Inputtable;
+  // @ts-expect-error The named result vocabulary is immutable.
+  inputtingEntry.inputtableResultStatuses.changed = "changed";
+  // @ts-expect-error A creation operation cannot be replaced.
+  leafApi.create = leafApi.create;
+  // @ts-expect-error A capability requires a caller-owned scope with cleanup registration.
+  leafApi.create(minimumComponent, options);
+  // @ts-expect-error Creation requires an admission predicate.
+  Inputting.create(scope, { initialValue: 50 });
+  // @ts-expect-error Creation requires an initial value.
+  Inputting.create(scope, { accepts: options.accepts });
+  // @ts-expect-error The predicate must admit the configured type.
+  Inputting.create(scope, { initialValue: "50", accepts: options.accepts });
+  // @ts-expect-error An asynchronous predicate cannot decide synchronous commitment.
+  Inputting.create(scope, { initialValue: 50, accepts: async () => true });
+  // @ts-expect-error Boolean values are outside this capability's initial value domain.
+  Inputting.create(scope, { initialValue: false, accepts: (candidate: unknown) => typeof candidate === "boolean" });
+  // @ts-expect-error Objects are outside this capability's initial value domain.
+  Inputting.create(scope, { initialValue: {}, accepts: (candidate: unknown) => typeof candidate === "object" });
+  void [leafValue, inferredValue, volumeValue, volumeUnit, widened, aggregateResult, leafResult, status, aggregateStatus, leafStatus];
+}
+
+void consumeInputting;
+
 const changedOutcome = { status: "changed" } as const;
 const unchangedOutcome = { status: "unchanged" } as const;
 void [
@@ -472,4 +601,6 @@ void [
   unchangedOutcome satisfies Extract<ProgressibleResultType, { status: "unchanged" }>,
   changedOutcome satisfies Extract<ExclusiveOpenableGroupResultType, { status: "changed" }>,
   unchangedOutcome satisfies Extract<ExclusiveOpenableGroupResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<InputtableResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<InputtableResultType, { status: "unchanged" }>,
 ];

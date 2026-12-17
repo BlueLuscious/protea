@@ -1,4 +1,4 @@
-import type { TConfirmedValueResult } from "./internal/confirmed-value-result.type.js";
+import type { TConfirmedValueResult } from "../../../capabilities/inputting/types/internal/confirmed-value-result.type.js";
 
 /**
  * @description The normal outcome of a synchronous number value request.

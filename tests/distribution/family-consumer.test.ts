@@ -37,6 +37,8 @@ import type {
   CheckedStateAuthority,
   ExclusiveOpenableGroupChangeType,
   ExclusiveOpenableGroupResultType,
+  Inputtable,
+  InputtableValueChangeType,
   ModalApi,
   ModalInstance,
   ModalOptionsType,
@@ -991,6 +993,7 @@ function consumeTextInput(): void {
   const direct = Component.create(definition);
   const directDefinition: typeof TextInputDefinition = direct.definition;
   const value: string = direct.value;
+  const editingSurface: Inputtable<string> = direct;
 
   const result: TextInputResultType = direct.requestValue("New value");
   const subpathResult: SubpathTextInputResultType = result;
@@ -1006,12 +1009,13 @@ function consumeTextInput(): void {
   const release: CapabilityUnsubscribeType = body.subscribeValueChange((change) => {
     const rootChange: TextInputValueChangeType = change;
     const subpathChange: SubpathTextInputValueChangeType = rootChange;
+    const editingChange: InputtableValueChangeType<string> = subpathChange;
     const previous: string = subpathChange.previous;
     const current: string = subpathChange.current;
 
     // @ts-expect-error Committed value snapshots are readonly.
     subpathChange.current = previous;
-    void current;
+    void [current, editingChange];
   });
 
   // @ts-expect-error The logical value changes through a request.
@@ -1022,7 +1026,7 @@ function consumeTextInput(): void {
   Component.create(TextInputDefinition, { initialValue: false });
   // @ts-expect-error TextInput only rejects requests for lifetime or reentrancy.
   const denied: TextInputResultType = { status: "rejected", reason: "denied" };
-  void [directDefinition, value, denied];
+  void [directDefinition, value, editingSurface, denied];
 
   release();
   title.dispose();
@@ -1049,6 +1053,7 @@ function consumeNumberInput(): void {
   const direct = Component.create(definition, options);
   const directDefinition: typeof NumberInputDefinition = direct.definition;
   const value: number = direct.value;
+  const editingSurface: Inputtable<number> = direct;
 
   const result: NumberInputResultType = direct.requestValue(4);
   const subpathResult: SubpathNumberInputResultType = result;
@@ -1064,12 +1069,13 @@ function consumeNumberInput(): void {
   const release: CapabilityUnsubscribeType = subpathField.subscribeValueChange((change) => {
     const rootChange: NumberInputValueChangeType = change;
     const subpathChange: SubpathNumberInputValueChangeType = rootChange;
+    const editingChange: InputtableValueChangeType<number> = subpathChange;
     const previous: number = subpathChange.previous;
     const current: number = subpathChange.current;
 
     // @ts-expect-error Confirmed value snapshots are readonly.
     subpathChange.current = previous;
-    void current;
+    void [current, editingChange];
   });
 
   // @ts-expect-error The confirmed value changes through a request.
@@ -1086,7 +1092,7 @@ function consumeNumberInput(): void {
   Component.create(NumberInputDefinition, { initialValue: undefined });
   // @ts-expect-error NumberInput only rejects requests for lifetime or reentrancy.
   const denied: NumberInputResultType = { status: "rejected", reason: "denied" };
-  void [directDefinition, value, denied];
+  void [directDefinition, value, editingSurface, denied];
 
   release();
   field.dispose();
