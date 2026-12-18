@@ -4,6 +4,7 @@ import {
   Accordion,
   Button,
   Checkbox,
+  Input,
   Modal,
   MultipleAccordion,
   NumberInput,
@@ -37,6 +38,12 @@ import type {
   CheckedStateAuthority,
   ExclusiveOpenableGroupChangeType,
   ExclusiveOpenableGroupResultType,
+  InputApi,
+  InputInstance,
+  InputOptionsType,
+  Inputtable,
+  InputtableResultType,
+  InputtableValueChangeType,
   ModalApi,
   ModalInstance,
   ModalOptionsType,
@@ -122,6 +129,12 @@ import {
   type CheckboxOptionsType as SubpathCheckboxOptionsType,
 } from "@luscious-garden/protea-components/checkbox";
 import {
+  Input as SubpathInput,
+  type InputApi as SubpathInputApi,
+  type InputInstance as SubpathInputInstance,
+  type InputOptionsType as SubpathInputOptionsType,
+} from "@luscious-garden/protea-components/input";
+import {
   Modal as SubpathModal,
   type ModalApi as SubpathModalApi,
   type ModalInstance as SubpathModalInstance,
@@ -191,6 +204,7 @@ import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/
 import { ButtonDefinition } from "@luscious-garden/protea-components/definitions/button";
 import { ToggleButtonDefinition } from "@luscious-garden/protea-components/definitions/button/toggle";
 import { CheckboxDefinition } from "@luscious-garden/protea-components/definitions/checkbox";
+import { InputDefinition } from "@luscious-garden/protea-components/definitions/input";
 import { ModalDefinition } from "@luscious-garden/protea-components/definitions/modal";
 import { NumberInputDefinition } from "@luscious-garden/protea-components/definitions/input/number";
 import { RadioGroupDefinition } from "@luscious-garden/protea-components/definitions/radio-group";
@@ -231,12 +245,16 @@ import { NumberField as RetiredNumberField } from "@luscious-garden/protea-compo
 import { TextFieldDefinition as RetiredTextFieldDefinition } from "@luscious-garden/protea-components/definitions/text-field";
 // @ts-expect-error The former NumberField definition route has been retired.
 import { NumberFieldDefinition as RetiredNumberFieldDefinition } from "@luscious-garden/protea-components/definitions/number-field";
-// @ts-expect-error Input variants have construction routes. The bare input route was retired.
-import * as RetiredInputEntry from "@luscious-garden/protea-components/input";
-// @ts-expect-error The package root exposes the two variants without a dispatcher.
-import { Input as RetiredRootInput } from "@luscious-garden/protea-components";
-// @ts-expect-error The package root does not expose the retired dispatcher contract.
-export type { InputApi as RetiredRootInputApi } from "@luscious-garden/protea-components";
+// @ts-expect-error InputDefinition is available through its explicit definition route.
+import { InputDefinition as RootInputDefinition } from "@luscious-garden/protea-components";
+// @ts-expect-error The Input factory entry does not re-export its definition by name.
+import { InputDefinition as FamilyInputDefinition } from "@luscious-garden/protea-components/input";
+// @ts-expect-error The generic construction entry excludes the text variant.
+import { TextInput as GenericEntryTextInput } from "@luscious-garden/protea-components/input";
+// @ts-expect-error The isolated text variant excludes the generic factory.
+import { Input as TextEntryInput } from "@luscious-garden/protea-components/input/text";
+// @ts-expect-error The built generic Input recipe is private to the package.
+import { InputDefinition as InternalInputDefinition } from "@luscious-garden/protea-components/dist/families/api/input/recipe.definition.js";
 // @ts-expect-error The grouped construction contract was retired.
 export type { AccordionFamilyApi } from "@luscious-garden/protea-components";
 // @ts-expect-error The exclusive entry does not expose the multiple options.
@@ -247,12 +265,8 @@ void [
   DefinitionModal, FamilySidebarDefinition, InternalCheckboxDefinition, RetiredSwitch, RetiredSwitchDefinition,
   ExclusiveRouteMultipleDefinition, FamilyMultipleAccordionDefinition, RootMultipleAccordionDefinition,
   RetiredTextField, RetiredNumberField, RetiredTextFieldDefinition, RetiredNumberFieldDefinition,
-  RetiredInputEntry, RetiredRootInput,
+  RootInputDefinition, FamilyInputDefinition, GenericEntryTextInput, TextEntryInput, InternalInputDefinition,
 ];
-// @ts-expect-error The families aggregate exposes the two Input variants without a dispatcher.
-FamiliesAggregate.Input;
-// @ts-expect-error The Input family aggregate exposes only the two variant factories.
-InputFamily.Input;
 // @ts-expect-error The family pattern does not expose the opening capability API.
 import { Opening as SubpathOpening } from "@luscious-garden/protea-components/opening";
 // @ts-expect-error The family pattern does not expose the checking capability API.
@@ -976,6 +990,110 @@ function consumeTabs(): void {
 
 void consumeTabs;
 
+function consumeInput(): void {
+  const api: InputApi = SubpathInput;
+  const subpathApi: SubpathInputApi = Input;
+  const aggregateApi: FamiliesAggregate.InputApi = FamiliesAggregate.Input;
+  const familyApi: InputFamily.InputApi = InputFamily.Input;
+  const definition: typeof InputDefinition = DefinitionsAggregate.InputDefinition;
+  const options: InputOptionsType<number> = {
+    initialValue: 50,
+    accepts: (candidate: unknown): candidate is number =>
+      typeof candidate === "number" && Number.isInteger(candidate) && candidate >= 0 && candidate <= 100,
+  };
+  const subpathOptions: SubpathInputOptionsType<number> = { ...options, initialValue: 25 };
+  const aggregateOptions: FamiliesAggregate.InputOptionsType<number> = options;
+  const familyOptions: InputFamily.InputOptionsType<number> = options;
+
+  const volume: InputInstance<number> = api.create(options);
+  const anotherVolume: SubpathInputInstance<number> = subpathApi.create(subpathOptions);
+  const aggregateVolume: FamiliesAggregate.InputInstance<number> = aggregateApi.create(aggregateOptions);
+  const familyVolume: InputFamily.InputInstance<number> = familyApi.create(familyOptions);
+  const direct: InputInstance<number> = Component.create<InputOptionsType<number>, Inputtable<number>>(definition, options);
+  const typedDefinition = volume.definition;
+  const inferredDirect: InputInstance<number> = Component.create(typedDefinition, options);
+  const unionSurface = Component.create(InputDefinition, options);
+  const unionValue: string | number = unionSurface.value;
+
+  const inferred = Input.create({
+    initialValue: 0,
+    accepts: (candidate: unknown): candidate is number => typeof candidate === "number" && candidate >= 0,
+  });
+  const inferredText = SubpathInput.create({
+    initialValue: "initial",
+    accepts: (candidate: unknown) => typeof candidate === "string",
+  });
+  const numericValue: number = inferred.value;
+  const textValue: string = inferredText.value;
+  const editingSurface: Inputtable<number> = inferred;
+
+  const result: InputtableResultType = inferred.requestValue(75);
+  inferredText.requestValue("next");
+  const release: CapabilityUnsubscribeType = volume.subscribeValueChange((change) => {
+    const captured: InputtableValueChangeType<number> = change;
+    const current: number = captured.current;
+
+    // @ts-expect-error The confirmed change snapshot is readonly.
+    change.previous = current;
+  });
+  if (result.status === "rejected") {
+    const reason: "busy" | "disposed" | "denied" = result.reason;
+    void reason;
+  } else {
+    // @ts-expect-error A successful request carries no rejection reason.
+    result.reason;
+  }
+
+  // @ts-expect-error Numeric inference must allow only numeric requests.
+  inferred.requestValue("75");
+  // @ts-expect-error String inference must allow only string requests.
+  inferredText.requestValue(75);
+  // @ts-expect-error Explicit Core creation preserves its selected numeric domain.
+  direct.requestValue("75");
+  // @ts-expect-error An instance's typed definition preserves its numeric domain in Core.
+  inferredDirect.requestValue("75");
+  // @ts-expect-error Bare Core creation from the polymorphic definition has a union reading.
+  const concreteValue: number = unionSurface.value;
+  // @ts-expect-error The editor cannot be widened to another request domain.
+  const widened: Inputtable<string | number> = inferred;
+  // @ts-expect-error The confirmed value cannot be assigned directly.
+  volume.value = 25;
+  // @ts-expect-error The public request operation is readonly.
+  volume.requestValue = volume.requestValue;
+  // @ts-expect-error The prepared definition is readonly on the construction API.
+  api.definition = definition;
+  // @ts-expect-error The public creation operation is readonly.
+  familyApi.create = familyApi.create;
+  // @ts-expect-error An Input requires initial configuration.
+  Input.create();
+  // @ts-expect-error The editor no longer accepts kind-based construction.
+  Input.create("number", { initialValue: 50 });
+  // @ts-expect-error Creation requires an admission predicate.
+  SubpathInput.create({ initialValue: 50 });
+  // @ts-expect-error Creation requires an initial value.
+  SubpathInput.create({ accepts: options.accepts });
+  // @ts-expect-error The initial value and predicate must agree on the domain.
+  SubpathInput.create({ initialValue: "50", accepts: options.accepts });
+  // @ts-expect-error An asynchronous predicate cannot decide commitment.
+  Input.create({ initialValue: 50, accepts: async () => true });
+  // @ts-expect-error Boolean values are outside the editor's supported value domain.
+  Input.create({ initialValue: true, accepts: (candidate: unknown) => typeof candidate === "boolean" });
+
+  void [numericValue, textValue, editingSurface, unionValue, concreteValue, widened];
+  release();
+  volume.dispose();
+  anotherVolume.dispose();
+  aggregateVolume.dispose();
+  familyVolume.dispose();
+  direct.dispose();
+  inferredDirect.dispose();
+  unionSurface.dispose();
+  inferred.dispose();
+  inferredText.dispose();
+}
+
+void consumeInput;
+
 function consumeTextInput(): void {
   const api: TextInputApi = SubpathTextInput;
   const subpathApi: SubpathTextInputApi = TextInput;
@@ -991,6 +1109,7 @@ function consumeTextInput(): void {
   const direct = Component.create(definition);
   const directDefinition: typeof TextInputDefinition = direct.definition;
   const value: string = direct.value;
+  const editingSurface: Inputtable<string> = direct;
 
   const result: TextInputResultType = direct.requestValue("New value");
   const subpathResult: SubpathTextInputResultType = result;
@@ -1006,12 +1125,13 @@ function consumeTextInput(): void {
   const release: CapabilityUnsubscribeType = body.subscribeValueChange((change) => {
     const rootChange: TextInputValueChangeType = change;
     const subpathChange: SubpathTextInputValueChangeType = rootChange;
+    const editingChange: InputtableValueChangeType<string> = subpathChange;
     const previous: string = subpathChange.previous;
     const current: string = subpathChange.current;
 
     // @ts-expect-error Committed value snapshots are readonly.
     subpathChange.current = previous;
-    void current;
+    void [current, editingChange];
   });
 
   // @ts-expect-error The logical value changes through a request.
@@ -1022,7 +1142,7 @@ function consumeTextInput(): void {
   Component.create(TextInputDefinition, { initialValue: false });
   // @ts-expect-error TextInput only rejects requests for lifetime or reentrancy.
   const denied: TextInputResultType = { status: "rejected", reason: "denied" };
-  void [directDefinition, value, denied];
+  void [directDefinition, value, editingSurface, denied];
 
   release();
   title.dispose();
@@ -1049,6 +1169,7 @@ function consumeNumberInput(): void {
   const direct = Component.create(definition, options);
   const directDefinition: typeof NumberInputDefinition = direct.definition;
   const value: number = direct.value;
+  const editingSurface: Inputtable<number> = direct;
 
   const result: NumberInputResultType = direct.requestValue(4);
   const subpathResult: SubpathNumberInputResultType = result;
@@ -1064,12 +1185,13 @@ function consumeNumberInput(): void {
   const release: CapabilityUnsubscribeType = subpathField.subscribeValueChange((change) => {
     const rootChange: NumberInputValueChangeType = change;
     const subpathChange: SubpathNumberInputValueChangeType = rootChange;
+    const editingChange: InputtableValueChangeType<number> = subpathChange;
     const previous: number = subpathChange.previous;
     const current: number = subpathChange.current;
 
     // @ts-expect-error Confirmed value snapshots are readonly.
     subpathChange.current = previous;
-    void current;
+    void [current, editingChange];
   });
 
   // @ts-expect-error The confirmed value changes through a request.
@@ -1086,7 +1208,7 @@ function consumeNumberInput(): void {
   Component.create(NumberInputDefinition, { initialValue: undefined });
   // @ts-expect-error NumberInput only rejects requests for lifetime or reentrancy.
   const denied: NumberInputResultType = { status: "rejected", reason: "denied" };
-  void [directDefinition, value, denied];
+  void [directDefinition, value, editingSurface, denied];
 
   release();
   field.dispose();

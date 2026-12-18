@@ -21,18 +21,21 @@ The directory identifies the public key. For example, `accordion/recipe.definiti
 the exclusive definition and `accordion/multiple/recipe.definition.ts` prepares the
 [multiple variant](../../accordion/index.md#multiple-construction). The `component.api.ts` in
 each directory and the definition aggregate use the same prepared definition from its recipe.
-The [Input family](../../input/index.md#construction-and-ownership) uses separate recipes under
-`input/text` and `input/number`.
+The [Input family](../../input/index.md#construction-and-ownership) uses its generic recipe under
+`input` and the specialised recipes under `input/text` and `input/number`.
 
 ## Setup and surface
 
-Declare each prepared definition as `ComponentDefinition<Options, Surface>` and write its
+Declare concrete prepared definitions as `ComponentDefinition<Options, Surface>` and write their
 `setup` inline. The definition annotation supplies the setup context and return type. Inside
 setup, use Core's scope to compose capabilities or create a private model. Import needed
 contracts, capability APIs and family runtime directly from their owners.
 
+The [generic Input](../../input/index.md#generic-editor-construction) retains its generic setup
+signature in one canonical definition and selects concrete options and surface types at creation.
+
 Reuse a capability contract as the surface when it describes every member returned by setup.
-Modal and Sidebar use `Openable`, and Checkbox uses `Checkable`. Families that add or adapt
+Modal and Sidebar use `Openable`, Checkbox uses `Checkable` and Input uses `Inputtable`. Families that add or adapt
 members declare a surface contract under their own `contracts/internal/`. For example, Button
 adds availability to activation. The [family guide](../../index.md#family-construction-convention)
 owns the family contracts and private models.

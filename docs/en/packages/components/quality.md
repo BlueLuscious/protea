@@ -13,11 +13,13 @@ This page owns conformance evidence for `@luscious-garden/protea-components`. Th
 | [Opening](../../../../tests/runtime/openable.test.mjs), [activation](../../../../tests/runtime/activatable.test.mjs) and [composition](../../../../tests/runtime/capability-composition.test.mjs) | State authority, request results, observations, reentrancy, failed setup, and independent or explicitly shared capability state. | [Capabilities](capabilities/index.md). |
 | [Checking and Checkbox runtime](../../../../tests/runtime/checkable.test.mjs) | Direct capability creation and both Checkbox construction routes, internal and external control, checked-state observation, refusal, reentrancy, failed setup and disposal. | [Checking](capabilities/checking/index.md) and [Checkbox](families/checkbox/index.md). |
 | [Progress runtime](../../../../tests/runtime/progressible.test.mjs) | Captured fixed totals, initial values, report validation, fractional and decreasing measurements, repeats, observation, reentrancy, failed setup and disposal. | [Progressible](capabilities/progress/index.md). |
+| [Inputting runtime](../../../../tests/runtime/inputtable.test.mjs) | Direct capability creation and custom Core composition, admission and equality, repeated and nested requests, observation, failures and borrowed lifetime cleanup. | [Inputtable](capabilities/inputting/index.md). |
 | [Exclusive group and Accordion runtime](../../../../tests/runtime/exclusive-openable-group.test.mjs) | Captured keys, initial opening, atomic replacement, repeated and stale close requests, validation, observation, reentrancy, cleanup and family composition through both construction routes. | [ExclusiveOpening](capabilities/exclusive-opening/index.md) and [Accordion](families/accordion/index.md). |
 | [Multiple Accordion runtime](../../../../tests/runtime/multiple-accordion.test.mjs) | Both construction routes, immutable ordered snapshots, validation, request outcomes, synchronous observation, reentrancy, observer failure and finalisation. | [Multiple Accordion](families/accordion/index.md#multiple-requests-and-finalisation). |
 | [Button runtime](../../../../tests/runtime/button.test.mjs) | Independent lifetime, availability, activation, listener changes and terminal behaviour through `Button.create`. | [Button](families/button/index.md). |
 | [ToggleButton runtime](../../../../tests/runtime/toggle-button.test.mjs) | Both construction routes, independent state, pressed inversion, availability, observation, reentrancy, failure and finalisation. | [ToggleButton](families/button/index.md#toggle-button). |
 | [Modal runtime](../../../../tests/runtime/modal.test.mjs) | Shared definition and independent instances, internal and external opening authority, failed setup, terminal projection and application-owned Button collaboration. | [Modal](families/modal/index.md). |
+| [Input runtime](../../../../tests/runtime/input.test.mjs) | Generic factory and explicit Core creation, canonical definition identity, independent domains and values, admission, refusal, observation, failures and owned instance finalisation. | [Generic Input](families/input/index.md#generic-editor-construction). |
 | [NumberInput runtime](../../../../tests/runtime/number-input.test.mjs) | Direct and explicit Core creation, independent values, required initial values, safe-integer boundaries, zero normalisation, observation, reentrancy, failure and finalisation. | [NumberInput](families/input/number/index.md). |
 | [RadioGroup runtime](../../../../tests/runtime/radio-group.test.mjs) | Both creation routes, captured choices, initially empty selection, atomic replacement, disabled and invalid keys, observation, reentrancy and finalisation. | [RadioGroup](families/radio-group/index.md). |
 | [Select runtime](../../../../tests/runtime/select.test.mjs) | Both creation routes, captured options, selection authority, request results, change delivery, protocol failures and independent cleanup. | [Select](families/select/index.md). |
@@ -34,12 +36,13 @@ owns the separate consumer that installs only Core.
 
 The [capability fixture](../../../../tests/distribution/capability-consumer.test.ts) checks
 aggregate and individual imports, authority modes, request results, vocabularies and scope ownership.
-It also checks determinate progress configuration, readings and report outcomes.
+It also checks determinate progress configuration, readings and report outcomes, and generic
+Inputting inference, typed domain requests and change snapshots.
 The [family fixture](../../../../tests/distribution/family-consumer.test.ts) checks family and
 explicit Core creation for every concrete family and variant. It checks named subpath imports,
 inferred options and instance methods, definition and lifetime contracts, operation results and
-public family surfaces. Fresh Node imports exercise the isolation of the individual Button variant,
-Input variant and RadioGroup entries.
+public family surfaces, including generic Input domain inference. Fresh Node imports exercise
+the isolation of individual Button variants, generic Input, Input variants and RadioGroup entries.
 
 The [web example](../../../../examples/web/README.md) owns the native browser cases, including
 interaction and connection teardown. Browser evidence is collected at that host boundary.

@@ -12,7 +12,7 @@ their instances.
 | [Accordion](accordion/index.md) | Exclusive and multiple definitions over fixed, collapsible sections. |
 | [Button](button/index.md) | Observable availability with discrete activation or retained pressed state. |
 | [Checkbox](checkbox/index.md) | Retained boolean checked state with internal or external authority. |
-| [Input](input/index.md) | Text and number editors with observable confirmed values. |
+| [Input](input/index.md) | Generic, text and number editors with observable confirmed values. |
 | [Modal](modal/index.md) | Dialogue lifetime and explicit opening authority. |
 | [RadioGroup](radio-group/index.md) | Fixed ordered choices and an optional local selection. |
 | [Select](select/index.md) | Fixed ordered options and application-owned single selection. |
@@ -39,9 +39,10 @@ The following files support construction under `src/families/`. The
 | `<family>/runtime/<name>.model.ts`, where needed | Owns family-specific state, policy or coordination. |
 | `<family>/contracts/internal/<name>-surface.contract.ts`, where needed | Declares custom family members projected by setup. |
 
-Instance and API contracts reference their own prepared definition through `typeof`. For example,
+Concrete instance and API contracts reference their own prepared definition through `typeof`. For example,
 `ButtonInstance` combines
-`ComponentInstance<typeof ButtonDefinition>` with its surface.
+`ComponentInstance<typeof ButtonDefinition>` with its surface. Generic Input instances use a
+concrete options and surface view of their shared generic definition.
 
 Write JSDoc in parallel for equivalent roles across families and describe differences where their
 contracts diverge. Follow
@@ -53,8 +54,9 @@ adapts its section options to ExclusiveOpening and projects the group's members 
 
 Button and ToggleButton share private availability policy and own their distinct requests.
 RadioGroup and Tabs own local selection in private models, and Select coordinates an external
-selection authority. Multiple Accordion owns ordered open membership. TextInput and NumberInput
-keep their value rules and share the [Input runtime for confirmed values](input/index.md#runtime).
+selection authority. Multiple Accordion owns ordered open membership. Input composes Inputting.
+TextInput and NumberInput keep their value rules and share the
+[Input runtime for confirmed values](input/index.md#runtime).
 Each family guide owns the details of its composition and public surface. Private models follow
 [Garden's symbol and role naming](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#symbols-and-files).
 
@@ -76,7 +78,7 @@ with that definition. The [Accordion family](accordion/index.md#construction-and
 provides `Accordion` for exclusive opening and `MultipleAccordion` for multiple opening. The
 [Button family](button/index.md) provides `Button` for discrete activation and `ToggleButton` for
 retained pressed state. The [Input family](input/index.md#construction-and-ownership) provides
-`TextInput` and `NumberInput` with their own factories and definitions. The
+the generic `Input`, `TextInput` and `NumberInput` with their own factories and definitions. The
 [definitions guide](api/definitions/index.md#setup-and-surface)
 explains how recipes compose the surface each family exposes.
 

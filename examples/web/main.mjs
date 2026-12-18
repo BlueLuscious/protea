@@ -20,6 +20,7 @@ import { mountNoteOrder } from "./radio-group.mjs";
 import { bindSidebar } from "./sidebar.mjs";
 import { bindTabs } from "./tabs.mjs";
 import { mountTheme } from "./theme.mjs";
+import { mountVolume } from "./volume.mjs";
 
 /**
  * @description Owns one dialogue model and its application-controlled opening source.
@@ -277,6 +278,7 @@ function mountExample() {
     mountFavourites(lifetime);
     mountNoteFields(lifetime);
     mountInventoryAdjustment(lifetime);
+    mountVolume(lifetime);
     mountSampleExport(lifetime);
     mountFaqs(lifetime);
 

@@ -1,5 +1,6 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
-import { ConfirmedValue } from "./confirmed-value.js";
+import { ConfirmedValue } from "../../../capabilities/inputting/runtime/internal/confirmed-value.js";
+import { CapabilityLifetime } from "../../../capabilities/shared/runtime/capability-lifetime.js";
 import type { TextInputOptionsType } from "../types/text-input-options.type.js";
 
 /** @description The internal TextInput model for an exact string value. */
@@ -20,7 +21,7 @@ export class TextInputModel extends ConfirmedValue<string> {
       throw new TypeError("Initial TextInput value must be a string.");
     }
 
-    super(scope, initialValue ?? "", TextInputModel.#validateValue);
+    super(scope, new CapabilityLifetime(scope, "TextInput"), initialValue ?? "", TextInputModel.#validateValue);
   }
 
   /**

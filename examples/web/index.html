@@ -22,6 +22,7 @@
           "@luscious-garden/protea-components/button/toggle": "../../packages/components/dist/families/api/button/toggle/component.api.js",
           "@luscious-garden/protea-components/capabilities": "../../packages/components/dist/capabilities/index.js",
           "@luscious-garden/protea-components/checkbox": "../../packages/components/dist/families/api/checkbox/component.api.js",
+          "@luscious-garden/protea-components/input": "../../packages/components/dist/families/api/input/component.api.js",
           "@luscious-garden/protea-components/input/number": "../../packages/components/dist/families/api/input/number/component.api.js",
           "@luscious-garden/protea-components/input/text": "../../packages/components/dist/families/api/input/text/component.api.js",
           "@luscious-garden/protea-components/modal": "../../packages/components/dist/families/api/modal/component.api.js",
@@ -161,6 +162,15 @@
       <button id="cancel-adjustment" type="button">Cancel edit</button>
       <p id="inventory-adjustment-feedback" role="status" aria-atomic="true"></p>
       <p><output id="confirmed-adjustment" for="inventory-adjustment" aria-atomic="true"></output></p>
+    </section>
+
+    <section aria-labelledby="volume-title">
+      <h2 id="volume-title">Volume</h2>
+      <p>
+        <label for="volume-input">Volume</label>
+        <input id="volume-input" type="range" min="0" max="100" step="1">
+      </p>
+      <p><output id="confirmed-volume" for="volume-input" aria-atomic="true"></output></p>
     </section>
 
     <section aria-labelledby="export-title">

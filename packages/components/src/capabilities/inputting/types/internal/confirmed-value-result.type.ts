@@ -1,19 +1,19 @@
 import type { capabilityRejectionReasons } from "../../../../shared/constants/capability-rejection-reasons.constant.js";
 import type { operationResultStatuses } from "../../../../shared/constants/operation-result-statuses.constant.js";
 
-/** @description The normal outcome of requesting a confirmed value. */
+/** @description Normal confirmation outcomes shared by the capability and specialised editors. */
 export type TConfirmedValueResult =
   | {
       /** @description The owner committed a different value. */
       readonly status: typeof operationResultStatuses.changed;
     }
   | {
-      /** @description The normalised value equals the current value. */
+      /** @description The prepared value equals the current value. */
       readonly status: typeof operationResultStatuses.unchanged;
     }
   | {
-      /** @description The owner declined the request before commitment. */
+      /** @description The request was declined before commitment. */
       readonly status: typeof operationResultStatuses.rejected;
-      /** @description The owner has ended or is delivering another change. */
+      /** @description The owner has ended or is handling another request. */
       readonly reason: typeof capabilityRejectionReasons.disposed | typeof capabilityRejectionReasons.busy;
     };
