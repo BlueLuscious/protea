@@ -82,34 +82,39 @@ Observer exceptions also preserve it and are reported after eligible callbacks r
 
 ## Component composition
 
-A custom Core recipe can borrow its own scope to build an editable volume component and expose
-an additional domain member. It can reuse the capability's surface contract and project live
-values and bound operations, while Core owns creation and finalisation of the instance.
+A custom model can compose Inputting on its Core scope to build an editable volume component
+with an additional domain member. The model implements the capability's public contract and
+delegates live values and bound operations. Core owns creation and finalisation of the instance.
 
 ```ts
-import { Component } from "@luscious-garden/protea-core";
+import { Component, type ComponentScope } from "@luscious-garden/protea-core";
 import { Inputting, type Inputtable } from "@luscious-garden/protea-components/capabilities/inputting";
 
-type VolumeSurface = Inputtable<number> & { readonly unit: "%" };
+class VolumeModel implements Inputtable<number> {
+  readonly #input: Inputtable<number>;
+  readonly unit = "%";
+  readonly requestValue: Inputtable<number>["requestValue"];
+  readonly subscribeValueChange: Inputtable<number>["subscribeValueChange"];
 
-const VolumeDefinition = Component.define<{ initialValue: number }, VolumeSurface>({
-  identity: { namespace: "example", name: "volume" },
-  setup({ scope, options }) {
-    const volume = Inputting.create(scope, {
+  constructor(scope: ComponentScope, options: { initialValue: number }) {
+    this.#input = Inputting.create(scope, {
       initialValue: options.initialValue,
       accepts: (candidate): candidate is number =>
         typeof candidate === "number" && Number.isInteger(candidate) && candidate >= 0 && candidate <= 100,
     });
 
-    return {
-      unit: "%",
-      get value() {
-        return volume.value;
-      },
-      requestValue: volume.requestValue.bind(volume),
-      subscribeValueChange: volume.subscribeValueChange.bind(volume),
-    };
-  },
+    this.requestValue = this.#input.requestValue.bind(this.#input);
+    this.subscribeValueChange = this.#input.subscribeValueChange.bind(this.#input);
+  }
+
+  get value(): number {
+    return this.#input.value;
+  }
+}
+
+const VolumeDefinition = Component.define({
+  identity: { namespace: "example", name: "volume" },
+  model: VolumeModel,
 });
 
 const volume = Component.create(VolumeDefinition, { initialValue: 50 });
@@ -118,8 +123,8 @@ volume.dispose();
 ```
 
 Each creation owns independent state and subscriptions even when a rule is shared. Core
-finalises its instance scope when a recipe fails. The [Core runtime guide](../../../core/component/runtime/index.md#flat-public-surface)
-owns how the recipe's surface becomes the component instance. The
+finalises its instance scope when construction fails. The [Core runtime guide](../../../core/component/runtime/index.md#public-model-instance)
+owns how the model receives its common instance members. The
 [Input family](../../families/input/index.md#runtime) shares the private confirmed-value runtime
 owned by Inputting. Its specialised models supply validation and normalisation.
 

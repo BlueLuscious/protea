@@ -8,7 +8,7 @@ export interface AccordionApi {
   readonly definition: typeof AccordionDefinition;
   /**
    * @description Creates an active Accordion instance with its own scope.
-   * @remarks Core finalises the new scope if setup fails.
+   * @remarks Core finalises the new scope if construction fails.
    * @param options - Required section keys and optional initial opening.
    * @returns A new Accordion instance whose caller owns disposal.
    */

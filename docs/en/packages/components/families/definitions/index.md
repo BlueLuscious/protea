@@ -1,10 +1,9 @@
 # Component Definitions
 
-Status: **Prepared recipes for the built-in families and variants**
+Status: **Prepared definitions for the built-in families and variants**
 
 Each concrete [family or variant](../../../../../../packages/components/src/families/)
-contains the recipe that Core uses to create its instances. The recipe supplies the
-`setup` that constructs per-instance behaviour. The
+contains a definition associating its identity with the model constructor used by Core. The
 [Core runtime guide](../../../core/component/runtime/index.md) owns the construction and
 cleanup protocol. The [exports guide](../../exports.md#family-and-definition-entries) lists the
 public names and import paths.
@@ -24,23 +23,23 @@ and the definition aggregate use the same prepared definition from its recipe.
 The [Input family](../input/index.md#construction-and-ownership) uses its generic recipe under
 `input/api/` and the specialised recipes under `input/text/api/` and `input/number/api/`.
 
-## Setup and surface
+## Model and public contract
 
-Declare concrete prepared definitions as `ComponentDefinition<Options, Surface>` and write their
-`setup` inline. The definition annotation supplies the setup context and return type. Inside
-setup, use Core's scope to compose capabilities or create a private model. Import needed
-contracts, capability APIs and family runtime directly from their owners.
+Declare concrete prepared definitions as `ComponentDefinition<Options, Surface>`. The definition
+associates the `identity` with the constructor in `model`. A family member's model receives Core's
+scope and the supplied options. Import the needed contracts and collaborators directly from their
+owners.
 
-The [generic Input](../input/index.md#generic-editor-construction) retains its generic setup
+The [generic Input](../input/index.md#generic-editor-construction) retains its generic constructor
 signature in one canonical definition and selects concrete options and surface types at creation.
 
-Reuse a capability contract as the surface when it describes every member returned by setup.
-Modal and Sidebar use `Openable`, Checkbox uses `Checkable` and Input uses `Inputtable`. Families that add or adapt
-members declare a surface contract under their own `contracts/internal/`. For example, Button
-adds availability to activation. The [family guide](../index.md#family-construction-convention)
-owns the family contracts and private models.
+Each model implements the public behaviour directly. Reuse a capability contract when it covers
+the component: Modal and Sidebar implement `Openable`, Checkbox implements `Checkable` and Input
+implements `Inputtable`. Families that add or adapt members declare their surface contract under
+`contracts/internal/`. For example, Button composes activation with availability. The
+[family guide](../index.md#family-construction-convention) owns family contracts and models.
 
-Return live getters and operations that keep the model or capability as their receiver. Core
-combines that surface with the common instance members and owns scope creation and finalisation.
-Follow the [Core surface rules](../../../core/component/runtime/index.md#flat-public-surface) and
+Expose live getters and operations with stable receivers for detached use. Core installs the
+common instance members on the model, owning scope creation and finalisation.
+Follow the [Core instance rules](../../../core/component/runtime/index.md#public-model-instance) and
 [Garden's JSDoc requirements](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#jsdoc-requirements).

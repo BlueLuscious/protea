@@ -34,13 +34,13 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
           assert.equal(model.lifecycle, "active");
           assert.equal(model.isOpen, true);
           assert.equal(Object.isSealed(model), true);
-          const descriptor = Object.getOwnPropertyDescriptor(model, "isOpen");
+          const descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(model), "isOpen");
           assert.equal(typeof descriptor.get, "function");
           assert.equal(descriptor.set, undefined);
-          assert.equal(descriptor.enumerable, true);
-          assert.equal(descriptor.configurable, false);
+          assert.equal(descriptor.enumerable, false);
+          assert.equal(descriptor.configurable, true);
           assert.deepEqual(Object.keys(model).sort(), [
-            "close", "definition", "dispose", "isOpen", "lifecycle", "open", "subscribeOpenChange",
+            "close", "definition", "dispose", "lifecycle", "open", "subscribeOpenChange",
           ]);
         }
         const closed = Modal.create({ control: "internal" });
@@ -100,7 +100,7 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
       `);
     });
 
-    await context.test("failed setup releases its acquired connection while preserving a live sibling", () => {
+    await context.test("failed construction releases its acquired connection while preserving a live sibling", () => {
       check(`
         let failOnRead;
         const source = createOpenStateAuthority(false, { onRead() {

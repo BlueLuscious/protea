@@ -354,7 +354,7 @@ test("Checking and Checkbox preserve checked-state authority through the packed 
       `);
     });
 
-    await context.test("both Checkbox entry points create independent internal models with a flat surface", () => {
+    await context.test("both Checkbox entry points create independent direct models", () => {
       check(`
         const first = Checkbox.create({ control: "internal", initialChecked: true });
         const second = Component.create(CheckboxDefinition, { control: "internal" });
@@ -365,7 +365,7 @@ test("Checking and Checkbox preserve checked-state authority through the packed 
           assert.equal(instance.definition, Checkbox.definition);
           assert.equal(instance.lifecycle, "active");
           assert.deepEqual(Object.keys(instance).sort(), [
-            "definition", "dispose", "isChecked", "lifecycle", "requestChecked", "subscribeCheckedChange",
+            "definition", "dispose", "lifecycle", "requestChecked", "subscribeCheckedChange",
           ]);
         }
         assert.equal(first.isChecked, true);

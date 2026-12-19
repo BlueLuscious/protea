@@ -8,7 +8,7 @@ export interface NumberInputApi {
   readonly definition: typeof NumberInputDefinition;
   /**
    * @description Creates an active NumberInput instance with its own scope.
-   * @remarks Core finalises the new scope if setup fails.
+   * @remarks Core finalises the new scope if construction fails.
    * @param options - Required configuration with an initial safe integer.
    * @returns A new NumberInput instance whose caller owns disposal.
    * @throws {TypeError} If the options shape is invalid or the initial value is missing or non-numeric.

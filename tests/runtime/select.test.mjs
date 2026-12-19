@@ -109,24 +109,25 @@ test("Select preserves bounded selection and borrowed authority through the pack
         assert.deepEqual(select.options.map((option) => option.value), ["light", "dark", "system"]);
         assert.equal(select.options[1].disabled, true);
         const changes = [];
-        select.subscribeSelectionChange((change) => {
+        const { requestSelection, subscribeSelectionChange, dispose } = select;
+        subscribeSelectionChange((change) => {
           assert.equal(Object.isFrozen(change), true);
           assert.equal(select.selectedValue, change.current);
           changes.push(change);
         });
         assert.deepEqual(changes, []);
-        assert.deepEqual(select.requestSelection("system"), unchanged);
-        assert.deepEqual(select.requestSelection("dark"), rejected("denied"));
+        assert.deepEqual(requestSelection("system"), unchanged);
+        assert.deepEqual(requestSelection("dark"), rejected("denied"));
         assert.deepEqual(source.stats.requests, []);
         assert.equal(source.setValue("dark"), true);
         assert.equal(select.selectedValue, "dark");
-        assert.deepEqual(select.requestSelection("dark"), unchanged);
-        assert.deepEqual(select.requestSelection("light"), changed);
+        assert.deepEqual(requestSelection("dark"), unchanged);
+        assert.deepEqual(requestSelection("light"), changed);
         assert.deepEqual(source.stats.requests, ["light"]);
         assert.deepEqual(changes, [
           { previous: "system", current: "dark" }, { previous: "dark", current: "light" },
         ]);
-        select.dispose();
+        dispose();
         assert.equal(select.options[0].value, "light");
       `);
     });
@@ -346,7 +347,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
       `);
     });
 
-    await context.test("captures registration-time changes and invalidates callbacks after failed setup", () => {
+    await context.test("captures registration-time changes and invalidates callbacks after failed construction", () => {
       check(`
         let retained;
         const hooks = { onSubscribe(listener) { retained = listener; source.setRaw("light"); } };
@@ -380,10 +381,12 @@ test("Select preserves bounded selection and borrowed authority through the pack
           onSubscribe(listener) { retained = listener; scope.dispose(); },
         });
         const instrumented = Component.define({
-          identity: { name: "select-setup-probe" },
-          setup(context) {
-            scope = context.scope;
-            return SelectDefinition.setup({ scope, options: { options, authority: source.authority } });
+          identity: { name: "select-model-probe" },
+          model: class extends SelectDefinition.model {
+            constructor(ownedScope) {
+              scope = ownedScope;
+              super(scope, { options, authority: source.authority });
+            }
           },
         });
         assert.throws(() => Component.create(instrumented));

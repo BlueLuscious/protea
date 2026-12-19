@@ -31,7 +31,7 @@ implementation objects.
 | Family | Related components that serve the same purpose. The family owns their public behaviour and composition. |
 | Variant | A member of a family with a distinct behavioural or structural guarantee. |
 | Model | The logical state and operations of a component. A model can compose capabilities and work with state supplied by an external authority. |
-| Definition | The reusable identity and construction recipe for a component type. |
+| Definition | The reusable identity and model constructor for a component type. |
 | Instance | The live object returned by creation, with its own identity and lifetime and a reference to the definition used to create it. The [Core foundation](../packages/core/component/index.md) owns this construction contract. |
 | Capability | A narrow reusable behaviour. The [capability guides](../packages/components/capabilities/index.md) own activation, individual and exclusive opening, checking, determinate progress and their resource boundaries. |
 | Behaviour and controller | Behaviour is promised observable meaning. A controller is a possible implementation mechanism needing real responsibility, state and consumers; the two terms do not require parallel abstractions. |
@@ -60,8 +60,8 @@ guarantees at their actual owners.
 
 ## Construction and extension
 
-The [Core construction runtime](../packages/core/component/runtime/index.md#setup-and-options)
-defines how recipes receive options and create an independent lifetime. The
+The [Core construction runtime](../packages/core/component/runtime/index.md#model-constructor-and-options)
+defines how model constructors receive options and an independent lifetime. The
 [family contracts](../packages/components/families/index.md#construction-contracts-and-factories)
 own built-in creation and composition. Keep model inputs portable and connect host effects at
 the [integration boundary](integration-boundaries.md#presentation-and-motion).

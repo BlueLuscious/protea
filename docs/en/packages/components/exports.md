@@ -147,7 +147,7 @@ matching declaration. It exports these prepared definitions by name:
 - `TabsDefinition`
 
 These aggregates forward the same bindings as their individual entries. Importing them prepares
-the included definitions. Instance creation acquires a scope and runs setup.
+the included definitions. Instance creation acquires a scope and constructs the associated model.
 Use an individual family, variant or definition entry when only that entry's modules are needed.
 
 ### Family and definition entries

@@ -5,25 +5,11 @@ import type { RadioGroupOptionsType } from "../types/radio-group-options.type.js
 
 /**
  * @description The prepared RadioGroup definition used by the family API and explicit Core creation.
- * @remarks Each setup creates a RadioGroupModel on the supplied scope and projects its flat surface.
+ * @remarks Core creates one model on the supplied instance scope.
  * @see [RadioGroup construction](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/radio-group/index.md#construction-and-ownership)
  */
 export const RadioGroupDefinition: ComponentDefinition<RadioGroupOptionsType, IRadioGroupSurface> = Component.define({
   identity: { namespace: "protea", name: "radio-group" },
 
-  setup({ scope, options }) {
-    const model = new RadioGroupModel(scope, options);
-
-    return {
-      get choices() {
-        return model.choices;
-      },
-      get selectedKey() {
-        return model.selectedKey;
-      },
-
-      requestSelection: model.requestSelection.bind(model),
-      subscribeSelectionChange: model.subscribeSelectionChange.bind(model),
-    };
-  },
+  model: RadioGroupModel,
 });

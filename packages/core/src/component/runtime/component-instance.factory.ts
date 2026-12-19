@@ -6,7 +6,7 @@ import type { TComponentCreationOptions } from "../types/internal/component-crea
 import type { ComponentDefinitionFactory } from "./component-definition.factory.js";
 import { ComponentScope } from "./component-scope.js";
 
-/** @description Owns setup, composition and failure cleanup for each new component. */
+/** @description Owns model construction and failure cleanup for each new component. */
 export class ComponentInstanceFactory {
   /** @description The authority for inspecting prepared definitions. */
   readonly #definitions: ComponentDefinitionFactory;
@@ -20,38 +20,35 @@ export class ComponentInstanceFactory {
   }
 
   /**
-   * @description Runs one setup and composes a protected instance before exposing it.
+   * @description Constructs one model and completes a protected instance before exposing it.
    * @remarks Captures cleanup before author code. The options tuple permits omission only when
-   * the recipe accepts undefined. The result assertion reflects the fields installed below.
-   * @typeParam Options - The options accepted by the recipe.
-   * @typeParam Surface - The recipe's flat public members.
+   * the constructor accepts undefined. The result assertion reflects the fields installed below.
+   * @typeParam Options - The options accepted by the constructor.
+   * @typeParam Surface - The model's public members.
    * @param definition - A prepared definition to retain by reference.
    * @param options - Borrowed options for this creation.
-   * @returns An active instance with the definition and specific surface installed.
+   * @returns The active model instance with its common members installed.
    */
   create<Options, Surface extends object>(
     definition: ComponentDefinition<Options, Surface>,
     ...[options]: TComponentCreationOptions<Options>
   ): ComponentInstance<ComponentDefinition<Options, Surface>> & Surface {
-    const setup = this.#definitions.readSetup(definition);
+    const model = this.#definitions.readModel(definition);
     const scope = new ComponentScope().view;
     const { dispose } = scope;
 
     try {
-      const surface = setup(Object.freeze({ scope, options: options as Options }));
-      const descriptors = this.#readSurfaceDescriptors(surface);
+      const instance = new model(scope, options as Options);
+      this.#validateModel(instance, model);
 
       if (scope.lifecycle !== componentLifecycleStates.active) {
-        throw new Error("Component setup must leave its scope active.");
+        throw new Error("Component model must leave its scope active.");
       }
 
-      const instance: object = Object.create(null);
-      Object.defineProperties(instance, {
-        definition: { value: definition, enumerable: true },
-        lifecycle: { get: () => scope.lifecycle, enumerable: true },
-        dispose: { value: dispose, enumerable: true },
-      });
-      Object.defineProperties(instance, descriptors);
+      Object.defineProperty(instance, "definition", { value: definition, enumerable: true });
+      Object.defineProperty(instance, "lifecycle", { get: () => scope.lifecycle, enumerable: true });
+      Object.defineProperty(instance, "dispose", { value: dispose, enumerable: true });
+      Object.defineProperty(instance, "then", { value: undefined });
       Object.seal(instance);
 
       if (scope.lifecycle !== componentLifecycleStates.active) {
@@ -71,28 +68,24 @@ export class ComponentInstanceFactory {
   }
 
   /**
-   * @description Checks the recipe's record and reserved keys without reading its member values.
-   * @param surface - The recipe result to inspect.
-   * @returns The descriptors to install on the public instance.
+   * @description Checks a direct model's prototype, extensibility and reserved surface members.
+   * @remarks The reserved names include inherited properties. Ordinary accessors are never invoked.
+   * @param instance - The object returned by the constructor.
+   * @param model - The validated constructor.
+   * @returns No value if validation succeeds.
    */
-  #readSurfaceDescriptors(surface: unknown): PropertyDescriptorMap {
-    if (surface === null || typeof surface !== "object" || Array.isArray(surface)) {
-      throw new TypeError("Component setup must return an own-property record.");
-    }
+  #validateModel(instance: object, model: object): void {
+    const prototype = Object.getOwnPropertyDescriptor(model, "prototype")?.value;
 
-    const prototype: unknown = Object.getPrototypeOf(surface);
-    if (prototype !== null && prototype !== Object.prototype) {
-      throw new TypeError("Component setup must return a plain or null-prototype record.");
+    if (prototype === null || typeof prototype !== "object" ||
+      Object.getPrototypeOf(instance) !== prototype || !Object.isExtensible(instance)) {
+      throw new TypeError("Component model must construct an extensible instance with its own prototype.");
     }
-
-    const descriptors = Object.getOwnPropertyDescriptors(surface);
 
     for (const member of componentReservedMembers) {
-      if (Object.hasOwn(descriptors, member)) {
-        throw new TypeError(`Component setup cannot expose reserved member '${member}'.`);
+      if (member in instance) {
+        throw new TypeError("Component model cannot expose reserved member '" + member + "'.");
       }
     }
-
-    return descriptors;
   }
 }

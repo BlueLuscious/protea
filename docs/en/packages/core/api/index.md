@@ -10,16 +10,16 @@ describe reusable definition preparation, independent instance creation and stan
 | Contract | Operation | Responsibility |
 | --- | --- | --- |
 | `ComponentApi` | `Component.define(input)` | Prepares a frozen definition from a `ComponentDefinitionInput`. |
-| `ComponentApi` | `Component.create(definition, options)` | Creates an active instance with the exact prepared definition and the recipe's flat surface. |
+| `ComponentApi` | `Component.create(definition, options)` | Constructs an active model instance with the exact prepared definition and an independent lifetime. |
 | `ScopeApi` | `Scope.create()` | Creates an independent `ComponentScope` for cleanup ownership. |
 
-`define` preserves the relationship between the recipe's options and its specific surface. Annotate
-the setup context when the component expects options so TypeScript can infer the returned surface.
-`create` requires the options argument unless its type accepts `undefined`. A recipe without options
-uses the `void` default. Supplying only the options type as an explicit type argument uses the
-default surface type. Inferring both parameters preserves the specific surface.
+`define` captures the identity and model constructor, retaining the relationship between its
+options and public members. Declare the constructor's scope and options types to enable
+inference. `create` requires options unless their type accepts `undefined`. A constructor without
+options uses the `void` default. For a generic model, supply the concrete options and surface
+types to `create` when inference alone cannot preserve the desired type.
 
-The return type combines `ComponentInstance` and the methods and properties returned by `setup`.
+The return type combines `ComponentInstance` with the model's public members.
 See the [component contracts](../component/index.md#contracts) and the
 [construction runtime](../component/runtime/index.md) for validation, descriptors and failure rules.
 
@@ -28,23 +28,29 @@ See the [component contracts](../component/index.md#contracts) and the
 This definition requires a message for each creation.
 
 ```ts
-import { Component, type ComponentSetupContext } from "@luscious-garden/protea-core";
+import { Component, type ComponentScope } from "@luscious-garden/protea-core";
 
-const noticeDefinition = Component.define({
-  identity: { namespace: "my-ui", name: "notice" },
-  setup({ options }: ComponentSetupContext<{ message: string }>) {
+class NoticeModel {
+  readonly #message: string;
+
+  constructor(_scope: ComponentScope, options: { message: string }) {
     const message = options?.message;
 
     if (typeof message !== "string") {
       throw new TypeError("A notice message must be a string.");
     }
 
-    return {
-      get message() {
-        return message;
-      },
-    };
-  },
+    this.#message = message;
+  }
+
+  get message(): string {
+    return this.#message;
+  }
+}
+
+const noticeDefinition = Component.define({
+  identity: { namespace: "my-ui", name: "notice" },
+  model: NoticeModel,
 });
 
 const notice = Component.create(noticeDefinition, { message: "Saved" });

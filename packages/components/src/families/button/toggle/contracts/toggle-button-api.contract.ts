@@ -8,7 +8,7 @@ export interface ToggleButtonApi {
   readonly definition: typeof ToggleButtonDefinition;
   /**
    * @description Creates an active ToggleButton instance with its own scope.
-   * @remarks Core finalises the new scope if setup fails.
+   * @remarks Core finalises the new scope if construction fails.
    * @param options - Initial pressed state and availability. Omission or undefined starts unpressed and enabled.
    * @returns A new ToggleButton instance whose caller owns disposal.
    */

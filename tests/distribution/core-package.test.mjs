@@ -113,6 +113,9 @@ test("packed Core stands alone and exposes only its foundational surface", async
     assert.equal(manifest.peerDependencies, undefined);
     assert.equal(manifest.optionalDependencies, undefined);
     assert.deepEqual((await readdir(join(installed, "dist"))).sort(), ["api", "component", "index.d.ts", "index.js"]);
+    for (const extension of [".js", ".d.ts"]) {
+      await assert.rejects(access(join(installed, "dist", "component", "contracts", `component-setup-context.contract${extension}`)), { code: "ENOENT" });
+    }
 
     const runtime = runNode(["--input-type=module", "--eval", `
       import assert from "node:assert/strict";

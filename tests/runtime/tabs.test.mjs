@@ -56,7 +56,8 @@ test("Tabs preserves local selection and panel association through the packed pu
         assert.equal(preview.panelKey, "history");
 
         const observations = [];
-        first.subscribeSelectionChange((change) => {
+        const { requestSelection, subscribeSelectionChange, dispose } = first;
+        subscribeSelectionChange((change) => {
           assert.equal(Object.isFrozen(change), true);
           assert.equal(change.previous, preview);
           assert.equal(change.current, history);
@@ -64,12 +65,12 @@ test("Tabs preserves local selection and panel association through the packed pu
           assert.equal(first.activeTab.panelKey, "note-history");
           observations.push(change);
         });
-        assert.deepEqual(first.requestSelection("Preview"), unchanged);
-        assert.deepEqual(first.requestSelection(" blocked "), rejected("denied"));
+        assert.deepEqual(requestSelection("Preview"), unchanged);
+        assert.deepEqual(requestSelection(" blocked "), rejected("denied"));
         assert.deepEqual(observations, []);
-        assert.deepEqual(first.requestSelection("history"), changed);
+        assert.deepEqual(requestSelection("history"), changed);
         assert.equal(observations.length, 1);
-        first.dispose();
+        dispose();
         assert.equal(observations.length, 1);
         assert.equal(first.activeTab, history);
         assert.equal(first.tabs[0], preview);

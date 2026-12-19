@@ -5,7 +5,7 @@ import type { NumberInputOptionsType } from "../types/number-input-options.type.
 
 /**
  * @description The prepared NumberInput definition used by the family API and explicit Core creation.
- * @remarks Each setup creates a NumberInputModel on the supplied scope and projects its flat surface.
+ * @remarks Core creates one model on the supplied instance scope.
  * @see [NumberInput construction](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/input/number/index.md#construction)
  */
 export const NumberInputDefinition: ComponentDefinition<
@@ -14,16 +14,5 @@ export const NumberInputDefinition: ComponentDefinition<
 > = Component.define({
   identity: { namespace: "protea", name: "number-input" },
 
-  setup({ scope, options }) {
-    const model = new NumberInputModel(scope, options);
-
-    return {
-      get value() {
-        return model.value;
-      },
-
-      requestValue: model.requestValue.bind(model),
-      subscribeValueChange: model.subscribeValueChange.bind(model),
-    };
-  },
+  model: NumberInputModel,
 });

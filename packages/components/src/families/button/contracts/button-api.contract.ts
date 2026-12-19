@@ -8,7 +8,7 @@ export interface ButtonApi {
   readonly definition: typeof ButtonDefinition;
   /**
    * @description Creates an active Button instance with its own scope.
-   * @remarks Core finalises the new scope if setup fails.
+   * @remarks Core finalises the new scope if construction fails.
    * @param options - Initial availability. Omission or undefined starts enabled.
    * @returns A new Button instance whose caller owns disposal.
    */

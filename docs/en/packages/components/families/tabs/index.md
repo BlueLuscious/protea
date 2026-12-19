@@ -53,12 +53,10 @@ membership for its lifetime.
 ## Runtime
 
 The [Tabs definition](../../../../../../packages/components/src/families/tabs/api/recipe.definition.ts)
-contains a typed inline `setup` returning
-[ITabsSurface](../../../../../../packages/components/src/families/tabs/contracts/internal/tabs-surface.contract.ts).
-Setup creates a
-[TabsModel](../../../../../../packages/components/src/families/tabs/runtime/tabs.model.ts)
-on Core's scope. The model owns the captured tabs, active selection and change observations.
-The definition returns live getters and bound model operations. Core assembles the public instance.
+references [TabsModel](../../../../../../packages/components/src/families/tabs/runtime/tabs.model.ts).
+The model owns the captured tabs, active selection and change observations on Core's scope. It
+implements [ITabsSurface](../../../../../../packages/components/src/families/tabs/contracts/internal/tabs-surface.contract.ts)
+with live getters and operations that support detached use.
 
 ## Requests and observations
 
@@ -93,7 +91,7 @@ eligible callbacks. A returned promise is not awaited. The
 
 `TabsModel` registers observation cleanup on the scope created by Core.
 Failed creation exposes no partial model and finalises that attempt's scope under the
-[Core setup protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
+[Core construction protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 Other instances and caller-owned inputs retain their ownership.
 
 Disposal retires registrations and cancels pending deliveries. The captured list and last active

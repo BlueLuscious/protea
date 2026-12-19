@@ -3,7 +3,7 @@ import type { MultipleAccordionChangeType } from "../../types/multiple-accordion
 import type { MultipleAccordionResultType } from "../../types/multiple-accordion-result.type.js";
 
 /**
- * @description The flat surface for independent opening within one fixed collection of sections.
+ * @description The public surface for independent opening within one fixed collection of sections.
  * @see [Multiple Accordion requests](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/accordion/index.md#multiple-requests-and-finalisation)
  */
 export interface IMultipleAccordionSurface {

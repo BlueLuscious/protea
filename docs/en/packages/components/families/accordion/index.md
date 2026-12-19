@@ -21,7 +21,7 @@ The exclusive factory and `Component.create(AccordionDefinition, options)` creat
 active `AccordionInstance` models with exclusive opening. For either recipe, the caller owns
 disposal. Failed creation finalises that attempt's scope and preserves
 other models and caller-owned data under the
-[Core setup protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
+[Core construction protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 
 ```ts
 import { Accordion } from "@luscious-garden/protea-components/accordion";
@@ -83,20 +83,19 @@ an observation. Each instance owns its state even when callers reuse the same op
 ## Runtime
 
 The [Accordion definition](../../../../../../packages/components/src/families/accordion/api/recipe.definition.ts)
-contains a typed inline `setup` returning
+associates its identity with
+[AccordionModel](../../../../../../packages/components/src/families/accordion/runtime/accordion.model.ts).
+The model captures and adapts the section options, then calls `ExclusiveOpening.create` on
+Core's scope. It exposes the group's member keys as `sectionKeys`, a live `openKey` getter and
+bound request and observation operations through
 [IAccordionSurface](../../../../../../packages/components/src/families/accordion/contracts/internal/accordion-surface.contract.ts).
-Setup captures and adapts the section options, then calls `ExclusiveOpening.create` directly
-on Core's scope. The explicit family surface declares `sectionKeys`, `openKey`, `requestOpen`
-and `subscribeOpenChange`, using the group's result and change types. The definition projects
-the group's member keys as `sectionKeys` alongside a live `openKey` getter and bound operations.
-Core assembles the public instance.
 
 The [multiple definition](../../../../../../packages/components/src/families/accordion/multiple/api/recipe.definition.ts)
 creates a [MultipleAccordionModel](../../../../../../packages/components/src/families/accordion/multiple/runtime/multiple-accordion.model.ts)
 on its Core scope. The model owns the open collection and uses
-[ObservationListeners](../../shared/index.md#runtime) for delivery. Its
-[flat surface](../../../../../../packages/components/src/families/accordion/multiple/contracts/internal/multiple-accordion-surface.contract.ts)
-projects live getters and binds the request and subscription to their receiver.
+[ObservationListeners](../../shared/index.md#runtime) for delivery. It implements
+[IMultipleAccordionSurface](../../../../../../packages/components/src/families/accordion/multiple/contracts/internal/multiple-accordion-surface.contract.ts)
+with live getters and operations that support detached use.
 
 ## Requests, observation and finalisation
 

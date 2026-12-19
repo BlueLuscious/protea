@@ -50,11 +50,10 @@ Construction establishes the initial selection without emitting a change.
 ## Runtime
 
 The [definition](../../../../../../packages/components/src/families/radio-group/api/recipe.definition.ts)
-creates a [RadioGroupModel](../../../../../../packages/components/src/families/radio-group/runtime/radio-group.model.ts)
-on Core's scope and projects its live getters and bound operations. The model owns the captured
-choices, selection and observations. Core assembles the public instance and finalises the new
-scope when preparation fails. See the
-[Core setup protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
+references [RadioGroupModel](../../../../../../packages/components/src/families/radio-group/runtime/radio-group.model.ts).
+The model owns the captured choices, selection and observations on Core's scope, exposing live
+getters and operations that support detached use. Core finalises the new scope when construction
+fails. See the [Core construction protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 
 ## Requests and observations
 

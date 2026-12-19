@@ -3,7 +3,7 @@ import type { ExclusiveOpenableGroupResultType } from "../../../../capabilities/
 import type { CapabilityUnsubscribeType } from "../../../../shared/types/capability-unsubscribe.type.js";
 
 /**
- * @description The flat Accordion surface for section membership and exclusive opening.
+ * @description The public Accordion surface for section membership and exclusive opening.
  * @remarks Projects the group's member keys as section keys and retains its state and request rules.
  * @see [Accordion opening](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/accordion/index.md#requests-observation-and-finalisation)
  */

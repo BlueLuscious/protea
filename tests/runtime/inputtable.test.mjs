@@ -387,14 +387,15 @@ test("Inputting owns confirmed values and observations on borrowed scopes throug
       check(`
         const definition = Component.define({
           identity: { namespace: "example", name: "volume" },
-          setup({ scope, options }) {
-            const editable = Inputting.create(scope, { initialValue: options.initialValue, accepts: acceptsVolume });
-            return {
-              get value() { return editable.value; },
-              unit: "percent",
-              requestValue: editable.requestValue.bind(editable),
-              subscribeValueChange: editable.subscribeValueChange.bind(editable),
-            };
+          model: class {
+            #editable;
+            unit = "percent";
+            constructor(scope, options) {
+              this.#editable = Inputting.create(scope, { initialValue: options.initialValue, accepts: acceptsVolume });
+              this.requestValue = this.#editable.requestValue.bind(this.#editable);
+              this.subscribeValueChange = this.#editable.subscribeValueChange.bind(this.#editable);
+            }
+            get value() { return this.#editable.value; }
           },
         });
         const first = Component.create(definition, { initialValue: 50 });

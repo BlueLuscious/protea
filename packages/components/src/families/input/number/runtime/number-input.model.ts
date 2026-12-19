@@ -1,10 +1,18 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
 import { ConfirmedValue } from "../../../../capabilities/inputting/runtime/internal/confirmed-value.js";
 import { CapabilityLifetime } from "../../../../capabilities/shared/runtime/capability-lifetime.js";
+import type { INumberInputSurface } from "../contracts/internal/number-input-surface.contract.js";
 import type { NumberInputOptionsType } from "../types/number-input-options.type.js";
 
 /** @description The internal NumberInput model for one confirmed safe integer. */
-export class NumberInputModel extends ConfirmedValue<number> {
+export class NumberInputModel implements INumberInputSurface {
+  /** @description The private confirmed value and its observation lifecycle. */
+  readonly #confirmed: ConfirmedValue<number>;
+  /** @description Requests an accepted domain value. */
+  readonly requestValue: INumberInputSurface["requestValue"];
+  /** @description Registers observation of confirmed value changes. */
+  readonly subscribeValueChange: INumberInputSurface["subscribeValueChange"];
+
   /**
    * @description Validates the options and captures the initial integer on the supplied scope.
    * @param scope - The active scope supplied by Core for this instance.
@@ -18,7 +26,22 @@ export class NumberInputModel extends ConfirmedValue<number> {
     }
 
     const initialValue = NumberInputModel.#normaliseValue(options.initialValue);
-    super(scope, new CapabilityLifetime(scope, "NumberInput"), initialValue, NumberInputModel.#normaliseValue);
+    this.#confirmed = new ConfirmedValue<number>(
+      scope,
+      new CapabilityLifetime(scope, "NumberInput"),
+      initialValue,
+      NumberInputModel.#normaliseValue,
+    );
+    this.requestValue = this.#confirmed.requestValue.bind(this.#confirmed);
+    this.subscribeValueChange = this.#confirmed.subscribeValueChange.bind(this.#confirmed);
+  }
+
+  /**
+   * @description Reads the last confirmed value, including after finalisation.
+   * @returns The last committed safe integer.
+   */
+  get value(): number {
+    return this.#confirmed.value;
   }
 
   /**

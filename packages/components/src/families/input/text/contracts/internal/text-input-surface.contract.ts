@@ -2,7 +2,7 @@ import type { CapabilityUnsubscribeType } from "../../../../../shared/types/capa
 import type { TextInputResultType } from "../../types/text-input-result.type.js";
 import type { TextInputValueChangeType } from "../../types/text-input-value-change.type.js";
 
-/** @description The flat TextInput surface for one exact string value and its changes. */
+/** @description The public TextInput surface for one exact string value and its changes. */
 export interface ITextInputSurface {
   /** @description The committed string, retaining its last value after finalisation. */
   readonly value: string;

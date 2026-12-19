@@ -8,7 +8,7 @@ export interface SidebarApi {
   readonly definition: typeof SidebarDefinition;
   /**
    * @description Creates an active Sidebar instance with its own scope.
-   * @remarks On setup failure, Core finalises the new scope and preserves the borrowed authority.
+   * @remarks On construction failure, Core finalises the new scope and preserves the borrowed authority.
    * @param options - Logical opening configuration. The control mode is required.
    * @returns A new Sidebar instance whose caller owns disposal.
    */

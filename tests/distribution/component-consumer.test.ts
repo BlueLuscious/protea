@@ -7,12 +7,13 @@ import type {
   ComponentInstance,
   ComponentLifetime,
   ComponentScope,
-  ComponentSetupContext,
   ScopeApi,
 } from "@luscious-garden/protea-core";
 
 // @ts-expect-error A module inside the archive does not become a public TypeScript entrypoint.
 import { Component as privateComponent } from "@luscious-garden/protea-core/dist/api/component.api.js";
+// @ts-expect-error The setup authoring context is no longer part of the Core protocol.
+export type { ComponentSetupContext } from "@luscious-garden/protea-core";
 
 const api: ComponentApi = Component;
 const scopes: ScopeApi = Scope;
@@ -23,15 +24,16 @@ const receiveMessage = Symbol("receive-message");
 const definition = api.define({
   identity,
 
-  setup({ options, scope }: ComponentSetupContext<{ message: string }>) {
-    let message = options.message;
-    scope.addCleanup(() => { message = ""; });
+  model: class {
+    #message: string;
 
-    return {
-      get message() { return message; },
+    constructor(scope: ComponentScope, options: { message: string }) {
+      this.#message = options.message;
+      scope.addCleanup(() => { this.#message = ""; });
+    }
 
-      [receiveMessage](next: string) { message = next; },
-    };
+    get message(): string { return this.#message; }
+    readonly [receiveMessage] = (next: string): void => { this.#message = next; };
   },
 });
 
@@ -46,8 +48,12 @@ void [sameDefinition, sharedInstance, lifetime, message, update, privateComponen
 const optionalInput: ComponentDefinitionInput<{ message: string } | undefined, { message: string }> = {
   identity: { name: "optional-notice" },
 
-  setup({ options }) {
-    return { message: options?.message ?? "" };
+  model: class {
+    readonly message: string;
+
+    constructor(_scope: ComponentScope, options?: { message: string }) {
+      this.message = options?.message ?? "";
+    }
   },
 };
 const optionalDefinition: ComponentDefinition<{ message: string } | undefined, { message: string }> =
@@ -58,43 +64,37 @@ Component.create(optionalDefinition, { message: "Sent" });
 
 const emptyDefinition = Component.define({
   identity: { name: "empty", namespace: undefined },
-  setup: () => ({}),
+  model: class {},
 });
 const empty = Component.create(emptyDefinition);
 empty.dispose();
 
-// @ts-expect-error The required recipe options cannot be omitted.
+// @ts-expect-error The required constructor options cannot be omitted.
 Component.create(definition);
 // @ts-expect-error The definition fixes the option types.
 Component.create(definition, { message: 42 });
 // @ts-expect-error Option omission does not permit an unrelated value.
 Component.create(optionalDefinition, false);
-// @ts-expect-error A recipe without options does not accept a configuration object.
+// @ts-expect-error A constructor without options does not accept a configuration object.
 Component.create(emptyDefinition, {});
 // @ts-expect-error An identity without a name is incomplete.
-Component.define({ identity: { namespace: "example" }, setup: () => ({}) });
-// @ts-expect-error A prepared definition must carry a construction recipe.
+Component.define({ identity: { namespace: "example" }, model: class {} });
+// @ts-expect-error A prepared definition must carry a construction constructor.
 Component.create({ identity });
 // @ts-expect-error Core owns the definition reference.
-Component.define({ identity, setup: () => ({ definition }) });
+Component.define({ identity, model: class { readonly definition = definition; } });
 // @ts-expect-error Core owns the lifecycle getter.
-Component.define({ identity, setup: () => ({ lifecycle: "active" }) });
+Component.define({ identity, model: class { readonly lifecycle = "active"; } });
 // @ts-expect-error Core owns finalisation.
-Component.define({ identity, setup: () => ({ dispose() {} }) });
+Component.define({ identity, model: class { dispose() {} } });
 // @ts-expect-error A synchronous surface may not declare then, even as undefined.
-Component.define({ identity, setup: () => ({ then: undefined }) });
-// @ts-expect-error Asynchronous recipes cannot furnish a synchronous surface.
-Component.define({ identity, setup: async () => ({ message: "Saved" }) });
-Component.define({
-  identity,
-
-  setup() {
-    // @ts-expect-error Core invokes the recipe without a receiver.
-    return { identity: this.identity };
-  },
-});
-// @ts-expect-error Consumers cannot replace the prepared recipe.
-definition.setup = () => ({ message: "Replaced", [receiveMessage]() {} });
+Component.define({ identity, model: class { readonly then = undefined; } });
+// @ts-expect-error Asynchronous constructors cannot furnish a synchronous surface.
+Component.define({ identity, model: async () => ({ message: "Saved" }) });
+// @ts-expect-error A setup authoring callback is not a constructor definition.
+Component.define({ identity, setup() { return {}; } });
+// @ts-expect-error Consumers cannot replace the prepared constructor.
+definition.model = class { readonly message = "Replaced"; [receiveMessage]() {} };
 // @ts-expect-error Consumers cannot rename a prepared definition.
 definition.identity.name = "different";
 // @ts-expect-error A model's definition association is readonly.
@@ -105,7 +105,7 @@ notice.lifecycle = "disposed";
 notice.dispose = () => {};
 // @ts-expect-error Cleanup registration is not available on the public instance.
 notice.addCleanup(() => {});
-// @ts-expect-error The recipe's inferred accessor is readonly.
+// @ts-expect-error The constructor's inferred accessor is readonly.
 notice.message = "Changed";
 // @ts-expect-error The inferred method retains its parameter type.
 notice[receiveMessage](42);
@@ -117,3 +117,53 @@ scope.addCleanup = () => {};
 scope.dispose = () => {};
 // @ts-expect-error Standalone scopes have no component definition.
 scope.definition;
+
+// Direct constructor definitions preserve typed options and public operations.
+class DirectNotice {
+  readonly #scope: ComponentScope;
+  readonly message: string;
+
+  constructor(scope: ComponentScope, options: { message: string }) {
+    this.#scope = scope;
+    this.message = options.message;
+  }
+
+  readonly isActive = () => this.#scope.lifecycle === "active";
+}
+
+const modelDefinition = Component.define({ identity, model: DirectNotice });
+const modelNotice = Component.create(modelDefinition, { message: "direct" });
+const modelMessage: string = modelNotice.message;
+const modelActive: boolean = modelNotice.isActive();
+const commonModel: ComponentInstance = modelNotice;
+void [modelMessage, modelActive, commonModel];
+// @ts-expect-error Direct constructor options remain required.
+Component.create(modelDefinition);
+// @ts-expect-error Direct constructor options determine the value domain.
+Component.create(modelDefinition, { message: 42 });
+// @ts-expect-error Core reserves definition on the public instance.
+Component.define({ identity, model: class { readonly definition = {}; } });
+// @ts-expect-error Model definitions forbid a thenable instance.
+Component.define({ identity, model: class { readonly then = undefined; } });
+// @ts-expect-error A static factory function is not a model constructor.
+Component.define({ identity, model: () => ({}) });
+// @ts-expect-error The single construction protocol rejects mixed model and setup input.
+Component.define({ identity, model: DirectNotice, setup() { return {}; } });
+
+const mixed = { identity, model: DirectNotice, setup() { return {}; } };
+// @ts-expect-error Known setup fields also invalidate a non-literal authoring input.
+Component.define(mixed);
+
+class GenericModel<Value> {
+  readonly value: Value;
+
+  constructor(_scope: ComponentScope, options: { value: Value }) {
+    this.value = options.value;
+  }
+}
+
+const genericDefinition = Component.define({ identity, model: GenericModel });
+const GenericConstructor: typeof GenericModel = genericDefinition.model;
+const genericInstance = Component.create<{ value: number }, { readonly value: number }>(genericDefinition, { value: 1 });
+const genericValue: number = genericInstance.value;
+void [GenericConstructor, genericValue];

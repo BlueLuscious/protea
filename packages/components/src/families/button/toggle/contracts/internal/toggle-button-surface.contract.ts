@@ -3,7 +3,7 @@ import type { ToggleButtonPressedChangeType } from "../../types/toggle-button-pr
 import type { ToggleButtonResultType } from "../../types/toggle-button-result.type.js";
 import type { IButtonAvailability } from "../../../shared/contracts/internal/button-availability.contract.js";
 
-/** @description The flat ToggleButton surface for retained pressed state and observable availability. */
+/** @description The public ToggleButton surface for retained pressed state and observable availability. */
 export interface IToggleButtonSurface extends IButtonAvailability {
   /** @description The last committed pressed state, retaining its value after finalisation. */
   readonly isPressed: boolean;

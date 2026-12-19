@@ -4,7 +4,7 @@ import type { RadioGroupResultType } from "../../types/radio-group-result.type.j
 import type { RadioChoice } from "../radio-choice.contract.js";
 
 /**
- * @description The flat RadioGroup surface for fixed choices and an observable optional selection.
+ * @description The public RadioGroup surface for fixed choices and an observable optional selection.
  * @remarks RadioGroup owns its selection. Callers supply the logical keys for its choices.
  * @see [RadioGroup requests](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/radio-group/index.md#requests-and-observations)
  */

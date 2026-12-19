@@ -1,4 +1,5 @@
 import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
+import type { IRadioGroupSurface } from "../contracts/internal/radio-group-surface.contract.js";
 import { capabilityRejectionReasons } from "../../../shared/constants/capability-rejection-reasons.constant.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
 import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
@@ -9,9 +10,9 @@ import type { RadioGroupOptionsType } from "../types/radio-group-options.type.js
 import type { RadioGroupResultType } from "../types/radio-group-result.type.js";
 
 /** @description Owns one optional selection over a fixed ordered set of choices. */
-export class RadioGroupModel {
+export class RadioGroupModel implements IRadioGroupSurface {
   /** @description The frozen ordered choice records captured from configuration. */
-  readonly choices: readonly RadioChoice[];
+  readonly #choices: readonly RadioChoice[];
   /** @description The instance scope for lifetime checks and observation cleanup. */
   readonly #scope: ComponentScope;
   /** @description Independent observers of committed selection changes. */
@@ -31,7 +32,7 @@ export class RadioGroupModel {
       throw new TypeError("RadioGroup options must be an object.");
     }
 
-    this.choices = this.#captureChoices(options.choices);
+    this.#choices = this.#captureChoices(options.choices);
     if ("initialSelectedKey" in options) {
       const initialChoice = this.#requireChoice(options.initialSelectedKey);
       if (initialChoice.disabled) {
@@ -44,6 +45,14 @@ export class RadioGroupModel {
     this.#scope = scope;
     this.#listeners = new ObservationListeners(() => this.#scope.lifecycle === componentLifecycleStates.active);
     scope.addCleanup(() => this.#listeners.clear());
+  }
+
+  /**
+   * @description Reads the captured choice records.
+   * @returns The frozen ordered choices.
+   */
+  get choices(): readonly RadioChoice[] {
+    return this.#choices;
   }
 
   /**
@@ -60,7 +69,7 @@ export class RadioGroupModel {
    * @param key - The exact key of the requested choice.
    * @returns The normal selection request outcome.
    */
-  requestSelection(key: string): RadioGroupResultType {
+  readonly requestSelection = (key: string): RadioGroupResultType => {
     if (this.#scope.lifecycle !== componentLifecycleStates.active) {
       return { status: radioGroupResultStatuses.rejected, reason: capabilityRejectionReasons.disposed };
     }
@@ -89,16 +98,16 @@ export class RadioGroupModel {
     } finally {
       this.#busy = false;
     }
-  }
+  };
 
   /**
    * @description Registers an independent observer without replay.
    * @param listener - Observer of future committed selection changes.
    * @returns An idempotent release for this registration.
    */
-  subscribeSelectionChange(listener: (change: RadioGroupChangeType) => void): CapabilityUnsubscribeType {
+  readonly subscribeSelectionChange = (listener: (change: RadioGroupChangeType) => void): CapabilityUnsubscribeType => {
     return this.#listeners.subscribe(listener);
-  }
+  };
 
   /**
    * @description Captures ordered choices and validates their keys and optional availability flags.
@@ -158,7 +167,7 @@ export class RadioGroupModel {
       throw new TypeError("A radio choice key must be a non-empty string.");
     }
 
-    const choice = this.choices.find((candidate) => candidate.key === key);
+    const choice = this.#choices.find((candidate) => candidate.key === key);
     if (choice === undefined) {
       throw new RangeError("The radio choice key is outside the captured set.");
     }

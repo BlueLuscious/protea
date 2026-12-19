@@ -4,7 +4,7 @@ import type { TabsResultType } from "../../types/tabs-result.type.js";
 import type { TabOption } from "../tab-option.contract.js";
 
 /**
- * @description The flat Tabs surface for fixed tab and panel associations and observable selection.
+ * @description The public Tabs surface for fixed tab and panel associations and observable selection.
  * @remarks Tabs owns its selection. Callers supply the logical keys used for each association.
  * @see [Tabs requests](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/tabs/index.md#requests-and-observations)
  */

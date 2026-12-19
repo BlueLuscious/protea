@@ -9,7 +9,7 @@ export interface InputApi {
   readonly definition: typeof InputDefinition;
   /**
    * @description Creates an active Input with its own scope and admission policy.
-   * @remarks Core finalises the new scope if setup fails.
+   * @remarks Core finalises the new scope if construction fails.
    * @typeParam Value - The value domain admitted by the supplied predicate.
    * @param options - The initial value and synchronous admission predicate.
    * @returns A new Input instance whose caller owns disposal.

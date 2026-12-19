@@ -8,7 +8,7 @@ export interface TextInputApi {
   readonly definition: typeof TextInputDefinition;
   /**
    * @description Creates an active TextInput instance with its own scope.
-   * @remarks Core finalises the new scope if setup fails.
+   * @remarks Core finalises the new scope if construction fails.
    * @param options - Initial string configuration. Omission or undefined starts with an empty string.
    * @returns A new TextInput instance whose caller owns disposal.
    */

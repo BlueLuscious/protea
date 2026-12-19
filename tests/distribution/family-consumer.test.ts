@@ -1,5 +1,5 @@
 import * as core from "@luscious-garden/protea-core";
-import { Component, type ComponentInstance, type ComponentLifetime } from "@luscious-garden/protea-core";
+import { Component, type ComponentInstance, type ComponentLifetime, type ComponentScope } from "@luscious-garden/protea-core";
 import {
   Accordion,
   Button,
@@ -44,6 +44,7 @@ import type {
   Inputtable,
   InputtableResultType,
   InputtableValueChangeType,
+  InputtableValueType,
   ModalApi,
   ModalInstance,
   ModalOptionsType,
@@ -1012,6 +1013,10 @@ function consumeInput(): void {
   const aggregateApi: FamiliesAggregate.InputApi = FamiliesAggregate.Input;
   const familyApi: InputFamily.InputApi = InputFamily.Input;
   const definition: typeof InputDefinition = DefinitionsAggregate.InputDefinition;
+  const model: new <Value extends InputtableValueType>(
+    scope: ComponentScope,
+    options: InputOptionsType<Value>,
+  ) => Inputtable<Value> = definition.model;
   const options: InputOptionsType<number> = {
     initialValue: 50,
     accepts: (candidate: unknown): candidate is number =>
@@ -1078,6 +1083,8 @@ function consumeInput(): void {
   volume.requestValue = volume.requestValue;
   // @ts-expect-error The prepared definition is readonly on the construction API.
   api.definition = definition;
+  // @ts-expect-error The prepared model constructor is readonly.
+  definition.model = model;
   // @ts-expect-error The public creation operation is readonly.
   familyApi.create = familyApi.create;
   // @ts-expect-error An Input requires initial configuration.

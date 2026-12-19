@@ -8,7 +8,7 @@ export interface CheckboxApi {
   readonly definition: typeof CheckboxDefinition;
   /**
    * @description Creates an active Checkbox instance with its own scope.
-   * @remarks On setup failure, Core finalises the new scope and preserves the borrowed authority.
+   * @remarks On construction failure, Core finalises the new scope and preserves the borrowed authority.
    * @param options - Checked-state configuration. The control mode is required.
    * @returns A new Checkbox instance whose caller owns disposal.
    */

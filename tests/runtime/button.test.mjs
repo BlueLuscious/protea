@@ -30,11 +30,11 @@ test("Button composes owned lifetime, observable availability and activation thr
         for (const button of defaults) {
           assert.equal(button.lifecycle, "active");
           assert.equal(button.isDisabled, false);
-          const descriptor = Object.getOwnPropertyDescriptor(button, "isDisabled");
+          const descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(button), "isDisabled");
           assert.equal(typeof descriptor.get, "function");
           assert.equal(descriptor.set, undefined);
-          assert.equal(descriptor.enumerable, true);
-          assert.equal(descriptor.configurable, false);
+          assert.equal(descriptor.enumerable, false);
+          assert.equal(descriptor.configurable, true);
           for (const name of ["scope", "activation", "addCleanup", "click", "canActivate"]) {
             assert.equal(name in button, false);
           }

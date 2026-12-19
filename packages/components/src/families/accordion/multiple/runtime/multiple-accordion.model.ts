@@ -1,4 +1,5 @@
 import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
+import type { IMultipleAccordionSurface } from "../contracts/internal/multiple-accordion-surface.contract.js";
 import { capabilityRejectionReasons } from "../../../../shared/constants/capability-rejection-reasons.constant.js";
 import { operationResultStatuses } from "../../../../shared/constants/operation-result-statuses.constant.js";
 import { ObservationListeners } from "../../../../shared/runtime/observation-listeners.js";
@@ -8,9 +9,9 @@ import type { MultipleAccordionOptionsType } from "../types/multiple-accordion-o
 import type { MultipleAccordionResultType } from "../types/multiple-accordion-result.type.js";
 
 /** @description Owns the multiple Accordion's fixed membership and committed opening snapshot. */
-export class MultipleAccordionModel {
+export class MultipleAccordionModel implements IMultipleAccordionSurface {
   /** @description The captured ordered section keys. */
-  readonly sectionKeys: readonly string[];
+  readonly #sectionKeys: readonly string[];
   /** @description The Core scope for lifetime checks and observation cleanup. */
   readonly #scope: ComponentScope;
   /** @description Independent registrations for committed opening changes. */
@@ -45,12 +46,20 @@ export class MultipleAccordionModel {
       }
     }
 
-    this.sectionKeys = Object.freeze([...sections]);
+    this.#sectionKeys = Object.freeze([...sections]);
     this.#openKeys = this.#snapshot(initial);
     this.#scope = scope;
 
     this.#listeners = new ObservationListeners(() => this.#scope.lifecycle === componentLifecycleStates.active);
     scope.addCleanup(() => this.#listeners.clear());
+  }
+
+  /**
+   * @description Reads the captured section keys.
+   * @returns The frozen ordered section keys.
+   */
+  get sectionKeys(): readonly string[] {
+    return this.#sectionKeys;
   }
 
   /**
@@ -68,7 +77,7 @@ export class MultipleAccordionModel {
    * @param open - The requested state of that section.
    * @returns A changed, unchanged or rejected result.
    */
-  requestOpen(sectionKey: string, open: boolean): MultipleAccordionResultType {
+  readonly requestOpen = (sectionKey: string, open: boolean): MultipleAccordionResultType => {
     if (this.#scope.lifecycle !== componentLifecycleStates.active) {
       return { status: operationResultStatuses.rejected, reason: capabilityRejectionReasons.disposed };
     }
@@ -80,7 +89,7 @@ export class MultipleAccordionModel {
     if (typeof sectionKey !== "string" || sectionKey.length === 0) {
       throw new TypeError("A section key must be a non-empty string.");
     }
-    if (!this.sectionKeys.includes(sectionKey)) {
+    if (!this.#sectionKeys.includes(sectionKey)) {
       throw new RangeError("The key is outside the captured sections.");
     }
 
@@ -111,16 +120,16 @@ export class MultipleAccordionModel {
     } finally {
       this.#busy = false;
     }
-  }
+  };
 
   /**
    * @description Registers an independent observer without replay.
    * @param listener - The observer of future opening changes.
    * @returns An idempotent release for this registration.
    */
-  subscribeOpenChange(listener: (change: MultipleAccordionChangeType) => void): CapabilityUnsubscribeType {
+  readonly subscribeOpenChange = (listener: (change: MultipleAccordionChangeType) => void): CapabilityUnsubscribeType => {
     return this.#listeners.subscribe(listener);
-  }
+  };
 
   /**
    * @description Copies a dense array of distinct keys in input order.
@@ -159,6 +168,6 @@ export class MultipleAccordionModel {
    * @returns A fresh frozen array of open keys.
    */
   #snapshot(keys: ReadonlySet<string>): readonly string[] {
-    return Object.freeze(this.sectionKeys.filter((key) => keys.has(key)));
+    return Object.freeze(this.#sectionKeys.filter((key) => keys.has(key)));
   }
 }

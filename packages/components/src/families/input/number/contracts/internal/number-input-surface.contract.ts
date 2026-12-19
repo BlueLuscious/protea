@@ -2,7 +2,7 @@ import type { CapabilityUnsubscribeType } from "../../../../../shared/types/capa
 import type { NumberInputResultType } from "../../types/number-input-result.type.js";
 import type { NumberInputValueChangeType } from "../../types/number-input-value-change.type.js";
 
-/** @description The flat NumberInput surface for one confirmed safe integer and its changes. */
+/** @description The public NumberInput surface for one confirmed safe integer and its changes. */
 export interface INumberInputSurface {
   /** @description The confirmed safe integer, retaining its last value after finalisation. */
   readonly value: number;

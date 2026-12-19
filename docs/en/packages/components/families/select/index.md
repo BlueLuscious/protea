@@ -33,13 +33,12 @@ when instances borrow the same authority.
 ## Runtime
 
 The [Select definition](../../../../../../packages/components/src/families/select/api/recipe.definition.ts)
-contains a typed inline `setup` returning
-[ISelectSurface](../../../../../../packages/components/src/families/select/contracts/internal/select-surface.contract.ts).
-Setup creates a
-[SelectModel](../../../../../../packages/components/src/families/select/runtime/select.model.ts)
-on Core's scope. The model captures the option list, connects to the borrowed authority and
-manages requests and observations. The definition returns live getters and bound model operations.
-Core assembles the public instance.
+references [SelectModel](../../../../../../packages/components/src/families/select/runtime/select.model.ts).
+The model implements [ISelectSurface](../../../../../../packages/components/src/families/select/contracts/internal/select-surface.contract.ts)
+by delegating to its private
+[SelectState](../../../../../../packages/components/src/families/select/runtime/internal/select-state.ts).
+That state captures the option list, connects to the borrowed authority on Core's scope and
+coordinates requests and observations.
 
 ## Selection authority
 

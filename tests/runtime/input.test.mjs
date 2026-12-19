@@ -86,14 +86,15 @@ test("Input creates independent confirmed-value editors through the packed publi
       check(`
         const volumeDefinition = Component.define({
           identity: { namespace: "example", name: "volume" },
-          setup({ scope, options }) {
-            const editable = Inputting.create(scope, { initialValue: options.initialValue, accepts: acceptsVolume });
-            return {
-              get value() { return editable.value; },
-              unit: "percent",
-              requestValue: editable.requestValue.bind(editable),
-              subscribeValueChange: editable.subscribeValueChange.bind(editable),
-            };
+          model: class {
+            #editable;
+            unit = "percent";
+            constructor(scope, options) {
+              this.#editable = Inputting.create(scope, { initialValue: options.initialValue, accepts: acceptsVolume });
+              this.requestValue = this.#editable.requestValue.bind(this.#editable);
+              this.subscribeValueChange = this.#editable.subscribeValueChange.bind(this.#editable);
+            }
+            get value() { return this.#editable.value; }
           },
         });
         const generic = Input.create({ initialValue: 50, accepts: acceptsVolume });
@@ -120,7 +121,7 @@ test("Input creates independent confirmed-value editors through the packed publi
       `);
     });
 
-    await context.test("creation failures propagate through both entries and Core releases a failed recipe scope", () => {
+    await context.test("creation failures propagate through both entries and Core releases a failed model scope", () => {
       check(`
         const sibling = Input.create({ initialValue: 50, accepts: acceptsVolume });
         const failure = new Error("initial predicate failed");
@@ -140,10 +141,12 @@ test("Input creates independent confirmed-value editors through the packed publi
         let releases = 0;
         const containingDefinition = Component.define({
           identity: { name: "containing-input" },
-          setup(context) {
-            ownedScope = context.scope;
-            ownedScope.addCleanup(() => { releases += 1; });
-            return InputDefinition.setup(context);
+          model: class extends InputDefinition.model {
+            constructor(scope, options) {
+              ownedScope = scope;
+              ownedScope.addCleanup(() => { releases += 1; });
+              super(scope, options);
+            }
           },
         });
         assert.throws(() => Component.create(containingDefinition, { initialValue: 120, accepts: acceptsVolume }), RangeError);

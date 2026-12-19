@@ -55,17 +55,17 @@ describes cleanup and failure reporting.
 ## Runtime
 
 The [Button definition](../../../../../../packages/components/src/families/button/api/recipe.definition.ts)
-contains a typed inline `setup` returning
-[IButtonSurface](../../../../../../packages/components/src/families/button/contracts/internal/button-surface.contract.ts).
-Core calls it with the newly created scope and options. Setup creates a
-[ButtonModel](../../../../../../packages/components/src/families/button/runtime/button.model.ts)
-and projects its activation operations alongside a live getter and operations from its
-availability model. Core assembles the public instance with its definition, lifecycle and disposal.
+associates its identity with
+[ButtonModel](../../../../../../packages/components/src/families/button/runtime/button.model.ts).
+Core constructs that model with the newly created scope and options. The model implements
+[IButtonSurface](../../../../../../packages/components/src/families/button/contracts/internal/button-surface.contract.ts)
+with activation operations and live availability. Core installs the common definition, lifecycle
+and disposal members.
 
 `ButtonModel` composes `Activatable` and the family's private
 [ButtonAvailability](../../../../../../packages/components/src/families/button/shared/runtime/button-availability.ts)
 on the same scope. Availability owns the disabled state and its delivery and cleanup. The
-definition owns the projection while the instance contract owns the public surface.
+model delegates availability requests and observations to that collaborator.
 
 ## Activation and input
 
@@ -179,7 +179,7 @@ The [public runtime suite](../../../../../../tests/runtime/button.test.mjs) exer
 Button instances: independent lifetimes/state, captured and invalid configuration, activation
 precedence, repeated writes, frozen opposite-direction snapshots, subscription mutation,
 cross-operation reentrancy, callback failures and terminal behaviour. A throwing configuration
-getter exercises failure during setup while preserving existing models.
+getter exercises failure during construction while preserving existing models.
 
 The [Components quality guide](../../quality.md) owns the packed runtime and declaration checks.
 Accessible interaction, browser input and rendering require evidence at a host boundary.
@@ -220,9 +220,9 @@ default to `false`. Other supplied values must be booleans. Invalid option shape
 `TypeError`. Creation reads each option once and emits no initial change.
 
 The [toggle recipe](../../../../../../packages/components/src/families/button/toggle/api/recipe.definition.ts)
-composes [ToggleButtonModel](../../../../../../packages/components/src/families/button/toggle/runtime/toggle-button.model.ts)
+references [ToggleButtonModel](../../../../../../packages/components/src/families/button/toggle/runtime/toggle-button.model.ts)
 on Core's scope. The model owns the pressed value and uses the same private availability runtime
-as Button. Setup returns live getters and bound operations. The
+as Button. Its getters and operations expose the pressed state and availability. The
 [instance contract](../../../../../../packages/components/src/families/button/toggle/contracts/toggle-button-instance.contract.ts)
 combines that surface with Core's common members.
 

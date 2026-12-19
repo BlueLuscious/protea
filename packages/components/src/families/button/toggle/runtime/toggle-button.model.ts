@@ -1,4 +1,5 @@
 import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
+import type { IToggleButtonSurface } from "../contracts/internal/toggle-button-surface.contract.js";
 import { capabilityRejectionReasons } from "../../../../shared/constants/capability-rejection-reasons.constant.js";
 import { operationResultStatuses } from "../../../../shared/constants/operation-result-statuses.constant.js";
 import { ObservationListeners } from "../../../../shared/runtime/observation-listeners.js";
@@ -9,9 +10,13 @@ import type { ToggleButtonResultType } from "../types/toggle-button-result.type.
 import { ButtonAvailability } from "../../shared/runtime/button-availability.js";
 
 /** @description The internal ToggleButton model that owns pressed state and coordinates availability. */
-export class ToggleButtonModel {
+export class ToggleButtonModel implements IToggleButtonSurface {
   /** @description The instance's observable disabled policy on its Core-owned scope. */
-  readonly availability: ButtonAvailability;
+  readonly #availability: ButtonAvailability;
+  /** @description Requests a new disabled state. */
+  readonly setDisabled: IToggleButtonSurface["setDisabled"];
+  /** @description Observes committed availability changes. */
+  readonly subscribeDisabledChange: IToggleButtonSurface["subscribeDisabledChange"];
   /** @description The Core-owned scope for eligibility and registration cleanup. */
   readonly #scope: ComponentScope;
   /** @description Independent observers of effective pressed changes. */
@@ -37,11 +42,21 @@ export class ToggleButtonModel {
       throw new TypeError("Initial ToggleButton pressed state must be a boolean.");
     }
 
-    this.availability = new ButtonAvailability(scope, options?.initialDisabled);
+    this.#availability = new ButtonAvailability(scope, options?.initialDisabled);
+    this.setDisabled = this.#availability.setDisabled.bind(this.#availability);
+    this.subscribeDisabledChange = this.#availability.subscribeDisabledChange.bind(this.#availability);
     this.#scope = scope;
     this.#isPressed = initialPressed ?? false;
     this.#pressedListeners = new ObservationListeners(() => this.#isActive());
     scope.addCleanup(() => this.#pressedListeners.clear());
+  }
+
+  /**
+   * @description Reads the current observable availability.
+   * @returns Whether toggling is disabled.
+   */
+  get isDisabled(): boolean {
+    return this.#availability.isDisabled;
   }
 
   /**
@@ -58,7 +73,7 @@ export class ToggleButtonModel {
    * precedes delivery and survives observer failure. Occupation clears after delivery.
    * @returns A changed outcome or an expected rejection.
    */
-  toggle(): ToggleButtonResultType {
+  readonly toggle = (): ToggleButtonResultType => {
     if (!this.#isActive()) {
       return { status: operationResultStatuses.rejected, reason: capabilityRejectionReasons.disposed };
     }
@@ -67,7 +82,7 @@ export class ToggleButtonModel {
       return { status: operationResultStatuses.rejected, reason: capabilityRejectionReasons.busy };
     }
 
-    if (this.availability.isDisabled) {
+    if (this.#availability.isDisabled) {
       return { status: operationResultStatuses.rejected, reason: capabilityRejectionReasons.denied };
     }
 
@@ -84,16 +99,18 @@ export class ToggleButtonModel {
     } finally {
       this.#toggling = false;
     }
-  }
+  };
 
   /**
    * @description Registers independent observation of future effective pressed changes.
    * @param listener - Borrowed synchronous observer, without an initial replay.
    * @returns An idempotent operation releasing only this registration.
    */
-  subscribePressedChange(listener: (change: ToggleButtonPressedChangeType) => void): CapabilityUnsubscribeType {
+  readonly subscribePressedChange = (
+    listener: (change: ToggleButtonPressedChangeType) => void,
+  ): CapabilityUnsubscribeType => {
     return this.#pressedListeners.subscribe(listener);
-  }
+  };
 
   /**
    * @description Checks the owning lifetime before a toggle request or observation delivery.

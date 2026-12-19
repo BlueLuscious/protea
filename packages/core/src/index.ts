@@ -7,7 +7,6 @@ export type { ComponentDefinitionInput } from "./component/contracts/component-d
 export type { ComponentDefinition } from "./component/contracts/component-definition.contract.js";
 export type { ComponentIdentity } from "./component/contracts/component-identity.contract.js";
 export type { ComponentInstance } from "./component/contracts/component-instance.contract.js";
-export type { ComponentSetupContext } from "./component/contracts/component-setup-context.contract.js";
 export type { ComponentLifetime } from "./component/contracts/component-lifetime.contract.js";
 export type { ComponentScope } from "./component/contracts/component-scope.contract.js";
 export type { ComponentLifecycleType } from "./component/types/component-lifecycle.type.js";

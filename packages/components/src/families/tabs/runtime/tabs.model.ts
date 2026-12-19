@@ -1,4 +1,5 @@
 import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
+import type { ITabsSurface } from "../contracts/internal/tabs-surface.contract.js";
 import { capabilityRejectionReasons } from "../../../shared/constants/capability-rejection-reasons.constant.js";
 import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
@@ -9,9 +10,9 @@ import type { TabsOptionsType } from "../types/tabs-options.type.js";
 import type { TabsResultType } from "../types/tabs-result.type.js";
 
 /** @description The internal Tabs model for local selection over fixed tab and panel associations. */
-export class TabsModel {
+export class TabsModel implements ITabsSurface {
   /** @description The frozen ordered tab records captured from configuration. */
-  readonly tabs: readonly TabOption[];
+  readonly #tabs: readonly TabOption[];
   /** @description The Core scope for lifetime checks and observation cleanup. */
   readonly #scope: ComponentScope;
   /** @description Independent observers of committed selection changes. */
@@ -31,7 +32,7 @@ export class TabsModel {
       throw new TypeError("Tabs options must be an object.");
     }
 
-    this.tabs = this.#captureTabs(options.tabs);
+    this.#tabs = this.#captureTabs(options.tabs);
     const initialTab = this.#requireTab(options.initialTabKey);
     if (initialTab.disabled) {
       throw new RangeError("The initial tab must be enabled.");
@@ -42,6 +43,14 @@ export class TabsModel {
 
     this.#listeners = new ObservationListeners(() => this.#scope.lifecycle === componentLifecycleStates.active);
     scope.addCleanup(() => this.#listeners.clear());
+  }
+
+  /**
+   * @description Reads the captured tab records.
+   * @returns The frozen ordered tabs.
+   */
+  get tabs(): readonly TabOption[] {
+    return this.#tabs;
   }
 
   /**
@@ -58,7 +67,7 @@ export class TabsModel {
    * @param tabKey - The exact key of the requested tab.
    * @returns The normal selection request outcome.
    */
-  requestSelection(tabKey: string): TabsResultType {
+  readonly requestSelection = (tabKey: string): TabsResultType => {
     if (this.#scope.lifecycle !== componentLifecycleStates.active) {
       return { status: tabsResultStatuses.rejected, reason: capabilityRejectionReasons.disposed };
     }
@@ -88,16 +97,16 @@ export class TabsModel {
     } finally {
       this.#busy = false;
     }
-  }
+  };
 
   /**
    * @description Registers an independent observer without replay.
    * @param listener - Observer of future committed selection changes.
    * @returns An idempotent release for this registration.
    */
-  subscribeSelectionChange(listener: (change: TabsChangeType) => void): CapabilityUnsubscribeType {
+  readonly subscribeSelectionChange = (listener: (change: TabsChangeType) => void): CapabilityUnsubscribeType => {
     return this.#listeners.subscribe(listener);
-  }
+  };
 
   /**
    * @description Captures non-empty ordered associations with independent tab and panel key uniqueness.
@@ -166,7 +175,7 @@ export class TabsModel {
       throw new TypeError("A tab key must be a non-empty string.");
     }
 
-    const tab = this.tabs.find((candidate) => candidate.key === key);
+    const tab = this.#tabs.find((candidate) => candidate.key === key);
     if (tab === undefined) {
       throw new RangeError("The tab key is outside the captured set.");
     }

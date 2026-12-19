@@ -40,12 +40,11 @@ late-release obligations.
 ## Runtime
 
 The [Modal definition](../../../../../../packages/components/src/families/modal/api/recipe.definition.ts)
-declares `ComponentDefinition<ModalOptionsType, Openable>`. Its inline setup receives Core's
-fresh scope and the required authority options, then calls `Opening.create` directly.
-The [shared Openable surface projection](../../../../../../packages/components/src/capabilities/opening/runtime/internal/openable-surface.ts)
-preserves live reads and bound operations from that capability. Opening applies its state and
-authority rules. Core assembles the flat public instance and owns its definition,
-lifecycle and finalisation.
+declares `ComponentDefinition<ModalOptionsType, Openable>` and references
+[ModalModel](../../../../../../packages/components/src/families/modal/runtime/modal.model.ts).
+The model creates an Opening capability on Core's scope with the required authority options.
+It delegates live reads and bound operations to that capability, which applies the opening state
+and authority rules. Core installs the common instance members.
 
 ## Opening, results and observation
 

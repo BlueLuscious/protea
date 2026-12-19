@@ -8,7 +8,7 @@ export interface RadioGroupApi {
   readonly definition: typeof RadioGroupDefinition;
   /**
    * @description Creates an active RadioGroup instance with its own scope.
-   * @remarks Core finalises the new scope if setup fails.
+   * @remarks Core finalises the new scope if construction fails.
    * @param options - The ordered choices and optional initial selection.
    * @returns A new RadioGroup instance whose caller owns disposal.
    */

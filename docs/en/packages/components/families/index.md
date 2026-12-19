@@ -4,8 +4,7 @@ Status: **Portable built-in component families**
 
 The built-in component families live under `src/families/` in [Components](../index.md).
 Each family owns its operations, composition and rules for local state or borrowed authorities.
-The [definitions guide](definitions/index.md) describes the recipes that Core uses to create
-their instances.
+The [definitions guide](definitions/index.md) describes how Core constructs their model instances.
 
 | Guide | Responsibility |
 | --- | --- |
@@ -32,14 +31,14 @@ directory beneath its family, such as `button/toggle/`. Shared members belong to
 ### Family construction convention
 
 The following files support construction under `src/families/`. The
-[definitions guide](definitions/index.md#recipe-layout) owns recipe placement and setup.
+[definitions guide](definitions/index.md#recipe-layout) owns definition placement and construction.
 
 | File | Responsibility |
 | --- | --- |
 | `<key>/api/index.ts` | Owns the frozen factory and selects its public values and types. |
 | `<key>/contracts/<name>-api.contract.ts` | Describes the public construction operations. |
-| `<key>/runtime/<name>.model.ts`, where needed | Owns member-specific state, policy or coordination. |
-| `<key>/contracts/internal/<name>-surface.contract.ts`, where needed | Declares custom members projected by setup. |
+| `<key>/runtime/<name>.model.ts` | Implements the member's public behaviour, state and composition. |
+| `<key>/contracts/internal/<name>-surface.contract.ts`, where needed | Declares the member-specific public behaviour implemented by its model. |
 | `<family>/api/family.api.ts` | Collects the family's factory and variant exports. |
 
 Concrete instance and API contracts reference their own prepared definition through `typeof`. For example,
@@ -51,9 +50,9 @@ Write JSDoc in parallel for equivalent roles across families and describe differ
 contracts diverge. Follow
 [Garden's JSDoc requirements](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#jsdoc-requirements).
 
-Modal and Sidebar compose Opening directly in setup and reuse its shared surface projection.
-Checkbox creates Checking and projects its live state and bound operations. Exclusive Accordion
-adapts its section options to ExclusiveOpening and projects the group's members as section keys.
+Modal and Sidebar compose Opening in their models. Checkbox composes Checking and delegates
+its live state and bound operations. Exclusive Accordion adapts its section options to
+ExclusiveOpening and exposes the group's members as section keys.
 
 Button and ToggleButton share private availability policy and own their distinct requests.
 RadioGroup and Tabs own local selection in private models, and Select coordinates an external
@@ -82,8 +81,8 @@ provides `Accordion` for exclusive opening and `MultipleAccordion` for multiple 
 [Button family](button/index.md) provides `Button` for discrete activation and `ToggleButton` for
 retained pressed state. The [Input family](input/index.md#construction-and-ownership) provides
 the generic `Input`, `TextInput` and `NumberInput` with their own factories and definitions. The
-[definitions guide](definitions/index.md#setup-and-surface)
-explains how recipes compose the surface each family exposes.
+[definitions guide](definitions/index.md#model-and-public-contract)
+explains how models implement the public behaviour each family exposes.
 
 Modal and Sidebar share `OpenableOptionsType` and are structurally compatible. Their distinct
 definitions describe different purposes for the host. The

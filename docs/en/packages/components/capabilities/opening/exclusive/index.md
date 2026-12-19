@@ -74,7 +74,7 @@ idempotent. Disposal during delivery cancels pending callbacks, while a committe
 returns `changed` if delivery finishes without an error. Failed creation follows the
 [shared setup guarantees](../../index.md#failed-setup) and preserves the borrowed scope.
 
-The exclusive Accordion recipe supplies its Core-created scope to this capability. The group retains
+The exclusive Accordion model supplies its Core-created scope to this capability. The group retains
 the only effective open key. Applications provide content and request a member state, while
 the host associates controls with panels and projects the committed reading. The
 [integration boundaries](../../../../../project/integration-boundaries.md) own those host duties,

@@ -54,10 +54,11 @@ release handles and opaque failures without external rollback.
 ## Runtime
 
 The [Sidebar definition](../../../../../../packages/components/src/families/sidebar/api/recipe.definition.ts)
-declares `ComponentDefinition<SidebarOptionsType, Openable>`. Its inline setup calls
-`Opening.create` directly on Core's scope with the selected authority options.
-The [shared Openable surface projection](../../../../../../packages/components/src/capabilities/opening/runtime/internal/openable-surface.ts)
-returns a live `isOpen` getter and bound opening operations. Core assembles the public instance.
+declares `ComponentDefinition<SidebarOptionsType, Openable>` and references
+[SidebarModel](../../../../../../packages/components/src/families/sidebar/runtime/sidebar.model.ts).
+The model creates an Opening capability on Core's scope with the required authority options.
+It delegates live reads and bound operations to that capability, which applies the opening state
+and authority rules. Core installs the common instance members.
 
 ## Requests, observation and finalisation
 

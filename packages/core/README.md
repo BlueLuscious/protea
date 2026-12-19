@@ -5,7 +5,7 @@ Private portable foundation for Protea's component library.
 ## Current surface
 
 `@luscious-garden/protea-core` exposes one public root. `Component.define` prepares a reusable
-definition and `Component.create` runs its recipe for a fresh instance with a private lifetime.
+definition and `Component.create` constructs its model with a fresh private lifetime.
 `Scope.create` supplies an independent scope for cleanup ownership.
 
 Component lifetime becomes terminal before owned release callbacks and attempts every required

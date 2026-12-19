@@ -7,38 +7,43 @@ export class ComponentDefinitionFactory {
   static readonly #identityPartPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
   /**
-   * @description Captures a recipe and copies its identity into a frozen definition.
-   * @typeParam Options - The options accepted by the recipe.
-   * @typeParam Surface - The recipe's flat public members.
-   * @param input - The authored identity and recipe.
+   * @description Captures a constructor and copies its identity into a frozen definition.
+   * @remarks Verifies constructability without invoking the model constructor.
+   * @typeParam Options - The options accepted by the constructor.
+   * @typeParam Surface - The model's public members.
+   * @param input - The authored identity and constructor.
    * @returns A fresh prepared definition.
    */
   create<Options, Surface extends object>(
     input: ComponentDefinitionInput<Options, Surface>,
   ): ComponentDefinition<Options, Surface> {
     const definition = this.#readDefinition(input, false);
+
+    Reflect.construct(Object, [], definition.model);
     Object.freeze(definition.identity);
+
     return Object.freeze(definition);
   }
 
   /**
-   * @description Validates a supplied prepared definition and captures its recipe.
-   * @typeParam Options - The options accepted by the recipe.
-   * @typeParam Surface - The recipe's flat public members.
+   * @description Validates a supplied prepared definition and captures its constructor.
+   * @remarks Construction itself verifies constructability of a structurally prepared model.
+   * @typeParam Options - The options accepted by the constructor.
+   * @typeParam Surface - The model's public members.
    * @param definition - The prepared definition to inspect.
-   * @returns The captured setup operation without invoking it.
+   * @returns The captured model constructor without invoking it.
    */
-  readSetup<Options, Surface extends object>(
+  readModel<Options, Surface extends object>(
     definition: ComponentDefinition<Options, Surface>,
-  ): ComponentDefinition<Options, Surface>["setup"] {
-    return this.#readDefinition(definition, true).setup;
+  ): ComponentDefinition<Options, Surface>["model"] {
+    return this.#readDefinition(definition, true).model;
   }
 
   /**
-   * @description Validates and snapshots identity and setup from recognised own fields.
-   * @remarks The recipe assertion preserves the caller's generics after validating its callable shape.
-   * @typeParam Options - The options accepted by the recipe.
-   * @typeParam Surface - The recipe's flat public members.
+   * @description Validates and snapshots identity and model from recognised own fields.
+   * @remarks The constructor assertion preserves the caller's generics after validating its callable shape.
+   * @typeParam Options - The options accepted by the constructor.
+   * @typeParam Surface - The model's public members.
    * @param input - The definition or author input to inspect.
    * @param prepared - Whether to require the frozen protocol used by creation.
    * @returns A snapshot of the validated fields.
@@ -51,8 +56,12 @@ export class ComponentDefinitionFactory {
       throw new TypeError("Expected a component definition object, frozen for creation.");
     }
 
+    if ("setup" in input) {
+      throw new TypeError("A component definition cannot supply setup.");
+    }
+
     const identity = this.#readOwnDataField(input, "identity");
-    const setup = this.#readOwnDataField(input, "setup");
+    const model = this.#readOwnDataField(input, "model");
 
     if (identity === null || typeof identity !== "object" || (prepared && !Object.isFrozen(identity))) {
       throw new TypeError("Expected a component identity object, frozen for creation.");
@@ -75,13 +84,19 @@ export class ComponentDefinitionFactory {
       throw new TypeError("Component namespace must be lowercase ASCII kebab-case when supplied.");
     }
 
-    if (typeof setup !== "function") {
-      throw new TypeError("Component setup must be callable.");
+    if (typeof model !== "function") {
+      throw new TypeError("Component model must be a constructor.");
+    }
+
+    const prototype = this.#readOwnDataField(model, "prototype");
+
+    if (prototype === null || typeof prototype !== "object") {
+      throw new TypeError("Component model must supply an own prototype.");
     }
 
     return {
       identity: namespace === undefined ? { name } : { name, namespace },
-      setup: setup as ComponentDefinition<Options, Surface>["setup"],
+      model: model as ComponentDefinition<Options, Surface>["model"],
     };
   }
 

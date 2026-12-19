@@ -39,6 +39,14 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const constructionKeys = Object.values(familyMembers).flat();
     const constructionTargets = constructionKeys.map((key) => `families/${key}/api/index`);
     const definitionTargets = constructionKeys.map((key) => `families/${key}/api/recipe.definition`);
+    const variantModelNames = {
+      [multipleAccordionKey]: "multiple-accordion",
+      [toggleButtonKey]: "toggle-button",
+      "input/number": "number-input",
+      "input/text": "text-input",
+    };
+    const modelTargets = Object.fromEntries(constructionKeys.map((key) => [key, `families/${key}/runtime/${variantModelNames[key] ?? key}.model`]));
+    const selectStateModule = "families/select/runtime/internal/select-state";
     const familyAggregateTargets = familyAggregateKeys.map((key) => `families/${key}/api/family.api`);
     const capabilityContractKeys = {
       activation: "activation",
@@ -137,7 +145,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "families/input/runtime/confirmed-value",
       "families/input/types/internal/confirmed-value-change.type",
       "families/input/types/internal/confirmed-value-result.type",
+      "families/input/contracts/internal/input-definition.contract",
+      "families/input/runtime/internal/prepare-input-definition",
     ];
+    const retiredProjectionTargets = ["capabilities/opening/runtime/internal/openable-surface"];
     const retiredMemberTargets = [
       "families/accordion/contracts/internal/multiple-accordion-surface.contract",
       "families/accordion/contracts/multiple-accordion-api.contract",
@@ -171,7 +182,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     await assert.rejects(lstat(join(source, "api")), { code: "ENOENT" });
     await assert.rejects(lstat(join(source, "families/api")), { code: "ENOENT" });
     await assert.rejects(lstat(join(source, "capabilities/exclusive-opening")), { code: "ENOENT" });
-    for (const target of [...retiredEntryTargets, ...retiredInputRuntimePaths, ...retiredMemberTargets]) {
+    for (const target of [...retiredEntryTargets, ...retiredInputRuntimePaths, ...retiredProjectionTargets, ...retiredMemberTargets]) {
       await assert.rejects(lstat(join(source, `${target}.ts`)), { code: "ENOENT" });
     }
 
@@ -200,36 +211,27 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "capabilities/inputting/types/inputtable-value.type",
       "capabilities/inputting/types/internal/confirmed-value-result.type",
       "capabilities/inputting/types/internal/inputtable-denial.type",
-      "capabilities/opening/runtime/internal/openable-surface",
       openingRuntime,
       "capabilities/progress/runtime/progressible",
       "capabilities/shared/runtime/capability-lifetime",
       "families/accordion/contracts/internal/accordion-surface.contract",
       "families/accordion/multiple/contracts/internal/multiple-accordion-surface.contract",
-      "families/accordion/multiple/runtime/multiple-accordion.model",
       "families/button/shared/contracts/internal/button-availability.contract",
       "families/button/contracts/internal/button-surface.contract",
       "families/button/toggle/contracts/internal/toggle-button-surface.contract",
-      "families/button/runtime/button.model",
       "families/button/shared/runtime/button-availability",
       "families/button/shared/types/button-disabled-change.type",
-      "families/button/toggle/runtime/toggle-button.model",
       "families/input/contracts/input-instance.contract",
-      "families/input/contracts/internal/input-definition.contract",
       "families/input/number/contracts/number-input-api.contract",
       "families/input/text/contracts/text-input-api.contract",
       "families/input/number/contracts/internal/number-input-surface.contract",
       "families/input/text/contracts/internal/text-input-surface.contract",
-      "families/input/runtime/internal/prepare-input-definition",
-      "families/input/number/runtime/number-input.model",
-      "families/input/text/runtime/text-input.model",
       "families/input/types/input-options.type",
       "families/radio-group/contracts/internal/radio-group-surface.contract",
-      "families/radio-group/runtime/radio-group.model",
       "families/select/contracts/internal/select-surface.contract",
-      "families/select/runtime/select.model",
       "families/tabs/contracts/internal/tabs-surface.contract",
-      "families/tabs/runtime/tabs.model",
+      ...Object.values(modelTargets),
+      selectStateModule,
       "shared/constants/capability-rejection-reasons.constant",
       "shared/constants/operation-result-statuses.constant",
       "shared/types/capability-rejection-reason.type",
@@ -254,9 +256,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "shared/types/internal/confirmed-value-change.type",
       "shared/types/internal/confirmed-value-result.type",
       ...retiredInputRuntimePaths,
+      ...retiredProjectionTargets,
       ...retiredEntryTargets,
       ...retiredMemberTargets,
-      ...["accordion", "checkbox", "modal", "sidebar"].map((name) => `families/${name}/runtime/${name}.model`),
       ...["checkbox", "modal", "sidebar"].map((name) => `families/${name}/contracts/internal/${name}-surface.contract`),
     ];
 
@@ -300,6 +302,19 @@ test("packed Components borrows the installed Core and exposes only the implemen
       import { fileURLToPath } from "node:url";
       import { Component, Scope } from "@luscious-garden/protea-core";
       const components = await import("@luscious-garden/protea-components");
+      function assertDirectModel(instance, definition, property) {
+        assert.equal(instance.definition, definition);
+        assert.equal(Object.getPrototypeOf(instance), definition.model.prototype);
+        assert.equal(Object.isSealed(instance), true);
+        assert.equal(Object.hasOwn(instance, property), false);
+        const descriptor = Object.getOwnPropertyDescriptor(definition.model.prototype, property);
+        assert.equal(typeof descriptor.get, "function");
+        assert.equal(descriptor.set, undefined);
+        assert.equal(descriptor.enumerable, false);
+        assert.deepEqual(Object.getOwnPropertyDescriptor(instance, "then"), {
+          value: undefined, writable: false, enumerable: false, configurable: false,
+        });
+      }
       const componentsEntry = import.meta.resolve("@luscious-garden/protea-components");
       const resolveComponentsDependency = createRequire(componentsEntry);
       assert.equal(
@@ -438,19 +453,21 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const volumeDefinition = Component.define({
         identity: { namespace: "examples", name: "volume" },
-        setup({ scope }) {
-          const value = capabilityEntries.inputting.Inputting.create(scope, volumeOptions);
-
-          return {
-            unit: "%",
-            get value() { return value.value; },
-            requestValue: value.requestValue.bind(value),
-            subscribeValueChange: value.subscribeValueChange.bind(value),
-          };
+        model: class {
+          #editable;
+          unit = "%";
+          constructor(scope) {
+            this.#editable = capabilityEntries.inputting.Inputting.create(scope, volumeOptions);
+            this.requestValue = this.#editable.requestValue.bind(this.#editable);
+            this.subscribeValueChange = this.#editable.subscribeValueChange.bind(this.#editable);
+          }
+          get value() { return this.#editable.value; }
         },
       });
       const volume = Component.create(volumeDefinition);
       const secondVolume = Component.create(volumeDefinition);
+      assertDirectModel(volume, volumeDefinition, "value");
+      assertDirectModel(secondVolume, volumeDefinition, "value");
       const volumeChanges = [];
       const releaseVolume = volume.subscribeValueChange((change) => {
         assert.equal(volume.value, change.current);
@@ -518,6 +535,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
         assert.notEqual(convenient, direct);
         assert.equal(convenient.definition, definition);
         assert.equal(direct.definition, definition);
+        const property = name === "Button" ? "isDisabled" : name === "Checkbox" ? "isChecked" : "isOpen";
+        assertDirectModel(convenient, definition, property);
+        assertDirectModel(direct, definition, property);
         assert.equal(convenient.lifecycle, "active");
         assert.equal(direct.lifecycle, "active");
 
@@ -566,6 +586,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.notEqual(convenientToggle, directToggle);
       assert.equal(convenientToggle.definition, toggleDefinition);
       assert.equal(directToggle.definition, toggleDefinition);
+      assertDirectModel(convenientToggle, toggleDefinition, "isPressed");
+      assertDirectModel(directToggle, toggleDefinition, "isPressed");
       assert.equal(convenientToggle.isPressed, true);
       assert.deepEqual(convenientToggle.toggle(), { status: "rejected", reason: "denied" });
       assert.equal(directToggle.isPressed, false);
@@ -610,6 +632,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const directSelect = Component.create(selectDefinitions.SelectDefinition, { options: selectOptions, authority: selectionAuthority("light") });
       assert.equal(convenientSelect.definition, selectDefinitions.SelectDefinition);
       assert.equal(directSelect.definition, convenientSelect.definition);
+      assertDirectModel(convenientSelect, selectDefinitions.SelectDefinition, "selectedValue");
+      assertDirectModel(directSelect, selectDefinitions.SelectDefinition, "selectedValue");
       assert.notEqual(convenientSelect, directSelect);
       assert.deepEqual(convenientSelect.requestSelection("dark"), { status: "changed" });
       assert.equal(directSelect.selectedValue, "light");
@@ -639,6 +663,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const directTabs = Component.create(tabsDefinition, tabsOptions);
       assert.equal(convenientTabs.definition, tabsDefinition);
       assert.equal(directTabs.definition, tabsDefinition);
+      assertDirectModel(convenientTabs, tabsDefinition, "activeTab");
+      assertDirectModel(directTabs, tabsDefinition, "activeTab");
       assert.notEqual(directTabs, convenientTabs);
       assert.deepEqual(convenientTabs.requestSelection("history"), { status: "changed" });
       assert.equal(convenientTabs.activeTab.panelKey, "note-history");
@@ -666,6 +692,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(convenientAccordion.openKey, null);
       assert.equal(directAccordion.openKey, "first");
       assert.equal(convenientAccordion.definition, directAccordion.definition);
+      assertDirectModel(convenientAccordion, accordionDefinition, "openKey");
+      assertDirectModel(directAccordion, accordionDefinition, "openKey");
       convenientAccordion.dispose();
       assert.equal(directAccordion.lifecycle, "active");
       directAccordion.dispose();
@@ -689,6 +717,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const directMultiple = Component.create(multiple.definition, { ...accordionOptions, initialOpenKeys: ["second", "first"] });
       assert.equal(convenientMultiple.definition, multipleDefinitions.MultipleAccordionDefinition);
       assert.equal(directMultiple.definition, convenientMultiple.definition);
+      assertDirectModel(convenientMultiple, multiple.definition, "openKeys");
+      assertDirectModel(directMultiple, multiple.definition, "openKeys");
       assert.deepEqual(convenientMultiple.openKeys, []);
       assert.deepEqual(directMultiple.openKeys, ["first", "second"]);
       convenientMultiple.dispose();
@@ -719,11 +749,14 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(genericVolume.definition, InputDefinition);
       assert.equal(directVolume.definition, InputDefinition);
       assert.equal(genericText.definition, InputDefinition);
+      assertDirectModel(genericVolume, InputDefinition, "value");
+      assertDirectModel(directVolume, InputDefinition, "value");
+      assertDirectModel(genericText, InputDefinition, "value");
       assert.equal(Object.isSealed(genericVolume), true);
       assert.deepEqual(Object.keys(genericVolume).sort(), [
-        "definition", "dispose", "lifecycle", "requestValue", "subscribeValueChange", "value",
+        "definition", "dispose", "lifecycle", "requestValue", "subscribeValueChange",
       ]);
-      const valueDescriptor = Object.getOwnPropertyDescriptor(genericVolume, "value");
+      const valueDescriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(genericVolume), "value");
       assert.equal(typeof valueDescriptor.get, "function");
       assert.equal(valueDescriptor.set, undefined);
 
@@ -769,6 +802,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const body = Component.create(TextInputDefinition, { initialValue: "Body" });
       assert.equal(title.definition, TextInputDefinition);
       assert.equal(body.definition, TextInputDefinition);
+      assertDirectModel(title, TextInputDefinition, "value");
+      assertDirectModel(body, TextInputDefinition, "value");
       assert.equal(title.value, "");
       assert.equal(body.value, "Body");
       assert.deepEqual(title.requestValue("Title"), { status: "changed" });
@@ -794,6 +829,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const directNumber = Component.create(NumberInputDefinition, { initialValue: -7 });
       assert.equal(numeric.definition, NumberInputDefinition);
       assert.equal(directNumber.definition, NumberInputDefinition);
+      assertDirectModel(numeric, NumberInputDefinition, "value");
+      assertDirectModel(directNumber, NumberInputDefinition, "value");
       assert.equal(numeric.value, 0);
       assert.deepEqual(numeric.requestValue(12), { status: "changed" });
       assert.equal(directNumber.value, -7);
@@ -810,6 +847,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.deepEqual(radioGroupEntry.radioGroupResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
       assert.equal(radioGroupDefinitions.RadioGroupDefinition, definitions.RadioGroupDefinition);
       assert.deepEqual(definitions.RadioGroupDefinition.identity, { namespace: "protea", name: "radio-group" });
+      const radios = radioGroupEntry.RadioGroup.create({ choices: [{ key: "first" }] });
+      assertDirectModel(radios, definitions.RadioGroupDefinition, "selectedKey");
+      radios.dispose();
 
       for (const suffix of [
         "api", "capabilities/openable", "capabilities/exclusive-opening",
@@ -914,11 +954,11 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const textInputRecipe = "families/input/text/api/recipe.definition";
     const textInputFactory = "families/input/text/api/index";
     const textInputModel = "families/input/text/runtime/text-input.model";
-    const inputDefinitionPreparation = "families/input/runtime/internal/prepare-input-definition";
+    const inputModel = "families/input/runtime/input.model";
     const numberInputModules = [numberInputRecipe, numberInputModel, confirmedValueRuntime];
     const textInputModules = [textInputRecipe, textInputModel, confirmedValueRuntime];
     const genericInputModules = [
-      inputRecipe, inputtingFactory, inputtableRuntime, confirmedValueRuntime, inputDefinitionPreparation,
+      inputRecipe, inputtingFactory, inputtableRuntime, confirmedValueRuntime, inputModel,
     ];
     const inputModules = [...new Set([
       inputAggregate,
@@ -947,7 +987,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ["capabilities/opening", [openingRuntime], [exclusiveOpeningRuntime]],
       ["capabilities/opening/exclusive", [exclusiveOpeningRuntime], [openingRuntime]],
       ["capabilities/inputting", [inputtableRuntime, confirmedValueRuntime], [
-        ...unrelatedInputtingEntries, numberInputModel, textInputModel, inputDefinitionPreparation,
+        ...unrelatedInputtingEntries, numberInputModel, textInputModel, inputModel,
       ]],
       ["accordion", [exclusiveRecipe], [multipleRecipe, multipleFactory]],
       [multipleAccordionKey, [multipleRecipe], [exclusiveRecipe, exclusiveFactory]],
@@ -962,18 +1002,18 @@ test("packed Components borrows the installed Core and exposes only the implemen
         inputFactory, ...unrelatedGenericInputEntries, numberInputModel, textInputModel,
       ]],
       ["input/number", [numberInputFactory, ...numberInputModules], [
-        ...unrelatedNumberInputEntries, textInputModel, inputtableRuntime, inputDefinitionPreparation,
+        ...unrelatedNumberInputEntries, textInputModel, inputtableRuntime, inputModel,
       ]],
       ["definitions/input/number", numberInputModules, [
-        numberInputFactory, ...unrelatedNumberInputEntries, textInputModel, inputtableRuntime, inputDefinitionPreparation,
+        numberInputFactory, ...unrelatedNumberInputEntries, textInputModel, inputtableRuntime, inputModel,
       ]],
       ["radio-group", [radioGroupFactory, radioGroupRecipe, radioGroupModel], unrelatedRadioGroupEntries],
       ["definitions/radio-group", [radioGroupRecipe, radioGroupModel], [radioGroupFactory, ...unrelatedRadioGroupEntries]],
       ["input/text", [textInputFactory, ...textInputModules], [
-        ...unrelatedTextInputEntries, numberInputModel, inputtableRuntime, inputDefinitionPreparation,
+        ...unrelatedTextInputEntries, numberInputModel, inputtableRuntime, inputModel,
       ]],
       ["definitions/input/text", textInputModules, [
-        textInputFactory, ...unrelatedTextInputEntries, numberInputModel, inputtableRuntime, inputDefinitionPreparation,
+        textInputFactory, ...unrelatedTextInputEntries, numberInputModel, inputtableRuntime, inputModel,
       ]],
       ["definitions", definitionTargets, [...constructionTargets, ...familyAggregateTargets]],
     ].map(([leaf, expected, excluded]) => [leaf, { expected, excluded }]));
@@ -982,32 +1022,38 @@ test("packed Components borrows the installed Core and exposes only the implemen
       .filter((key) => familyMembers[key].length > 1)
       .map((key) => `families/${key}/api/family.api`);
     const singletonAggregates = familyAggregateTargets.filter((target) => !multiMemberAggregates.includes(target));
+    const allModels = [...Object.values(modelTargets), selectStateModule];
+    const modelModules = (key) => key === "select" ? [modelTargets[key], selectStateModule] : [modelTargets[key]];
+    const allDefinitionModules = [...definitionTargets, ...allModels];
     const familyBoundary = [
-      ...constructionTargets, ...definitionTargets, ...familyAggregateTargets,
+      ...constructionTargets, ...allDefinitionModules, ...familyAggregateTargets,
       "families/index", "families/definitions/index", "index", "capabilities/index",
     ];
-    const allFamilyMembers = [...constructionTargets, ...definitionTargets, ...multiMemberAggregates];
+    const allFamilyMembers = [...constructionTargets, ...allDefinitionModules, ...multiMemberAggregates];
     const groupExcluded = ["families/definitions/index", ...singletonAggregates];
     const routeIsolation = [
       [".", ["index", "families/index", "capabilities/index", ...allFamilyMembers, ...capabilityTargets], groupExcluded],
       ["families", ["families/index", ...allFamilyMembers], ["index", "capabilities/index", ...groupExcluded]],
       ["capabilities", ["capabilities/index", ...capabilityTargets], familyBoundary.filter((target) => target !== "capabilities/index")],
-      ["definitions", ["families/definitions/index", ...definitionTargets], familyBoundary.filter((target) =>
-        target !== "families/definitions/index" && !definitionTargets.includes(target))],
+      ["definitions", ["families/definitions/index", ...allDefinitionModules], familyBoundary.filter((target) =>
+        target !== "families/definitions/index" && !allDefinitionModules.includes(target))],
     ];
 
     for (const key of constructionKeys) {
       const factory = `families/${key}/api/index`;
       const recipe = `families/${key}/api/recipe.definition`;
+      const models = modelModules(key);
 
-      routeIsolation.push([key, [factory, recipe], familyBoundary.filter((target) => target !== factory && target !== recipe)]);
-      routeIsolation.push([`definitions/${key}`, [recipe], familyBoundary.filter((target) => target !== recipe)]);
+      const construction = [factory, recipe, ...models];
+      const definition = [recipe, ...models];
+      routeIsolation.push([key, construction, familyBoundary.filter((target) => !construction.includes(target))]);
+      routeIsolation.push([`definitions/${key}`, definition, familyBoundary.filter((target) => !definition.includes(target))]);
     }
 
     for (const [key, members] of Object.entries(familyMembers)) {
       const expected = [
         `families/${key}/api/family.api`,
-        ...members.flatMap((member) => [`families/${member}/api/index`, `families/${member}/api/recipe.definition`]),
+        ...members.flatMap((member) => [`families/${member}/api/index`, `families/${member}/api/recipe.definition`, ...modelModules(member)]),
       ];
 
       routeIsolation.push([`families/${key}`, expected, familyBoundary.filter((target) => !expected.includes(target))]);

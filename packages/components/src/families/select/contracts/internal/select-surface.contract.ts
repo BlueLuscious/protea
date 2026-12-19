@@ -4,7 +4,7 @@ import type { SelectResultType } from "../../types/select-result.type.js";
 import type { SelectOption } from "../select-option.contract.js";
 
 /**
- * @description The flat Select surface for fixed options and observable selection.
+ * @description The public Select surface for fixed options and observable selection.
  * @remarks The application retains selection authority. Select owns the observation connection.
  * @see [Select requests](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/select/index.md#requests-and-observation)
  */

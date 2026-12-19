@@ -74,16 +74,15 @@ generic editor with a native range input and projects its confirmed value.
 
 ## Runtime
 
-The generic definition creates an Inputting capability on Core's scope. The specialised
-definitions create their respective models. Each recipe returns a flat surface with a live
-`value` getter and bound operations, preserving its concrete request result type. The family
-shares the private
+The generic definition references [InputModel](../../../../../../packages/components/src/families/input/runtime/input.model.ts),
+which creates an Inputting capability on Core's scope. NumberInput and TextInput compose their
+own confirmed-value state. Each model exposes a live `value` getter and bound operations,
+preserving its concrete request result type. The family shares the private
 [`ConfirmedValue`](../../../../../../packages/components/src/capabilities/inputting/runtime/internal/confirmed-value.ts)
 implementation with the [Inputting capability](../../capabilities/inputting/index.md) for
 comparison, commitment, observation and cleanup. TextInput and NumberInput supply their own
-initial-value and request validation. Core assembles the public instance and finalises its scope
-if preparation fails. See the
-[Core setup protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
+initial-value and request validation. Core finalises the scope if construction fails. See the
+[Core construction protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 
 ## Requests and observations
 

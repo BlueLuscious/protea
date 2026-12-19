@@ -8,7 +8,7 @@ export interface TabsApi {
   readonly definition: typeof TabsDefinition;
   /**
    * @description Creates an active Tabs instance with its own scope.
-   * @remarks Core finalises the new scope if setup fails.
+   * @remarks Core finalises the new scope if construction fails.
    * @param options - The ordered associations and initial enabled tab key.
    * @returns A new Tabs instance whose caller owns disposal.
    */

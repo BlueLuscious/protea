@@ -5,25 +5,11 @@ import type { TabsOptionsType } from "../types/tabs-options.type.js";
 
 /**
  * @description The prepared Tabs definition used by the family API and explicit Core creation.
- * @remarks Each setup creates a TabsModel on the supplied scope and projects its flat surface.
+ * @remarks Core creates one model on the supplied instance scope.
  * @see [Tabs construction](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/tabs/index.md#construction-and-ownership)
  */
 export const TabsDefinition: ComponentDefinition<TabsOptionsType, ITabsSurface> = Component.define({
   identity: { namespace: "protea", name: "tabs" },
 
-  setup({ scope, options }) {
-    const model = new TabsModel(scope, options);
-
-    return {
-      get tabs() {
-        return model.tabs;
-      },
-      get activeTab() {
-        return model.activeTab;
-      },
-
-      requestSelection: model.requestSelection.bind(model),
-      subscribeSelectionChange: model.subscribeSelectionChange.bind(model),
-    };
-  },
+  model: TabsModel,
 });

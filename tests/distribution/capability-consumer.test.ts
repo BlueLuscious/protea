@@ -1,4 +1,4 @@
-import { Component, Scope, type ComponentLifetime } from "@luscious-garden/protea-core";
+import { Component, Scope, type ComponentLifetime, type ComponentScope } from "@luscious-garden/protea-core";
 import {
   Activation,
   Checking,
@@ -537,15 +537,19 @@ function consumeInputting(): void {
 
   const volumeDefinition = Component.define({
     identity: { name: "volume" },
-    setup({ scope: volumeScope }) {
-      const model = leafApi.create(volumeScope, options);
+    model: class {
+      readonly #editable: Inputtable<number>;
+      readonly unit = "%" as const;
+      readonly requestValue: Inputtable<number>["requestValue"];
+      readonly subscribeValueChange: Inputtable<number>["subscribeValueChange"];
 
-      return {
-        unit: "%" as const,
-        get value() { return model.value; },
-        requestValue: model.requestValue.bind(model),
-        subscribeValueChange: model.subscribeValueChange.bind(model),
-      };
+      constructor(volumeScope: ComponentScope) {
+        this.#editable = leafApi.create(volumeScope, options);
+        this.requestValue = this.#editable.requestValue.bind(this.#editable);
+        this.subscribeValueChange = this.#editable.subscribeValueChange.bind(this.#editable);
+      }
+
+      get value(): number { return this.#editable.value; }
     },
   });
   const volume = Component.create(volumeDefinition);

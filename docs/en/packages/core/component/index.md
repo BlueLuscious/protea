@@ -13,9 +13,8 @@ The [production source](../../../../../packages/core/src/component/) owns signat
 | Contract | Responsibility |
 | --- | --- |
 | `ComponentIdentity` | Logical component type name and optional namespace. |
-| `ComponentDefinitionInput` | Authored identity and callable recipe. |
-| `ComponentDefinition` | Prepared identity and recipe. Definitions can retain code and captured values. |
-| `ComponentSetupContext` | Creation options and the scope supplied to one setup call. |
+| `ComponentDefinitionInput` | Authored identity and model constructor. |
+| `ComponentDefinition` | Prepared identity and model constructor. |
 | `ComponentLifetime` | Observable lifecycle and terminal finalisation. |
 | `ComponentScope` | Lifetime with explicit cleanup registration. |
 | `ComponentInstance` | Lifetime with the exact definition used to create the instance. |
@@ -30,8 +29,8 @@ attribution. Core rejects empty strings, invalid separators, whitespace and uppe
 normalising them. Definition identity describes a type and supplies no global registration.
 
 Each instance retains the exact prepared definition used by `Component.create`. Core supplies
-each instance with an independent lifetime and cleanup registrations. The recipe defines which
-state and collaborators are specific to that instance or intentionally shared. Calling a recipe
+each instance with an independent lifetime and cleanup registrations. The model defines which
+state and collaborators are specific to that instance or intentionally shared. Calling a constructor
 directly runs author code. Core construction supplies the instance and its protected common
 lifetime. Definitions contain callable code and make no serialisation or isolation guarantee.
 

@@ -35,7 +35,7 @@ test("Sidebar owns changeable logical presence through the packed public API", a
           assert.equal(model.isOpen, false);
           assert.equal(model.lifecycle, "active");
           assert.deepEqual(Object.keys(model).sort(), [
-            "close", "definition", "dispose", "isOpen", "lifecycle", "open", "subscribeOpenChange",
+            "close", "definition", "dispose", "lifecycle", "open", "subscribeOpenChange",
           ]);
         }
         assert.throws(() => Sidebar.create());

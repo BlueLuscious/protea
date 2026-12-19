@@ -26,5 +26,5 @@ lifetime. Applications can use Core alone to define their own components. The
 | --- | --- |
 | [API](api/index.md) | `Component` and `Scope` operations, usage and exact root exports. |
 | [Component](component/index.md) | Definition and instance contracts, identity, lifetime and cleanup. |
-| [Component Runtime](component/runtime/index.md) | Definition preparation, flat instance assembly and failure handling. |
+| [Component Runtime](component/runtime/index.md) | Definition preparation, model construction, common instance members and failure handling. |
 | [Quality](quality.md) | Runtime, declaration and packed-consumer evidence. |

@@ -37,7 +37,7 @@ responsibilities.
 | --- | --- |
 | [API and Exports](exports.md) | Public package entries, available symbols and usage. |
 | [Capabilities](capabilities/index.md) | Activation, individual and exclusive opening, checking, confirmed-value editing and determinate progress over a borrowed lifetime. |
-| [Definitions](families/definitions/index.md) | Recipe placement, setup and surfaces for built-in families and variants. |
+| [Definitions](families/definitions/index.md) | Definition placement, model constructors and public contracts for built-in families and variants. |
 | [Component Families](families/index.md) | Built-in family behaviour and contracts. |
 | [Shared](shared/index.md) | Result-status composition, rejection and observation-release contracts, and listener delivery. |
 | [Quality](quality.md) | Runtime, declaration and packed-consumer evidence. |
