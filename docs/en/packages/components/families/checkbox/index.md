@@ -26,7 +26,7 @@ finalising other models or their borrowed authority.
 
 ## Runtime
 
-The [Checkbox definition](../../../../../../packages/components/src/families/api/checkbox/recipe.definition.ts)
+The [Checkbox definition](../../../../../../packages/components/src/families/checkbox/api/recipe.definition.ts)
 declares `ComponentDefinition<CheckboxOptionsType, Checkable>`. Its inline setup calls
 `Checking.create` directly on Core's scope with the selected authority options.
 The definition projects a live `isChecked` getter and binds checked-state requests and observations

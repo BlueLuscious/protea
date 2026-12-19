@@ -20,7 +20,7 @@ capability imports and explicit construction through Core.
 ## Documentation
 
 - [Package guide](../../docs/en/packages/components/index.md): boundaries and feature guides.
-- [Definitions](../../docs/en/packages/components/definitions/index.md): built-in recipes and variants.
+- [Definitions](../../docs/en/packages/components/families/definitions/index.md): built-in recipes and variants.
 - [Core](../../docs/en/packages/core/index.md): construction, scopes and lifetime.
 
 Components depends on `@luscious-garden/protea-core` and builds ES2022 ESM with declarations.

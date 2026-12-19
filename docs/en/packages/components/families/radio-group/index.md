@@ -49,7 +49,7 @@ Construction establishes the initial selection without emitting a change.
 
 ## Runtime
 
-The [definition](../../../../../../packages/components/src/families/api/radio-group/recipe.definition.ts)
+The [definition](../../../../../../packages/components/src/families/radio-group/api/recipe.definition.ts)
 creates a [RadioGroupModel](../../../../../../packages/components/src/families/radio-group/runtime/radio-group.model.ts)
 on Core's scope and projects its live getters and bound operations. The model owns the captured
 choices, selection and observations. Core assembles the public instance and finalises the new

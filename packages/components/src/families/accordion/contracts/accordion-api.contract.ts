@@ -1,4 +1,4 @@
-import type { AccordionDefinition } from "../../api/accordion/recipe.definition.js";
+import type { AccordionDefinition } from "../api/recipe.definition.js";
 import type { AccordionOptionsType } from "../types/accordion-options.type.js";
 import type { AccordionInstance } from "./accordion-instance.contract.js";
 

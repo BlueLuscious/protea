@@ -4,7 +4,7 @@ import type { Activatable } from "../../../capabilities/activation/contracts/act
 import type { ActivatableResultType } from "../../../capabilities/activation/types/activatable-result.type.js";
 import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import type { ButtonOptionsType } from "../types/button-options.type.js";
-import { ButtonAvailability } from "./internal/button-availability.js";
+import { ButtonAvailability } from "../shared/runtime/button-availability.js";
 
 /** @description The internal Button model that coordinates availability and activation. */
 export class ButtonModel {

@@ -198,6 +198,14 @@ import {
 } from "@luscious-garden/protea-components/input/text";
 import * as FamiliesAggregate from "@luscious-garden/protea-components/families";
 import * as InputFamily from "@luscious-garden/protea-components/families/input";
+import { Accordion as FamilyAccordion, MultipleAccordion as FamilyMultipleAccordion } from "@luscious-garden/protea-components/families/accordion";
+import { Button as FamilyButton, ToggleButton as FamilyToggleButton } from "@luscious-garden/protea-components/families/button";
+import { Checkbox as FamilyCheckbox } from "@luscious-garden/protea-components/families/checkbox";
+import { Modal as FamilyModal } from "@luscious-garden/protea-components/families/modal";
+import { RadioGroup as FamilyRadioGroup } from "@luscious-garden/protea-components/families/radio-group";
+import { Select as FamilySelect } from "@luscious-garden/protea-components/families/select";
+import { Sidebar as FamilySidebar } from "@luscious-garden/protea-components/families/sidebar";
+import { Tabs as FamilyTabs } from "@luscious-garden/protea-components/families/tabs";
 import * as DefinitionsAggregate from "@luscious-garden/protea-components/definitions";
 import { AccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion";
 import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion/multiple";
@@ -232,7 +240,7 @@ import { Modal as DefinitionModal } from "@luscious-garden/protea-components/def
 // @ts-expect-error A family route does not expose its definition under a second named export.
 import { SidebarDefinition as FamilySidebarDefinition } from "@luscious-garden/protea-components/sidebar";
 // @ts-expect-error The built Checkbox recipe is private to the package.
-import { CheckboxDefinition as InternalCheckboxDefinition } from "@luscious-garden/protea-components/dist/families/api/checkbox/recipe.definition.js";
+import { CheckboxDefinition as InternalCheckboxDefinition } from "@luscious-garden/protea-components/dist/families/checkbox/api/recipe.definition.js";
 // @ts-expect-error The former Switch construction route has been retired.
 import { Switch as RetiredSwitch } from "@luscious-garden/protea-components/switch";
 // @ts-expect-error The former Switch definition route has been retired.
@@ -254,11 +262,19 @@ import { TextInput as GenericEntryTextInput } from "@luscious-garden/protea-comp
 // @ts-expect-error The isolated text variant excludes the generic factory.
 import { Input as TextEntryInput } from "@luscious-garden/protea-components/input/text";
 // @ts-expect-error The built generic Input recipe is private to the package.
-import { InputDefinition as InternalInputDefinition } from "@luscious-garden/protea-components/dist/families/api/input/recipe.definition.js";
+import { InputDefinition as InternalInputDefinition } from "@luscious-garden/protea-components/dist/families/input/api/recipe.definition.js";
 // @ts-expect-error The grouped construction contract was retired.
 export type { AccordionFamilyApi } from "@luscious-garden/protea-components";
 // @ts-expect-error The exclusive entry does not expose the multiple options.
 export type { MultipleAccordionOptionsType as ExclusiveEntryMultipleOptions } from "@luscious-garden/protea-components/accordion";
+// @ts-expect-error A family aggregate excludes unrelated family factories.
+export { Input as AccordionFamilyInput } from "@luscious-garden/protea-components/families/accordion";
+// @ts-expect-error The family aggregate exposes the prepared definition only through the factory.
+export { ButtonDefinition as ButtonFamilyDefinition } from "@luscious-garden/protea-components/families/button";
+// @ts-expect-error Variants expose their own construction routes rather than child family aggregates.
+export { ToggleButton as ToggleButtonFamily } from "@luscious-garden/protea-components/families/button/toggle";
+// @ts-expect-error The definitions aggregate is independent of the family wildcard.
+export * as UnintendedDefinitionFamily from "@luscious-garden/protea-components/families/definitions";
 
 void [
   RootButtonDefinition, RootAccordionDefinition, FamilyAccordionDefinition, RootTabsDefinition,
@@ -277,7 +293,7 @@ import { Activation as SubpathActivation } from "@luscious-garden/protea-compone
 void [SubpathOpening, SubpathChecking, SubpathActivation];
 
 // @ts-expect-error The multiple Accordion model module is private.
-import * as MultipleAccordionRuntime from "@luscious-garden/protea-components/dist/families/accordion/runtime/multiple-accordion.model.js";
+import * as MultipleAccordionRuntime from "@luscious-garden/protea-components/dist/families/accordion/multiple/runtime/multiple-accordion.model.js";
 // @ts-expect-error The Button model module is private.
 import * as ButtonRuntime from "@luscious-garden/protea-components/dist/families/button/runtime/button.model.js";
 // @ts-expect-error The Select model module is private.
@@ -287,7 +303,7 @@ import * as TabsRuntime from "@luscious-garden/protea-components/dist/families/t
 // @ts-expect-error The Accordion surface contract module is private.
 import * as AccordionSurface from "@luscious-garden/protea-components/dist/families/accordion/contracts/internal/accordion-surface.contract.js";
 // @ts-expect-error The multiple Accordion surface contract module is private.
-import * as MultipleAccordionSurface from "@luscious-garden/protea-components/dist/families/accordion/contracts/internal/multiple-accordion-surface.contract.js";
+import * as MultipleAccordionSurface from "@luscious-garden/protea-components/dist/families/accordion/multiple/contracts/internal/multiple-accordion-surface.contract.js";
 // @ts-expect-error The Button surface contract module is private.
 import * as ButtonSurface from "@luscious-garden/protea-components/dist/families/button/contracts/internal/button-surface.contract.js";
 // @ts-expect-error The Select surface contract module is private.
@@ -1307,3 +1323,12 @@ void [
   changedOutcome satisfies Extract<RadioGroupResultType, { status: "changed" }>,
   unchangedOutcome satisfies Extract<RadioGroupResultType, { status: "unchanged" }>,
 ];
+
+const aggregateFactories: [
+  typeof Accordion, typeof MultipleAccordion, typeof Button, typeof ToggleButton,
+  typeof Checkbox, typeof Modal, typeof RadioGroup, typeof Select, typeof Sidebar, typeof Tabs,
+] = [
+  FamilyAccordion, FamilyMultipleAccordion, FamilyButton, FamilyToggleButton,
+  FamilyCheckbox, FamilyModal, FamilyRadioGroup, FamilySelect, FamilySidebar, FamilyTabs,
+];
+void aggregateFactories;

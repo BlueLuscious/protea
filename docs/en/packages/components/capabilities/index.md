@@ -14,18 +14,19 @@ contracts. The Components root also exposes these values and types.
 | --- | --- |
 | [Activatable](activation/index.md) | Discrete action acceptance, guards and observation. |
 | [Checkable](checking/index.md) | Checked state, authority, changes and request results. |
-| [ExclusiveOpenableGroup](exclusive-opening/index.md) | Fixed member keys, one open member or none, requests and observation. |
 | [Inputtable](inputting/index.md) | Confirmed values, caller-supplied admission rules, requests and observation. |
 | [Openable](opening/index.md) | Logical opening, state authority, changes and request results. |
+| [ExclusiveOpenableGroup](opening/exclusive/index.md) | Fixed member keys, one open member or none, requests and observation. |
 | [Progressible](progress/index.md) | Accepted measurements, a fixed total, report results and change observation. |
 | [Shared](shared/index.md) | Private eligibility within a borrowed component lifetime. |
 
 ### Domain organisation
 
-Each capability's source directory and guide use its public entry name. Its `api/index.ts`
+Each capability's source directory and guide use its public key. Its `api/index.ts`
 owns construction and public exports. Its `contracts/` and `runtime/` hold the contracts and
 their implementation. Opening governs the open state of one unit. ExclusiveOpening governs
-which member of a fixed group is open, if any.
+which member of a fixed group is open, if any, from the nested `opening/exclusive/` directory.
+Their APIs have independent entry points.
 
 The aggregate at `src/capabilities/index.ts` re-exports each capability API. The
 [API guide](../exports.md#capability-entries) defines the public entry points.

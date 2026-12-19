@@ -1,6 +1,6 @@
 import type { ComponentInstance } from "@luscious-garden/protea-core";
 import type { Checkable } from "../../../capabilities/checking/contracts/checkable.contract.js";
-import type { CheckboxDefinition } from "../../api/checkbox/recipe.definition.js";
+import type { CheckboxDefinition } from "../api/recipe.definition.js";
 
 /**
  * @description A Checkbox instance with an independent lifetime and binary checked state.

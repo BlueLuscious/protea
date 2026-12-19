@@ -4,7 +4,7 @@ Status: **Portable built-in component families**
 
 The built-in component families live under `src/families/` in [Components](../index.md).
 Each family owns its operations, composition and rules for local state or borrowed authorities.
-The [definitions guide](api/definitions/index.md) describes the recipes that Core uses to create
+The [definitions guide](definitions/index.md) describes the recipes that Core uses to create
 their instances.
 
 | Guide | Responsibility |
@@ -23,21 +23,24 @@ their instances.
 
 Families use the [Core component foundation](../../core/component/index.md) through Core's public
 package root. Within Components, family modules consume capability contracts and creation APIs
-from their owners in `src/capabilities/`. Each concrete factory and its recipe share the
-directory for their public key under `src/families/api/`. The family's own `contracts/` directory contains
-its named API and instance contracts, and `types/` contains its data types.
+from their owners in `src/capabilities/`. Each family or variant owns its implementation under
+`src/families/`. Its `api/` directory holds the concrete factory and recipe, `contracts/` contains
+its named API and instance contracts, and `types/` contains its data types. A variant has its own
+directory beneath its family, such as `button/toggle/`. Shared members belong to the family's
+`shared/` directory when both members use them.
 
 ### Family construction convention
 
 The following files support construction under `src/families/`. The
-[definitions guide](api/definitions/index.md#recipe-layout) owns recipe placement and setup.
+[definitions guide](definitions/index.md#recipe-layout) owns recipe placement and setup.
 
 | File | Responsibility |
 | --- | --- |
-| `api/<key>/component.api.ts` | Owns the frozen factory and selects its public values and types. |
-| `<family>/contracts/<name>-api.contract.ts` | Describes the public construction operations. |
-| `<family>/runtime/<name>.model.ts`, where needed | Owns family-specific state, policy or coordination. |
-| `<family>/contracts/internal/<name>-surface.contract.ts`, where needed | Declares custom family members projected by setup. |
+| `<key>/api/index.ts` | Owns the frozen factory and selects its public values and types. |
+| `<key>/contracts/<name>-api.contract.ts` | Describes the public construction operations. |
+| `<key>/runtime/<name>.model.ts`, where needed | Owns member-specific state, policy or coordination. |
+| `<key>/contracts/internal/<name>-surface.contract.ts`, where needed | Declares custom members projected by setup. |
+| `<family>/api/family.api.ts` | Collects the family's factory and variant exports. |
 
 Concrete instance and API contracts reference their own prepared definition through `typeof`. For example,
 `ButtonInstance` combines
@@ -79,7 +82,7 @@ provides `Accordion` for exclusive opening and `MultipleAccordion` for multiple 
 [Button family](button/index.md) provides `Button` for discrete activation and `ToggleButton` for
 retained pressed state. The [Input family](input/index.md#construction-and-ownership) provides
 the generic `Input`, `TextInput` and `NumberInput` with their own factories and definitions. The
-[definitions guide](api/definitions/index.md#setup-and-surface)
+[definitions guide](definitions/index.md#setup-and-surface)
 explains how recipes compose the surface each family exposes.
 
 Modal and Sidebar share `OpenableOptionsType` and are structurally compatible. Their distinct

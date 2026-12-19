@@ -1,5 +1,5 @@
 import type { Activatable } from "../../../../capabilities/activation/contracts/activatable.contract.js";
-import type { IButtonAvailability } from "./button-availability.contract.js";
+import type { IButtonAvailability } from "../../shared/contracts/internal/button-availability.contract.js";
 
 /**
  * @description The flat Button surface for observable availability and activation.

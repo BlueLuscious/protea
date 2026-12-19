@@ -1,5 +1,5 @@
 import type { ComponentInstance } from "@luscious-garden/protea-core";
-import type { RadioGroupDefinition } from "../../api/radio-group/recipe.definition.js";
+import type { RadioGroupDefinition } from "../api/recipe.definition.js";
 import type { IRadioGroupSurface } from "./internal/radio-group-surface.contract.js";
 
 /**

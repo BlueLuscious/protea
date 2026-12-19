@@ -3,10 +3,11 @@
 Status: **Public family and capability construction implemented**
 
 Each family and capability owns its frozen construction API and public contract. Family APIs
-live at `src/families/api/<key>/component.api.ts`. A concrete family or variant keeps its
+live at `src/families/<key>/api/index.ts`. A concrete family or variant keeps its
 `recipe.definition.ts` beside its factory. The key can include a variant, as in
 `accordion/multiple` or `input/text`. Capability APIs live at
-`src/capabilities/<capability>/api/index.ts` and import their runtimes directly.
+`src/capabilities/<key>/api/index.ts` and import their runtimes directly. The capability
+key can include a nested mode, as in `opening/exclusive`.
 The family and capability aggregates re-export those owners, and the root reuses both
 aggregates. Capability constructors receive an active scope from the caller. Each family
 instance receives its own scope from [Core](../core/api/index.md). This guide owns the public
@@ -16,8 +17,9 @@ guides for semantics.
 ## Contracts and values
 
 Named API contracts live in their family or capability's `contracts/` directory alongside
-the other public contracts. `AccordionApi` and `MultipleAccordionApi` both live in
-`src/families/accordion/contracts/` and are exported through their respective factory entries.
+the other public contracts. `AccordionApi` lives in `src/families/accordion/contracts/` and
+`MultipleAccordionApi` lives in `src/families/accordion/multiple/contracts/`. Each is exported
+through its respective factory entry.
 
 | Contract | Operation | Result |
 | --- | --- | --- |
@@ -123,7 +125,11 @@ The exact `/families` entry collects the construction APIs listed below with the
 `dist/families/index.js`, with its matching declaration. The root re-exports that same
 aggregate alongside `/capabilities`.
 
-The exact `/definitions` entry resolves to `dist/families/api/definitions/index.js`, with its
+Each `/families/<family>` entry collects the factories and public types of that family, including
+its variants. The general `/families` aggregate re-exports the Accordion, Button and Input
+family aggregates and the individual entries of the other six families.
+
+The exact `/definitions` entry resolves to `dist/families/definitions/index.js`, with its
 matching declaration. It exports these prepared definitions by name:
 
 - `AccordionDefinition`
@@ -140,19 +146,19 @@ matching declaration. It exports these prepared definitions by name:
 - `SidebarDefinition`
 - `TabsDefinition`
 
-Both aggregates forward the same bindings as their individual entries. Importing them prepares
+These aggregates forward the same bindings as their individual entries. Importing them prepares
 the included definitions. Instance creation acquires a scope and runs setup.
 Use an individual family, variant or definition entry when only that entry's modules are needed.
 
 ### Family and definition entries
 
-The `./*` wildcard resolves each family or variant key to `dist/families/api/*/component.api.js`.
+The `./*` wildcard resolves each family or variant key to `dist/families/*/api/index.js`.
 The `./definitions/*` wildcard resolves each definition key to
-`dist/families/api/*/recipe.definition.js`. The `./families/*` wildcard resolves each family
-aggregate to `dist/families/api/*/family.api.js`. These patterns provide matching declarations
+`dist/families/*/api/recipe.definition.js`. The `./families/*` wildcard resolves each family
+aggregate to `dist/families/*/api/family.api.js`. These patterns provide matching declarations
 and capture the whole key, such as `input/number` from `/input/number` or `/definitions/input/number`.
 
-The [definitions guide](families/api/definitions/index.md#recipe-layout) owns recipe placement and
+The [definitions guide](families/definitions/index.md#recipe-layout) owns recipe placement and
 authoring.
 The available entries use suffixes of `@luscious-garden/protea-components`.
 
@@ -166,12 +172,20 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/input` | `Input` | `InputApi`, `InputOptionsType`, `InputInstance` |
 | `/input/number` | `NumberInput` | `NumberInputApi`, `NumberInputInstance`, `NumberInputOptionsType`, `NumberInputValueChangeType`, `NumberInputResultType` |
 | `/input/text` | `TextInput` | `TextInputApi`, `TextInputInstance`, `TextInputOptionsType`, `TextInputValueChangeType`, `TextInputResultType` |
-| `/families/input` | `Input`, `TextInput`, `NumberInput` | Public types from `/input`, `/input/text` and `/input/number`. |
 | `/modal` | `Modal` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
 | `/radio-group` | `RadioGroup`, `radioGroupResultStatuses` | `RadioGroupApi`, `RadioGroupInstance`, `RadioChoice`, `RadioGroupOptionsType`, `RadioGroupChangeType`, `RadioGroupResultStatusType`, `RadioGroupResultType` |
 | `/select` | `Select`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectOptionsType`, `SelectionAuthority`, `SelectChangeType`, `SelectResultStatusType`, `SelectResultType` |
 | `/sidebar` | `Sidebar` | `SidebarApi`, `SidebarInstance`, `SidebarOptionsType` |
 | `/tabs` | `Tabs`, `tabsResultStatuses` | `TabsApi`, `TabsInstance`, `TabOption`, `TabsOptionsType`, `TabsChangeType`, `TabsResultStatusType`, `TabsResultType` |
+| `/families/accordion` | `Accordion`, `MultipleAccordion` | Public types from `/accordion` and `/accordion/multiple`. |
+| `/families/button` | `Button`, `ToggleButton` | Public types from `/button` and `/button/toggle`. |
+| `/families/checkbox` | `Checkbox` | Public types from `/checkbox`. |
+| `/families/input` | `Input`, `TextInput`, `NumberInput` | Public types from `/input`, `/input/text` and `/input/number`. |
+| `/families/modal` | `Modal` | Public types from `/modal`. |
+| `/families/radio-group` | `RadioGroup`, `radioGroupResultStatuses` | Public types from `/radio-group`. |
+| `/families/select` | `Select`, `selectResultStatuses` | Public types from `/select`. |
+| `/families/sidebar` | `Sidebar` | Public types from `/sidebar`. |
+| `/families/tabs` | `Tabs`, `tabsResultStatuses` | Public types from `/tabs`. |
 | `/definitions/accordion` | `AccordionDefinition` | — |
 | `/definitions/accordion/multiple` | `MultipleAccordionDefinition` | — |
 | `/definitions/button` | `ButtonDefinition` | — |
@@ -186,8 +200,8 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/definitions/sidebar` | `SidebarDefinition` | — |
 | `/definitions/tabs` | `TabsDefinition` | — |
 
-Each factory keeps the same object identity across the root, `/families` and its individual
-entry. A concrete factory's `definition` is the same prepared value exported by `/definitions`
+Each factory keeps the same object identity across the root, `/families`, its family aggregate
+and its individual entry. A concrete factory's `definition` is the same prepared value exported by `/definitions`
 and its individual definition entry. Each Button, Accordion and Input variant has its own
 factory and recipe entry. The [Input family aggregate](families/input/index.md#construction-and-ownership)
 re-exports the three editor factories and their types.
@@ -202,9 +216,9 @@ and their contracts.
 | --- | --- | --- |
 | `/capabilities/activation` | `Activation`, `activatableResultStatuses` | `ActivationApi`, `Activatable`, `ActivatableOptionsType`, `ActivatableResultStatusType`, `ActivatableResultType` |
 | `/capabilities/checking` | `Checking`, `checkableResultStatuses` | `CheckingApi`, `Checkable`, `CheckedStateAuthority`, `CheckableChangeType`, `CheckableOptionsType`, `CheckableResultStatusType`, `CheckableResultType` |
-| `/capabilities/exclusive-opening` | `ExclusiveOpening`, `exclusiveOpenableGroupResultStatuses` | `ExclusiveOpeningApi`, `ExclusiveOpenableGroup`, `ExclusiveOpenableGroupOptionsType`, `ExclusiveOpenableGroupChangeType`, `ExclusiveOpenableGroupResultStatusType`, `ExclusiveOpenableGroupResultType` |
 | `/capabilities/inputting` | `Inputting`, `inputtableResultStatuses` | `InputtingApi`, `Inputtable`, `InputtableValueType`, `InputtableOptionsType`, `InputtableValueChangeType`, `InputtableResultStatusType`, `InputtableResultType` |
 | `/capabilities/opening` | `Opening`, `openableResultStatuses` | `OpeningApi`, `Openable`, `OpenStateAuthority`, `OpenableChangeType`, `OpenableOptionsType`, `OpenableResultStatusType`, `OpenableResultType` |
+| `/capabilities/opening/exclusive` | `ExclusiveOpening`, `exclusiveOpenableGroupResultStatuses` | `ExclusiveOpeningApi`, `ExclusiveOpenableGroup`, `ExclusiveOpenableGroupOptionsType`, `ExclusiveOpenableGroupChangeType`, `ExclusiveOpenableGroupResultStatusType`, `ExclusiveOpenableGroupResultType` |
 | `/capabilities/progress` | `Progress`, `progressibleResultStatuses` | `ProgressApi`, `Progressible`, `ProgressibleOptionsType`, `ProgressibleChangeType`, `ProgressibleResultStatusType`, `ProgressibleResultType` |
 
 The `/capabilities` entry collects these exports and adds `capabilityRejectionReasons`,
@@ -212,6 +226,7 @@ The `/capabilities` entry collects these exports and adds `capabilityRejectionRe
 keeps the same object identity wherever it is exported.
 The aggregate resolves to `dist/capabilities/index.js`, with its matching declaration.
 The `./capabilities/*` pattern resolves each entry directly to
-`dist/capabilities/<capability>/api/index.js` and its matching declaration.
+`dist/capabilities/*/api/index.js` and its matching declaration. It captures nested keys such as
+`opening/exclusive`, preserving independent entry points for individual and exclusive opening.
 The [Components shared guide](shared/index.md) describes these contracts and how each
 feature composes its public vocabulary.

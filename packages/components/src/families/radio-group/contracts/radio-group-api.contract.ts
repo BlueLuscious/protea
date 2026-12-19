@@ -1,4 +1,4 @@
-import type { RadioGroupDefinition } from "../../api/radio-group/recipe.definition.js";
+import type { RadioGroupDefinition } from "../api/recipe.definition.js";
 import type { RadioGroupOptionsType } from "../types/radio-group-options.type.js";
 import type { RadioGroupInstance } from "./radio-group-instance.contract.js";
 

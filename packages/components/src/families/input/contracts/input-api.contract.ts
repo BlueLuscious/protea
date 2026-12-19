@@ -1,5 +1,5 @@
 import type { InputtableValueType } from "../../../capabilities/inputting/types/inputtable-value.type.js";
-import type { InputDefinition } from "../../api/input/recipe.definition.js";
+import type { InputDefinition } from "../api/recipe.definition.js";
 import type { InputOptionsType } from "../types/input-options.type.js";
 import type { InputInstance } from "./input-instance.contract.js";
 

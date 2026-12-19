@@ -22,27 +22,45 @@ test("packed Components borrows the installed Core and exposes only the implemen
     assert.equal(manifest.private, true);
     assert.equal(manifest.sideEffects, false);
 
-    const families = ["accordion", "button", "checkbox", "modal", "radio-group", "select", "sidebar", "tabs"];
-    const familyAggregateKeys = ["input"];
     const multipleAccordionKey = "accordion/multiple";
     const toggleButtonKey = "button/toggle";
-    const inputVariantKeys = ["input/number", "input/text"];
-    const constructionKeys = [...families, multipleAccordionKey, toggleButtonKey, "input", ...inputVariantKeys];
-    const constructionTargets = constructionKeys.map((key) => `families/api/${key}/component.api`);
-    const definitionTargets = constructionKeys.map((key) => `families/api/${key}/recipe.definition`);
-    const familyAggregateTargets = familyAggregateKeys.map((key) => `families/api/${key}/family.api`);
-    const capabilities = ["activation", "checking", "exclusive-opening", "inputting", "opening", "progress"];
+    const familyMembers = {
+      accordion: ["accordion", multipleAccordionKey],
+      button: ["button", toggleButtonKey],
+      checkbox: ["checkbox"],
+      input: ["input", "input/number", "input/text"],
+      modal: ["modal"],
+      "radio-group": ["radio-group"],
+      select: ["select"],
+      sidebar: ["sidebar"],
+      tabs: ["tabs"],
+    };
+    const familyAggregateKeys = Object.keys(familyMembers);
+    const constructionKeys = Object.values(familyMembers).flat();
+    const constructionTargets = constructionKeys.map((key) => `families/${key}/api/index`);
+    const definitionTargets = constructionKeys.map((key) => `families/${key}/api/recipe.definition`);
+    const familyAggregateTargets = familyAggregateKeys.map((key) => `families/${key}/api/family.api`);
+    const capabilityContractKeys = {
+      activation: "activation",
+      checking: "checking",
+      inputting: "inputting",
+      opening: "opening",
+      "opening/exclusive": "exclusive-opening",
+      progress: "progress",
+    };
+    const capabilities = Object.keys(capabilityContractKeys);
+    const capabilityTargets = capabilities.map((key) => `capabilities/${key}/api/index`);
     const openingRuntime = "capabilities/opening/runtime/openable";
-    const exclusiveOpeningRuntime = "capabilities/exclusive-opening/runtime/exclusive-openable-group";
+    const exclusiveOpeningRuntime = "capabilities/opening/exclusive/runtime/exclusive-openable-group";
     const publicEntries = {
       ".": "index",
       "./capabilities": "capabilities/index",
       "./capabilities/*": "capabilities/*/api/index",
-      "./definitions": "families/api/definitions/index",
-      "./definitions/*": "families/api/*/recipe.definition",
+      "./definitions": "families/definitions/index",
+      "./definitions/*": "families/*/api/recipe.definition",
       "./families": "families/index",
-      "./families/*": "families/api/*/family.api",
-      "./*": "families/api/*/component.api",
+      "./families/*": "families/*/api/family.api",
+      "./*": "families/*/api/index",
     };
 
     assert.deepEqual(Object.keys(manifest.exports).sort(), Object.keys(publicEntries).sort());
@@ -69,7 +87,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 37);
+    assert.equal(expectedRoutes.length, 45);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -100,10 +118,13 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ...constructionTargets,
       ...definitionTargets,
       ...familyAggregateTargets,
-      ...capabilities.map((name) => `capabilities/${name}/api/index`),
+      ...capabilityTargets,
     ];
     const retiredEntryTargets = [
-      ...constructionKeys.map((key) => `families/${key}/api/index`),
+      ...constructionKeys.map((key) => `families/api/${key}/component.api`),
+      ...constructionKeys.map((key) => `families/api/${key}/recipe.definition`),
+      ...familyAggregateKeys.map((key) => `families/api/${key}/family.api`),
+      "families/api/definitions/index",
       "families/accordion/api/multiple-accordion.api",
       "families/api/input/create-input",
       "families/input/constants/input-kinds.constant",
@@ -117,10 +138,40 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "families/input/types/internal/confirmed-value-change.type",
       "families/input/types/internal/confirmed-value-result.type",
     ];
+    const retiredMemberTargets = [
+      "families/accordion/contracts/internal/multiple-accordion-surface.contract",
+      "families/accordion/contracts/multiple-accordion-api.contract",
+      "families/accordion/contracts/multiple-accordion-instance.contract",
+      "families/accordion/runtime/multiple-accordion.model",
+      "families/accordion/types/multiple-accordion-change.type",
+      "families/accordion/types/multiple-accordion-options.type",
+      "families/accordion/types/multiple-accordion-result.type",
+      "families/button/contracts/internal/button-availability.contract",
+      "families/button/contracts/internal/toggle-button-surface.contract",
+      "families/button/contracts/toggle-button-api.contract",
+      "families/button/contracts/toggle-button-instance.contract",
+      "families/button/runtime/internal/button-availability",
+      "families/button/runtime/toggle-button.model",
+      "families/button/types/button-disabled-change.type",
+      "families/button/types/toggle-button-options.type",
+      "families/button/types/toggle-button-pressed-change.type",
+      "families/button/types/toggle-button-result.type",
+      ...["number-input", "text-input"].flatMap((name) => [
+        `families/input/contracts/internal/${name}-surface.contract`,
+        `families/input/contracts/${name}-api.contract`,
+        `families/input/contracts/${name}-instance.contract`,
+        `families/input/runtime/${name}.model`,
+        `families/input/types/${name}-options.type`,
+        `families/input/types/${name}-result.type`,
+        `families/input/types/${name}-value-change.type`,
+      ]),
+    ];
     const source = join(packageRoot, "src");
 
     await assert.rejects(lstat(join(source, "api")), { code: "ENOENT" });
-    for (const target of [...retiredEntryTargets, ...retiredInputRuntimePaths]) {
+    await assert.rejects(lstat(join(source, "families/api")), { code: "ENOENT" });
+    await assert.rejects(lstat(join(source, "capabilities/exclusive-opening")), { code: "ENOENT" });
+    for (const target of [...retiredEntryTargets, ...retiredInputRuntimePaths, ...retiredMemberTargets]) {
       await assert.rejects(lstat(join(source, `${target}.ts`)), { code: "ENOENT" });
     }
 
@@ -131,10 +182,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
     }
 
     const privateModulePaths = [
-      ...capabilities.map((name) => `capabilities/${name}/contracts/${name}-api.contract`),
-      ...families.map((name) => `families/${name}/contracts/${name}-api.contract`),
-      "families/accordion/contracts/multiple-accordion-api.contract",
-      "families/button/contracts/toggle-button-api.contract",
+      ...Object.entries(capabilityContractKeys).map(([key, name]) => `capabilities/${key}/contracts/${name}-api.contract`),
+      ...familyAggregateKeys.map((name) => `families/${name}/contracts/${name}-api.contract`),
+      "families/accordion/multiple/contracts/multiple-accordion-api.contract",
+      "families/button/toggle/contracts/toggle-button-api.contract",
       exclusiveOpeningRuntime,
       "capabilities/activation/runtime/activatable",
       "capabilities/checking/runtime/checkable",
@@ -154,24 +205,24 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "capabilities/progress/runtime/progressible",
       "capabilities/shared/runtime/capability-lifetime",
       "families/accordion/contracts/internal/accordion-surface.contract",
-      "families/accordion/contracts/internal/multiple-accordion-surface.contract",
-      "families/accordion/runtime/multiple-accordion.model",
-      "families/button/contracts/internal/button-availability.contract",
+      "families/accordion/multiple/contracts/internal/multiple-accordion-surface.contract",
+      "families/accordion/multiple/runtime/multiple-accordion.model",
+      "families/button/shared/contracts/internal/button-availability.contract",
       "families/button/contracts/internal/button-surface.contract",
-      "families/button/contracts/internal/toggle-button-surface.contract",
+      "families/button/toggle/contracts/internal/toggle-button-surface.contract",
       "families/button/runtime/button.model",
-      "families/button/runtime/internal/button-availability",
-      "families/button/runtime/toggle-button.model",
-      "families/input/contracts/input-api.contract",
+      "families/button/shared/runtime/button-availability",
+      "families/button/shared/types/button-disabled-change.type",
+      "families/button/toggle/runtime/toggle-button.model",
       "families/input/contracts/input-instance.contract",
       "families/input/contracts/internal/input-definition.contract",
-      "families/input/contracts/number-input-api.contract",
-      "families/input/contracts/text-input-api.contract",
-      "families/input/contracts/internal/number-input-surface.contract",
-      "families/input/contracts/internal/text-input-surface.contract",
+      "families/input/number/contracts/number-input-api.contract",
+      "families/input/text/contracts/text-input-api.contract",
+      "families/input/number/contracts/internal/number-input-surface.contract",
+      "families/input/text/contracts/internal/text-input-surface.contract",
       "families/input/runtime/internal/prepare-input-definition",
-      "families/input/runtime/number-input.model",
-      "families/input/runtime/text-input.model",
+      "families/input/number/runtime/number-input.model",
+      "families/input/text/runtime/text-input.model",
       "families/input/types/input-options.type",
       "families/radio-group/contracts/internal/radio-group-surface.contract",
       "families/radio-group/runtime/radio-group.model",
@@ -185,7 +236,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "shared/types/capability-unsubscribe.type",
     ];
     const retiredCapabilityTargets = [
-      ...capabilities.map((name) => `capabilities/api/${name}.api`),
+      "capabilities/exclusive-opening/api/index",
+      "capabilities/exclusive-opening/runtime/exclusive-openable-group",
+      ...Object.values(capabilityContractKeys).map((name) => `capabilities/api/${name}.api`),
       "capabilities/activatable/api/activation.api",
       "capabilities/checkable/api/checking.api",
       "capabilities/opening/exclusive-openable-group/api/exclusive-opening.api",
@@ -194,7 +247,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     ];
     const retiredModules = [
       ...retiredCapabilityTargets,
-      ...families.map((name) => `families/${name}/api/${name}.api`),
+      ...familyAggregateKeys.map((name) => `families/${name}/api/${name}.api`),
       "families/accordion/contracts/accordion-family-api.contract",
       "families/accordion/exclusive/api/index",
       "shared/runtime/confirmed-value",
@@ -202,6 +255,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "shared/types/internal/confirmed-value-result.type",
       ...retiredInputRuntimePaths,
       ...retiredEntryTargets,
+      ...retiredMemberTargets,
       ...["accordion", "checkbox", "modal", "sidebar"].map((name) => `families/${name}/runtime/${name}.model`),
       ...["checkbox", "modal", "sidebar"].map((name) => `families/${name}/contracts/internal/${name}-surface.contract`),
     ];
@@ -226,10 +280,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       for (const previousDirectory of [
         "capabilities/activatable", "capabilities/api", "capabilities/checkable", "capabilities/exclusive-openable-group",
-        "capabilities/openable", "capabilities/opening/exclusive-openable-group", "capabilities/opening/openable",
-        "capabilities/progressible", "families/api/switch", "families/switch",
+        "capabilities/exclusive-opening", "capabilities/openable", "capabilities/opening/exclusive-openable-group", "capabilities/opening/openable",
+        "capabilities/progressible", "families/api", "families/switch",
         "families/api/number-field", "families/api/text-field", "families/number-field", "families/text-field",
-        ...families.map((name) => `families/${name}/definitions`),
+        ...familyAggregateKeys.map((name) => `families/${name}/definitions`),
       ]) {
         await assert.rejects(lstat(join(output, previousDirectory)), { code: "ENOENT" });
       }
@@ -288,6 +342,19 @@ test("packed Components borrows the installed Core and exposes only the implemen
         assert.equal(value, components[name]);
       }
 
+      for (const [familyKey, members] of Object.entries(${JSON.stringify(familyMembers)})) {
+        const aggregate = await import("@luscious-garden/protea-components/families/" + familyKey);
+        const expected = {};
+        for (const member of members) {
+          Object.assign(expected, await import("@luscious-garden/protea-components/" + member));
+        }
+        assert.deepEqual(Object.keys(aggregate).sort(), Object.keys(expected).sort());
+        for (const [name, value] of Object.entries(expected)) {
+          assert.equal(value, aggregate[name]);
+          assert.equal(value, families[name]);
+        }
+      }
+
       const definitions = await import("@luscious-garden/protea-components/definitions");
       const expectedDefinitions = {
         AccordionDefinition: families.Accordion.definition,
@@ -323,7 +390,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       for (const [name, expected] of [
         ["activation", ["Activation", "activatableResultStatuses"]],
         ["checking", ["Checking", "checkableResultStatuses"]],
-        ["exclusive-opening", ["ExclusiveOpening", "exclusiveOpenableGroupResultStatuses"]],
+        ["opening/exclusive", ["ExclusiveOpening", "exclusiveOpenableGroupResultStatuses"]],
         ["inputting", ["Inputting", "inputtableResultStatuses"]],
         ["opening", ["Opening", "openableResultStatuses"]],
         ["progress", ["Progress", "progressibleResultStatuses"]],
@@ -340,7 +407,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const activation = capabilityEntries.activation.Activation.create(capabilityScope);
       const opening = capabilityEntries.opening.Opening.create(capabilityScope, { control: "internal" });
       const checking = capabilityEntries.checking.Checking.create(capabilityScope, { control: "internal" });
-      const group = capabilityEntries["exclusive-opening"].ExclusiveOpening.create(capabilityScope, { memberKeys: ["details"] });
+      const group = capabilityEntries["opening/exclusive"].ExclusiveOpening.create(capabilityScope, { memberKeys: ["details"] });
       const progress = capabilityEntries.progress.Progress.create(capabilityScope, { total: 2 });
       const volumeOptions = {
         initialValue: 50,
@@ -745,12 +812,12 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.deepEqual(definitions.RadioGroupDefinition.identity, { namespace: "protea", name: "radio-group" });
 
       for (const suffix of [
-        "api", "capabilities/openable", "families/button", "families/modal",
-        "families/sidebar", "families/switch", "switch", "definitions/switch", "capabilities/checkable", "shared", "package.json",
+        "api", "capabilities/openable", "capabilities/exclusive-opening",
+        "families/switch", "switch", "definitions/switch", "capabilities/checkable", "shared", "package.json",
         "dist/index.js",
         "dist/api/button.api.js", "dist/api/checking.api.js", "dist/api/modal.api.js", "dist/api/sidebar.api.js", "dist/api/switch.api.js",
         "dist/shared/runtime/observation-listeners.js",
-        "families/index", "definitions/index", "definitions/unknown", "definitions/accordion/unknown",
+        "families/index", "families/definitions", "families/button/toggle", "definitions/index", "definitions/unknown", "definitions/accordion/unknown",
         "definitions/accordion/accordion", "dist/api/families/index.js", "dist/api/definitions/index.js",
         "dist/api/definitions/accordion/multiple.definition.js",
         "definitions/multiple-accordion", "accordion/exclusive", "accordion/unknown", "accordion/definitions",
@@ -770,17 +837,17 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "families/switch/definitions/switch.definition", "definitions/button.definition.js",
         "dist/families/button/definitions/button.definition.js", "dist/families/modal/definitions/modal.definition.js",
         "dist/families/sidebar/definitions/sidebar.definition.js", "dist/families/switch/definitions/switch.definition.js",
-        "families/select", "families/select/definitions/select.definition", "api/families/select.api",
+        "families/select/definitions/select.definition", "api/families/select.api",
         "dist/families/select/definitions/select.definition.js",
-        "families/tabs", "families/tabs/definitions/tabs.definition", "api/families/tabs.api",
+        "families/tabs/definitions/tabs.definition", "api/families/tabs.api",
         "dist/families/tabs/definitions/tabs.definition.js",
         "exclusive-opening", "capabilities/accordion", "capabilities/exclusive-openable-group",
         "dist/api/capabilities/exclusive-opening.api.js",
         "capability-lifetime", "capabilities/capability-lifetime", "capabilities/shared/runtime/capability-lifetime",
-        ...${JSON.stringify([...publicTargets, ...retiredCapabilityTargets, ...retiredEntryTargets]
+        ...${JSON.stringify([...publicTargets, ...retiredCapabilityTargets, ...retiredEntryTargets, ...retiredMemberTargets]
           .flatMap((target) => [target, `dist/${target}.js`]))},
         ...${JSON.stringify(privateModulePaths.map((target) => `dist/${target}.js`))},
-        ...${JSON.stringify(families.map((name) => `dist/families/${name}/api/${name}.api.js`))},
+        ...${JSON.stringify(familyAggregateKeys.map((name) => `dist/families/${name}/api/${name}.api.js`))},
         "dist/families/accordion/definitions/accordion.definition.js",
         "dist/families/accordion/definitions/multiple-accordion.definition.js",
       ]) {
@@ -822,31 +889,31 @@ test("packed Components borrows the installed Core and exposes only the implemen
       }
     `;
 
-    const exclusiveRecipe = "families/api/accordion/recipe.definition";
-    const multipleRecipe = "families/api/accordion/multiple/recipe.definition";
-    const exclusiveFactory = "families/api/accordion/component.api";
-    const multipleFactory = "families/api/accordion/multiple/component.api";
-    const buttonRecipe = "families/api/button/recipe.definition";
-    const buttonFactory = "families/api/button/component.api";
+    const exclusiveRecipe = "families/accordion/api/recipe.definition";
+    const multipleRecipe = "families/accordion/multiple/api/recipe.definition";
+    const exclusiveFactory = "families/accordion/api/index";
+    const multipleFactory = "families/accordion/multiple/api/index";
+    const buttonRecipe = "families/button/api/recipe.definition";
+    const buttonFactory = "families/button/api/index";
     const buttonModel = "families/button/runtime/button.model";
-    const toggleRecipe = `families/api/${toggleButtonKey}/recipe.definition`;
-    const toggleFactory = `families/api/${toggleButtonKey}/component.api`;
-    const toggleModel = "families/button/runtime/toggle-button.model";
-    const inputAggregate = "families/api/input/family.api";
+    const toggleRecipe = `families/${toggleButtonKey}/api/recipe.definition`;
+    const toggleFactory = `families/${toggleButtonKey}/api/index`;
+    const toggleModel = "families/button/toggle/runtime/toggle-button.model";
+    const inputAggregate = "families/input/api/family.api";
     const inputtingFactory = "capabilities/inputting/api/index";
     const inputtableRuntime = "capabilities/inputting/runtime/inputtable";
     const confirmedValueRuntime = "capabilities/inputting/runtime/internal/confirmed-value";
-    const inputRecipe = "families/api/input/recipe.definition";
-    const inputFactory = "families/api/input/component.api";
-    const numberInputRecipe = "families/api/input/number/recipe.definition";
-    const numberInputFactory = "families/api/input/number/component.api";
-    const numberInputModel = "families/input/runtime/number-input.model";
-    const radioGroupRecipe = "families/api/radio-group/recipe.definition";
-    const radioGroupFactory = "families/api/radio-group/component.api";
+    const inputRecipe = "families/input/api/recipe.definition";
+    const inputFactory = "families/input/api/index";
+    const numberInputRecipe = "families/input/number/api/recipe.definition";
+    const numberInputFactory = "families/input/number/api/index";
+    const numberInputModel = "families/input/number/runtime/number-input.model";
+    const radioGroupRecipe = "families/radio-group/api/recipe.definition";
+    const radioGroupFactory = "families/radio-group/api/index";
     const radioGroupModel = "families/radio-group/runtime/radio-group.model";
-    const textInputRecipe = "families/api/input/text/recipe.definition";
-    const textInputFactory = "families/api/input/text/component.api";
-    const textInputModel = "families/input/runtime/text-input.model";
+    const textInputRecipe = "families/input/text/api/recipe.definition";
+    const textInputFactory = "families/input/text/api/index";
+    const textInputModel = "families/input/text/runtime/text-input.model";
     const inputDefinitionPreparation = "families/input/runtime/internal/prepare-input-definition";
     const numberInputModules = [numberInputRecipe, numberInputModel, confirmedValueRuntime];
     const textInputModules = [textInputRecipe, textInputModel, confirmedValueRuntime];
@@ -876,9 +943,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       .filter((target) => target !== textInputFactory && target !== textInputRecipe);
     const moduleUrls = (targets) => targets.map((target) => pathToFileURL(join(installedDist, `${target}.js`)).href);
 
-    for (const [leaf, expected, excluded] of [
+    const focusedIsolation = new Map([
       ["capabilities/opening", [openingRuntime], [exclusiveOpeningRuntime]],
-      ["capabilities/exclusive-opening", [exclusiveOpeningRuntime], [openingRuntime]],
+      ["capabilities/opening/exclusive", [exclusiveOpeningRuntime], [openingRuntime]],
       ["capabilities/inputting", [inputtableRuntime, confirmedValueRuntime], [
         ...unrelatedInputtingEntries, numberInputModel, textInputModel, inputDefinitionPreparation,
       ]],
@@ -909,10 +976,60 @@ test("packed Components borrows the installed Core and exposes only the implemen
         textInputFactory, ...unrelatedTextInputEntries, numberInputModel, inputtableRuntime, inputDefinitionPreparation,
       ]],
       ["definitions", definitionTargets, [...constructionTargets, ...familyAggregateTargets]],
-    ]) {
+    ].map(([leaf, expected, excluded]) => [leaf, { expected, excluded }]));
+
+    const multiMemberAggregates = familyAggregateKeys
+      .filter((key) => familyMembers[key].length > 1)
+      .map((key) => `families/${key}/api/family.api`);
+    const singletonAggregates = familyAggregateTargets.filter((target) => !multiMemberAggregates.includes(target));
+    const familyBoundary = [
+      ...constructionTargets, ...definitionTargets, ...familyAggregateTargets,
+      "families/index", "families/definitions/index", "index", "capabilities/index",
+    ];
+    const allFamilyMembers = [...constructionTargets, ...definitionTargets, ...multiMemberAggregates];
+    const groupExcluded = ["families/definitions/index", ...singletonAggregates];
+    const routeIsolation = [
+      [".", ["index", "families/index", "capabilities/index", ...allFamilyMembers, ...capabilityTargets], groupExcluded],
+      ["families", ["families/index", ...allFamilyMembers], ["index", "capabilities/index", ...groupExcluded]],
+      ["capabilities", ["capabilities/index", ...capabilityTargets], familyBoundary.filter((target) => target !== "capabilities/index")],
+      ["definitions", ["families/definitions/index", ...definitionTargets], familyBoundary.filter((target) =>
+        target !== "families/definitions/index" && !definitionTargets.includes(target))],
+    ];
+
+    for (const key of constructionKeys) {
+      const factory = `families/${key}/api/index`;
+      const recipe = `families/${key}/api/recipe.definition`;
+
+      routeIsolation.push([key, [factory, recipe], familyBoundary.filter((target) => target !== factory && target !== recipe)]);
+      routeIsolation.push([`definitions/${key}`, [recipe], familyBoundary.filter((target) => target !== recipe)]);
+    }
+
+    for (const [key, members] of Object.entries(familyMembers)) {
+      const expected = [
+        `families/${key}/api/family.api`,
+        ...members.flatMap((member) => [`families/${member}/api/index`, `families/${member}/api/recipe.definition`]),
+      ];
+
+      routeIsolation.push([`families/${key}`, expected, familyBoundary.filter((target) => !expected.includes(target))]);
+    }
+
+    for (const key of capabilities) {
+      const entry = `capabilities/${key}/api/index`;
+
+      routeIsolation.push([`capabilities/${key}`, [entry], [...familyBoundary, ...capabilityTargets.filter((target) => target !== entry)]]);
+    }
+
+    assert.deepEqual(routeIsolation.map(([leaf]) => leaf === "." ? leaf : `./${leaf}`).sort(), expectedRoutes);
+
+    for (const [leaf, expected, excluded] of routeIsolation) {
+      const focused = focusedIsolation.get(leaf);
+      const requiredModules = [...new Set([...expected, ...(focused?.expected ?? [])])];
+      const excludedModules = [...new Set([...excluded, ...(focused?.excluded ?? [])])];
+      const specifier = leaf === "." ? "@luscious-garden/protea-components" : `@luscious-garden/protea-components/${leaf}`;
+
       const isolation = runNode([
-        "--input-type=module", "--eval", isolationProbe, `@luscious-garden/protea-components/${leaf}`,
-        JSON.stringify(moduleUrls(expected)), JSON.stringify(moduleUrls(excluded)),
+        "--input-type=module", "--eval", isolationProbe, specifier,
+        JSON.stringify(moduleUrls(requiredModules)), JSON.stringify(moduleUrls(excludedModules)),
       ], consumer);
 
       assert.equal(isolation.status, 0, `${leaf}\n${isolation.stdout}\n${isolation.stderr}`);

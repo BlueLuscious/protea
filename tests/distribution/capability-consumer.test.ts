@@ -17,7 +17,7 @@ import {
 import * as capabilityEntries from "@luscious-garden/protea-components/capabilities";
 import * as activationEntry from "@luscious-garden/protea-components/capabilities/activation";
 import * as checkingEntry from "@luscious-garden/protea-components/capabilities/checking";
-import * as exclusiveOpeningEntry from "@luscious-garden/protea-components/capabilities/exclusive-opening";
+import * as exclusiveOpeningEntry from "@luscious-garden/protea-components/capabilities/opening/exclusive";
 import * as inputtingEntry from "@luscious-garden/protea-components/capabilities/inputting";
 import * as openingEntry from "@luscious-garden/protea-components/capabilities/opening";
 import * as progressEntry from "@luscious-garden/protea-components/capabilities/progress";
@@ -68,8 +68,14 @@ import type {
 import { Opening as InternalOpening } from "@luscious-garden/protea-components/dist/capabilities/opening/api/index.js";
 // @ts-expect-error The built Inputtable runtime is private to the package.
 import { Inputtable as InternalInputtable } from "@luscious-garden/protea-components/dist/capabilities/inputting/runtime/inputtable.js";
+// @ts-expect-error The former exclusive opening capability route has been retired.
+import { ExclusiveOpening as RetiredExclusiveOpening } from "@luscious-garden/protea-components/capabilities/exclusive-opening";
+// @ts-expect-error Individual opening does not expose exclusive opening.
+import { ExclusiveOpening as OpeningEntryExclusiveOpening } from "@luscious-garden/protea-components/capabilities/opening";
+// @ts-expect-error Exclusive opening does not expose the individual opening factory.
+import { Opening as ExclusiveOpeningEntryOpening } from "@luscious-garden/protea-components/capabilities/opening/exclusive";
 
-void [InternalOpening, InternalInputtable];
+void [InternalOpening, InternalInputtable, RetiredExclusiveOpening, OpeningEntryExclusiveOpening, ExclusiveOpeningEntryOpening];
 
 declare const authority: OpenStateAuthority;
 declare const owner: ComponentLifetime & Openable & Activatable;

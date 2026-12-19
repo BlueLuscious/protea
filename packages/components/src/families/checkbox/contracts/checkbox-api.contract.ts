@@ -1,4 +1,4 @@
-import type { CheckboxDefinition } from "../../api/checkbox/recipe.definition.js";
+import type { CheckboxDefinition } from "../api/recipe.definition.js";
 import type { CheckboxOptionsType } from "../types/checkbox-options.type.js";
 import type { CheckboxInstance } from "./checkbox-instance.contract.js";
 

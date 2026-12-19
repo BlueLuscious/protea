@@ -9,7 +9,8 @@ Both recipes allow all sections to close.
 ## Construction and ownership
 
 Import `Accordion` from `@luscious-garden/protea-components/accordion` for exclusive opening.
-The Components root and `/families` export the same frozen factory. Import `AccordionDefinition`
+Both factories are available through `/families/accordion`. The Components root and `/families`
+also expose them. All entries retain the same frozen factory objects. Import `AccordionDefinition`
 from `@luscious-garden/protea-components/definitions/accordion` for explicit Core construction.
 It is the same value as `Accordion.definition` and has identity
 `{ namespace: "protea", name: "accordion" }`. The
@@ -32,7 +33,7 @@ faq.dispose();
 ```
 
 `AccordionOptionsType` takes a `sectionKeys` array. The exclusive recipe uses
-[ExclusiveOpening's membership capture](../../capabilities/exclusive-opening/index.md#construction-and-membership)
+[ExclusiveOpening's membership capture](../../capabilities/opening/exclusive/index.md#construction-and-membership)
 and exposes the frozen keys as `sectionKeys` in iteration order. Omit `initialOpenKey` to start
 closed. A supplied value must be a member string.
 Explicit `undefined` or `null`, malformed keys and duplicates raise `TypeError`. A well-formed
@@ -46,8 +47,7 @@ group.
 ## Multiple construction
 
 Import `MultipleAccordion` from `@luscious-garden/protea-components/accordion/multiple` for
-multiple opening. The Components root and `/families` export the same frozen factory. Its
-`create(options)` returns an independent `MultipleAccordionInstance`. Import
+multiple opening. Its `create(options)` returns an independent `MultipleAccordionInstance`. Import
 `MultipleAccordionDefinition` from `@luscious-garden/protea-components/definitions/accordion/multiple`
 to create the same variant through Core. The definition has identity
 `{ namespace: "protea", name: "multiple-accordion" }` and is the same value retained by
@@ -82,7 +82,7 @@ an observation. Each instance owns its state even when callers reuse the same op
 
 ## Runtime
 
-The [Accordion definition](../../../../../../packages/components/src/families/api/accordion/recipe.definition.ts)
+The [Accordion definition](../../../../../../packages/components/src/families/accordion/api/recipe.definition.ts)
 contains a typed inline `setup` returning
 [IAccordionSurface](../../../../../../packages/components/src/families/accordion/contracts/internal/accordion-surface.contract.ts).
 Setup captures and adapts the section options, then calls `ExclusiveOpening.create` directly
@@ -91,18 +91,18 @@ and `subscribeOpenChange`, using the group's result and change types. The defini
 the group's member keys as `sectionKeys` alongside a live `openKey` getter and bound operations.
 Core assembles the public instance.
 
-The [multiple definition](../../../../../../packages/components/src/families/api/accordion/multiple/recipe.definition.ts)
-creates a [MultipleAccordionModel](../../../../../../packages/components/src/families/accordion/runtime/multiple-accordion.model.ts)
+The [multiple definition](../../../../../../packages/components/src/families/accordion/multiple/api/recipe.definition.ts)
+creates a [MultipleAccordionModel](../../../../../../packages/components/src/families/accordion/multiple/runtime/multiple-accordion.model.ts)
 on its Core scope. The model owns the open collection and uses
 [ObservationListeners](../../shared/index.md#runtime) for delivery. Its
-[flat surface](../../../../../../packages/components/src/families/accordion/contracts/internal/multiple-accordion-surface.contract.ts)
+[flat surface](../../../../../../packages/components/src/families/accordion/multiple/contracts/internal/multiple-accordion-surface.contract.ts)
 projects live getters and binds the request and subscription to their receiver.
 
 ## Requests, observation and finalisation
 
 In exclusive mode, read `openKey`, call `requestOpen(sectionKey, open)` and observe
 `subscribeOpenChange(listener)`. The
-[exclusive-opening contract](../../capabilities/exclusive-opening/index.md#requests-and-observation)
+[exclusive-opening contract](../../capabilities/opening/exclusive/index.md#requests-and-observation)
 owns validation, results, commitment and delivery. Opening B while A is open produces one
 committed A-to-B change. Closing the open section sets `openKey` to `null`. Asking the open
 section to open again or closing a different captured section returns `unchanged` without notification.

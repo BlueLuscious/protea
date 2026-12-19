@@ -10,7 +10,7 @@ test("exclusive opening and Accordion preserve one committed open key through th
         import { Component, Scope } from "@luscious-garden/protea-core";
         import { Accordion } from "@luscious-garden/protea-components/accordion";
         import { AccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion";
-        import { ExclusiveOpening, exclusiveOpenableGroupResultStatuses } from "@luscious-garden/protea-components/capabilities/exclusive-opening";
+        import { ExclusiveOpening, exclusiveOpenableGroupResultStatuses } from "@luscious-garden/protea-components/capabilities/opening/exclusive";
 
         const { changed, unchanged, rejected } = exclusiveOpenableGroupResultStatuses;
         const changedResult = { status: changed };

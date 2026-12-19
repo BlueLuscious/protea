@@ -19,9 +19,10 @@ for an isolated activation capability.
 
 ## Construction and ownership
 
-The Components root and `@luscious-garden/protea-components/button` export the same frozen
-`Button` object and the family types `ButtonApi`, `ButtonInstance`, `ButtonOptionsType` and
-`ButtonDisabledChangeType`. The
+`@luscious-garden/protea-components/button` exports the frozen `Button` object and the family
+types `ButtonApi`, `ButtonInstance`, `ButtonOptionsType` and `ButtonDisabledChangeType`. Both
+factory objects and their types are available through `/families/button` and the general family
+and root entries. The
 [instance contract](../../../../../../packages/components/src/families/button/contracts/button-instance.contract.ts)
 owns its family operations.
 
@@ -53,7 +54,7 @@ describes cleanup and failure reporting.
 
 ## Runtime
 
-The [Button definition](../../../../../../packages/components/src/families/api/button/recipe.definition.ts)
+The [Button definition](../../../../../../packages/components/src/families/button/api/recipe.definition.ts)
 contains a typed inline `setup` returning
 [IButtonSurface](../../../../../../packages/components/src/families/button/contracts/internal/button-surface.contract.ts).
 Core calls it with the newly created scope and options. Setup creates a
@@ -62,7 +63,7 @@ and projects its activation operations alongside a live getter and operations fr
 availability model. Core assembles the public instance with its definition, lifecycle and disposal.
 
 `ButtonModel` composes `Activatable` and the family's private
-[ButtonAvailability](../../../../../../packages/components/src/families/button/runtime/internal/button-availability.ts)
+[ButtonAvailability](../../../../../../packages/components/src/families/button/shared/runtime/button-availability.ts)
 on the same scope. Availability owns the disabled state and its delivery and cleanup. The
 definition owns the projection while the instance contract owns the public surface.
 
@@ -191,8 +192,8 @@ label, input handling and representation of pressed and disabled state.
 
 ### Toggle construction
 
-Import `ToggleButton` from `@luscious-garden/protea-components/button/toggle`. The Components root
-and `/families` export the same frozen factory. Import `ToggleButtonDefinition` from
+Import `ToggleButton` from `@luscious-garden/protea-components/button/toggle`.
+Import `ToggleButtonDefinition` from
 `@luscious-garden/protea-components/definitions/button/toggle` for explicit Core construction. It
 has identity `{ namespace: "protea", name: "toggle-button" }` and is the same definition retained by
 `ToggleButton.definition` and each instance. Both creation paths allocate independent scopes,
@@ -218,11 +219,11 @@ non-null, non-array object. Omitted or `undefined` `initialPressed` and `initial
 default to `false`. Other supplied values must be booleans. Invalid option shapes or values throw
 `TypeError`. Creation reads each option once and emits no initial change.
 
-The [toggle recipe](../../../../../../packages/components/src/families/api/button/toggle/recipe.definition.ts)
-composes [ToggleButtonModel](../../../../../../packages/components/src/families/button/runtime/toggle-button.model.ts)
+The [toggle recipe](../../../../../../packages/components/src/families/button/toggle/api/recipe.definition.ts)
+composes [ToggleButtonModel](../../../../../../packages/components/src/families/button/toggle/runtime/toggle-button.model.ts)
 on Core's scope. The model owns the pressed value and uses the same private availability runtime
 as Button. Setup returns live getters and bound operations. The
-[instance contract](../../../../../../packages/components/src/families/button/contracts/toggle-button-instance.contract.ts)
+[instance contract](../../../../../../packages/components/src/families/button/toggle/contracts/toggle-button-instance.contract.ts)
 combines that surface with Core's common members.
 
 ### Toggle requests and finalisation
