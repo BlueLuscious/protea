@@ -1,4 +1,4 @@
-import { Component, Scope, type ComponentLifetime, type ComponentScope } from "@luscious-garden/protea-core";
+import { Component, ComponentBase, Scope, type ComponentLifetime, type ComponentContext } from "@luscious-garden/protea-core";
 import {
   Activation,
   Checking,
@@ -535,24 +535,26 @@ function consumeInputting(): void {
   const text = Inputting.create(scope, { initialValue: "", accepts: (candidate: unknown) => typeof candidate === "string" });
   text.requestValue("Second");
 
-  const volumeDefinition = Component.define({
-    identity: { name: "volume" },
-    model: class {
-      readonly #editable: Inputtable<number>;
-      readonly unit = "%" as const;
-      readonly requestValue: Inputtable<number>["requestValue"];
-      readonly subscribeValueChange: Inputtable<number>["subscribeValueChange"];
+  class Volume extends ComponentBase {
+    static readonly identity = Object.freeze({ name: "volume" });
 
-      constructor(volumeScope: ComponentScope) {
-        this.#editable = leafApi.create(volumeScope, options);
-        this.requestValue = this.#editable.requestValue.bind(this.#editable);
-        this.subscribeValueChange = this.#editable.subscribeValueChange.bind(this.#editable);
-      }
+    readonly #editable: Inputtable<number>;
+    readonly unit = "%" as const;
+    readonly requestValue: Inputtable<number>["requestValue"];
+    readonly subscribeValueChange: Inputtable<number>["subscribeValueChange"];
 
-      get value(): number { return this.#editable.value; }
-    },
-  });
-  const volume = Component.create(volumeDefinition);
+    constructor(context: ComponentContext) {
+      super(context);
+
+      this.#editable = leafApi.create(context.scope, options);
+      this.requestValue = this.#editable.requestValue.bind(this.#editable);
+      this.subscribeValueChange = this.#editable.subscribeValueChange.bind(this.#editable);
+    }
+
+    get value(): number { return this.#editable.value; }
+  }
+
+  const volume = Component.create(Volume, undefined);
   const volumeValue: number = volume.value;
   const volumeUnit: "%" = volume.unit;
   const volumeRelease = volume.subscribeValueChange(({ current }) => {

@@ -12,6 +12,7 @@ export interface Inputtable<
 > {
   /** @description The confirmed value, retaining its last reading after finalisation. */
   readonly value: Value;
+
   /**
    * @description Requests a value and synchronously delivers any effective change.
    * @remarks The request stays occupied during validation and notification. Commitment precedes
@@ -21,6 +22,7 @@ export interface Inputtable<
    * @throws {TypeError} If the value type or synchronous predicate result is invalid.
    */
   readonly requestValue: (next: Value) => InputtableResultType;
+
   /**
    * @description Observes future effective changes without an initial replay.
    * @param listener - Borrowed synchronous observer of the previous and current values.

@@ -9,7 +9,6 @@ test("exclusive opening and Accordion preserve one committed open key through th
         import assert from "node:assert/strict";
         import { Component, Scope } from "@luscious-garden/protea-core";
         import { Accordion } from "@luscious-garden/protea-components/accordion";
-        import { AccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion";
         import { ExclusiveOpening, exclusiveOpenableGroupResultStatuses } from "@luscious-garden/protea-components/capabilities/opening/exclusive";
 
         const { changed, unchanged, rejected } = exclusiveOpenableGroupResultStatuses;
@@ -181,16 +180,18 @@ test("exclusive opening and Accordion preserve one committed open key through th
       `);
     });
 
-    await context.test("Accordion creation routes share a definition and own independent lifetimes", () => {
+    await context.test("Accordion creation routes share an identity and own independent lifetimes", () => {
       check(`
         const sectionKeys = ["one", "two"];
         const options = { sectionKeys, initialOpenKey: "one" };
         const convenient = Accordion.create(options);
-        const explicit = Component.create(AccordionDefinition, options);
+        const explicit = Component.create(Accordion, options);
         const initiallyClosed = Accordion.create({ sectionKeys });
-        assert.equal(convenient.definition, Accordion.definition);
-        assert.equal(explicit.definition, AccordionDefinition);
-        assert.equal(convenient.definition, explicit.definition);
+        assert.equal(convenient.identity, Accordion.identity);
+        assert.ok(convenient instanceof Accordion);
+        assert.ok(explicit instanceof Accordion);
+        assert.equal(explicit.identity, Accordion.identity);
+        assert.equal(convenient.identity, explicit.identity);
         assert.notEqual(convenient, explicit);
         assert.notEqual(convenient.sectionKeys, explicit.sectionKeys);
         assert.equal("memberKeys" in convenient, false);

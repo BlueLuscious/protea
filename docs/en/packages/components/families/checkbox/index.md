@@ -4,32 +4,28 @@ Status: **Portable runtime for retained boolean checked state**
 
 Checkbox models a two-state choice such as marking a note as reviewed. Its checked value remains
 available between requests. The Components root, `/families` and
-`@luscious-garden/protea-components/checkbox` export the same frozen `Checkbox` factory and the
+`@luscious-garden/protea-components/checkbox` export the same frozen `Checkbox` class and the
 family types `CheckboxApi`, `CheckboxInstance` and `CheckboxOptionsType`. `CheckboxInstance` combines
 [ComponentInstance](../../../core/component/index.md) with
 [Checkable](../../capabilities/checking/index.md).
 
 ## Construction and ownership
 
-Import `CheckboxDefinition` from `@luscious-garden/protea-components/definitions/checkbox` or
-`/definitions` for explicit Core construction. It has identity
-`{ namespace: "protea", name: "checkbox" }` and is the same value as `Checkbox.definition`.
-`Checkbox.create(options)` delegates to `Component.create(CheckboxDefinition, options)`. Both
-routes create a new active instance with its own lifetime. The caller owns disposal.
+`Checkbox.identity` is { namespace: "protea", name: "checkbox" }.
+`Checkbox.create(options)` delegates to `Component.create(Checkbox, options)`. Both paths
+create independent instances on Core-owned scopes. The caller owns disposal.
 
 `CheckboxOptionsType` aliases `CheckableOptionsType`. Choose `control: "internal"` to own an
 independent checked value, initially `false` unless `initialChecked` is supplied. Choose
 `control: "external"` with a `CheckedStateAuthority` to use a value owned by the application.
 Multiple external instances can observe one borrowed authority while keeping their lifetimes and
 subscriptions independent. A failed construction releases the attempt's resources without
-finalising other models or their borrowed authority.
+finalising other instances or their borrowed authority.
 
 ## Runtime
 
-The [Checkbox definition](../../../../../../packages/components/src/families/checkbox/api/recipe.definition.ts)
-declares `ComponentDefinition<CheckboxOptionsType, Checkable>` and references
-[CheckboxModel](../../../../../../packages/components/src/families/checkbox/runtime/checkbox.model.ts).
-The model calls `Checking.create` on Core's scope with the selected authority options. It exposes
+The [Checkbox class](../../../../../../packages/components/src/families/checkbox/runtime/checkbox.ts) extends Core's `ComponentBase`.
+The component calls `Checking.create` on Core's scope with the selected authority options. It exposes
 a live `isChecked` getter and binds the checked-state requests and observations to that capability.
 
 ## Checked state and collaboration

@@ -1,5 +1,5 @@
-import type { ComponentScope } from "@luscious-garden/protea-core";
-import type { IButtonSurface } from "../contracts/internal/button-surface.contract.js";
+import { Component, ComponentBase, type ComponentContext, type ComponentIdentity } from "@luscious-garden/protea-core";
+import type { ButtonInstance } from "../contracts/button-instance.contract.js";
 import { Activation } from "../../../capabilities/activation/api/index.js";
 import type { Activatable } from "../../../capabilities/activation/contracts/activatable.contract.js";
 import type { ActivatableResultType } from "../../../capabilities/activation/types/activatable-result.type.js";
@@ -7,24 +7,43 @@ import type { CapabilityUnsubscribeType } from "../../../shared/types/capability
 import type { ButtonOptionsType } from "../types/button-options.type.js";
 import { ButtonAvailability } from "../shared/runtime/button-availability.js";
 
-/** @description The internal Button model that coordinates availability and activation. */
-export class ButtonModel implements IButtonSurface {
+/** @description A Button with observable availability and activation. */
+export class Button extends ComponentBase<ButtonOptionsType | undefined> implements ButtonInstance {
+  /** @description The shared logical identity of Button instances. */
+  static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "button" });
+
+  /**
+   * @description Creates an active Button instance with its own scope.
+   * @remarks Core finalises the new scope if construction fails.
+   * @param options - Initial availability. Omission or undefined starts enabled.
+   * @returns A new Button instance whose caller owns disposal.
+   */
+  static readonly create = (options?: ButtonOptionsType): Button => {
+    return Component.create(Button, options);
+
+  };
+
   /** @description The instance's observable disabled policy on its Core-owned scope. */
   readonly #availability: ButtonAvailability;
+
   /** @description Requests a new disabled state. */
-  readonly setDisabled: IButtonSurface["setDisabled"];
+  readonly setDisabled: ButtonInstance["setDisabled"];
+
   /** @description Observes committed availability changes. */
-  readonly subscribeDisabledChange: IButtonSurface["subscribeDisabledChange"];
-  /** @description Activation bound to this model's lifetime and current disabled policy. */
+  readonly subscribeDisabledChange: ButtonInstance["subscribeDisabledChange"];
+
+  /** @description Activation bound to this instance's lifetime and current disabled policy. */
   readonly #activation: Activatable;
 
   /**
-   * @description Initialises the Button model on the supplied scope.
+   * @description Initialises the Button instance on the supplied scope.
    * @remarks Activation reads the current disabled state through its guard.
-   * @param scope - The active scope supplied by Core for this instance.
-   * @param options - The initial availability configuration. Omission or undefined starts enabled.
+   * @param context - The instance scope and initial availability. Omitted options start enabled.
    */
-  constructor(scope: ComponentScope, options?: ButtonOptionsType) {
+  constructor(context: ComponentContext<ButtonOptionsType | undefined>) {
+    super(context);
+
+    const { scope, options } = context;
     if (options !== undefined && (options === null || typeof options !== "object" || Array.isArray(options))) {
       throw new TypeError("Button options must be an object.");
     }
@@ -60,3 +79,5 @@ export class ButtonModel implements IButtonSurface {
     return this.#activation.subscribeActivation(listener);
   };
 }
+
+Object.freeze(Button);

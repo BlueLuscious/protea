@@ -1,5 +1,5 @@
-import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
-import type { IMultipleAccordionSurface } from "../contracts/internal/multiple-accordion-surface.contract.js";
+import { Component, ComponentBase, componentLifecycleStates, type ComponentContext, type ComponentIdentity, type ComponentScope } from "@luscious-garden/protea-core";
+import type { MultipleAccordionInstance } from "../contracts/multiple-accordion-instance.contract.js";
 import { capabilityRejectionReasons } from "../../../../shared/constants/capability-rejection-reasons.constant.js";
 import { operationResultStatuses } from "../../../../shared/constants/operation-result-statuses.constant.js";
 import { ObservationListeners } from "../../../../shared/runtime/observation-listeners.js";
@@ -8,8 +8,22 @@ import type { MultipleAccordionChangeType } from "../types/multiple-accordion-ch
 import type { MultipleAccordionOptionsType } from "../types/multiple-accordion-options.type.js";
 import type { MultipleAccordionResultType } from "../types/multiple-accordion-result.type.js";
 
-/** @description Owns the multiple Accordion's fixed membership and committed opening snapshot. */
-export class MultipleAccordionModel implements IMultipleAccordionSurface {
+/** @description A MultipleAccordion with fixed membership and independently open sections. */
+export class MultipleAccordion extends ComponentBase<MultipleAccordionOptionsType> implements MultipleAccordionInstance {
+  /** @description The shared logical identity of MultipleAccordion instances. */
+  static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "multiple-accordion" });
+
+  /**
+   * @description Creates an active multiple Accordion instance with its own scope.
+   * @remarks Core finalises the new scope if construction fails.
+   * @param options - Required section keys and optional initial open keys.
+   * @returns A new multiple Accordion instance whose caller owns disposal.
+   */
+  static readonly create = (options: MultipleAccordionOptionsType): MultipleAccordion => {
+    return Component.create(MultipleAccordion, options);
+
+  };
+
   /** @description The captured ordered section keys. */
   readonly #sectionKeys: readonly string[];
   /** @description The Core scope for lifetime checks and observation cleanup. */
@@ -23,10 +37,12 @@ export class MultipleAccordionModel implements IMultipleAccordionSurface {
 
   /**
    * @description Captures fixed membership and initial opening before registering cleanup.
-   * @param scope - The instance scope supplied by Core.
-   * @param options - The borrowed options for this creation.
+   * @param context - The instance scope, section keys and initial opening configuration.
    */
-  constructor(scope: ComponentScope, options: MultipleAccordionOptionsType) {
+  constructor(context: ComponentContext<MultipleAccordionOptionsType>) {
+    super(context);
+
+    const { scope, options } = context;
     if (options === null || typeof options !== "object" || Array.isArray(options)) {
       throw new TypeError("Multiple Accordion options must be an object.");
     }
@@ -171,3 +187,5 @@ export class MultipleAccordionModel implements IMultipleAccordionSurface {
     return Object.freeze(this.#sectionKeys.filter((key) => keys.has(key)));
   }
 }
+
+Object.freeze(MultipleAccordion);

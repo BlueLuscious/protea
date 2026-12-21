@@ -2,12 +2,11 @@
 
 Status: **Public family and capability construction implemented**
 
-Each family and capability owns its frozen construction API and public contract. Family APIs
-live at `src/families/<key>/api/index.ts`. A concrete family or variant keeps its
-`recipe.definition.ts` beside its factory. The key can include a variant, as in
-`accordion/multiple` or `input/text`. Capability APIs live at
-`src/capabilities/<key>/api/index.ts` and import their runtimes directly. The capability
-key can include a nested mode, as in `opening/exclusive`.
+Each family owns a concrete component class and its public contracts. Family APIs
+live at `src/families/<key>/api/index.ts` and re-export the class implemented in that member's
+`runtime/`. The key can include a variant, as in `accordion/multiple` or `input/text`.
+Capability APIs live at `src/capabilities/<key>/api/index.ts` and import their runtimes directly.
+The capability key can include a nested mode, as in `opening/exclusive`.
 The family and capability aggregates re-export those owners, and the root reuses both
 aggregates. Capability constructors receive an active scope from the caller. Each family
 instance receives its own scope from [Core](../core/api/index.md). This guide owns the public
@@ -29,56 +28,47 @@ through its respective factory entry.
 | `InputtingApi` | `Inputting.create(scope, options)` | `Inputtable<Value>`, bound to the borrowed scope with a caller-supplied admission rule. |
 | `OpeningApi` | `Opening.create(scope, options)` | `Openable`, bound to the borrowed scope and selected authority. |
 | `ProgressApi` | `Progress.create(scope, options)` | `Progressible`, bound to the borrowed scope with a fixed total and accepted value. |
-| `AccordionApi` | `Accordion.definition` | The prepared definition for exclusive Accordion instances. |
 | `AccordionApi` | `Accordion.create(options)` | A fresh `AccordionInstance` with fixed sections and exclusive opening. |
-| `MultipleAccordionApi` | `MultipleAccordion.definition` | The prepared definition for multiple Accordion instances. |
 | `MultipleAccordionApi` | `MultipleAccordion.create(options)` | A fresh `MultipleAccordionInstance` with fixed sections and an ordered collection of open keys. |
-| `ButtonApi` | `Button.definition` | The prepared definition shared by all built-in Button instances. |
-| `ButtonApi` | `Button.create(options?)` | A fresh `ButtonInstance` using that definition. |
-| `ToggleButtonApi` | `ToggleButton.definition` | The prepared definition shared by all ToggleButton instances. |
+| `ButtonApi` | `Button.create(options?)` | A fresh `ButtonInstance` with independent availability. |
 | `ToggleButtonApi` | `ToggleButton.create(options?)` | A fresh `ToggleButtonInstance` with retained pressed state and observable availability. |
-| `CheckboxApi` | `Checkbox.definition` | The prepared definition shared by all Checkbox instances. |
 | `CheckboxApi` | `Checkbox.create(options)` | A fresh `CheckboxInstance` with an explicit checked-state authority. |
-| `InputApi` | `Input.definition` | The canonical prepared definition of the generic editor. |
 | `InputApi` | `Input.create(options)` | A fresh `InputInstance<Value>` with a caller-supplied admission rule. |
-| `TextInputApi` | `TextInput.definition` | The prepared definition for the text editor. |
-| `TextInputApi` | `TextInput.create(options?)` | A fresh `TextInputInstance` with a model-owned string value. |
-| `NumberInputApi` | `NumberInput.definition` | The prepared definition for the number editor. |
-| `NumberInputApi` | `NumberInput.create(options)` | A fresh `NumberInputInstance` with a model-owned safe integer. |
-| `ModalApi` | `Modal.definition` | The prepared definition shared by all built-in Modal instances. |
+| `TextInputApi` | `TextInput.create(options?)` | A fresh `TextInputInstance` with a component-owned string value. |
+| `NumberInputApi` | `NumberInput.create(options)` | A fresh `NumberInputInstance` with a component-owned safe integer. |
 | `ModalApi` | `Modal.create(options)` | A fresh `ModalInstance` with an explicit opening authority. |
-| `RadioGroupApi` | `RadioGroup.definition` | The prepared definition shared by all RadioGroup instances. |
 | `RadioGroupApi` | `RadioGroup.create(options)` | A fresh `RadioGroupInstance` with fixed choices and an optional local selection. |
-| `SelectApi` | `Select.definition` | The prepared definition shared by all built-in Select instances. |
 | `SelectApi` | `Select.create(config)` | A fresh `SelectInstance` with fixed options and an application-owned selection authority. |
-| `SidebarApi` | `Sidebar.definition` | The prepared definition shared by all built-in Sidebar instances. |
 | `SidebarApi` | `Sidebar.create(options)` | A fresh `SidebarInstance` with an explicit opening authority. |
-| `TabsApi` | `Tabs.definition` | The prepared definition shared by all built-in Tabs instances. |
-| `TabsApi` | `Tabs.create(options)` | A fresh `TabsInstance` with fixed tab-to-panel associations and model-owned selection. |
+| `TabsApi` | `Tabs.create(options)` | A fresh `TabsInstance` with fixed tab-to-panel associations and component-owned selection. |
 
 ## Usage
 
 ```ts
 import { Component } from "@luscious-garden/protea-core";
 import { Button } from "@luscious-garden/protea-components/button";
-import { ButtonDefinition } from "@luscious-garden/protea-components/definitions/button";
 
 const save = Button.create();
-const submit = Component.create(ButtonDefinition, { initialDisabled: true });
+const submit = Component.create(Button, { initialDisabled: true });
 
-save.definition === submit.definition;
+save.identity === submit.identity;
+save instanceof Button;
 save.activate();
 save.dispose();
 submit.dispose();
 ```
 
-The Button API delegates to the same Core construction call with `ButtonDefinition`. Both
-instances retain that definition and have independent state and lifetimes. See
+The Button factory delegates to Core with its own class. Both instances share the immutable
+class identity and have independent state and lifetimes. Every concrete class provides its own
+static `identity` and `create` operation. See
 [Button](families/button/index.md#construction-and-ownership) for configuration and disposal.
 
-All concrete [families and variants](families/index.md) support both creation routes with their own options. Each
-[Accordion mode](families/accordion/index.md) has a prepared definition. The
-[capabilities guide](capabilities/index.md#construction-and-composition) shows composition with a
+All concrete [families and variants](families/index.md) support both creation routes with their own options.
+The public class preserves the concrete type through either route. Its named `*Api` and
+`*Instance` contracts let integrations consume behaviour structurally. Direct Core creation
+always takes its second argument, so use `Component.create(Button, undefined)` for default
+Button options. The generic Input class supports specialised construction with `Input<number>`.
+The [capabilities guide](capabilities/index.md#construction-and-composition) shows composition with a
 standalone scope.
 
 ## Package exports
@@ -116,7 +106,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `tabsResultStatuses`
 
 The root re-exports the public contracts and types from the
-[family entries](#family-and-definition-entries) and the [capability aggregate](#capability-entries).
+[family entries](#family-entries) and the [capability aggregate](#capability-entries).
 
 ### Aggregate entries
 
@@ -129,37 +119,16 @@ Each `/families/<family>` entry collects the factories and public types of that 
 its variants. The general `/families` aggregate re-exports the Accordion, Button and Input
 family aggregates and the individual entries of the other six families.
 
-The exact `/definitions` entry resolves to `dist/families/definitions/index.js`, with its
-matching declaration. It exports these prepared definitions by name:
+These aggregates forward the same classes as their individual entries. Importing them acquires
+no scope. Instance creation constructs an independent component through Core.
 
-- `AccordionDefinition`
-- `MultipleAccordionDefinition`
-- `ButtonDefinition`
-- `ToggleButtonDefinition`
-- `CheckboxDefinition`
-- `InputDefinition`
-- `NumberInputDefinition`
-- `TextInputDefinition`
-- `ModalDefinition`
-- `RadioGroupDefinition`
-- `SelectDefinition`
-- `SidebarDefinition`
-- `TabsDefinition`
-
-These aggregates forward the same bindings as their individual entries. Importing them prepares
-the included definitions. Instance creation acquires a scope and constructs the associated model.
-Use an individual family, variant or definition entry when only that entry's modules are needed.
-
-### Family and definition entries
+### Family entries
 
 The `./*` wildcard resolves each family or variant key to `dist/families/*/api/index.js`.
-The `./definitions/*` wildcard resolves each definition key to
-`dist/families/*/api/recipe.definition.js`. The `./families/*` wildcard resolves each family
-aggregate to `dist/families/*/api/family.api.js`. These patterns provide matching declarations
-and capture the whole key, such as `input/number` from `/input/number` or `/definitions/input/number`.
+The `./families/*` wildcard resolves each family aggregate to
+`dist/families/*/api/family.api.js`. Both patterns provide matching declarations and capture
+the whole key, such as `input/number`.
 
-The [definitions guide](families/definitions/index.md#recipe-layout) owns recipe placement and
-authoring.
 The available entries use suffixes of `@luscious-garden/protea-components`.
 
 | Suffix | Named runtime export | Named type exports |
@@ -169,7 +138,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/button` | `Button` | `ButtonApi`, `ButtonInstance`, `ButtonOptionsType`, `ButtonDisabledChangeType` |
 | `/button/toggle` | `ToggleButton` | `ToggleButtonApi`, `ToggleButtonInstance`, `ToggleButtonOptionsType`, `ToggleButtonPressedChangeType`, `ToggleButtonResultType`, `ButtonDisabledChangeType` |
 | `/checkbox` | `Checkbox` | `CheckboxApi`, `CheckboxInstance`, `CheckboxOptionsType` |
-| `/input` | `Input` | `InputApi`, `InputOptionsType`, `InputInstance` |
+| `/input` | `Input` | `InputApi`, `InputOptionsType`, `InputInstance`, `InputtableValueType` |
 | `/input/number` | `NumberInput` | `NumberInputApi`, `NumberInputInstance`, `NumberInputOptionsType`, `NumberInputValueChangeType`, `NumberInputResultType` |
 | `/input/text` | `TextInput` | `TextInputApi`, `TextInputInstance`, `TextInputOptionsType`, `TextInputValueChangeType`, `TextInputResultType` |
 | `/modal` | `Modal` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
@@ -186,26 +155,10 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/families/select` | `Select`, `selectResultStatuses` | Public types from `/select`. |
 | `/families/sidebar` | `Sidebar` | Public types from `/sidebar`. |
 | `/families/tabs` | `Tabs`, `tabsResultStatuses` | Public types from `/tabs`. |
-| `/definitions/accordion` | `AccordionDefinition` | — |
-| `/definitions/accordion/multiple` | `MultipleAccordionDefinition` | — |
-| `/definitions/button` | `ButtonDefinition` | — |
-| `/definitions/button/toggle` | `ToggleButtonDefinition` | — |
-| `/definitions/checkbox` | `CheckboxDefinition` | — |
-| `/definitions/input` | `InputDefinition` | — |
-| `/definitions/input/number` | `NumberInputDefinition` | — |
-| `/definitions/input/text` | `TextInputDefinition` | — |
-| `/definitions/modal` | `ModalDefinition` | — |
-| `/definitions/radio-group` | `RadioGroupDefinition` | — |
-| `/definitions/select` | `SelectDefinition` | — |
-| `/definitions/sidebar` | `SidebarDefinition` | — |
-| `/definitions/tabs` | `TabsDefinition` | — |
 
-Each factory keeps the same object identity across the root, `/families`, its family aggregate
-and its individual entry. A concrete factory's `definition` is the same prepared value exported by `/definitions`
-and its individual definition entry. Each Button, Accordion and Input variant has its own
-factory and recipe entry. The [Input family aggregate](families/input/index.md#construction-and-ownership)
-re-exports the three editor factories and their types.
-Use `typeof ButtonDefinition` or the corresponding value's type when a definition type is needed.
+Each class keeps the same object identity across the root, `/families`, its family aggregate
+and its individual entry. Each Button, Accordion and Input variant has its own class and immutable
+identity. The instance contracts expose structural behaviour and lifetime for integrations.
 
 ### Capability entries
 

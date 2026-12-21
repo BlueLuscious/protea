@@ -11,19 +11,16 @@ an application-owned authority and connects Select to a labelled native chooser.
 ## Construction and ownership
 
 Import `Select` and its public family types from
-`@luscious-garden/protea-components/select` or the Components root. The
-`@luscious-garden/protea-components/definitions/select` entry exports `SelectDefinition`
-with identity `{ namespace: "protea", name: "select" }`. It is the same prepared object as
-`Select.definition`. Both `Select.create(config)` and
-`Component.create(SelectDefinition, config)` use it to create a `SelectInstance` with its own
-Core lifetime. The caller owns disposal. The
-[Components API guide](../../exports.md#family-and-definition-entries) lists the exact exports.
+`@luscious-garden/protea-components/select` or the Components root. The class has identity
+`{ namespace: "protea", name: "select" }`. Both `Select.create(config)` and
+`Component.create(Select, config)` create an independent instance with its own Core lifetime.
+The caller owns disposal. The [exports guide](../../exports.md#family-entries) lists the exact exports.
 
 `SelectOptionsType` requires ordered `options` and a borrowed `SelectionAuthority`. Each
 `SelectOption` has a non-empty string `value` and an optional boolean `disabled`. Identity
 uses the exact string. Construction captures the records yielded by the options array in
 iteration order. An empty array, an empty capture, duplicate values and malformed records
-raise `TypeError` before Select reads `authority`. The model freezes the copied array and
+raise `TypeError` before Select reads `authority`. The instance freezes the copied array and
 records and exposes the captured list as readonly `options`.
 
 The authority supplies the initial `selectedValue`, which must belong to the captured options.
@@ -32,9 +29,8 @@ when instances borrow the same authority.
 
 ## Runtime
 
-The [Select definition](../../../../../../packages/components/src/families/select/api/recipe.definition.ts)
-references [SelectModel](../../../../../../packages/components/src/families/select/runtime/select.model.ts).
-The model implements [ISelectSurface](../../../../../../packages/components/src/families/select/contracts/internal/select-surface.contract.ts)
+The [Select class](../../../../../../packages/components/src/families/select/runtime/select.ts) extends Core's `ComponentBase`.
+The component implements [SelectInstance](../../../../../../packages/components/src/families/select/contracts/select-instance.contract.ts)
 by delegating to its private
 [SelectState](../../../../../../packages/components/src/families/select/runtime/internal/select-state.ts).
 That state captures the option list, connects to the borrowed authority on Core's scope and
@@ -64,10 +60,10 @@ with an explicit target. `selectResultStatuses` supplies the vocabulary for
 
 | Condition | Result |
 | --- | --- |
-| The model is disposed or already processing a request or delivery. | Return `rejected` with reason `disposed` or `busy` before validating the target. |
+| The instance is disposed or already processing a request or delivery. | Return `rejected` with reason `disposed` or `busy` before validating the target. |
 | The target is malformed or a string outside the option set. | Throw `TypeError` for a malformed target or `RangeError` for an unknown string. |
 | The target is the current value, including a disabled current option. | Return `unchanged` without delegation or notification. |
-| A differing target is disabled or the authority refuses it without a change while the model remains active. | Return `rejected` with reason `denied`. |
+| A differing target is disabled or the authority refuses it without a change while the instance remains active. | Return `rejected` with reason `denied`. |
 | The authority accepts and delivers the requested change. | Return `changed` after the synchronous transition. |
 
 `subscribeSelectionChange(listener)` observes effective changes in registration order. Each
@@ -81,7 +77,7 @@ describe registration mutation and release during delivery.
 ## Finalisation
 
 An unsuccessful setup releases the connections acquired by that attempt. Disposal invalidates
-work before releasing the authority subscription. The model retains its last valid selection and
+work before releasing the authority subscription. The instance retains its last valid selection and
 captured options for reading after finalisation. Previously returned releases stay idempotent.
 If disposal occurs during delegation, a single matching transition received before disposal
 retains its `changed` result when the authority accepts it. An accepted request still awaiting
@@ -90,6 +86,6 @@ its transition returns with reason `disposed`. A refusal without an observed cha
 selection raises a protocol error even after disposal.
 The authority retains its application owner and lifetime.
 
-The [Select runtime suite](../../../../../../tests/runtime/select.test.mjs) exercises the model
+The [Select runtime suite](../../../../../../tests/runtime/select.test.mjs) exercises the instance
 against packed public artefacts. [Components quality](../../quality.md) owns the distribution and
 type checks.

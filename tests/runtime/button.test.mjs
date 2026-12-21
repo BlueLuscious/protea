@@ -7,7 +7,7 @@ test("Button composes owned lifetime, observable availability and activation thr
     function check(source) {
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
-        import { Scope } from "@luscious-garden/protea-core";
+        import { Component, Scope } from "@luscious-garden/protea-core";
         import { Button, Opening } from "@luscious-garden/protea-components";
         function mustFail(operation) {
           let failed = false;
@@ -40,6 +40,18 @@ test("Button composes owned lifetime, observable availability and activation thr
           }
         }
         assert.equal(new Set(defaults).size, defaults.length);
+        class SaveButton extends Button {
+          static identity = Object.freeze({ name: "save-button" });
+          action = "save";
+        }
+        const save = Component.create(SaveButton, undefined);
+        assert.equal(save instanceof SaveButton, true);
+        assert.equal(save instanceof Button, true);
+        assert.equal(save.identity, SaveButton.identity);
+        assert.notEqual(save.identity, Button.identity);
+        assert.equal(save.action, "save");
+        assert.equal(save.activate().status, "activated");
+        save.dispose();
         const options = { initialDisabled: true };
         const disabled = Button.create(options);
         options.initialDisabled = false;

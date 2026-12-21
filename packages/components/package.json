@@ -40,16 +40,6 @@
       "import": "./dist/families/*/api/family.api.js",
       "default": "./dist/families/*/api/family.api.js"
     },
-    "./definitions": {
-      "types": "./dist/families/definitions/index.d.ts",
-      "import": "./dist/families/definitions/index.js",
-      "default": "./dist/families/definitions/index.js"
-    },
-    "./definitions/*": {
-      "types": "./dist/families/*/api/recipe.definition.d.ts",
-      "import": "./dist/families/*/api/recipe.definition.js",
-      "default": "./dist/families/*/api/recipe.definition.js"
-    },
     "./*": {
       "types": "./dist/families/*/api/index.d.ts",
       "import": "./dist/families/*/api/index.js",

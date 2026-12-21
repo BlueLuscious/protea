@@ -1,11 +1,9 @@
-import type { ToggleButtonDefinition } from "../api/recipe.definition.js";
+import type { ComponentType } from "@luscious-garden/protea-core";
 import type { ToggleButtonOptionsType } from "../types/toggle-button-options.type.js";
 import type { ToggleButtonInstance } from "./toggle-button-instance.contract.js";
 
 /** @description Creates independent ToggleButton instances with caller-owned lifetimes. */
-export interface ToggleButtonApi {
-  /** @description The prepared ToggleButton definition retained by instances from both creation entries. */
-  readonly definition: typeof ToggleButtonDefinition;
+export interface ToggleButtonApi extends ComponentType<ToggleButtonOptionsType | undefined, ToggleButtonInstance> {
   /**
    * @description Creates an active ToggleButton instance with its own scope.
    * @remarks Core finalises the new scope if construction fails.

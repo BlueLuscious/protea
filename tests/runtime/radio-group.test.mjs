@@ -9,7 +9,6 @@ test("RadioGroup owns one optional selection through the packed public API", asy
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
         import { RadioGroup, radioGroupResultStatuses } from "@luscious-garden/protea-components/radio-group";
-        import { RadioGroupDefinition } from "@luscious-garden/protea-components/definitions/radio-group";
 
         const choices = [
           { key: "Title", label: "Title" },
@@ -31,10 +30,12 @@ test("RadioGroup owns one optional selection through the packed public API", asy
       check(`
         const { create } = RadioGroup;
         const first = create({ choices });
-        const second = Component.create(RadioGroupDefinition, { choices, initialSelectedKey: "title" });
+        const second = Component.create(RadioGroup, { choices, initialSelectedKey: "title" });
         const captured = first.choices;
-        assert.equal(first.definition, RadioGroupDefinition);
-        assert.equal(second.definition, RadioGroup.definition);
+        assert.equal(first.identity, RadioGroup.identity);
+        assert.ok(first instanceof RadioGroup);
+        assert.ok(second instanceof RadioGroup);
+        assert.equal(second.identity, RadioGroup.identity);
         assert.equal(first.selectedKey, null);
         assert.equal(second.selectedKey, "title");
         assert.notEqual(captured, choices);
@@ -95,7 +96,7 @@ test("RadioGroup owns one optional selection through the packed public API", asy
           assert.throws(() => RadioGroup.create(options), TypeError);
         }
         for (const initialSelectedKey of ["missing", " priority "]) {
-          assert.throws(() => Component.create(RadioGroupDefinition, { choices, initialSelectedKey }), RangeError);
+          assert.throws(() => Component.create(RadioGroup, { choices, initialSelectedKey }), RangeError);
         }
 
         const group = RadioGroup.create({ choices: [{ key: "only", disabled: true }] });

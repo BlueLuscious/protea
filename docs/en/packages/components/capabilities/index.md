@@ -2,7 +2,7 @@
 
 Status: **Portable activation, individual and exclusive opening, checking, confirmed-value editing and determinate progress runtimes**
 
-Capabilities supply narrow behaviour to a model and borrow a [ComponentScope](../../core/component/index.md)
+Capabilities supply narrow behaviour to a instance and borrow a [ComponentScope](../../core/lifetime/index.md#contracts)
 for lifetime and release registration. Each capability retains its own state and registrations.
 Use `@luscious-garden/protea-components/capabilities` for the combined API or an
 [individual capability entry](../exports.md#capability-entries) for a single factory and its
@@ -149,7 +149,7 @@ its last confirmed value. Observers receive effective changes or accepted action
 lifetime. Exclusive groups retain
 their captured membership and last open key without a synthetic close.
 
-An application subscription on another model remains application-owned even if its target ends.
+An application subscription on another instance remains application-owned even if its target ends.
 The application must release its own connection; target disposal cannot remove records owned by
 a different source. No manager, implicit membership or cross-component transaction is supplied.
 
@@ -168,6 +168,6 @@ apply where those contracts are supported. Public type and distribution consumer
 check declarations, choices and actual exports. The [tooling guide](../../../tooling/index.md)
 owns actual commands and coverage; local, hosted and publication evidence remain distinct.
 
-[Component families](../../../project/component-direction.md) own model composition.
+[Component families](../../../project/component-direction.md) own component composition.
 [Host integrations](../../../project/integration-boundaries.md) own events, rendering, focus and
 optional providers for their environment.

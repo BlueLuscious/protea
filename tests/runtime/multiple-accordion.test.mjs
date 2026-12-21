@@ -10,7 +10,6 @@ test("multiple Accordion preserves independent ordered section states through th
         import { Component } from "@luscious-garden/protea-core";
         import { Accordion } from "@luscious-garden/protea-components/accordion";
         import { MultipleAccordion } from "@luscious-garden/protea-components/accordion/multiple";
-        import { MultipleAccordionDefinition } from "@luscious-garden/protea-components/definitions/accordion/multiple";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -23,18 +22,20 @@ test("multiple Accordion preserves independent ordered section states through th
       assert.equal(result.stderr, "");
     }
 
-    await context.test("shares one definition across both creation routes with independent lifetimes", () => {
+    await context.test("shares one identity across both creation routes with independent lifetimes", () => {
       check(`
-        const { create, definition } = MultipleAccordion;
+        const { create, identity } = MultipleAccordion;
         const options = { sectionKeys: ["one", "two"], initialOpenKeys: ["two"] };
         const convenient = create(options);
-        const direct = Component.create(MultipleAccordionDefinition, options);
+        const direct = Component.create(MultipleAccordion, options);
         const exclusive = Accordion.create({ sectionKeys: options.sectionKeys, initialOpenKey: "two" });
 
-        assert.equal(definition, MultipleAccordionDefinition);
-        assert.equal(convenient.definition, definition);
-        assert.equal(direct.definition, definition);
-        assert.notEqual(exclusive.definition, definition);
+        assert.equal(identity, MultipleAccordion.identity);
+        assert.equal(convenient.identity, identity);
+        assert.ok(convenient instanceof MultipleAccordion);
+        assert.ok(direct instanceof MultipleAccordion);
+        assert.equal(direct.identity, identity);
+        assert.notEqual(exclusive.identity, identity);
         assert.notEqual(convenient, direct);
         assert.equal("openKey" in convenient, false);
         assert.equal("openKeys" in exclusive, false);
@@ -123,7 +124,7 @@ test("multiple Accordion preserves independent ordered section states through th
         ]) {
           assert.throws(() => MultipleAccordion.create(options), TypeError);
         }
-        assert.throws(() => Component.create(MultipleAccordionDefinition, { sectionKeys, initialOpenKeys: ["a"] }), RangeError);
+        assert.throws(() => Component.create(MultipleAccordion, { sectionKeys, initialOpenKeys: ["a"] }), RangeError);
 
         const omitted = MultipleAccordion.create({ sectionKeys });
         const empty = MultipleAccordion.create({ sectionKeys, initialOpenKeys: [] });

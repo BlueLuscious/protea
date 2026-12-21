@@ -1,11 +1,9 @@
-import type { ModalDefinition } from "../api/recipe.definition.js";
+import type { ComponentType } from "@luscious-garden/protea-core";
 import type { ModalOptionsType } from "../types/modal-options.type.js";
 import type { ModalInstance } from "./modal-instance.contract.js";
 
 /** @description Creates independent Modal instances with caller-owned lifetimes. */
-export interface ModalApi {
-  /** @description The prepared Modal definition retained by instances from both creation entries. */
-  readonly definition: typeof ModalDefinition;
+export interface ModalApi extends ComponentType<ModalOptionsType, ModalInstance> {
   /**
    * @description Creates an active Modal instance with its own scope.
    * @remarks On construction failure, Core finalises the new scope and preserves the borrowed authority.

@@ -9,7 +9,7 @@ or Components root. The [exports guide](../../exports.md#capability-entries) lis
 exports.
 
 The capability owns its confirmed value and observation. The caller supplies an active
-[ComponentScope](../../../core/component/index.md) and the rule for admission. The scope owner
+[ComponentScope](../../../core/lifetime/index.md#contracts) and the rule for admission. The scope owner
 retains disposal authority. Native draft editing, input parsing, feedback and projection belong
 to the host.
 
@@ -82,21 +82,26 @@ Observer exceptions also preserve it and are reported after eligible callbacks r
 
 ## Component composition
 
-A custom model can compose Inputting on its Core scope to build an editable volume component
-with an additional domain member. The model implements the capability's public contract and
+A custom component can compose Inputting on its Core scope to build an editable volume component
+with an additional domain member. The class implements the capability's public contract and
 delegates live values and bound operations. Core owns creation and finalisation of the instance.
 
 ```ts
-import { Component, type ComponentScope } from "@luscious-garden/protea-core";
+import { Component, ComponentBase, type ComponentContext } from "@luscious-garden/protea-core";
 import { Inputting, type Inputtable } from "@luscious-garden/protea-components/capabilities/inputting";
 
-class VolumeModel implements Inputtable<number> {
+class Volume extends ComponentBase<{ initialValue: number }> implements Inputtable<number> {
+  static readonly identity = Object.freeze({ namespace: "example", name: "volume" });
+
   readonly #input: Inputtable<number>;
   readonly unit = "%";
   readonly requestValue: Inputtable<number>["requestValue"];
   readonly subscribeValueChange: Inputtable<number>["subscribeValueChange"];
 
-  constructor(scope: ComponentScope, options: { initialValue: number }) {
+  constructor(context: ComponentContext<{ initialValue: number }>) {
+    super(context);
+
+    const { scope, options } = context;
     this.#input = Inputting.create(scope, {
       initialValue: options.initialValue,
       accepts: (candidate): candidate is number =>
@@ -112,21 +117,16 @@ class VolumeModel implements Inputtable<number> {
   }
 }
 
-const VolumeDefinition = Component.define({
-  identity: { namespace: "example", name: "volume" },
-  model: VolumeModel,
-});
-
-const volume = Component.create(VolumeDefinition, { initialValue: 50 });
+const volume = Component.create(Volume, { initialValue: 50 });
 volume.requestValue(75);
 volume.dispose();
 ```
 
 Each creation owns independent state and subscriptions even when a rule is shared. Core
 finalises its instance scope when construction fails. The [Core runtime guide](../../../core/component/runtime/index.md#public-instance)
-owns how the model receives its common instance members. The
+describes the common instance contract. The
 [Input family](../../families/input/index.md#runtime) shares the private confirmed-value runtime
-owned by Inputting. Its specialised models supply validation and normalisation.
+owned by Inputting. Its specialised components supply validation and normalisation.
 
 Use the [generic Input editor](../../families/input/index.md#generic-editor-construction) to create
 an owned component with this same admission, request and observation contract.

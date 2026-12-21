@@ -5,6 +5,7 @@ import type { ButtonDisabledChangeType } from "../../types/button-disabled-chang
 export interface IButtonAvailability {
   /** @description The current disabled policy, retaining its last value after finalisation. */
   readonly isDisabled: boolean;
+
   /**
    * @description Updates disabled state and synchronously notifies observers of effective changes.
    * @remarks Invalid writes, writes after disposal and writes during availability delivery throw.
@@ -14,6 +15,7 @@ export interface IButtonAvailability {
    * @returns No value.
    */
   setDisabled(disabled: boolean): void;
+
   /**
    * @description Observes future effective availability changes without an initial replay.
    * @remarks Registrations are independent and synchronous. Terminal registration throws.

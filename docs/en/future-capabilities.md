@@ -223,8 +223,9 @@ lookup latency.
 The following subjects retain their narrower authorities rather than duplicate their protocols here:
 
 - [Integration boundaries](project/integration-boundaries.md) owns optional framework hosts,
-  a possible Protea Icon component, Aster and motion. Definitions may be creation inputs to an
-  adapter; interactive integration still needs a live model and explicit lifetime ownership.
+  a possible Protea Icon component, Aster and motion. A host may receive a Protea component class
+  for creation or a live instance with explicit lifetime ownership. An Aster provider may supply
+  its public icon definitions.
 - [Tooling reuse](tooling/reuse.md#extraction-conditions) owns observed Aster/Protea duplication and
   conditions for a future development-only dependency, including any agreed lint/format presets.
 

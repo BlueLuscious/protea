@@ -13,8 +13,8 @@ Use [ExclusiveOpening](exclusive/index.md) for a fixed group with at most one op
 It has its own capability entry.
 
 The [Modal](../../families/modal/index.md) and [Sidebar](../../families/sidebar/index.md)
-models compose Opening to expose live reads and opening operations on Core-created instances.
-Each model supplies the scope Core created for that instance.
+instances compose Opening to expose live reads and opening operations on Core-created instances.
+Each component constructor supplies the scope it receives from Core.
 
 Logical opening is independent of visibility, mounting, animation and focus. This capability
 does not define a Sidebar variant, modal interaction, host representation or style. `toggle`

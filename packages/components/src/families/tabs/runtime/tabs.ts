@@ -1,5 +1,5 @@
-import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
-import type { ITabsSurface } from "../contracts/internal/tabs-surface.contract.js";
+import { Component, ComponentBase, componentLifecycleStates, type ComponentContext, type ComponentIdentity, type ComponentScope } from "@luscious-garden/protea-core";
+import type { TabsInstance } from "../contracts/tabs-instance.contract.js";
 import { capabilityRejectionReasons } from "../../../shared/constants/capability-rejection-reasons.constant.js";
 import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
@@ -9,8 +9,20 @@ import type { TabsChangeType } from "../types/tabs-change.type.js";
 import type { TabsOptionsType } from "../types/tabs-options.type.js";
 import type { TabsResultType } from "../types/tabs-result.type.js";
 
-/** @description The internal Tabs model for local selection over fixed tab and panel associations. */
-export class TabsModel implements ITabsSurface {
+/** @description Owns local selection over fixed tab and panel associations. */
+export class Tabs extends ComponentBase<TabsOptionsType> implements TabsInstance {
+  /** @description The shared logical identity of Tabs instances. */
+  static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "tabs" });
+
+  /**
+   * @description Creates an independent Tabs instance with its own scope.
+   * @param options - The ordered associations and initial enabled tab key.
+   * @returns A new Tabs whose caller owns disposal.
+   */
+  static readonly create = (options: TabsOptionsType): Tabs => {
+    return Component.create(Tabs, options);
+  };
+
   /** @description The frozen ordered tab records captured from configuration. */
   readonly #tabs: readonly TabOption[];
   /** @description The Core scope for lifetime checks and observation cleanup. */
@@ -24,10 +36,12 @@ export class TabsModel implements ITabsSurface {
 
   /**
    * @description Captures associations and initial selection before acquiring observations.
-   * @param scope - The instance scope supplied by Core.
-   * @param options - The borrowed configuration for this creation.
+   * @param context - The instance scope, tabs and initial selection.
    */
-  constructor(scope: ComponentScope, options: TabsOptionsType) {
+  constructor(context: ComponentContext<TabsOptionsType>) {
+    super(context);
+
+    const { scope, options } = context;
     if (options === null || typeof options !== "object" || Array.isArray(options)) {
       throw new TypeError("Tabs options must be an object.");
     }
@@ -183,3 +197,5 @@ export class TabsModel implements ITabsSurface {
     return tab;
   }
 }
+
+Object.freeze(Tabs);

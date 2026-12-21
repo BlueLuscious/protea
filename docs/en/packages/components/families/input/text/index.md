@@ -1,14 +1,12 @@
 # TextInput
 
-TextInput owns one exact string for the [Input family](../index.md). The model retains whitespace,
+TextInput owns one exact string for the [Input family](../index.md). The instance retains whitespace,
 Unicode and line endings.
 
 ## Construction
 
-Import `TextInput` from `@luscious-garden/protea-components/input/text`. The definition entry
-`@luscious-garden/protea-components/definitions/input/text` exports `TextInputDefinition` with
-identity `{ namespace: "protea", name: "text-input" }`. It is the same prepared value as
-`TextInput.definition`.
+Import `TextInput` from `@luscious-garden/protea-components/input/text`. The class
+has identity `{ namespace: "protea", name: "text-input" }`.
 
 `TextInput.create(options?)` accepts an optional `TextInputOptionsType` object. It starts at `""`
 when the options or `initialValue` are omitted or `undefined`. Pass a primitive string to set the

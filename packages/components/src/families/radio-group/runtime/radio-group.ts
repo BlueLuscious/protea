@@ -1,5 +1,5 @@
-import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
-import type { IRadioGroupSurface } from "../contracts/internal/radio-group-surface.contract.js";
+import { Component, ComponentBase, componentLifecycleStates, type ComponentContext, type ComponentIdentity, type ComponentScope } from "@luscious-garden/protea-core";
+import type { RadioGroupInstance } from "../contracts/radio-group-instance.contract.js";
 import { capabilityRejectionReasons } from "../../../shared/constants/capability-rejection-reasons.constant.js";
 import { ObservationListeners } from "../../../shared/runtime/observation-listeners.js";
 import type { CapabilityUnsubscribeType } from "../../../shared/types/capability-unsubscribe.type.js";
@@ -10,7 +10,19 @@ import type { RadioGroupOptionsType } from "../types/radio-group-options.type.js
 import type { RadioGroupResultType } from "../types/radio-group-result.type.js";
 
 /** @description Owns one optional selection over a fixed ordered set of choices. */
-export class RadioGroupModel implements IRadioGroupSurface {
+export class RadioGroup extends ComponentBase<RadioGroupOptionsType> implements RadioGroupInstance {
+  /** @description The shared logical identity of RadioGroup instances. */
+  static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "radio-group" });
+
+  /**
+   * @description Creates an independent RadioGroup instance with its own scope.
+   * @param options - The ordered choices and optional initial selection.
+   * @returns A new RadioGroup whose caller owns disposal.
+   */
+  static readonly create = (options: RadioGroupOptionsType): RadioGroup => {
+    return Component.create(RadioGroup, options);
+  };
+
   /** @description The frozen ordered choice records captured from configuration. */
   readonly #choices: readonly RadioChoice[];
   /** @description The instance scope for lifetime checks and observation cleanup. */
@@ -24,10 +36,12 @@ export class RadioGroupModel implements IRadioGroupSurface {
 
   /**
    * @description Captures choices and establishes any initial selection before observations.
-   * @param scope - The instance scope supplied by Core.
-   * @param options - The borrowed configuration for this creation.
+   * @param context - The instance scope, choices and optional initial selection.
    */
-  constructor(scope: ComponentScope, options: RadioGroupOptionsType) {
+  constructor(context: ComponentContext<RadioGroupOptionsType>) {
+    super(context);
+
+    const { scope, options } = context;
     if (options === null || typeof options !== "object" || Array.isArray(options)) {
       throw new TypeError("RadioGroup options must be an object.");
     }
@@ -175,3 +189,5 @@ export class RadioGroupModel implements IRadioGroupSurface {
     return choice;
   }
 }
+
+Object.freeze(RadioGroup);

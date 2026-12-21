@@ -1,16 +1,5 @@
-import { Component } from "@luscious-garden/protea-core";
-import type { RadioGroupApi } from "../contracts/radio-group-api.contract.js";
-import { RadioGroupDefinition } from "./recipe.definition.js";
-
-/** @description Immutable public API for creating independent RadioGroup instances. */
-export const RadioGroup = Object.freeze<RadioGroupApi>({
-  definition: RadioGroupDefinition,
-  create(options) {
-    return Component.create(RadioGroupDefinition, options);
-  },
-});
-
-export type { RadioGroupApi };
+export { RadioGroup } from "../runtime/radio-group.js";
+export type { RadioGroupApi } from "../contracts/radio-group-api.contract.js";
 export { radioGroupResultStatuses } from "../constants/radio-group-result-statuses.constant.js";
 export type { RadioChoice } from "../contracts/radio-choice.contract.js";
 export type { RadioGroupInstance } from "../contracts/radio-group-instance.contract.js";

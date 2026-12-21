@@ -9,7 +9,6 @@ test("Tabs preserves local selection and panel association through the packed pu
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
         import { Tabs, tabsResultStatuses } from "@luscious-garden/protea-components/tabs";
-        import { TabsDefinition } from "@luscious-garden/protea-components/definitions/tabs";
 
         const options = {
           tabs: [
@@ -34,11 +33,13 @@ test("Tabs preserves local selection and panel association through the packed pu
       check(`
         const authored = options.tabs;
         const first = Tabs.create(options);
-        const second = Component.create(TabsDefinition, options);
+        const second = Component.create(Tabs, options);
         const [preview, history, blocked] = first.tabs;
         assert.notEqual(first, second);
-        assert.equal(first.definition, TabsDefinition);
-        assert.equal(second.definition, Tabs.definition);
+        assert.equal(first.identity, Tabs.identity);
+        assert.ok(first instanceof Tabs);
+        assert.ok(second instanceof Tabs);
+        assert.equal(second.identity, Tabs.identity);
         assert.notEqual(first.tabs, authored);
         assert.notEqual(first.tabs, second.tabs);
         assert.notEqual(preview, authored[0]);
@@ -101,7 +102,7 @@ test("Tabs preserves local selection and panel association through the packed pu
           assert.throws(() => Tabs.create(invalid), TypeError);
         }
         for (const initialTabKey of ["missing", " blocked "]) {
-          assert.throws(() => Component.create(TabsDefinition, { ...options, initialTabKey }), RangeError);
+          assert.throws(() => Component.create(Tabs, { ...options, initialTabKey }), RangeError);
         }
 
         const model = Tabs.create(options);
@@ -136,7 +137,7 @@ test("Tabs preserves local selection and panel association through the packed pu
           yield this[1];
           yield this[0];
         };
-        const model = Component.create(TabsDefinition, config);
+        const model = Component.create(Tabs, config);
         assert.deepEqual(model.tabs.map(({ key }) => key), ["history", "Preview"]);
         assert.equal(model.activeTab, model.tabs[0]);
         model.dispose();

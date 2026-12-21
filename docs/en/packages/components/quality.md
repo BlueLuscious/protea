@@ -18,15 +18,15 @@ This page owns conformance evidence for `@luscious-garden/protea-components`. Th
 | [Multiple Accordion runtime](../../../../tests/runtime/multiple-accordion.test.mjs) | Both construction routes, immutable ordered snapshots, validation, request outcomes, synchronous observation, reentrancy, observer failure and finalisation. | [Multiple Accordion](families/accordion/index.md#multiple-requests-and-finalisation). |
 | [Button runtime](../../../../tests/runtime/button.test.mjs) | Independent lifetime, availability, activation, listener changes and terminal behaviour through `Button.create`. | [Button](families/button/index.md). |
 | [ToggleButton runtime](../../../../tests/runtime/toggle-button.test.mjs) | Both construction routes, independent state, pressed inversion, availability, observation, reentrancy, failure and finalisation. | [ToggleButton](families/button/index.md#toggle-button). |
-| [Modal runtime](../../../../tests/runtime/modal.test.mjs) | Shared definition and independent instances, internal and external opening authority, failed setup, terminal projection and application-owned Button collaboration. | [Modal](families/modal/index.md). |
-| [Input runtime](../../../../tests/runtime/input.test.mjs) | Generic factory and explicit Core creation, canonical definition identity, independent domains and values, admission, refusal, observation, failures and owned instance finalisation. | [Generic Input](families/input/index.md#generic-editor-construction). |
+| [Modal runtime](../../../../tests/runtime/modal.test.mjs) | Shared class identity and independent instances, internal and external opening authority, failed setup, terminal projection and application-owned Button collaboration. | [Modal](families/modal/index.md). |
+| [Input runtime](../../../../tests/runtime/input.test.mjs) | Generic factory and explicit Core creation, canonical class identity, independent domains and values, admission, refusal, observation, failures and owned instance finalisation. | [Generic Input](families/input/index.md#generic-editor-construction). |
 | [NumberInput runtime](../../../../tests/runtime/number-input.test.mjs) | Direct and explicit Core creation, independent values, required initial values, safe-integer boundaries, zero normalisation, observation, reentrancy, failure and finalisation. | [NumberInput](families/input/number/index.md). |
 | [RadioGroup runtime](../../../../tests/runtime/radio-group.test.mjs) | Both creation routes, captured choices, initially empty selection, atomic replacement, disabled and invalid keys, observation, reentrancy and finalisation. | [RadioGroup](families/radio-group/index.md). |
 | [Select runtime](../../../../tests/runtime/select.test.mjs) | Both creation routes, captured options, selection authority, request results, change delivery, protocol failures and independent cleanup. | [Select](families/select/index.md). |
-| [Sidebar runtime](../../../../tests/runtime/sidebar.test.mjs) | Shared definition and independent instances, changeable logical presence, internal and external opening authority, and ownership and cleanup boundaries. | [Sidebar](families/sidebar/index.md). |
+| [Sidebar runtime](../../../../tests/runtime/sidebar.test.mjs) | Shared class identity and independent instances, changeable logical presence, internal and external opening authority, and ownership and cleanup boundaries. | [Sidebar](families/sidebar/index.md). |
 | [Tabs runtime](../../../../tests/runtime/tabs.test.mjs) | Both creation routes, captured tab-to-panel associations, local selection, disabled and invalid targets, observation, reentrancy and finalisation. | [Tabs](families/tabs/index.md). |
 | [TextInput runtime](../../../../tests/runtime/text-input.test.mjs) | Direct and explicit Core creation, independent values, exact string handling, validation, observation, reentrancy, failure and finalisation. | [TextInput](families/input/text/index.md). |
-| [Type and distribution checks](../../../../tests/distribution/components-package.test.mjs) | Archive inclusion, concrete packed Core dependency, exact public exports, identity across root, family, definition and capability entries, independent creation, private subpaths and declarations under NodeNext and Bundler. | [API](exports.md) and [package boundary](index.md#boundary). |
+| [Type and distribution checks](../../../../tests/distribution/components-package.test.mjs) | Archive inclusion, concrete packed Core dependency, exact public exports, identity across root, family and capability entries, independent creation, private subpaths and declarations under NodeNext and Bundler. | [API](exports.md) and [package boundary](index.md#boundary). |
 
 Each independent Components consumer builds and packs Core and Components, installs both actual
 archives offline and resolves the public entries. The [Core quality guide](../core/quality.md)
@@ -40,15 +40,17 @@ It also checks determinate progress configuration, readings and report outcomes,
 Inputting inference, typed domain requests and change snapshots.
 The [family fixture](../../../../tests/distribution/family-consumer.test.ts) checks family and
 explicit Core creation for every concrete family and variant. It checks named subpath imports,
-inferred options and instance methods, definition and lifetime contracts, operation results and
-public family surfaces, including generic Input domain inference. Fresh Node imports exercise
-all 45 public entries, including each family aggregate, individual variants, definitions and
+inferred options and instance methods, identity and lifetime contracts, operation results and
+public family contracts, including generic Input domain inference. The distribution suite also
+emits declarations from individual class and family entries and checks their downstream
+consumption under NodeNext and Bundler. Fresh Node imports exercise
+all 31 public entries, including each family aggregate, individual variants and
 the two independent Opening capability entries.
 
 The [web example](../../../../examples/web/README.md) owns the native browser cases, including
 interaction and connection teardown. Browser evidence is collected at that host boundary.
 
 The [root tooling commands](../../tooling/index.md#installation-and-commands) run the checks in
-the pinned contributor environment. Portable model checks establish lifecycle and behaviour
+the pinned contributor environment. Portable component checks establish lifecycle and behaviour
 within the declared cases. Rendered accessibility, browser events, framework support and
 publication require evidence at their own boundaries.

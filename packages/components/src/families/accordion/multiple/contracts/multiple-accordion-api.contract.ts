@@ -1,11 +1,9 @@
-import type { MultipleAccordionDefinition } from "../api/recipe.definition.js";
+import type { ComponentType } from "@luscious-garden/protea-core";
 import type { MultipleAccordionOptionsType } from "../types/multiple-accordion-options.type.js";
 import type { MultipleAccordionInstance } from "./multiple-accordion-instance.contract.js";
 
 /** @description Creates Accordion instances with multiple opening and caller-owned lifetimes. */
-export interface MultipleAccordionApi {
-  /** @description The prepared multiple definition retained by instances from both creation entries. */
-  readonly definition: typeof MultipleAccordionDefinition;
+export interface MultipleAccordionApi extends ComponentType<MultipleAccordionOptionsType, MultipleAccordionInstance> {
   /**
    * @description Creates an active multiple Accordion instance with its own scope.
    * @remarks Core finalises the new scope if construction fails.

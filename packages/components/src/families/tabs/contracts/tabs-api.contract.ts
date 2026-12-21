@@ -1,11 +1,9 @@
-import type { TabsDefinition } from "../api/recipe.definition.js";
+import type { ComponentType } from "@luscious-garden/protea-core";
 import type { TabsOptionsType } from "../types/tabs-options.type.js";
 import type { TabsInstance } from "./tabs-instance.contract.js";
 
 /** @description Creates independent Tabs instances with caller-owned lifetimes. */
-export interface TabsApi {
-  /** @description The prepared Tabs definition retained by instances from both creation entries. */
-  readonly definition: typeof TabsDefinition;
+export interface TabsApi extends ComponentType<TabsOptionsType, TabsInstance> {
   /**
    * @description Creates an active Tabs instance with its own scope.
    * @remarks Core finalises the new scope if construction fails.

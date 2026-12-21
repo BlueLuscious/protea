@@ -1,16 +1,4 @@
-import { Component } from "@luscious-garden/protea-core";
-import { AccordionDefinition } from "./recipe.definition.js";
-import type { AccordionApi } from "../contracts/accordion-api.contract.js";
-
-/** @description Immutable public API for creating independent exclusive Accordion instances. */
-export const Accordion = Object.freeze<AccordionApi>({
-  definition: AccordionDefinition,
-
-  create(options) {
-    return Component.create(AccordionDefinition, options);
-  },
-});
-
-export type { AccordionApi };
+export { Accordion } from "../runtime/accordion.js";
+export type { AccordionApi } from "../contracts/accordion-api.contract.js";
 export type { AccordionInstance } from "../contracts/accordion-instance.contract.js";
 export type { AccordionOptionsType } from "../types/accordion-options.type.js";

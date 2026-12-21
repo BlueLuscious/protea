@@ -1,5 +1,5 @@
-import { componentLifecycleStates, type ComponentScope } from "@luscious-garden/protea-core";
-import type { IToggleButtonSurface } from "../contracts/internal/toggle-button-surface.contract.js";
+import { Component, ComponentBase, componentLifecycleStates, type ComponentContext, type ComponentIdentity, type ComponentScope } from "@luscious-garden/protea-core";
+import type { ToggleButtonInstance } from "../contracts/toggle-button-instance.contract.js";
 import { capabilityRejectionReasons } from "../../../../shared/constants/capability-rejection-reasons.constant.js";
 import { operationResultStatuses } from "../../../../shared/constants/operation-result-statuses.constant.js";
 import { ObservationListeners } from "../../../../shared/runtime/observation-listeners.js";
@@ -9,14 +9,31 @@ import type { ToggleButtonPressedChangeType } from "../types/toggle-button-press
 import type { ToggleButtonResultType } from "../types/toggle-button-result.type.js";
 import { ButtonAvailability } from "../../shared/runtime/button-availability.js";
 
-/** @description The internal ToggleButton model that owns pressed state and coordinates availability. */
-export class ToggleButtonModel implements IToggleButtonSurface {
+/** @description A ToggleButton with retained pressed state and observable availability. */
+export class ToggleButton extends ComponentBase<ToggleButtonOptionsType | undefined> implements ToggleButtonInstance {
+  /** @description The shared logical identity of ToggleButton instances. */
+  static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "toggle-button" });
+
+  /**
+   * @description Creates an active ToggleButton instance with its own scope.
+   * @remarks Core finalises the new scope if construction fails.
+   * @param options - Initial pressed state and availability. Omission or undefined starts unpressed and enabled.
+   * @returns A new ToggleButton instance whose caller owns disposal.
+   */
+  static readonly create = (options?: ToggleButtonOptionsType): ToggleButton => {
+    return Component.create(ToggleButton, options);
+
+  };
+
   /** @description The instance's observable disabled policy on its Core-owned scope. */
   readonly #availability: ButtonAvailability;
+
   /** @description Requests a new disabled state. */
-  readonly setDisabled: IToggleButtonSurface["setDisabled"];
+  readonly setDisabled: ToggleButtonInstance["setDisabled"];
+
   /** @description Observes committed availability changes. */
-  readonly subscribeDisabledChange: IToggleButtonSurface["subscribeDisabledChange"];
+  readonly subscribeDisabledChange: ToggleButtonInstance["subscribeDisabledChange"];
+
   /** @description The Core-owned scope for eligibility and registration cleanup. */
   readonly #scope: ComponentScope;
   /** @description Independent observers of effective pressed changes. */
@@ -27,12 +44,15 @@ export class ToggleButtonModel implements IToggleButtonSurface {
   #toggling = false;
 
   /**
-   * @description Initialises the ToggleButton model on the supplied scope.
+   * @description Initialises the ToggleButton instance on the supplied scope.
    * @remarks Validates both initial states before registering cleanup.
-   * @param scope - The active scope supplied by Core for this instance.
-   * @param options - Initial pressed state and availability. Omission or undefined starts unpressed and enabled.
+   * @param context - The instance scope and initial pressed state and availability.
+   * Omitted options start unpressed and enabled.
    */
-  constructor(scope: ComponentScope, options?: ToggleButtonOptionsType) {
+  constructor(context: ComponentContext<ToggleButtonOptionsType | undefined>) {
+    super(context);
+
+    const { scope, options } = context;
     if (options !== undefined && (options === null || typeof options !== "object" || Array.isArray(options))) {
       throw new TypeError("ToggleButton options must be an object.");
     }
@@ -60,7 +80,7 @@ export class ToggleButtonModel implements IToggleButtonSurface {
   }
 
   /**
-   * @description Reads this model's last committed pressed state.
+   * @description Reads this component's last committed pressed state.
    * @returns The current pressed value, retained after finalisation.
    */
   get isPressed(): boolean {
@@ -120,3 +140,5 @@ export class ToggleButtonModel implements IToggleButtonSurface {
     return this.#scope.lifecycle === componentLifecycleStates.active;
   }
 }
+
+Object.freeze(ToggleButton);

@@ -1,15 +1,4 @@
-import { Component } from "@luscious-garden/protea-core";
-import type { CheckboxApi } from "../contracts/checkbox-api.contract.js";
-import { CheckboxDefinition } from "./recipe.definition.js";
-
-/** @description Immutable public API for creating independent Checkbox instances. */
-export const Checkbox = Object.freeze<CheckboxApi>({
-  definition: CheckboxDefinition,
-  create(options) {
-    return Component.create(CheckboxDefinition, options);
-  },
-});
-
-export type { CheckboxApi };
+export { Checkbox } from "../runtime/checkbox.js";
+export type { CheckboxApi } from "../contracts/checkbox-api.contract.js";
 export type { CheckboxInstance } from "../contracts/checkbox-instance.contract.js";
 export type { CheckboxOptionsType } from "../types/checkbox-options.type.js";

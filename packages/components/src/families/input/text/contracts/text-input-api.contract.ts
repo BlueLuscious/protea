@@ -1,11 +1,9 @@
-import type { TextInputDefinition } from "../api/recipe.definition.js";
+import type { ComponentType } from "@luscious-garden/protea-core";
 import type { TextInputOptionsType } from "../types/text-input-options.type.js";
 import type { TextInputInstance } from "./text-input-instance.contract.js";
 
 /** @description Creates independent TextInput instances with caller-owned lifetimes. */
-export interface TextInputApi {
-  /** @description The prepared TextInput definition retained by instances from both creation entries. */
-  readonly definition: typeof TextInputDefinition;
+export interface TextInputApi extends ComponentType<TextInputOptionsType | undefined, TextInputInstance> {
   /**
    * @description Creates an active TextInput instance with its own scope.
    * @remarks Core finalises the new scope if construction fails.
