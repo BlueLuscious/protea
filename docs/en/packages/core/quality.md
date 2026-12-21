@@ -35,6 +35,9 @@ The [Components quality guide](../components/quality.md) owns family and capabil
 An expected error in a type fixture records a compiler diagnostic. Review its cause independently.
 Structural assignment alone cannot verify synchrony or cleanup behaviour.
 
+[Core Quality Baseline](quality-baseline.md) owns the representative performance workloads,
+distribution measurements and comparison limits.
+
 ## Support and evidence
 
 The qualification targets are Node 24.22.2, TypeScript 5.9.3 and the Ubuntu and Windows jobs

@@ -6,6 +6,12 @@ import type { ComponentType } from "../types/component.type.js";
 
 /** @description Validates component constructors and their constructed instances. */
 export class ComponentValidator {
+  /** @description The static identity property of a component type. */
+  static readonly #identityProperty = "identity" satisfies keyof ComponentType;
+  /** @description The optional namespace property of a component identity. */
+  static readonly #namespaceProperty = "namespace" satisfies keyof ComponentIdentity;
+  /** @description The promise assimilation property reserved on component instances. */
+  static readonly #thenProperty = "then";
   /** @description The lowercase ASCII kebab-case grammar for identity parts. */
   static readonly #identityPartPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
@@ -35,7 +41,7 @@ export class ComponentValidator {
    * @returns The exact frozen identity published by the component class.
    */
   static readIdentity(component: ComponentType): ComponentIdentity {
-    const descriptor = Reflect.getOwnPropertyDescriptor(component, "identity");
+    const descriptor = Reflect.getOwnPropertyDescriptor(component, ComponentValidator.#identityProperty);
 
     if (descriptor === undefined || !Object.hasOwn(descriptor, "value")) {
       throw new TypeError("Component type must supply an own data identity.");
@@ -46,7 +52,11 @@ export class ComponentValidator {
 
     if (descriptor.configurable || descriptor.writable) {
       Reflect.construct(Object, [], component);
-      Object.defineProperty(component, "identity", { value: identity, configurable: false, writable: false });
+      Object.defineProperty(component, ComponentValidator.#identityProperty, {
+        value: identity,
+        configurable: false,
+        writable: false,
+      });
     }
 
     return identity;
@@ -72,17 +82,11 @@ export class ComponentValidator {
       throw new TypeError("Component type must construct an extensible instance with its own prototype.");
     }
 
-    if ("then" in instance) {
-      throw new TypeError("Component instances cannot expose 'then'.");
-    }
-
+    ComponentValidator.#assertNonThenable(instance);
     ComponentValidator.#validateLifetime(instance, identity, scope);
+    ComponentValidator.#assertNonThenable(instance);
 
-    if ("then" in instance) {
-      throw new TypeError("Component instances cannot expose 'then'.");
-    }
-
-    Object.defineProperty(instance, "then", {
+    Object.defineProperty(instance, ComponentValidator.#thenProperty, {
       value: undefined,
       configurable: false,
       enumerable: false,
@@ -107,20 +111,31 @@ export class ComponentValidator {
       throw new TypeError("Component identity must be a frozen object.");
     }
 
-    const name = ComponentValidator.#readDataField(identity, "name");
-    const namespace = ComponentValidator.#readDataField(identity, "namespace");
+    const name = ComponentValidator.#readDataField(identity, "name" satisfies keyof ComponentIdentity);
+    const namespace = ComponentValidator.#readDataField(identity, ComponentValidator.#namespaceProperty);
     const pattern = ComponentValidator.#identityPartPattern;
 
     if (typeof name !== "string" || !pattern.test(name)) {
       throw new TypeError("Component name must be lowercase ASCII kebab-case.");
     }
 
-    if (namespace === undefined && "namespace" in identity) {
+    if (namespace === undefined && ComponentValidator.#namespaceProperty in identity) {
       throw new TypeError("A component namespace must be an own string property when present.");
     }
 
     if (namespace !== undefined && (typeof namespace !== "string" || !pattern.test(namespace))) {
       throw new TypeError("Component namespace must be lowercase ASCII kebab-case when supplied.");
+    }
+  }
+
+  /**
+   * @description Rejects an own or inherited promise assimilation member before publication.
+   * @param instance - The component instance being validated.
+   * @returns No value.
+   */
+  static #assertNonThenable(instance: ComponentInstance): void {
+    if (ComponentValidator.#thenProperty in instance) {
+      throw new TypeError(`Component instances cannot expose '${ComponentValidator.#thenProperty}'.`);
     }
   }
 

@@ -25,6 +25,10 @@ Importance does not establish implementation order.
 | `P2` | Resolve component types by logical identity. | A consumer needs to select a component class by name and optional namespace. Its lookup scope and handling of duplicate identities can be defined. |
 | `P2` | Identify component instances outside their in-memory references. | A consumer needs to correlate the same instance across a boundary where its object reference is unavailable. |
 | `P2` | Inspect shared descriptive metadata on component types. | A consumer such as a catalogue or authoring tool needs specific descriptive fields across multiple component classes. |
+| `P2` | [Borrowed scope authority](#borrowed-scope-authority). | A collaborator needs lifecycle reads and cleanup registration with finalisation restricted to the owner. |
+| `P2` | [Asynchronous cleanup and cancellation](#asynchronous-cleanup-and-cancellation). | An owned resource requires asynchronous release or cancellation beyond the synchronous disposal protocol. |
+| `P2` | [Inference for dynamically selected component types](#inference-for-dynamically-selected-component-types). | A consumer of several possible constructors needs a common options domain and explicit type arguments impose a demonstrated authoring cost. |
+| `P2` | [Structured construction and cleanup diagnostics](#structured-construction-and-cleanup-diagnostics). | A host or authoring tool needs stable failure information for recovery or reporting. |
 | `P2` | General shared-state integration across independent components. | A consumer needs an integration beyond the existing synchronous checked-state and selection authorities and demonstrates the required state, timing and ownership. |
 | `P2` | [Native and custom web presentations](#native-and-custom-web-presentations). | A concrete web control has a presentation or interaction need that justifies a custom view and its host responsibilities. |
 | `P2` | Responsive representation or control replacement. | A concrete host needs different controls at different breakpoints while preserving application state and correct interaction semantics. |
@@ -54,6 +58,41 @@ compare ToggleButton's committed pressed change with Modal's logical close and h
 Keep portable events independent of the DOM. A host may project them as native custom events or
 framework callbacks and report gesture, rendering or animation completion through its own
 contract. Follow the [integration boundaries](project/integration-boundaries.md#requests-and-observations).
+
+## Core construction and lifetime
+
+### Borrowed scope authority
+
+The [scope contract](packages/core/lifetime/index.md#finalisation-and-ownership) assigns finalisation
+authority to the owner by convention. A narrower borrowed scope could expose lifecycle readings
+and registration while withholding the callable disposal operation. Evaluate it with a real
+collaborator, including terminal registration, release ownership on failed setup and the
+compatibility of independently authored scope consumers.
+
+### Asynchronous cleanup and cancellation
+
+The current [finalisation protocol](packages/core/lifetime/index.md#finalisation-and-ownership)
+is synchronous. For an owned operation requiring asynchronous release, establish whether a
+separate protocol or completion signal is needed. Specify when the logical lifetime becomes
+terminal, who may initiate cancellation, how concurrent and reentrant calls behave, and how
+completion and release failures are reported. Preserve synchronous disposal and the host's
+ownership of its resources.
+
+### Inference for dynamically selected component types
+
+The [creation API](packages/core/api/index.md#contracts-and-values) accepts an explicitly
+specified common options type for unions of component constructors. If dynamic selection from
+a catalogue or registration makes these type arguments cumbersome, evaluate inference of the
+common options domain. Preserve required and optional options, the concrete instance types and
+the constructor's accepted input domain.
+
+### Structured construction and cleanup diagnostics
+
+The [construction protocol](packages/core/component/runtime/index.md#construction-and-failed-preparation)
+currently reports failures without a public diagnostic shape. If a tool needs to distinguish
+invalid construction, author-code failure and cleanup failure, examine stable categories and
+causal information, including multiple release failures. Establish which details are necessary
+for recovery or reporting and which belong to the host's diagnostics.
 
 ## Host click input
 

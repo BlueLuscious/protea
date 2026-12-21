@@ -29,3 +29,4 @@ lifetime. Applications can use Core alone to define their own components. The
 | [Component Runtime](component/runtime/index.md) | Direct component construction, validation, common instance members and failure handling. |
 | [Lifetime](lifetime/index.md) | Independent lifetimes, scopes and cleanup registration. |
 | [Quality](quality.md) | Runtime, declaration and packed-consumer evidence. |
+| [Quality Baseline](quality-baseline.md) | Representative construction, distribution and resource measurements. |

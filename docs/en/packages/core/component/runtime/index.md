@@ -44,8 +44,7 @@ Construction is synchronous.
 
 Finishing the scope during construction makes creation fail. Cleanup failures cannot reactivate it
 or prevent the other required attempts. Core reports construction and cleanup failure without a
-promised error class, identity or aggregation shape. Effects the author performed outside the
-scope's registered obligations remain their responsibility.
+promised error class, identity or aggregation shape.
 
 ## Public instance
 
@@ -69,6 +68,17 @@ where those operations promise detached use. Only the lifetime owner may initiat
 including when a scope view is available to a borrowed collaborator. Allocate per-instance state
 and resources in the constructor and document any intentionally shared collaborators. Follow the
 [terminal cleanup protocol](../../lifetime/index.md#finalisation-and-ownership).
+
+## Construction trust boundary
+
+Static identity and prototype fields are inspected through own property descriptors without
+invoking ordinary accessors. Reflective inspection of proxies can execute caller-controlled
+traps. Construction also invokes the supplied constructor and reads the instance's common
+contract, which may execute author-defined getters.
+
+Core validates the resulting instance and finalises its scope on construction failure. Effects
+outside the scope's registered obligations remain the author's responsibility. This protocol
+provides no isolation for untrusted executable code.
 
 ## Verification boundary
 
