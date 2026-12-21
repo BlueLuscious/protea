@@ -24,22 +24,23 @@ test("Sidebar owns changeable logical presence through the packed public API", a
       check(`
         const options = { control: "internal" };
         const sidebar = Sidebar.create(options);
-        const explicit = Component.create(Sidebar.definition, options);
+        const explicit = Component.create(Sidebar, options);
         options.initialOpen = true;
 
-        assert.deepEqual(Sidebar.definition.identity, { namespace: "protea", name: "sidebar" });
-        assert.notEqual(Sidebar.definition, Modal.definition);
+        assert.deepEqual(Sidebar.identity, { namespace: "protea", name: "sidebar" });
+        assert.notEqual(Sidebar.identity, Modal.identity);
         assert.notEqual(sidebar, explicit);
         for (const model of [sidebar, explicit]) {
-          assert.equal(model.definition, Sidebar.definition);
+          assert.equal(model.identity, Sidebar.identity);
+          assert.ok(model instanceof Sidebar);
           assert.equal(model.isOpen, false);
           assert.equal(model.lifecycle, "active");
           assert.deepEqual(Object.keys(model).sort(), [
-            "close", "definition", "dispose", "isOpen", "lifecycle", "open", "subscribeOpenChange",
+            "close", "open", "subscribeOpenChange",
           ]);
         }
         assert.throws(() => Sidebar.create());
-        assert.throws(() => Component.create(Sidebar.definition, { control: "floating" }));
+        assert.throws(() => Component.create(Sidebar, { control: "floating" }));
 
         const button = Button.create();
         const { open, close, subscribeOpenChange } = sidebar;
@@ -77,7 +78,7 @@ test("Sidebar owns changeable logical presence through the packed public API", a
       check(`
         let permitted = false;
         const source = createOpenStateAuthority(true, { allow: () => permitted });
-        const sidebar = Component.create(Sidebar.definition, { control: "external", authority: source.authority });
+        const sidebar = Component.create(Sidebar, { control: "external", authority: source.authority });
         const modal = Modal.create({ control: "external", authority: source.authority });
         const sidebarChanges = [];
         const modalChanges = [];

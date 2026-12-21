@@ -4,17 +4,15 @@ Status: **Portable runtime for local tab selection and panel association**
 
 Tabs selects one logical tab from a fixed ordered set and associates it with a panel. A note
 detail can use Preview and History while the application retains the note and its destination.
-The model owns selection; the host supplies panel content and representation.
+The instance owns selection; the host supplies panel content and representation.
 
 ## Construction and ownership
 
 Import `Tabs` and its family types from `@luscious-garden/protea-components/tabs` or the
-Components root. Import `TabsDefinition` from
-`@luscious-garden/protea-components/definitions/tabs` for explicit Core construction. It has
-identity `{ namespace: "protea", name: "tabs" }` and is the same value as `Tabs.definition`.
-Both `Tabs.create(options)` and `Component.create(TabsDefinition, options)` create an independent
-`TabsInstance` with its own Core lifetime. The caller owns disposal. The
-[API guide](../../exports.md#family-and-definition-entries) lists the public values and types.
+Components root. `Tabs.identity` is `{ namespace: "protea", name: "tabs" }`.
+Both `Tabs.create(options)` and `Component.create(Tabs, options)` create independent instances
+with their own Core lifetime. The caller owns disposal. The
+[API guide](../../exports.md#family-entries) lists the public values and types.
 
 ```ts
 import { Tabs } from "@luscious-garden/protea-components/tabs";
@@ -41,24 +39,21 @@ Malformed records, duplicate keys and invalid fields raise `TypeError`.
 Construction copies the declared fields from records yielded by the `tabs` array in iteration
 order and freezes the copied array and records. An empty array or an empty capture raises
 `TypeError` before Tabs reads `initialTabKey`. The caller retains ownership of its inputs;
-later input changes do not reconfigure the model. An omitted `disabled` flag means enabled.
+later input changes do not reconfigure the instance. An omitted `disabled` flag means enabled.
 A supplied flag must be boolean, including at the JavaScript boundary where explicit `undefined`
 raises `TypeError`.
 
 The initial key must name an enabled captured tab. A malformed key raises `TypeError`; a
 well-formed unknown key or disabled initial tab raises `RangeError`. Initial selection is
-established before exposure without notification. The model owns selection over this fixed
+established before exposure without notification. The instance owns selection over this fixed
 membership for its lifetime.
 
 ## Runtime
 
-The [Tabs definition](../../../../../../packages/components/src/families/api/tabs/recipe.definition.ts)
-contains a typed inline `setup` returning
-[ITabsSurface](../../../../../../packages/components/src/families/tabs/contracts/internal/tabs-surface.contract.ts).
-Setup creates a
-[TabsModel](../../../../../../packages/components/src/families/tabs/runtime/tabs.model.ts)
-on Core's scope. The model owns the captured tabs, active selection and change observations.
-The definition returns live getters and bound model operations. Core assembles the public instance.
+The [Tabs class](../../../../../../packages/components/src/families/tabs/runtime/tabs.ts) extends Core's `ComponentBase`.
+The component owns the captured tabs, active selection and change observations on Core's scope. It
+implements [TabsInstance](../../../../../../packages/components/src/families/tabs/contracts/tabs-instance.contract.ts)
+with live getters and operations that support detached use.
 
 ## Requests and observations
 
@@ -71,8 +66,8 @@ Its `panelKey` supplies the corresponding logical panel identity. Call
 
 | Condition in evaluation order | Outcome |
 | --- | --- |
-| The model is disposed. | `rejected` with `disposed`, before target validation. |
-| A request or selection delivery occupies the model. | `rejected` with `busy`, including for the active key. |
+| The instance is disposed. | `rejected` with `disposed`, before target validation. |
+| A request or selection delivery occupies the instance. | `rejected` with `busy`, including for the active key. |
 | The target is malformed or unknown. | Throw `TypeError` for malformed input or `RangeError` for an unknown key. |
 | The target is already active. | `unchanged`, without notification. |
 | A differing target is disabled. | `rejected` with `denied`, preserving selection. |
@@ -81,7 +76,7 @@ Its `panelKey` supplies the corresponding logical panel identity. Call
 `subscribeSelectionChange(listener)` observes subsequent effective changes without replay.
 Each `TabsChangeType` snapshot is frozen and contains `previous` and `current` captured tab
 records. During delivery, `activeTab` is the committed current record, so its key and panel
-association agree. The model remains occupied through delivery.
+association agree. The instance remains occupied through delivery.
 
 Registrations follow the [shared observation rules](../../shared/index.md#runtime): independent
 releases, registration order, additions deferred to the next delivery and removals cancelling
@@ -91,15 +86,15 @@ eligible callbacks. A returned promise is not awaited. The
 
 ## Finalisation
 
-`TabsModel` registers observation cleanup on the scope created by Core.
-Failed creation exposes no partial model and finalises that attempt's scope under the
-[Core setup protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
+`Tabs` registers observation cleanup on the scope created by Core.
+Failed creation exposes no partial instance and finalises that attempt's scope under the
+[Core construction protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 Other instances and caller-owned inputs retain their ownership.
 
 Disposal retires registrations and cancels pending deliveries. The captured list and last active
 tab remain readable. Requests return `rejected` with `disposed`, new subscriptions fail and
 previously returned releases remain idempotent. Finalisation emits no selection change.
-If an observer disposes the model after commitment and delivery returns normally, the request
+If an observer disposes the instance after commitment and delivery returns normally, the request
 still returns `changed`. An exception can follow commitment and does not establish rollback.
 
 ## Host and evidence
@@ -107,8 +102,8 @@ still returns `changed`. An exception can follow commitment and does not establi
 The application owns note data, commands and routing. A concrete host supplies labels, tab and
 panel elements, DOM identifiers, focus, keyboard and pointer interaction, visibility and content
 mounting. Logical keys are independent of DOM IDs. Host mounting and connection teardown are
-separate from the model's lifetime; a binding releases its connections while preserving a
-borrowed model. See the [integration boundaries](../../../../project/integration-boundaries.md).
+separate from the instance's lifetime; a binding releases its connections while preserving a
+borrowed instance. See the [integration boundaries](../../../../project/integration-boundaries.md).
 
 The [Tabs runtime suite](../../../../../../tests/runtime/tabs.test.mjs) exercises portable
 selection, capture, observations and finalisation through the packed public API.

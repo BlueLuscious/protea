@@ -1,13 +1,13 @@
 # Modal
 
-Status: **Portable definition, construction and runtime implemented**
+Status: **Portable construction and runtime implemented**
 
 Modal models a dialogue with its own lifetime and logical opening. A representative
 application opens a confirmation dialogue and connects a separate Button to its closing request.
-The model supplies logical opening and lifetime. The host owns modality, focus and representation.
+The instance supplies logical opening and lifetime. The host owns modality, focus and representation.
 
 The Components root and `@luscious-garden/protea-components/modal` export the same frozen
-`Modal` object and the family types `ModalApi`, `ModalInstance` and `ModalOptionsType`.
+`Modal` class and the family types `ModalApi`, `ModalInstance` and `ModalOptionsType`.
 `ModalInstance` composes
 [ComponentInstance](../../../core/component/index.md) and
 [Openable](../../capabilities/opening/index.md). Production TypeScript and its generated
@@ -15,37 +15,31 @@ declarations own the signatures.
 
 ## Construction and state authority
 
-Import `ModalDefinition` from `@luscious-garden/protea-components/definitions/modal` for explicit
-Core construction. It has identity `{ namespace: "protea", name: "modal" }` and is the same
-value as `Modal.definition`. `Modal.create(options)` delegates to
-`Component.create(ModalDefinition, options)`. Both routes require `ModalOptionsType`, an alias
-of `OpenableOptionsType`, with an explicit control mode.
+`Modal.identity` is { namespace: "protea", name: "modal" }.
+`Modal.create(options)` delegates to `Component.create(Modal, options)`. Both paths
+require ModalOptionsType, an alias of `OpenableOptionsType`, with an explicit control mode.
 
-With internal control, the model owns logical openness. With external control, the application
+With internal control, the instance owns logical openness. With external control, the application
 supplies its owner. The [Opening options](../../capabilities/opening/index.md#state-authority-and-initial-value)
 own initial values, validation and capture. A supplied source must satisfy the
 [synchronous authority protocol](../../capabilities/opening/index.md#external-authority-protocol).
 
-Each creation returns a new active model with a private Core scope. Its caller owns disposal.
+Each creation returns a new active instance with a private Core scope. Its caller owns disposal.
 `Opening.create` borrows that scope. The [runtime](#runtime) exposes the Openable operations
 directly on the instance and keeps the capability and cleanup registration private.
 Supplied authorities and borrowed Modal references retain their original lifetime ownership.
 
 Failed construction invalidates the attempt's work, finalises its newly owned lifetime and
 reports an error. Cleanup attempts all required owned releases and preserves
-supplied authorities, other models and unrelated registrations. The
+supplied authorities, other instances and unrelated registrations. The
 [capability setup rules](../../capabilities/index.md#failed-setup) own acquired-connection and
 late-release obligations.
 
 ## Runtime
 
-The [Modal definition](../../../../../../packages/components/src/families/api/modal/recipe.definition.ts)
-declares `ComponentDefinition<ModalOptionsType, Openable>`. Its inline setup receives Core's
-fresh scope and the required authority options, then calls `Opening.create` directly.
-The [shared Openable surface projection](../../../../../../packages/components/src/capabilities/opening/runtime/internal/openable-surface.ts)
-preserves live reads and bound operations from that capability. Opening applies its state and
-authority rules. Core assembles the flat public instance and owns its definition,
-lifecycle and finalisation.
+The [Modal class](../../../../../../packages/components/src/families/modal/runtime/modal.ts) extends Core's `ComponentBase`.
+The component creates an Opening capability on Core's scope and delegates live reads
+and bound operations to it. The capability applies the opening state and authority rules.
 
 ## Opening, results and observation
 
@@ -60,7 +54,7 @@ Modal's close operation through their public contracts. It owns that connection 
 Button can accept activation while its target is already closed, refuses closing or has ended
 its lifetime. The application handles each outcome independently.
 
-In this example the application owns both models and releases the connection after one
+In this example the application owns both instances and releases the connection after one
 activation. The result contains the activation outcome and the observed closing outcome.
 
 ```ts
@@ -92,10 +86,10 @@ connection. The application still cleans up any resources it already owns. Dispo
 clears its subscriptions and leaves Modal alive. Disposing Modal leaves the connection on an
 active Button until the application releases it. Each registration has its own idempotent
 release, including when the same listener is added twice. Release the connection when the
-pairing ends, and dispose only models your application owns. Application composition owns any
+pairing ends, and dispose only instances your application owns. Application composition owns any
 policy for selecting or changing the target.
 
-Closing changes logical openness without ending the model. Disposal makes Modal terminal before
+Closing changes logical openness without ending the instance. Disposal makes Modal terminal before
 attempting all required owned releases and preserves borrowed lifetimes, following the
 [component finalisation protocol](../../../core/component/index.md#finalisation-and-ownership).
 If a borrowed authority's release throws, any retained callbacks remain inert.
@@ -108,15 +102,16 @@ own disposal before or after observed commitment, including already delegated so
 
 ## Structural types and host evidence
 
-`ModalInstance` describes a structural `ComponentInstance` and `Openable` surface. That surface
-may be type-compatible with the reviewed [Sidebar](../sidebar/index.md) surface. Compatibility
-does not make two objects the same instance or establish the same application purpose, ownership
-or host guarantees. No hidden brand or runtime family discriminator is promised.
+`ModalInstance` combines the structural `ComponentInstance` and `Openable` contracts.
+A [Sidebar](../sidebar/index.md) instance can satisfy that structural contract. Concrete
+instances retain their respective classes and logical identities, so `instanceof Modal` and
+`instanceof Sidebar` also distinguish the concrete classes. Structural consumers still need
+to account for each instance's application purpose, ownership and host guarantees.
 
 A future host owns accessible naming, dialogue semantics, supported input and dismissal,
 focus movement/return, background interaction, mounting and representation. None follows from
 an open boolean. The [integration boundary](../../../../project/integration-boundaries.md)
-also keeps DOM, frameworks, icons, motion and styling outside this portable model.
+also keeps DOM, frameworks, icons, motion and styling outside this portable instance.
 
 ## Evidence
 

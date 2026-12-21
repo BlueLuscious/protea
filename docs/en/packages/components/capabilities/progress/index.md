@@ -10,7 +10,7 @@ their matching exports.
 
 The capability owns the accepted measurement. The application owns the work and reports an
 absolute value in the same unit as the total. It can use the capability directly without a component
-family. The caller supplies an active [ComponentScope](../../../core/component/index.md) and
+family. The caller supplies an active [ComponentScope](../../../core/lifetime/index.md#contracts) and
 retains disposal authority.
 
 ## Construction and readings

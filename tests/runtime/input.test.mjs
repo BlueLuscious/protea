@@ -7,10 +7,9 @@ test("Input creates independent confirmed-value editors through the packed publi
     function check(source) {
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
-        import { Component } from "@luscious-garden/protea-core";
+        import { Component, ComponentBase } from "@luscious-garden/protea-core";
         import { Inputting } from "@luscious-garden/protea-components/capabilities/inputting";
         import { Input } from "@luscious-garden/protea-components/input";
-        import { InputDefinition } from "@luscious-garden/protea-components/definitions/input";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -25,20 +24,21 @@ test("Input creates independent confirmed-value editors through the packed publi
       assert.equal(result.stderr, "");
     }
 
-    await context.test("the factory and direct Core creation share one definition across value domains", () => {
+    await context.test("the factory and direct Core creation share one identity across value domains", () => {
       check(`
-        const { create, definition } = Input;
+        const { create, identity } = Input;
         const options = { initialValue: 50, accepts: acceptsVolume };
         const first = create(options);
-        const second = Component.create(InputDefinition, options);
+        const second = Component.create(Input, options);
         const text = create({ initialValue: "title", accepts: (value) => typeof value === "string" });
-        const third = Component.create(first.definition, { initialValue: 25, accepts: acceptsVolume });
+        const third = Component.create(first.constructor, { initialValue: 25, accepts: acceptsVolume });
         assert.ok(Object.isFrozen(Input));
-        assert.ok(Object.isFrozen(InputDefinition));
-        assert.deepEqual(definition.identity, { namespace: "protea", name: "input" });
-        assert.equal(definition, InputDefinition);
+        assert.ok(Object.isFrozen(Input.identity));
+        assert.deepEqual(identity, { namespace: "protea", name: "input" });
+        assert.equal(identity, Input.identity);
         for (const editor of [first, second, text, third]) {
-          assert.equal(editor.definition, definition);
+          assert.equal(editor.identity, identity);
+          assert.ok(editor instanceof Input);
           assert.equal(editor.lifecycle, "active");
         }
         assert.notEqual(first, second);
@@ -84,21 +84,25 @@ test("Input creates independent confirmed-value editors through the packed publi
 
     await context.test("generic Input and an authored volume component agree on outcomes and snapshots", () => {
       check(`
-        const volumeDefinition = Component.define({
-          identity: { namespace: "example", name: "volume" },
-          setup({ scope, options }) {
-            const editable = Inputting.create(scope, { initialValue: options.initialValue, accepts: acceptsVolume });
-            return {
-              get value() { return editable.value; },
-              unit: "percent",
-              requestValue: editable.requestValue.bind(editable),
-              subscribeValueChange: editable.subscribeValueChange.bind(editable),
-            };
-          },
-        });
+        class Volume extends ComponentBase {
+          static identity = Object.freeze({ namespace: "example", name: "volume" });
+          #editable;
+          unit = "percent";
+
+          constructor(context) {
+            super(context);
+            const { scope, options } = context;
+            this.#editable = Inputting.create(scope, { initialValue: options.initialValue, accepts: acceptsVolume });
+            this.requestValue = this.#editable.requestValue.bind(this.#editable);
+            this.subscribeValueChange = this.#editable.subscribeValueChange.bind(this.#editable);
+          }
+
+          get value() { return this.#editable.value; }
+        }
         const generic = Input.create({ initialValue: 50, accepts: acceptsVolume });
-        const volume = Component.create(volumeDefinition, { initialValue: 50 });
-        assert.notEqual(generic.definition, volume.definition);
+        const volume = Component.create(Volume, { initialValue: 50 });
+        assert.notEqual(generic.identity, volume.identity);
+        assert.ok(volume instanceof Volume);
         assert.equal(volume.unit, "percent");
         const genericChanges = [];
         const volumeChanges = [];
@@ -120,11 +124,11 @@ test("Input creates independent confirmed-value editors through the packed publi
       `);
     });
 
-    await context.test("creation failures propagate through both entries and Core releases a failed recipe scope", () => {
+    await context.test("creation failures propagate through both entries and Core releases a failed model scope", () => {
       check(`
         const sibling = Input.create({ initialValue: 50, accepts: acceptsVolume });
         const failure = new Error("initial predicate failed");
-        for (const create of [Input.create, (options) => Component.create(InputDefinition, options)]) {
+        for (const create of [Input.create, (options) => Component.create(Input, options)]) {
           assert.throws(() => create(), TypeError);
           assert.throws(() => create({ initialValue: 50 }), TypeError);
           assert.throws(() => create({ initialValue: null, accepts: acceptsVolume }), TypeError);
@@ -138,20 +142,21 @@ test("Input creates independent confirmed-value editors through the packed publi
 
         let ownedScope;
         let releases = 0;
-        const containingDefinition = Component.define({
-          identity: { name: "containing-input" },
-          setup(context) {
+        class ContainingInput extends Input {
+          static identity = Object.freeze({ name: "containing-input" });
+
+          constructor(context) {
             ownedScope = context.scope;
             ownedScope.addCleanup(() => { releases += 1; });
-            return InputDefinition.setup(context);
-          },
-        });
-        assert.throws(() => Component.create(containingDefinition, { initialValue: 120, accepts: acceptsVolume }), RangeError);
+            super(context);
+          }
+        }
+        assert.throws(() => Component.create(ContainingInput, { initialValue: 120, accepts: acceptsVolume }), RangeError);
         assert.equal(ownedScope.lifecycle, "disposed");
         assert.equal(releases, 1);
         ownedScope.dispose();
         assert.equal(releases, 1);
-        const valid = Component.create(containingDefinition, { initialValue: 50, accepts: acceptsVolume });
+        const valid = Component.create(ContainingInput, { initialValue: 50, accepts: acceptsVolume });
         assert.equal(valid.value, 50);
         assert.equal(ownedScope.lifecycle, "active");
         valid.dispose();

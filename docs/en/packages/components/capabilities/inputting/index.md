@@ -9,7 +9,7 @@ or Components root. The [exports guide](../../exports.md#capability-entries) lis
 exports.
 
 The capability owns its confirmed value and observation. The caller supplies an active
-[ComponentScope](../../../core/component/index.md) and the rule for admission. The scope owner
+[ComponentScope](../../../core/lifetime/index.md#contracts) and the rule for admission. The scope owner
 retains disposal authority. Native draft editing, input parsing, feedback and projection belong
 to the host.
 
@@ -82,46 +82,51 @@ Observer exceptions also preserve it and are reported after eligible callbacks r
 
 ## Component composition
 
-A custom Core recipe can borrow its own scope to build an editable volume component and expose
-an additional domain member. It can reuse the capability's surface contract and project live
-values and bound operations, while Core owns creation and finalisation of the instance.
+A custom component can compose Inputting on its Core scope to build an editable volume component
+with an additional domain member. The class implements the capability's public contract and
+delegates live values and bound operations. Core owns creation and finalisation of the instance.
 
 ```ts
-import { Component } from "@luscious-garden/protea-core";
+import { Component, ComponentBase, type ComponentContext } from "@luscious-garden/protea-core";
 import { Inputting, type Inputtable } from "@luscious-garden/protea-components/capabilities/inputting";
 
-type VolumeSurface = Inputtable<number> & { readonly unit: "%" };
+class Volume extends ComponentBase<{ initialValue: number }> implements Inputtable<number> {
+  static readonly identity = Object.freeze({ namespace: "example", name: "volume" });
 
-const VolumeDefinition = Component.define<{ initialValue: number }, VolumeSurface>({
-  identity: { namespace: "example", name: "volume" },
-  setup({ scope, options }) {
-    const volume = Inputting.create(scope, {
+  readonly #input: Inputtable<number>;
+  readonly unit = "%";
+  readonly requestValue: Inputtable<number>["requestValue"];
+  readonly subscribeValueChange: Inputtable<number>["subscribeValueChange"];
+
+  constructor(context: ComponentContext<{ initialValue: number }>) {
+    super(context);
+
+    const { scope, options } = context;
+    this.#input = Inputting.create(scope, {
       initialValue: options.initialValue,
       accepts: (candidate): candidate is number =>
         typeof candidate === "number" && Number.isInteger(candidate) && candidate >= 0 && candidate <= 100,
     });
 
-    return {
-      unit: "%",
-      get value() {
-        return volume.value;
-      },
-      requestValue: volume.requestValue.bind(volume),
-      subscribeValueChange: volume.subscribeValueChange.bind(volume),
-    };
-  },
-});
+    this.requestValue = this.#input.requestValue.bind(this.#input);
+    this.subscribeValueChange = this.#input.subscribeValueChange.bind(this.#input);
+  }
 
-const volume = Component.create(VolumeDefinition, { initialValue: 50 });
+  get value(): number {
+    return this.#input.value;
+  }
+}
+
+const volume = Component.create(Volume, { initialValue: 50 });
 volume.requestValue(75);
 volume.dispose();
 ```
 
 Each creation owns independent state and subscriptions even when a rule is shared. Core
-finalises its instance scope when a recipe fails. The [Core runtime guide](../../../core/component/runtime/index.md#flat-public-surface)
-owns how the recipe's surface becomes the component instance. The
+finalises its instance scope when construction fails. The [Core runtime guide](../../../core/component/runtime/index.md#public-instance)
+describes the common instance contract. The
 [Input family](../../families/input/index.md#runtime) shares the private confirmed-value runtime
-owned by Inputting. Its specialised models supply validation and normalisation.
+owned by Inputting. Its specialised components supply validation and normalisation.
 
 Use the [generic Input editor](../../families/input/index.md#generic-editor-construction) to create
 an owned component with this same admission, request and observation contract.

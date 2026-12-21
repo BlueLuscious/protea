@@ -9,15 +9,12 @@ decides how to use the selection and the host supplies the labels and input inte
 ## Construction and ownership
 
 Import `RadioGroup` from `@luscious-garden/protea-components/radio-group`. The Components root
-and `/families` export the same frozen factory. Import `RadioGroupDefinition` from
-`@luscious-garden/protea-components/definitions/radio-group` or `/definitions` for explicit Core
-creation. It has identity `{ namespace: "protea", name: "radio-group" }` and is the same value
-as `RadioGroup.definition`.
+and `/families` export the same frozen class. `RadioGroup.identity` is
+`{ namespace: "protea", name: "radio-group" }`.
 
-Both `RadioGroup.create(options)` and `Component.create(RadioGroupDefinition, options)` create
-a `RadioGroupInstance` with independent state, registrations and Core lifetime. The caller owns
-disposal. The [exports guide](../../exports.md#family-and-definition-entries) lists public values
-and types.
+Both `RadioGroup.create(options)` and `Component.create(RadioGroup, options)` create
+instances with independent state, registrations and Core lifetime. The caller owns disposal.
+The [exports guide](../../exports.md#family-entries) lists public values and types.
 
 ```ts
 import { RadioGroup } from "@luscious-garden/protea-components/radio-group";
@@ -49,12 +46,10 @@ Construction establishes the initial selection without emitting a change.
 
 ## Runtime
 
-The [definition](../../../../../../packages/components/src/families/api/radio-group/recipe.definition.ts)
-creates a [RadioGroupModel](../../../../../../packages/components/src/families/radio-group/runtime/radio-group.model.ts)
-on Core's scope and projects its live getters and bound operations. The model owns the captured
-choices, selection and observations. Core assembles the public instance and finalises the new
-scope when preparation fails. See the
-[Core setup protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
+The [RadioGroup class](../../../../../../packages/components/src/families/radio-group/runtime/radio-group.ts) extends Core's `ComponentBase`.
+The component owns the captured choices, selection and observations on Core's scope, exposing live
+getters and operations that support detached use. Core finalises the new scope when construction
+fails.
 
 ## Requests and observations
 
@@ -91,6 +86,6 @@ Previously returned releases remain idempotent.
 A host maps each choice key to its control and derives the checked state from `selectedKey`.
 The host supplies grouping, accessible names, keyboard interaction and focus. The application
 owns contextual rules such as requiring a selection in a form. A binding releases the connections
-it acquires and leaves disposal of a borrowed model to its owner. See the
+it acquires and leaves disposal of a borrowed instance to its owner. See the
 [integration boundaries](../../../../project/integration-boundaries.md#models-applications-and-hosts)
 and [Components quality guide](../../quality.md#checks).

@@ -20,34 +20,35 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
       assert.equal(result.stderr, "");
     }
 
-    await context.test("both creation entries preserve the definition and allocate independent live models", () => {
+    await context.test("both creation entries preserve the identity and allocate independent live models", () => {
       check(`
         const options = { control: "internal", initialOpen: true };
         const family = Modal.create(options);
-        const explicit = Component.create(Modal.definition, options);
+        const explicit = Component.create(Modal, options);
         options.initialOpen = false;
 
-        assert.deepEqual(Modal.definition.identity, { namespace: "protea", name: "modal" });
+        assert.deepEqual(Modal.identity, { namespace: "protea", name: "modal" });
         assert.notEqual(family, explicit);
         for (const model of [family, explicit]) {
-          assert.equal(model.definition, Modal.definition);
+          assert.equal(model.identity, Modal.identity);
+          assert.ok(model instanceof Modal);
           assert.equal(model.lifecycle, "active");
           assert.equal(model.isOpen, true);
           assert.equal(Object.isSealed(model), true);
-          const descriptor = Object.getOwnPropertyDescriptor(model, "isOpen");
+          const descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(model), "isOpen");
           assert.equal(typeof descriptor.get, "function");
           assert.equal(descriptor.set, undefined);
-          assert.equal(descriptor.enumerable, true);
-          assert.equal(descriptor.configurable, false);
+          assert.equal(descriptor.enumerable, false);
+          assert.equal(descriptor.configurable, true);
           assert.deepEqual(Object.keys(model).sort(), [
-            "close", "definition", "dispose", "isOpen", "lifecycle", "open", "subscribeOpenChange",
+            "close", "open", "subscribeOpenChange",
           ]);
         }
         const closed = Modal.create({ control: "internal" });
         assert.equal(closed.isOpen, false);
         closed.dispose();
         assert.throws(() => Modal.create());
-        assert.throws(() => Component.create(Modal.definition, {}));
+        assert.throws(() => Component.create(Modal, {}));
 
         const changes = [];
         const { close, subscribeOpenChange } = family;
@@ -100,7 +101,7 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
       `);
     });
 
-    await context.test("failed setup releases its acquired connection while preserving a live sibling", () => {
+    await context.test("failed construction releases its acquired connection while preserving a live sibling", () => {
       check(`
         let failOnRead;
         const source = createOpenStateAuthority(false, { onRead() {
@@ -113,7 +114,7 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
         failOnRead = source.stats.reads + 2;
         let exposed;
 
-        assert.throws(() => { exposed = Component.create(Modal.definition, options); });
+        assert.throws(() => { exposed = Component.create(Modal, options); });
         assert.equal(exposed, undefined);
         assert.equal(source.stats.subscriptions, 2);
         assert.equal(source.stats.releases, 1);

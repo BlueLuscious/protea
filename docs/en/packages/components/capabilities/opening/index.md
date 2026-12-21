@@ -9,11 +9,12 @@ Openable provides `isOpen`, `open()`, `close()` and `subscribeOpenChange()`. Its
 The [capability guide](../index.md) owns shared construction, lifetime, subscription and error rules.
 Production contracts and generated declarations own complete signatures.
 
+Use [ExclusiveOpening](exclusive/index.md) for a fixed group with at most one open member.
+It has its own capability entry.
+
 The [Modal](../../families/modal/index.md) and [Sidebar](../../families/sidebar/index.md)
-recipes use a shared
-[surface projection](../../../../../../packages/components/src/capabilities/opening/runtime/internal/openable-surface.ts)
-to expose live reads and opening operations on Core-created instances. Each recipe supplies the
-scope Core created for that instance.
+instances compose Opening to expose live reads and opening operations on Core-created instances.
+Each component constructor supplies the scope it receives from Core.
 
 Logical opening is independent of visibility, mounting, animation and focus. This capability
 does not define a Sidebar variant, modal interaction, host representation or style. `toggle`

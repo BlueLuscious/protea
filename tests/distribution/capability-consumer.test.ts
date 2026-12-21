@@ -1,4 +1,4 @@
-import { Component, Scope, type ComponentLifetime } from "@luscious-garden/protea-core";
+import { Component, ComponentBase, Scope, type ComponentLifetime, type ComponentContext } from "@luscious-garden/protea-core";
 import {
   Activation,
   Checking,
@@ -17,7 +17,7 @@ import {
 import * as capabilityEntries from "@luscious-garden/protea-components/capabilities";
 import * as activationEntry from "@luscious-garden/protea-components/capabilities/activation";
 import * as checkingEntry from "@luscious-garden/protea-components/capabilities/checking";
-import * as exclusiveOpeningEntry from "@luscious-garden/protea-components/capabilities/exclusive-opening";
+import * as exclusiveOpeningEntry from "@luscious-garden/protea-components/capabilities/opening/exclusive";
 import * as inputtingEntry from "@luscious-garden/protea-components/capabilities/inputting";
 import * as openingEntry from "@luscious-garden/protea-components/capabilities/opening";
 import * as progressEntry from "@luscious-garden/protea-components/capabilities/progress";
@@ -68,8 +68,14 @@ import type {
 import { Opening as InternalOpening } from "@luscious-garden/protea-components/dist/capabilities/opening/api/index.js";
 // @ts-expect-error The built Inputtable runtime is private to the package.
 import { Inputtable as InternalInputtable } from "@luscious-garden/protea-components/dist/capabilities/inputting/runtime/inputtable.js";
+// @ts-expect-error The former exclusive opening capability route has been retired.
+import { ExclusiveOpening as RetiredExclusiveOpening } from "@luscious-garden/protea-components/capabilities/exclusive-opening";
+// @ts-expect-error Individual opening does not expose exclusive opening.
+import { ExclusiveOpening as OpeningEntryExclusiveOpening } from "@luscious-garden/protea-components/capabilities/opening";
+// @ts-expect-error Exclusive opening does not expose the individual opening factory.
+import { Opening as ExclusiveOpeningEntryOpening } from "@luscious-garden/protea-components/capabilities/opening/exclusive";
 
-void [InternalOpening, InternalInputtable];
+void [InternalOpening, InternalInputtable, RetiredExclusiveOpening, OpeningEntryExclusiveOpening, ExclusiveOpeningEntryOpening];
 
 declare const authority: OpenStateAuthority;
 declare const owner: ComponentLifetime & Openable & Activatable;
@@ -529,20 +535,26 @@ function consumeInputting(): void {
   const text = Inputting.create(scope, { initialValue: "", accepts: (candidate: unknown) => typeof candidate === "string" });
   text.requestValue("Second");
 
-  const volumeDefinition = Component.define({
-    identity: { name: "volume" },
-    setup({ scope: volumeScope }) {
-      const model = leafApi.create(volumeScope, options);
+  class Volume extends ComponentBase {
+    static readonly identity = Object.freeze({ name: "volume" });
 
-      return {
-        unit: "%" as const,
-        get value() { return model.value; },
-        requestValue: model.requestValue.bind(model),
-        subscribeValueChange: model.subscribeValueChange.bind(model),
-      };
-    },
-  });
-  const volume = Component.create(volumeDefinition);
+    readonly #editable: Inputtable<number>;
+    readonly unit = "%" as const;
+    readonly requestValue: Inputtable<number>["requestValue"];
+    readonly subscribeValueChange: Inputtable<number>["subscribeValueChange"];
+
+    constructor(context: ComponentContext) {
+      super(context);
+
+      this.#editable = leafApi.create(context.scope, options);
+      this.requestValue = this.#editable.requestValue.bind(this.#editable);
+      this.subscribeValueChange = this.#editable.subscribeValueChange.bind(this.#editable);
+    }
+
+    get value(): number { return this.#editable.value; }
+  }
+
+  const volume = Component.create(Volume, undefined);
   const volumeValue: number = volume.value;
   const volumeUnit: "%" = volume.unit;
   const volumeRelease = volume.subscribeValueChange(({ current }) => {

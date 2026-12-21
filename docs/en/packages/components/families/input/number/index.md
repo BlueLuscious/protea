@@ -5,10 +5,8 @@ adjustment separately from the host's editing draft.
 
 ## Construction
 
-Import `NumberInput` from `@luscious-garden/protea-components/input/number`. The definition entry
-`@luscious-garden/protea-components/definitions/input/number` exports `NumberInputDefinition` with
-identity `{ namespace: "protea", name: "number-input" }`. It is the same prepared value as
-`NumberInput.definition`.
+Import `NumberInput` from `@luscious-garden/protea-components/input/number`. The class
+has identity `{ namespace: "protea", name: "number-input" }`.
 
 `NumberInput.create(options)` requires a non-null, non-array `NumberInputOptionsType` object with
 an explicit `initialValue`. Invalid options, a missing initial value and non-number values throw

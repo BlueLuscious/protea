@@ -7,7 +7,7 @@ test("Inputting owns confirmed values and observations on borrowed scopes throug
     function check(source) {
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
-        import { Component, Scope } from "@luscious-garden/protea-core";
+        import { Component, ComponentBase, Scope } from "@luscious-garden/protea-core";
         import { Inputting, inputtableResultStatuses } from "@luscious-garden/protea-components/capabilities/inputting";
 
         const changed = { status: inputtableResultStatuses.changed };
@@ -383,24 +383,29 @@ test("Inputting owns confirmed values and observations on borrowed scopes throug
       `);
     });
 
-    await context.test("a custom Core volume definition composes the capability into an owned instance", () => {
+    await context.test("a custom Core volume component composes the capability into an owned instance", () => {
       check(`
-        const definition = Component.define({
-          identity: { namespace: "example", name: "volume" },
-          setup({ scope, options }) {
-            const editable = Inputting.create(scope, { initialValue: options.initialValue, accepts: acceptsVolume });
-            return {
-              get value() { return editable.value; },
-              unit: "percent",
-              requestValue: editable.requestValue.bind(editable),
-              subscribeValueChange: editable.subscribeValueChange.bind(editable),
-            };
-          },
-        });
-        const first = Component.create(definition, { initialValue: 50 });
-        const second = Component.create(definition, { initialValue: 25 });
-        assert.equal(first.definition, definition);
-        assert.equal(second.definition, definition);
+        class Volume extends ComponentBase {
+          static identity = Object.freeze({ namespace: "example", name: "volume" });
+          #editable;
+          unit = "percent";
+
+          constructor(context) {
+            super(context);
+            const { scope, options } = context;
+            this.#editable = Inputting.create(scope, { initialValue: options.initialValue, accepts: acceptsVolume });
+            this.requestValue = this.#editable.requestValue.bind(this.#editable);
+            this.subscribeValueChange = this.#editable.subscribeValueChange.bind(this.#editable);
+          }
+
+          get value() { return this.#editable.value; }
+        }
+        const first = Component.create(Volume, { initialValue: 50 });
+        const second = Component.create(Volume, { initialValue: 25 });
+        assert.equal(first.identity, Volume.identity);
+        assert.ok(first instanceof Volume);
+        assert.ok(second instanceof Volume);
+        assert.equal(second.identity, Volume.identity);
         assert.equal(first.unit, "percent");
         assert.equal(second.unit, "percent");
         const { requestValue, subscribeValueChange, dispose } = first;

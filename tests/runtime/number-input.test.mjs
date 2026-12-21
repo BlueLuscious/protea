@@ -9,7 +9,6 @@ test("NumberInput confirms safe integers through the packed public API", async (
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
         import { NumberInput } from "@luscious-garden/protea-components/input/number";
-        import { NumberInputDefinition } from "@luscious-garden/protea-components/definitions/input/number";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -22,21 +21,23 @@ test("NumberInput confirms safe integers through the packed public API", async (
       assert.equal(result.stderr, "");
     }
 
-    await context.test("both creation paths share a definition, capture options and isolate lifetimes", () => {
+    await context.test("both creation paths share an identity, capture options and isolate lifetimes", () => {
       check(`
-        const { create, definition } = NumberInput;
+        const { create, identity } = NumberInput;
         let initialValue = Number.MIN_SAFE_INTEGER;
         let reads = 0;
         const options = { get initialValue() { reads += 1; return initialValue; } };
         const first = create(options);
-        const second = Component.create(NumberInputDefinition, { initialValue: -0 });
+        const second = Component.create(NumberInput, { initialValue: -0 });
         initialValue = 1;
 
         assert.equal(Object.isFrozen(NumberInput), true);
-        assert.deepEqual(definition.identity, { namespace: "protea", name: "number-input" });
-        assert.equal(definition, NumberInputDefinition);
-        assert.equal(first.definition, definition);
-        assert.equal(second.definition, definition);
+        assert.deepEqual(identity, { namespace: "protea", name: "number-input" });
+        assert.equal(identity, NumberInput.identity);
+        assert.equal(first.identity, identity);
+        assert.ok(first instanceof NumberInput);
+        assert.ok(second instanceof NumberInput);
+        assert.equal(second.identity, identity);
         assert.notEqual(first, second);
         assert.equal(reads, 1);
         assert.equal(first.value, Number.MIN_SAFE_INTEGER);
@@ -59,7 +60,7 @@ test("NumberInput confirms safe integers through the packed public API", async (
       check(`
         const { create } = NumberInput;
         assert.throws(() => create(), TypeError);
-        assert.throws(() => Component.create(NumberInputDefinition), TypeError);
+        assert.throws(() => Component.create(NumberInput, undefined), TypeError);
         for (const invalid of [undefined, null, [], false, 0, "options", Symbol(), () => {}, {}]) {
           assert.throws(() => create(invalid), TypeError);
         }
