@@ -1,4 +1,4 @@
-/** @description The logical identity of a reusable component type. */
+/** @description The logical identity shared by instances of a component class. */
 export interface ComponentIdentity {
   /** @description The lowercase ASCII kebab-case name of the type. */
   readonly name: string;

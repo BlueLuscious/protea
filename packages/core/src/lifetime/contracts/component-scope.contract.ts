@@ -2,7 +2,7 @@ import type { ComponentLifetime } from "./component-lifetime.contract.js";
 
 /**
  * @description A component lifetime with explicit cleanup-registration authority.
- * @see [Cleanup registration](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/core/component/index.md#cleanup-registration).
+ * @see [Cleanup registration](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/core/lifetime/index.md#cleanup-registration).
  */
 export interface ComponentScope extends ComponentLifetime {
   /**

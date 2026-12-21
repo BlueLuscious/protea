@@ -22,9 +22,9 @@ Importance does not establish implementation order.
 | Importance | Opportunity | Evidence needed |
 | --- | --- | --- |
 | `P1` | [Shared logical events and operation hooks](#shared-logical-events-and-operation-hooks). | A concrete operation needs observable stages, cancellation or shared subscription semantics beyond its current contract. |
-| `P2` | Resolve component definitions by logical identity. | A consumer needs to select a definition by name and optional namespace. Its lookup scope and handling of duplicate identities can be defined. |
+| `P2` | Resolve component types by logical identity. | A consumer needs to select a component class by name and optional namespace. Its lookup scope and handling of duplicate identities can be defined. |
 | `P2` | Identify component instances outside their in-memory references. | A consumer needs to correlate the same instance across a boundary where its object reference is unavailable. |
-| `P2` | Inspect shared descriptive metadata on component definitions. | A consumer such as a catalogue or authoring tool needs specific descriptive fields across multiple definitions. |
+| `P2` | Inspect shared descriptive metadata on component types. | A consumer such as a catalogue or authoring tool needs specific descriptive fields across multiple component classes. |
 | `P2` | General shared-state integration across independent components. | A consumer needs an integration beyond the existing synchronous checked-state and selection authorities and demonstrates the required state, timing and ownership. |
 | `P2` | [Native and custom web presentations](#native-and-custom-web-presentations). | A concrete web control has a presentation or interaction need that justifies a custom view and its host responsibilities. |
 | `P2` | Responsive representation or control replacement. | A concrete host needs different controls at different breakpoints while preserving application state and correct interaction semantics. |
@@ -69,12 +69,12 @@ Revisit this proposal when preparing a release candidate.
 
 Consider an optional Components `/manifest` for metadata-only discovery when a consumer such as
 an editor needs to enumerate families. Define the required fields and derive them from their
-canonical owners. Definitions include executable recipes, so discovery should read metadata
-without loading the definition modules.
+canonical owners. Component classes contain executable behaviour, so discovery should read metadata
+without loading the component modules.
 
-An optional `/dynamic` could load a definition selected at runtime. Specify identity resolution,
+An optional `/dynamic` could load a component class selected at runtime. Specify identity resolution,
 absence and loading failures, and verify that a successful load returns the same canonical
-definition as the supported static import. These two entries can be adopted independently.
+component class as the supported static import. These two entries can be adopted independently.
 Compare authored entries with build-time generation. Use
 [Aster's catalogue synchronisation](https://github.com/BlueLuscious/aster/blob/master/docs/en/tooling/catalogue/index.md)
 as a reference for deriving metadata and loader entries from one authoring source. Check maintenance
@@ -82,7 +82,7 @@ cost, build cost, output determinism and the public surface of the packed packag
 
 The pilot can use an example selector that mounts only the selected family or variant.
 Measure evaluated modules, loading and mounting before and after deferred loading with matched
-selections and existing host options. Use the canonical definition with `Component.create`.
+selections and existing host options. Use the canonical component class with `Component.create`.
 The example owns its created instances, host connections and their cleanup when selection changes.
 
 ## Shared application state
@@ -125,7 +125,7 @@ different operations. A host may be able to change representation alone. Differe
 instead remain independent while observing the same application state.
 
 Conversion between families is a separate, deferred possibility. Before offering it, define
-compatible source/target contracts, identity, definition association, transferable state, retained
+compatible source/target contracts, identity, component type association, transferable state, retained
 references, subscriptions, resource ownership and failed-conversion behaviour. Converting a Button
 to a Checkbox would require mapping a discrete action to an explicit request over checked state.
 No current conversion operation or compatibility matrix is promised.
@@ -147,7 +147,7 @@ Consider retiring or replacing a Modal's opening capability while the Modal rema
 design must specify who can initiate retirement, how it affects old references and in-flight
 callbacks, and who releases its subscriptions and source connections.
 
-Review early release against the [scope contract](packages/core/component/index.md#cleanup-registration)
+Review early release against the [scope contract](packages/core/lifetime/index.md#cleanup-registration)
 and account for failed disconnection, repeat teardown and retained terminal readings. Cleanup must
 preserve the parent lifetime and prevent retired callbacks from acting on a replacement.
 
@@ -166,7 +166,7 @@ scope. State and disposal authority stay with their existing owners unless delib
 
 A host inspector or coordinator may need to find mounted controls by an application-assigned
 identifier, family or presentation. A Checkbox presented as a switch and one presented as a
-checkbox share a definition. Their live model references identify the instances. A label such as
+checkbox share a logical model identity. Their live model references identify the instances. A label such as
 `switch` identifies a host presentation and belongs to its registration, so one model can be
 mounted in more than one view.
 

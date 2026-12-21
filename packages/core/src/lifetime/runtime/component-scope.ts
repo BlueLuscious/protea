@@ -20,7 +20,9 @@ export class ComponentScope {
       get lifecycle() {
         return owner.#lifecycle;
       },
+
       addCleanup: this.#addCleanup.bind(this),
+
       dispose: this.#dispose.bind(this),
     });
   }

@@ -4,12 +4,12 @@ Protea is Garden's standalone UI component library project. It aims to provide r
 component behaviour, accessibility and composition with optional presentation and integrations.
 
 The [package guide](docs/en/packages/index.md) introduces the private Core and Components packages.
-Core provides definition-based construction, independent lifetimes and cleanup. Components
+Core provides direct component construction, independent lifetimes and cleanup. Components
 provides built-in families and reusable capabilities on that foundation.
 
 ## Usage
 
-Use the [Core API guide](docs/en/packages/core/api/index.md#usage) to define and create a custom
+Use the [Core API guide](docs/en/packages/core/api/index.md#usage) to create a custom
 component, or the [Components API guide](docs/en/packages/components/exports.md#usage) to create
 an instance from a built-in family. Both packages build ES2022 ESM with declarations and remain
 private and unpublished.

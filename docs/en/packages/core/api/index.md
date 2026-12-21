@@ -2,74 +2,78 @@
 
 Status: **Public component and scope construction implemented**
 
-The `src/api/` feature exposes frozen `Component` and `Scope` objects. Their public contracts
-describe reusable definition preparation, independent instance creation and standalone scopes.
+The `src/api/` feature exposes frozen `Component` and `Scope` objects for independent component
+and lifetime creation.
 
 ## Contracts and values
 
 | Contract | Operation | Responsibility |
 | --- | --- | --- |
-| `ComponentApi` | `Component.define(input)` | Prepares a frozen definition from a `ComponentDefinitionInput`. |
-| `ComponentApi` | `Component.create(definition, options)` | Constructs an active model instance with the exact prepared definition and an independent lifetime. |
+| `ComponentApi` | `Component.create(component, options)` | Constructs the supplied component class with an independent lifetime. |
 | `ScopeApi` | `Scope.create()` | Creates an independent `ComponentScope` for cleanup ownership. |
 
-`define` captures the identity and model constructor, retaining the relationship between its
-options and public members. Declare the constructor's scope and options types to enable
-inference. `create` requires options unless their type accepts `undefined`. A constructor without
-options uses the `void` default. For a generic model, supply the concrete options and surface
-types to `create` when inference alone cannot preserve the desired type.
-
-The return type combines `ComponentInstance` with the model's public members.
-See the [component contracts](../component/index.md#contracts) and the
-[construction runtime](../component/runtime/index.md) for validation, descriptors and failure rules.
+Annotate the constructor's context with `ComponentContext<Options>` or extend
+`ComponentBase<Options>` to infer creation options. Supply the options argument explicitly,
+using `undefined` for a component accepting `void` options. The result has the concrete instance's
+type, including the common `ComponentInstance` contract. Use `ComponentType<Options, Instance>`
+to annotate a constructor directly. For a union of component classes with different option
+domains, specify the common options type when inference cannot determine it.
+See the [component contracts](../component/index.md#contracts)
+for its authoring surface.
 
 ## Usage
 
-This definition requires a message for each creation.
+The package README demonstrates [using the base class](../../../../../packages/core/README.md#using-the-base-class)
+and [implementing the instance contract](../../../../../packages/core/README.md#implementing-the-instance-contract).
+Both use the same `Component.create` operation. For standalone scopes, see the
+[lifetime guide](../lifetime/index.md#construction-and-extension-boundary).
+
+### Generic components
+
+A generic component describes both the options and the members of the resulting instance. The
+same component class can be specialised at each creation.
 
 ```ts
-import { Component, type ComponentScope } from "@luscious-garden/protea-core";
+import {
+  Component,
+  ComponentBase,
+  type ComponentContext,
+} from "@luscious-garden/protea-core";
 
-class NoticeModel {
-  readonly #message: string;
+class ValueComponent<Value> extends ComponentBase<{ value: Value }> {
+  static readonly identity = Object.freeze({ name: "value" });
+  readonly value: Value;
 
-  constructor(_scope: ComponentScope, options: { message: string }) {
-    const message = options?.message;
-
-    if (typeof message !== "string") {
-      throw new TypeError("A notice message must be a string.");
-    }
-
-    this.#message = message;
-  }
-
-  get message(): string {
-    return this.#message;
+  constructor(context: ComponentContext<{ value: Value }>) {
+    super(context);
+    this.value = context.options.value;
   }
 }
 
-const noticeDefinition = Component.define({
-  identity: { namespace: "my-ui", name: "notice" },
-  model: NoticeModel,
-});
+const numeric = Component.create<{ value: number }, ValueComponent<number>>(
+  ValueComponent, { value: 5 },
+);
+const text = Component.create(ValueComponent<string>, { value: "five" });
 
-const notice = Component.create(noticeDefinition, { message: "Saved" });
-notice.message;
-notice.dispose();
+numeric.value.toFixed();
+text.value.toUpperCase();
+numeric.dispose();
+text.dispose();
 ```
-
-The example captures the message per creation and leaves it readable after disposal. See the
-[cleanup example](../component/index.md#construction-and-extension-boundary) for standalone scopes.
 
 ## Package exports
 
-The public `"."` entry of `@luscious-garden/protea-core` exposes these runtime values:
+Only the root `"."` export is public. Its exact runtime values are:
 
 - `Component`
+- `ComponentBase`
 - `Scope`
 - `componentLifecycleStates`
 
-The same entry exposes public feature contracts and types, as documented by the
+The root also exposes the public contracts and types documented by the
 [feature map](../index.md#documentation). Package feature and runtime imports are private.
-The [Components API guide](../../components/exports.md) covers the built-in family and
-capability entry points.
+
+## Failure
+
+The [construction runtime](../component/runtime/index.md#construction-and-failed-preparation) owns
+validation and scope finalisation when component creation fails.

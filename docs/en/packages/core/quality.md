@@ -11,9 +11,9 @@ the output producer and its filesystem checks.
 
 | Evidence | Guarantees exercised | Behaviour authority |
 | --- | --- | --- |
-| [Construction runtime](../../../../tests/runtime/component-construction.test.mjs) | Definition preparation and identity, construction across Core copies, independent model instances, prototypes, reserved members, protected common descriptors and cleanup on construction failure. | [Component runtime](component/runtime/index.md). |
-| [Scope runtime](../../../../tests/runtime/component-scope.test.mjs) | Cleanup registration, terminal ordering, repeated and reentrant disposal, ownership, borrowed lifetimes and failures. | [Component lifetime](component/index.md). |
-| [Type and distribution checks](../../../../tests/distribution/core-package.test.mjs) | Standalone Core installation, archive inclusion, exact runtime exports, private subpaths, and portable declarations compiled under NodeNext and Bundler. | [API](api/index.md) and [package boundary](index.md#boundary). |
+| [Construction runtime](../../../../tests/runtime/component-construction.test.mjs) | Static identity validation and protection, direct concrete instances, structural construction across Core copies, independent lifetimes, prototype and instance validation, detached disposal and cleanup on construction failure. | [Component runtime](component/runtime/index.md). |
+| [Scope runtime](../../../../tests/runtime/component-scope.test.mjs) | Cleanup registration, protected descriptors and detached operations, terminal ordering, repeated and reentrant disposal, ownership, borrowed lifetimes and failures. | [Lifetime](lifetime/index.md). |
+| [Type and distribution checks](../../../../tests/distribution/core-package.test.mjs) | Standalone Core installation, archive inclusion, exact runtime exports, private subpaths, and portable declaration consumption under NodeNext and Bundler. | [API](api/index.md) and [package boundary](index.md#boundary). |
 
 The runtime and distribution suites build fresh local archives, install them offline in isolated
 consumers and load the public package root. Each suite owns its build prerequisites and temporary
@@ -23,11 +23,14 @@ checks separately from build-output ownership tests.
 ## Consumer conformance
 
 The [construction fixture](../../../../tests/distribution/component-consumer.test.ts) checks
-required, optional and absent options, concrete and generic inference, readonly lifetime and
-definition association, rejected reserved members and invalid mixed authoring inputs. The clean consumer installs the Core
-archive on its own. It checks that Core declares no runtime dependencies and that its packed
-root surface contains only the foundation. The [Components quality guide](../components/quality.md)
-owns family and capability evidence.
+explicit required, optional and void options, concrete and generic constructor inference, base
+and structural component authoring, readonly context and instance contracts, and invalid inputs.
+The standalone archive consumer checks runtime exports, the absence of runtime dependencies
+and rejection of private subpaths. It also emits declarations for custom component classes and
+their instances, including specialised generic creation, and compiles downstream consumers of
+those declarations in both module resolutions.
+
+The [Components quality guide](../components/quality.md) owns family and capability evidence.
 
 An expected error in a type fixture records a compiler diagnostic. Review its cause independently.
 Structural assignment alone cannot verify synchrony or cleanup behaviour.

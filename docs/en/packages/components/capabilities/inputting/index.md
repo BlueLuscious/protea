@@ -123,7 +123,7 @@ volume.dispose();
 ```
 
 Each creation owns independent state and subscriptions even when a rule is shared. Core
-finalises its instance scope when construction fails. The [Core runtime guide](../../../core/component/runtime/index.md#public-model-instance)
+finalises its instance scope when construction fails. The [Core runtime guide](../../../core/component/runtime/index.md#public-instance)
 owns how the model receives its common instance members. The
 [Input family](../../families/input/index.md#runtime) shares the private confirmed-value runtime
 owned by Inputting. Its specialised models supply validation and normalisation.

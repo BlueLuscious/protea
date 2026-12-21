@@ -41,6 +41,37 @@ test("component scopes honour their lifetime and release protocol through the pa
       `);
     });
 
+    await context.test("scope descriptors protect live lifecycle and detached operations", () => {
+      check(`
+        const scope = Scope.create();
+        assert.equal(Object.isFrozen(scope), true);
+        assert.deepEqual(Reflect.ownKeys(scope), ["lifecycle", "addCleanup", "dispose"]);
+        const lifecycle = Object.getOwnPropertyDescriptor(scope, "lifecycle");
+        assert.equal(typeof lifecycle.get, "function");
+        assert.equal(lifecycle.set, undefined);
+        assert.equal(lifecycle.enumerable, true);
+        assert.equal(lifecycle.configurable, false);
+        const { addCleanup, dispose } = scope;
+        for (const [name, operation] of [["addCleanup", addCleanup], ["dispose", dispose]]) {
+          assert.deepEqual(Object.getOwnPropertyDescriptor(scope, name), {
+            value: operation, writable: false, enumerable: true, configurable: false,
+          });
+        }
+        let calls = 0;
+        addCleanup(() => {
+          assert.equal(lifecycle.get(), "disposed");
+          calls += 1;
+        });
+        assert.equal(lifecycle.get(), "active");
+        assert.equal(dispose(), undefined);
+        assert.equal(lifecycle.get(), "disposed");
+        assert.equal(calls, 1);
+        assert.throws(() => addCleanup(() => {}));
+        dispose();
+        assert.equal(calls, 1);
+      `);
+    });
+
     await context.test("registration defers invocation and preserves duplicate obligations", () => {
       check(`
         const scope = Scope.create();

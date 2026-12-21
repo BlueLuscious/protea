@@ -1,4 +1,4 @@
-import type { ComponentScope } from "../../component/contracts/component-scope.contract.js";
+import type { ComponentScope } from "../../lifetime/contracts/component-scope.contract.js";
 
 /** @description Creates independent lifetimes with cleanup-registration authority. */
 export interface ScopeApi {

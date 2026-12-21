@@ -16,13 +16,14 @@ and releases; a Garden summary does not establish an implemented or published pr
 
 ## Current scope
 
-The private [core package](../packages/core/index.md) provides `Component.define`,
+The private [core package](../packages/core/index.md) provides `ComponentBase`,
 `Component.create` and `Scope.create` through one root export with JavaScript and declarations.
 Its [API guide](../packages/core/api/index.md) owns usage and exports. Its
-[component guide](../packages/core/component/index.md) owns the contracts, lifetime and cleanup
-registration. The [Components package](../packages/components/index.md) uses Core for activation,
+[component guide](../packages/core/component/index.md) owns the construction contracts and the
+[lifetime guide](../packages/core/lifetime/index.md) owns lifetime and cleanup registration.
+The [Components package](../packages/components/index.md) uses Core for activation,
 individual and exclusive opening, checking, confirmed-value editing and determinate progress over
-borrowed scopes and to build component instances from their prepared definitions. The
+borrowed scopes and to build component instances. The
 [family guides](../packages/components/families/index.md)
 own their state, construction and ownership.
 [Component direction](component-direction.md) owns independent Sidebar axes and wider composition

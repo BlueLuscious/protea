@@ -4,7 +4,7 @@ Status: **Private Core and Components packages**
 
 | Package | Current responsibility |
 | --- | --- |
-| [Core](core/index.md) | Portable definitions and instances, standalone scopes, lifetime and cleanup. |
+| [Core](core/index.md) | Portable component construction, standalone scopes, lifetime and cleanup. |
 | [Components](components/index.md) | Built-in portable component families and reusable capabilities. |
 
 Components depends on the public Core root. Core has no runtime dependencies. Both packages

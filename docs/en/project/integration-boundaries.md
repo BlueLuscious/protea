@@ -37,7 +37,7 @@ Unmounting a representation does not authorise disposing a borrowed model. An ad
 connections it acquires and only owns a model's lifetime when its construction or an explicit
 transfer gives it that authority. Supplied controls and state authorities retain their own owners.
 
-Adapters primarily consume live instances. An adapter that accepts a definition and creates its
+Adapters primarily consume live instances. An adapter that accepts a component class and creates its
 own instance takes responsibility for disposing that instance.
 
 Bindings must be logically invalidated before failed setup or teardown can leave retained

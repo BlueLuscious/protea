@@ -41,5 +41,5 @@ implements `Inputtable`. Families that add or adapt members declare their surfac
 
 Expose live getters and operations with stable receivers for detached use. Core installs the
 common instance members on the model, owning scope creation and finalisation.
-Follow the [Core instance rules](../../../core/component/runtime/index.md#public-model-instance) and
+Follow the [Core instance rules](../../../core/component/runtime/index.md#public-instance) and
 [Garden's JSDoc requirements](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#jsdoc-requirements).
