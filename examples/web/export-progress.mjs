@@ -1,5 +1,5 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
-import { ButtonFactory } from "@luscious-garden/protea-components/button";
+import { Button } from "@luscious-garden/protea-components/button";
 import { Progress } from "@luscious-garden/protea-components/capabilities";
 import { bindButton } from "./button.mjs";
 import { SampleExport } from "./sample-export.mjs";
@@ -26,7 +26,7 @@ export function mountSampleExport(lifetime) {
 
   const measurement = Progress.create(scope, { total: 3 });
   const sample = new SampleExport(measurement);
-  const button = ButtonFactory.create();
+  const button = Button.create();
   scope.addCleanup(button.dispose);
 
   function projectMeasurement(value) {

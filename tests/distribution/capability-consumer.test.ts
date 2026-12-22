@@ -345,9 +345,9 @@ function consumeCapabilityEntries(openAuthority: OpenStateAuthority, checkedAuth
   void [rootActivation, rootOpening, rootChecking];
 
   // @ts-expect-error Capability aggregates do not expose family construction.
-  capabilityEntries.ButtonFactory;
+  capabilityEntries.Button;
   // @ts-expect-error The generic Input construction API belongs to the family entries.
-  capabilityEntries.InputFactory;
+  capabilityEntries.Input;
   // @ts-expect-error An opening leaf does not expose another capability's construction API.
   openingEntry.Activation;
   // @ts-expect-error Shared rejection vocabulary belongs to the aggregate rather than each leaf.

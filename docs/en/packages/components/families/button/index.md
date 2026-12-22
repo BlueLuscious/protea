@@ -19,15 +19,15 @@ for an isolated activation capability.
 
 ## Construction and ownership
 
-`@luscious-garden/protea-components/button` exports the frozen `ButtonComponent` and
-`ButtonFactory` classes and the family types `ButtonFactoryApi`, `ButtonInstance`, `ButtonOptionsType` and `ButtonDisabledChangeType`. Both
-classes and their types are available through `/families/button` and the general family
-and root entries. The
+`@luscious-garden/protea-components/button` exports the frozen `Button` API and
+`ButtonComponent` class, with the family types `ButtonApi`, `ButtonInstance`,
+`ButtonOptionsType` and `ButtonDisabledChangeType`. These exports are available through
+`/families/button` and the general family and root entries. The
 [instance contract](../../../../../../packages/components/src/families/button/primary/contracts/button-instance.contract.ts)
 owns its family operations.
 
 The class has identity `{ namespace: "protea", name: "button" }`.
-`ButtonFactory.create(options?)` delegates to `Component.create(ButtonComponent, options)`.
+`Button.create(options?)` delegates to `Component.create(ButtonComponent, options)`.
 
 Both entry points create active instances sharing `ButtonComponent.identity`. Every
 call receives an independent scope, disabled state and set of observation registrations. The
@@ -66,9 +66,9 @@ instance delegates availability requests and observations to that collaborator.
 ## Activation and input
 
 ```ts
-import { ButtonFactory } from "@luscious-garden/protea-components";
+import { Button } from "@luscious-garden/protea-components";
 
-const save = ButtonFactory.create({ initialDisabled: true });
+const save = Button.create({ initialDisabled: true });
 const disconnect = save.subscribeActivation(() => {
   save.setDisabled(true);
 });
@@ -188,16 +188,16 @@ label, input handling and representation of pressed and disabled state.
 
 ### Toggle construction
 
-Import `ToggleButtonFactory` and `ToggleButtonComponent` from `@luscious-garden/protea-components/button/toggle`.
+Import `ToggleButton` and `ToggleButtonComponent` from `@luscious-garden/protea-components/button/toggle`.
 The class has identity `{ namespace: "protea", name: "toggle-button" }`.
-Both `ToggleButtonFactory.create(options?)` and `Component.create(ToggleButtonComponent, options)`
+Both `ToggleButton.create(options?)` and `Component.create(ToggleButtonComponent, options)`
 allocate independent scopes, state and registrations. The caller owns disposal.
 
 ```ts
 import { Component } from "@luscious-garden/protea-core";
-import { ToggleButtonComponent, ToggleButtonFactory } from "@luscious-garden/protea-components/button/toggle";
+import { ToggleButton, ToggleButtonComponent } from "@luscious-garden/protea-components/button/toggle";
 
-const favourites = ToggleButtonFactory.create();
+const favourites = ToggleButton.create();
 const other = Component.create(ToggleButtonComponent, undefined);
 
 favourites.toggle();

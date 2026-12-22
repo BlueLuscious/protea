@@ -10,9 +10,9 @@ an application-owned authority and connects Select to a labelled native chooser.
 
 ## Construction and ownership
 
-Import `SelectFactory`, `SelectComponent` and their public family types from
+Import `Select`, `SelectComponent` and their public family types from
 `@luscious-garden/protea-components/select` or the Components root. The class has identity
-`{ namespace: "protea", name: "select" }`. Both `SelectFactory.create(config)` and
+`{ namespace: "protea", name: "select" }`. Both `Select.create(config)` and
 `Component.create(SelectComponent, config)` create an independent instance with its own Core lifetime.
 The caller owns disposal. The [exports guide](../../exports.md#family-entries) lists the exact exports.
 

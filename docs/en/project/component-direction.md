@@ -61,7 +61,7 @@ guarantees at their actual owners.
 
 The [Core construction runtime](../packages/core/component/runtime/index.md)
 defines how component constructors receive identity, options and an independent lifetime. The
-[family contracts](../packages/components/families/index.md#construction-contracts-and-factories)
+[family contracts](../packages/components/families/index.md#construction-contracts-and-apis)
 own built-in creation and composition. Keep model inputs portable and connect host effects at
 the [integration boundary](integration-boundaries.md#presentation-and-motion).
 

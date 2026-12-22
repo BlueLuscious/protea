@@ -192,12 +192,18 @@ preserve the parent lifetime and prevent retired callbacks from acting on a repl
 
 ## Family construction and coordination
 
-The [family factory contract](packages/components/families/index.md#family-construction-convention)
-supplies a shared typed creation signature, with concrete factories delegating to Core. A future
+The [family creation contract](packages/components/families/index.md#family-construction-convention)
+supplies a shared typed creation signature, with member APIs delegating directly to Core. A future
 generic instance manager belongs to Core when it can operate on custom components as well as
 the built-in catalogue. Evaluate an independent management entry and preserve the relation
 between each construction's options, its returned instance and disposal ownership. A family
 manager can add its own policy where an actual consumer needs it.
+
+Evaluate a common Core creation contract derived from a component's type when it can serve
+independent component authors and managers. Compare explicit creation signatures with
+constructor-derived options and instances, preserving optional options and call-specific generic
+inference. Review the API, factory and instance terminology across both packages before selecting
+a shared contract.
 
 A family that borrows a control must specify its ownership, multiplicity, retention, replacement
 and release when setup fails or either model ends. Shared controls need explicit fan-out or
@@ -215,7 +221,7 @@ mounted in more than one view.
 For a concrete consumer, compare a collection scoped to one family with a collection scoped to
 an application area that spans families. Define key uniqueness, borrowed and owned registrations,
 detachment, model disposal and partial creation failure. A manager that owns the created models
-can compose the existing factories. Record diagnostic context only when the consumer needs it.
+can compose the existing creation APIs. Record diagnostic context only when the consumer needs it.
 
 Measure representative lookup, creation, registration and removal workloads before adding
 indexes for family or presentation. Account for retained memory and release costs alongside

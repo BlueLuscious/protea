@@ -7,8 +7,8 @@ opens its supplementary navigation when requested and closes it after selection.
 has its own lifetime and delegates logical opening to its selected authority.
 
 The Components root and `@luscious-garden/protea-components/sidebar` export the same frozen
-`SidebarComponent` and `SidebarFactory` classes and the family types `SidebarFactoryApi`, `SidebarInstance` and
-`SidebarOptionsType`. `SidebarInstance` composes
+`Sidebar` API and `SidebarComponent` class, with the family types `SidebarApi`,
+`SidebarInstance` and `SidebarOptionsType`. `SidebarInstance` composes
 [ComponentInstance](../../../core/component/index.md) and
 [Openable](../../capabilities/opening/index.md). Production source and generated declarations
 own the signatures.
@@ -33,7 +33,7 @@ Each presentation can choose its policy independently of the opening authority.
 ## Construction and state authority
 
 `SidebarComponent.identity` is { namespace: "protea", name: "sidebar" }.
-`SidebarFactory.create(options)` delegates to `Component.create(SidebarComponent, options)`. Both paths
+`Sidebar.create(options)` delegates to `Component.create(SidebarComponent, options)`. Both paths
 require SidebarOptionsType, an alias of `OpenableOptionsType`, with an explicit control mode.
 
 With internal control, the instance owns logical presence. With external control, the application
@@ -82,10 +82,10 @@ This application-owned instance opens a supplementary navigation region on reque
 when selection completes. Its observer records the two effective changes.
 
 ```ts
-import { SidebarFactory } from "@luscious-garden/protea-components";
+import { Sidebar } from "@luscious-garden/protea-components";
 
 export function recordNavigationPresence() {
-  const navigation = SidebarFactory.create({ control: "internal" });
+  const navigation = Sidebar.create({ control: "internal" });
   const changes: boolean[] = [];
   const unsubscribe = navigation.subscribeOpenChange(({ current }) => {
     changes.push(current);

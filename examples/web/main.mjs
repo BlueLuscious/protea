@@ -2,11 +2,11 @@ import { Scope } from "@luscious-garden/protea-core";
 import {
   Checking, Opening, checkableResultStatuses, openableResultStatuses,
 } from "@luscious-garden/protea-components/capabilities";
-import { ButtonFactory } from "@luscious-garden/protea-components/button";
-import { CheckboxFactory } from "@luscious-garden/protea-components/checkbox";
-import { ModalFactory } from "@luscious-garden/protea-components/modal";
-import { SidebarFactory } from "@luscious-garden/protea-components/sidebar";
-import { TabsFactory } from "@luscious-garden/protea-components/tabs";
+import { Button } from "@luscious-garden/protea-components/button";
+import { Checkbox } from "@luscious-garden/protea-components/checkbox";
+import { Modal } from "@luscious-garden/protea-components/modal";
+import { Sidebar } from "@luscious-garden/protea-components/sidebar";
+import { Tabs } from "@luscious-garden/protea-components/tabs";
 import { mountFaqs } from "./accordion.mjs";
 import { bindButton } from "./button.mjs";
 import { bindCheckedInput } from "./checked-input.mjs";
@@ -32,7 +32,7 @@ import { mountVolume } from "./volume.mjs";
  */
 function mountDialogue(lifetime, dialog, canClose) {
   const opening = Opening.create(lifetime, { control: "internal" });
-  const modal = ModalFactory.create({
+  const modal = Modal.create({
     control: "external",
     authority: {
       get isOpen() {
@@ -77,7 +77,7 @@ function mountDialogue(lifetime, dialog, canClose) {
  * @returns No value.
  */
 function connectAction(lifetime, control, action) {
-  const button = ButtonFactory.create();
+  const button = Button.create();
   lifetime.addCleanup(button.dispose);
   lifetime.addCleanup(button.subscribeActivation(action));
   lifetime.addCleanup(bindButton(control, button));
@@ -160,7 +160,7 @@ function mountHelp(lifetime) {
     subscribeCheckedChange: preference.subscribeCheckedChange.bind(preference),
   };
 
-  const model = CheckboxFactory.create({ control: "external", authority });
+  const model = Checkbox.create({ control: "external", authority });
   lifetime.addCleanup(model.dispose);
   lifetime.addCleanup(bindCheckedInput(control, model));
   lifetime.addCleanup(authority.subscribeCheckedChange(({ current }) => projectHelp(current)));
@@ -185,7 +185,7 @@ function mountDisclosure(lifetime) {
   lifetime.addCleanup(disclosure.dispose);
 
   const opening = Opening.create(disclosure, { control: "internal", initialOpen: false });
-  const button = ButtonFactory.create();
+  const button = Button.create();
   disclosure.addCleanup(button.dispose);
   disclosure.addCleanup(bindDisclosure(control, region, button, opening, disclosure));
 }
@@ -212,7 +212,7 @@ function mountNotePanels(lifetime) {
     },
   ];
 
-  const model = TabsFactory.create({
+  const model = Tabs.create({
     tabs: bindings.map(({ key, panelKey }) => ({ key, panelKey })),
     initialTabKey: "preview",
   });
@@ -231,7 +231,7 @@ function mountNotePanels(lifetime) {
 function mountNoteReview(lifetime) {
   const control = document.getElementById("review-note");
 
-  const review = CheckboxFactory.create({ control: "internal" });
+  const review = Checkbox.create({ control: "internal" });
   lifetime.addCleanup(review.dispose);
   lifetime.addCleanup(bindCheckedInput(control, review));
 }
@@ -261,7 +261,7 @@ function mountExample() {
     const listenerOptions = { signal: events.signal };
     lifetime.addCleanup(() => events.abort());
 
-    const sidebar = SidebarFactory.create({ control: "internal" });
+    const sidebar = Sidebar.create({ control: "internal" });
     lifetime.addCleanup(sidebar.dispose);
     lifetime.addCleanup(bindSidebar(sidebarControl, navigation, sidebar));
 

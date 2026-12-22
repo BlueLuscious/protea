@@ -4,15 +4,16 @@ Status: **Portable runtime for retained boolean checked state**
 
 Checkbox models a two-state choice such as marking a note as reviewed. Its checked value remains
 available between requests. The Components root, `/families` and
-`@luscious-garden/protea-components/checkbox` export the same frozen `CheckboxComponent` and `CheckboxFactory` classes and the family
-types `CheckboxFactoryApi`, `CheckboxInstance` and `CheckboxOptionsType`. `CheckboxInstance` combines
+`@luscious-garden/protea-components/checkbox` export the same frozen `Checkbox` API and
+`CheckboxComponent` class, with the family types `CheckboxApi`, `CheckboxInstance` and
+`CheckboxOptionsType`. `CheckboxInstance` combines
 [ComponentInstance](../../../core/component/index.md) with
 [Checkable](../../capabilities/checking/index.md).
 
 ## Construction and ownership
 
 `CheckboxComponent.identity` is { namespace: "protea", name: "checkbox" }.
-`CheckboxFactory.create(options)` delegates to `Component.create(CheckboxComponent, options)`. Both paths
+`Checkbox.create(options)` delegates to `Component.create(CheckboxComponent, options)`. Both paths
 create independent instances on Core-owned scopes. The caller owns disposal.
 
 `CheckboxOptionsType` aliases `CheckableOptionsType`. Choose `control: "internal"` to own an

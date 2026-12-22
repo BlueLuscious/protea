@@ -8,7 +8,7 @@ test("Tabs preserves local selection and panel association through the packed pu
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { TabsFactory, TabsComponent, tabsResultStatuses } from "@luscious-garden/protea-components/tabs";
+        import { Tabs, TabsComponent, tabsResultStatuses } from "@luscious-garden/protea-components/tabs";
 
         const options = {
           tabs: [
@@ -32,7 +32,11 @@ test("Tabs preserves local selection and panel association through the packed pu
     await context.test("captures ordered records and keeps independent selections across both creation routes", () => {
       check(`
         const authored = options.tabs;
-        const first = TabsFactory.create(options);
+        assert.equal(Object.isFrozen(Tabs), true);
+        assert.deepEqual(Reflect.ownKeys(Tabs), ["create"]);
+        assert.throws(() => Reflect.construct(Tabs, []), TypeError);
+        const { create } = Tabs;
+        const first = create(options);
         const second = Component.create(TabsComponent, options);
         const [preview, history, blocked] = first.tabs;
         assert.notEqual(first, second);
@@ -99,13 +103,13 @@ test("Tabs preserves local selection and panel association through the packed pu
           { ...options, tabs: [...options.tabs, { key: "Preview", panelKey: "other" }] },
           { ...options, tabs: [...options.tabs, { key: "other", panelKey: "history" }] },
         ]) {
-          assert.throws(() => TabsFactory.create(invalid), TypeError);
+          assert.throws(() => Tabs.create(invalid), TypeError);
         }
         for (const initialTabKey of ["missing", " blocked "]) {
           assert.throws(() => Component.create(TabsComponent, { ...options, initialTabKey }), RangeError);
         }
 
-        const model = TabsFactory.create(options);
+        const model = Tabs.create(options);
         for (const malformed of [undefined, null, 1, ""]) {
           assert.throws(() => model.requestSelection(malformed), TypeError);
         }
@@ -130,7 +134,7 @@ test("Tabs preserves local selection and panel association through the packed pu
           },
         };
 
-        assert.throws(() => TabsFactory.create(config), TypeError);
+        assert.throws(() => Tabs.create(config), TypeError);
         assert.equal(initialReads, 0);
 
         authored[Symbol.iterator] = function* () {
@@ -146,7 +150,7 @@ test("Tabs preserves local selection and panel association through the packed pu
 
     await context.test("attempts eligible observations after failure and clears request occupation", () => {
       check(`
-        const model = TabsFactory.create(options);
+        const model = Tabs.create(options);
         const calls = [];
         const nested = [];
         const first = model.subscribeSelectionChange(() => {
@@ -172,7 +176,7 @@ test("Tabs preserves local selection and panel association through the packed pu
 
     await context.test("preserves a committed selection when disposal stops pending delivery", () => {
       check(`
-        const model = TabsFactory.create(options);
+        const model = Tabs.create(options);
         const calls = [];
         const release = model.subscribeSelectionChange(({ current }) => {
           calls.push(current.key);

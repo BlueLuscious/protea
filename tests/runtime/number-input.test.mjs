@@ -8,7 +8,7 @@ test("NumberInput confirms safe integers through the packed public API", async (
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { NumberInputFactory, NumberInputComponent } from "@luscious-garden/protea-components/input/number";
+        import { NumberInput, NumberInputComponent } from "@luscious-garden/protea-components/input/number";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -23,7 +23,10 @@ test("NumberInput confirms safe integers through the packed public API", async (
 
     await context.test("both creation paths share an identity, capture options and isolate lifetimes", () => {
       check(`
-        const { create } = NumberInputFactory;
+        assert.equal(Object.isFrozen(NumberInput), true);
+        assert.deepEqual(Reflect.ownKeys(NumberInput), ["create"]);
+        assert.throws(() => Reflect.construct(NumberInput, []), TypeError);
+        const { create } = NumberInput;
         const { identity } = NumberInputComponent;
         let initialValue = Number.MIN_SAFE_INTEGER;
         let reads = 0;
@@ -79,7 +82,7 @@ test("NumberInput confirms safe integers through the packed public API", async (
 
     await context.test("construction requires explicit options and validation preserves the confirmed value", () => {
       check(`
-        const { create } = NumberInputFactory;
+        const { create } = NumberInput;
         assert.throws(() => create(), TypeError);
         assert.throws(() => Component.create(NumberInputComponent, undefined), TypeError);
         for (const invalid of [undefined, null, [], false, 0, "options", Symbol(), () => {}, {}]) {
@@ -107,7 +110,7 @@ test("NumberInput confirms safe integers through the packed public API", async (
 
     await context.test("normalised changes survive listener failure and disposal cancels pending delivery", () => {
       check(`
-        const field = NumberInputFactory.create({ initialValue: 1 });
+        const field = NumberInput.create({ initialValue: 1 });
         const failure = new Error("observer failed");
         const changes = [];
         const releaseFailure = field.subscribeValueChange(() => { throw failure; });

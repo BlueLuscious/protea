@@ -8,16 +8,16 @@ The instance owns selection; the host supplies panel content and representation.
 
 ## Construction and ownership
 
-Import `TabsFactory`, `TabsComponent` and their family types from `@luscious-garden/protea-components/tabs` or the
+Import `Tabs`, `TabsComponent` and their family types from `@luscious-garden/protea-components/tabs` or the
 Components root. `TabsComponent.identity` is `{ namespace: "protea", name: "tabs" }`.
-Both `TabsFactory.create(options)` and `Component.create(TabsComponent, options)` create independent instances
+Both `Tabs.create(options)` and `Component.create(TabsComponent, options)` create independent instances
 with their own Core lifetime. The caller owns disposal. The
 [API guide](../../exports.md#family-entries) lists the public values and types.
 
 ```ts
-import { TabsFactory } from "@luscious-garden/protea-components/tabs";
+import { Tabs } from "@luscious-garden/protea-components/tabs";
 
-const tabs = TabsFactory.create({
+const tabs = Tabs.create({
   tabs: [
     { key: "preview", panelKey: "note-preview" },
     { key: "history", panelKey: "note-history" },

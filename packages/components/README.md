@@ -4,13 +4,13 @@ Private portable component families and capabilities for Protea.
 
 ## Usage
 
-Use a concrete component's convenience factory or pass the component class and options to Core.
+Use a component's public creation API or pass its concrete class and options to Core.
 
 ```ts
 import { Component } from "@luscious-garden/protea-core";
-import { ButtonComponent, ButtonFactory } from "@luscious-garden/protea-components/button";
+import { Button, ButtonComponent } from "@luscious-garden/protea-components/button";
 
-const save = ButtonFactory.create();
+const save = Button.create();
 const submit = Component.create(ButtonComponent, { initialDisabled: true });
 
 save.activate();

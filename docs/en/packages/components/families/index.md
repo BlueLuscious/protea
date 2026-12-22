@@ -4,7 +4,7 @@ Status: **Portable built-in component families**
 
 The built-in component families live under `src/families/` in [Components](../index.md).
 Each family owns its operations, composition and rules for local state or borrowed authorities.
-Each concrete component has its own class and a separate convenience factory. Core owns
+Each concrete component has its own class and a frozen public creation API. Core owns
 construction.
 
 | Guide | Responsibility |
@@ -35,29 +35,29 @@ The following files support construction under `src/families/`.
 
 | File | Responsibility |
 | --- | --- |
-| `<key>/index.ts` | Re-exports the concrete component and factory classes with their public types. |
-| `<member>/contracts/<name>-factory-api.contract.ts` | Declares the specific factory creation signature extending `FamilyFactoryApi`. |
-| `<member>/runtime/<name>.factory.ts` | Provides the immutable factory class and delegates creation to Core. |
+| `<key>/index.ts` | Defines the frozen member API, delegates creation to Core and re-exports the concrete class with its public types. |
+| `<member>/contracts/<name>-api.contract.ts` | Declares the structural instance and creation-parameter tuple through `ComponentFactoryApi`. |
 | `<member>/runtime/<name>.component.ts` | Implements the component class, behaviour, state and composition. |
 | `<member>/contracts/<name>-instance.contract.ts` | Declares the structural public instance contract. |
-| `<family>/family.api.ts` | Collects the family's component and factory exports, including variants. |
+| `<family>/family.api.ts` | Collects the family's member APIs, component classes and public types, including variants. |
 
 For a family's principal member, `<member>` refers to `<family>/primary`. For a variant it
 refers to `<family>/<variant>`. The public key resolves directly to that member's entry point.
 
 The component class extends Core's `ComponentBase`, implements its family instance contract
 and declares a frozen static `identity`. Its constructor receives a `ComponentContext`
-containing the identity, owned scope and options. The separate factory's static readonly
-`create` delegates to `Component.create` with that concrete class and explicit options,
-including `undefined` for an optional configuration.
+containing the identity, owned scope and options. Each frozen public member API
+implements its API contract with a `create` operation that delegates directly to
+`Component.create` with that concrete class and explicit options, including `undefined`
+for an optional configuration. Core owns instance construction and lifetime acquisition.
 
 For example:
 
 ```ts
 import { Component } from "@luscious-garden/protea-core";
-import { ButtonComponent, ButtonFactory } from "@luscious-garden/protea-components/button";
+import { Button, ButtonComponent } from "@luscious-garden/protea-components/button";
 
-const save = ButtonFactory.create();
+const save = Button.create();
 const submit = Component.create(ButtonComponent, { initialDisabled: true });
 
 save instanceof ButtonComponent;
@@ -66,8 +66,12 @@ save.dispose();
 submit.dispose();
 ```
 
-The static factory constructs its associated component class and supports detached calls. To construct
-a derived component with its own identity, use Core with the derived class.
+The member API constructs its associated component class and supports detached calls.
+The concrete return type is preserved through the public API, and the named API contract
+provides a structural creation signature. The shared `ComponentFactoryApi<Instance, Options>`
+contract uses an options parameter tuple to preserve the member's required or optional
+configuration. `InputApi` specialises the generic creation operation so each call retains its
+selected value domain. For a derived component with its own identity, use Core with the derived class.
 
 Write JSDoc in parallel for equivalent roles across families and describe differences where their
 contracts diverge. Follow
@@ -97,9 +101,9 @@ through the public API and keep host responsibilities at the
 [integration boundary](../../../project/integration-boundaries.md). Changes to existing contracts
 follow the [public contract procedure](../../../project/index.md#public-contract-changes).
 
-## Construction contracts and factories
+## Construction contracts and APIs
 
-Each concrete component class exposes its identity and has a separate convenience factory. The
+Each concrete component class exposes its identity and has its own public creation API. The
 [Accordion family](accordion/index.md#construction-and-ownership) provides exclusive and
 multiple opening. The [Button family](button/index.md) provides discrete activation and
 retained pressed state. The [Input family](input/index.md#construction-and-ownership) provides

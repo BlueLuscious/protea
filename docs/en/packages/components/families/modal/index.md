@@ -7,7 +7,8 @@ application opens a confirmation dialogue and connects a separate Button to its 
 The instance supplies logical opening and lifetime. The host owns modality, focus and representation.
 
 The Components root and `@luscious-garden/protea-components/modal` export the same frozen
-`ModalComponent` and `ModalFactory` classes and the family types `ModalFactoryApi`, `ModalInstance` and `ModalOptionsType`.
+`Modal` API and `ModalComponent` class, with the family types `ModalApi`, `ModalInstance`
+and `ModalOptionsType`.
 `ModalInstance` composes
 [ComponentInstance](../../../core/component/index.md) and
 [Openable](../../capabilities/opening/index.md). Production TypeScript and its generated
@@ -16,7 +17,7 @@ declarations own the signatures.
 ## Construction and state authority
 
 `ModalComponent.identity` is { namespace: "protea", name: "modal" }.
-`ModalFactory.create(options)` delegates to `Component.create(ModalComponent, options)`. Both paths
+`Modal.create(options)` delegates to `Component.create(ModalComponent, options)`. Both paths
 require ModalOptionsType, an alias of `OpenableOptionsType`, with an explicit control mode.
 
 With internal control, the instance owns logical openness. With external control, the application
@@ -58,11 +59,11 @@ In this example the application owns both instances and releases the connection 
 activation. The result contains the activation outcome and the observed closing outcome.
 
 ```ts
-import { ButtonFactory, ModalFactory, type OpenableResultType } from "@luscious-garden/protea-components";
+import { Button, Modal, type OpenableResultType } from "@luscious-garden/protea-components";
 
 export function requestConfirmationClose() {
-  const modal = ModalFactory.create({ control: "internal", initialOpen: true });
-  const closeButton = ButtonFactory.create();
+  const modal = Modal.create({ control: "internal", initialOpen: true });
+  const closeButton = Button.create();
   const outcomes: { closing?: OpenableResultType } = {};
   let disconnect: (() => void) | undefined;
 

@@ -8,7 +8,7 @@ test("RadioGroup owns one optional selection through the packed public API", asy
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { RadioGroupFactory, RadioGroupComponent, radioGroupResultStatuses } from "@luscious-garden/protea-components/radio-group";
+        import { RadioGroup, RadioGroupComponent, radioGroupResultStatuses } from "@luscious-garden/protea-components/radio-group";
 
         const choices = [
           { key: "Title", label: "Title" },
@@ -28,7 +28,10 @@ test("RadioGroup owns one optional selection through the packed public API", asy
 
     await context.test("captures declared fields and commits replacements independently for each instance", () => {
       check(`
-        const { create } = RadioGroupFactory;
+        assert.equal(Object.isFrozen(RadioGroup), true);
+        assert.deepEqual(Reflect.ownKeys(RadioGroup), ["create"]);
+        assert.throws(() => Reflect.construct(RadioGroup, []), TypeError);
+        const { create } = RadioGroup;
         const first = create({ choices });
         const second = Component.create(RadioGroupComponent, { choices, initialSelectedKey: "title" });
         const captured = first.choices;
@@ -93,13 +96,13 @@ test("RadioGroup owns one optional selection through the packed public API", asy
           { choices, initialSelectedKey: undefined }, { choices, initialSelectedKey: null },
           { choices, initialSelectedKey: "" }, { choices, initialSelectedKey: 1 },
         ]) {
-          assert.throws(() => RadioGroupFactory.create(options), TypeError);
+          assert.throws(() => RadioGroup.create(options), TypeError);
         }
         for (const initialSelectedKey of ["missing", " priority "]) {
           assert.throws(() => Component.create(RadioGroupComponent, { choices, initialSelectedKey }), RangeError);
         }
 
-        const group = RadioGroupFactory.create({ choices: [{ key: "only", disabled: true }] });
+        const group = RadioGroup.create({ choices: [{ key: "only", disabled: true }] });
         assert.equal(group.selectedKey, null);
         for (const key of [undefined, null, "", 1]) {
           assert.throws(() => group.requestSelection(key), TypeError);
@@ -114,7 +117,7 @@ test("RadioGroup owns one optional selection through the packed public API", asy
 
     await context.test("handles reentry, failed observers, independent releases and disposal during delivery", () => {
       check(`
-        const group = RadioGroupFactory.create({ choices, initialSelectedKey: "Title" });
+        const group = RadioGroup.create({ choices, initialSelectedKey: "Title" });
         const failure = new Error("observer failed");
         const deliveries = [];
         const listener = (change) => {

@@ -8,7 +8,7 @@ test("exclusive opening and Accordion preserve one committed open key through th
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component, Scope } from "@luscious-garden/protea-core";
-        import { AccordionFactory, AccordionComponent } from "@luscious-garden/protea-components/accordion";
+        import { Accordion, AccordionComponent } from "@luscious-garden/protea-components/accordion";
         import { ExclusiveOpening, exclusiveOpenableGroupResultStatuses } from "@luscious-garden/protea-components/capabilities/opening/exclusive";
 
         const { changed, unchanged, rejected } = exclusiveOpenableGroupResultStatuses;
@@ -184,9 +184,13 @@ test("exclusive opening and Accordion preserve one committed open key through th
       check(`
         const sectionKeys = ["one", "two"];
         const options = { sectionKeys, initialOpenKey: "one" };
-        const convenient = AccordionFactory.create(options);
+        assert.equal(Object.isFrozen(Accordion), true);
+        assert.deepEqual(Reflect.ownKeys(Accordion), ["create"]);
+        assert.throws(() => Reflect.construct(Accordion, []), TypeError);
+        const { create } = Accordion;
+        const convenient = create(options);
         const explicit = Component.create(AccordionComponent, options);
-        const initiallyClosed = AccordionFactory.create({ sectionKeys });
+        const initiallyClosed = Accordion.create({ sectionKeys });
         assert.equal(convenient.identity, AccordionComponent.identity);
         assert.ok(convenient instanceof AccordionComponent);
         assert.ok(explicit instanceof AccordionComponent);
@@ -196,7 +200,7 @@ test("exclusive opening and Accordion preserve one committed open key through th
         assert.notEqual(convenient.sectionKeys, explicit.sectionKeys);
         assert.equal("memberKeys" in convenient, false);
         assert.equal(initiallyClosed.openKey, null);
-        assert.throws(() => AccordionFactory.create({ sectionKeys, initialOpenKey: undefined }), TypeError);
+        assert.throws(() => Accordion.create({ sectionKeys, initialOpenKey: undefined }), TypeError);
 
         sectionKeys.reverse();
         assert.equal(Object.isFrozen(convenient.sectionKeys), true);

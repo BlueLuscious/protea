@@ -9,7 +9,7 @@ test("Input creates independent confirmed-value editors through the packed publi
         import assert from "node:assert/strict";
         import { Component, ComponentBase } from "@luscious-garden/protea-core";
         import { Inputting } from "@luscious-garden/protea-components/capabilities/inputting";
-        import { InputFactory, InputComponent } from "@luscious-garden/protea-components/input";
+        import { Input, InputComponent } from "@luscious-garden/protea-components/input";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -24,9 +24,12 @@ test("Input creates independent confirmed-value editors through the packed publi
       assert.equal(result.stderr, "");
     }
 
-    await context.test("the factory and direct Core creation share one identity across value domains", () => {
+    await context.test("the public API and direct Core creation share one identity across value domains", () => {
       check(`
-        const { create } = InputFactory;
+        assert.equal(Object.isFrozen(Input), true);
+        assert.deepEqual(Reflect.ownKeys(Input), ["create"]);
+        assert.throws(() => Reflect.construct(Input, []), TypeError);
+        const { create } = Input;
         const { identity } = InputComponent;
         const options = { initialValue: 50, accepts: acceptsVolume };
         const first = create(options);
@@ -100,7 +103,7 @@ test("Input creates independent confirmed-value editors through the packed publi
 
           get value() { return this.#editable.value; }
         }
-        const generic = InputFactory.create({ initialValue: 50, accepts: acceptsVolume });
+        const generic = Input.create({ initialValue: 50, accepts: acceptsVolume });
         const volume = Component.create(Volume, { initialValue: 50 });
         assert.notEqual(generic.identity, volume.identity);
         assert.ok(volume instanceof Volume);
@@ -127,9 +130,9 @@ test("Input creates independent confirmed-value editors through the packed publi
 
     await context.test("creation failures propagate through both entries and Core releases a failed model scope", () => {
       check(`
-        const sibling = InputFactory.create({ initialValue: 50, accepts: acceptsVolume });
+        const sibling = Input.create({ initialValue: 50, accepts: acceptsVolume });
         const failure = new Error("initial predicate failed");
-        for (const create of [InputFactory.create, (options) => Component.create(InputComponent, options)]) {
+        for (const create of [Input.create, (options) => Component.create(InputComponent, options)]) {
           assert.throws(() => create(), TypeError);
           assert.throws(() => create({ initialValue: 50 }), TypeError);
           assert.throws(() => create({ initialValue: null, accepts: acceptsVolume }), TypeError);
@@ -169,7 +172,7 @@ test("Input creates independent confirmed-value editors through the packed publi
     await context.test("owned lifetime and bound operations preserve reentrancy and notification cleanup", () => {
       check(`
         let input;
-        input = InputFactory.create({ initialValue: 50, accepts(next) {
+        input = Input.create({ initialValue: 50, accepts(next) {
           if (input) assert.deepEqual(input.requestValue(51), rejected("busy"));
           return acceptsVolume(next);
         } });
@@ -197,7 +200,7 @@ test("Input creates independent confirmed-value editors through the packed publi
         dispose();
 
         let ending;
-        ending = InputFactory.create({ initialValue: 50, accepts() {
+        ending = Input.create({ initialValue: 50, accepts() {
           if (ending) ending.dispose();
           return true;
         } });

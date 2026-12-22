@@ -1,5 +1,5 @@
 import { Scope } from "@luscious-garden/protea-core";
-import { NumberInputFactory } from "@luscious-garden/protea-components/input/number";
+import { NumberInput } from "@luscious-garden/protea-components/input/number";
 import { bindNumberInput } from "./number-input.mjs";
 
 /**
@@ -27,7 +27,7 @@ export function mountInventoryAdjustment(lifetime) {
     confirmed.value = `Confirmed adjustment: ${value}`;
   }
 
-  const model = NumberInputFactory.create({ initialValue: 4 });
+  const model = NumberInput.create({ initialValue: 4 });
   scope.addCleanup(model.dispose);
   scope.addCleanup(bindNumberInput(control, applyControl, cancelControl, feedback, model));
   scope.addCleanup(model.subscribeValueChange(({ current }) => projectConfirmation(current)));

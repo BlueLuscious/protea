@@ -5,10 +5,10 @@ Unicode and line endings.
 
 ## Construction
 
-Import `TextInputFactory` and `TextInputComponent` from `@luscious-garden/protea-components/input/text`. The class
+Import `TextInput` and `TextInputComponent` from `@luscious-garden/protea-components/input/text`. The class
 has identity `{ namespace: "protea", name: "text-input" }`.
 
-`TextInputFactory.create(options?)` accepts an optional `TextInputOptionsType` object. It starts at `""`
+`TextInput.create(options?)` accepts an optional `TextInputOptionsType` object. It starts at `""`
 when the options or `initialValue` are omitted or `undefined`. Pass a primitive string to set the
 initial value. Invalid options or a supplied value of any other type throw `TypeError`. Creation
 captures the value once and emits no initial change.

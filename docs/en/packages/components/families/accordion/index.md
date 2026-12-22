@@ -8,23 +8,23 @@ Both variants allow all sections to close.
 
 ## Construction and ownership
 
-Import `AccordionFactory` and `AccordionComponent` from
+Import `Accordion` and `AccordionComponent` from
 `@luscious-garden/protea-components/accordion` for exclusive opening.
-Both members' component classes and factories are available through `/families/accordion`, the general family and root entries.
-All entries retain the same frozen classes and factories. `AccordionComponent.identity` is
+Both members' component classes and frozen APIs are available through `/families/accordion`,
+the general family and root entries. All entries retain the same class and API identities. `AccordionComponent.identity` is
 `{ namespace: "protea", name: "accordion" }`. The
 [exports guide](../../exports.md#family-entries) lists the available entries.
 
-The exclusive factory and `Component.create(AccordionComponent, options)` create independent
+`Accordion.create(options)` and `Component.create(AccordionComponent, options)` create independent
 active Accordion instances with exclusive opening. For either variant, the caller owns
 disposal. Failed creation finalises that attempt's scope and preserves
 other instances and caller-owned data under the
 [Core construction protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 
 ```ts
-import { AccordionFactory } from "@luscious-garden/protea-components/accordion";
+import { Accordion } from "@luscious-garden/protea-components/accordion";
 
-const faq = AccordionFactory.create({ sectionKeys: ["usage", "storage", "privacy"] });
+const faq = Accordion.create({ sectionKeys: ["usage", "storage", "privacy"] });
 faq.requestOpen("usage", true);
 faq.requestOpen("storage", true);
 faq.dispose();
@@ -44,18 +44,18 @@ group.
 
 ## Multiple construction
 
-Import `MultipleAccordionFactory` and `MultipleAccordionComponent` from
+Import `MultipleAccordion` and `MultipleAccordionComponent` from
 `@luscious-garden/protea-components/accordion/multiple` for multiple opening.
-`MultipleAccordionFactory.create(options)` and
+`MultipleAccordion.create(options)` and
 `Component.create(MultipleAccordionComponent, options)` return independent instances. `MultipleAccordionComponent.identity` is
 `{ namespace: "protea", name: "multiple-accordion" }`.
 
 ```ts
 import { Component } from "@luscious-garden/protea-core";
-import { MultipleAccordionComponent, MultipleAccordionFactory } from "@luscious-garden/protea-components/accordion/multiple";
+import { MultipleAccordion, MultipleAccordionComponent } from "@luscious-garden/protea-components/accordion/multiple";
 
 const options = { sectionKeys: ["usage", "storage", "privacy"], initialOpenKeys: ["usage"] };
-const faq = MultipleAccordionFactory.create(options);
+const faq = MultipleAccordion.create(options);
 const otherFaq = Component.create(MultipleAccordionComponent, options);
 
 faq.requestOpen("storage", true);
@@ -142,7 +142,7 @@ committed before disposal during its delivery still returns `changed` if deliver
 ## Host boundary
 
 The [web example](../../../../../../examples/web/README.md#try-the-faq-accordion) shows the same
-three-section text FAQ with `AccordionFactory` from `/accordion` and `MultipleAccordionFactory` from
+three-section text FAQ with `Accordion` from `/accordion` and `MultipleAccordion` from
 `/accordion/multiple`. Each case uses native header buttons and one group-change subscription.
 The host maps section keys to header and panel identifiers and projects
 `aria-expanded` and `hidden` from the same committed state. Native Enter, Space, Tab and

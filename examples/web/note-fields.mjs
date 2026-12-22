@@ -1,5 +1,5 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
-import { TextInputFactory } from "@luscious-garden/protea-components/input/text";
+import { TextInput } from "@luscious-garden/protea-components/input/text";
 import { bindTextInput } from "./text-input.mjs";
 
 /**
@@ -21,9 +21,9 @@ export function mountNoteFields(lifetime) {
   const connection = Scope.create();
   lifetime.addCleanup(connection.dispose);
 
-  const title = TextInputFactory.create();
+  const title = TextInput.create();
   lifetime.addCleanup(title.dispose);
-  const body = TextInputFactory.create();
+  const body = TextInput.create();
   lifetime.addCleanup(body.dispose);
 
   function loadSample() {

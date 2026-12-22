@@ -10,7 +10,7 @@ test("Sidebar owns changeable logical presence through the packed public API", a
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { ButtonFactory, ModalFactory, ModalComponent, SidebarFactory, SidebarComponent } from "@luscious-garden/protea-components";
+        import { Button, Modal, ModalComponent, Sidebar, SidebarComponent } from "@luscious-garden/protea-components";
         import { createOpenStateAuthority } from ${JSON.stringify(authorityFixture)};
         ${source}
       `], consumer);
@@ -23,7 +23,11 @@ test("Sidebar owns changeable logical presence through the packed public API", a
     await context.test("both entries create independent models and the application can request opening through Button", () => {
       check(`
         const options = { control: "internal" };
-        const sidebar = SidebarFactory.create(options);
+        assert.equal(Object.isFrozen(Sidebar), true);
+        assert.deepEqual(Reflect.ownKeys(Sidebar), ["create"]);
+        assert.throws(() => Reflect.construct(Sidebar, []), TypeError);
+        const { create } = Sidebar;
+        const sidebar = create(options);
         const explicit = Component.create(SidebarComponent, options);
         options.initialOpen = true;
 
@@ -39,10 +43,10 @@ test("Sidebar owns changeable logical presence through the packed public API", a
             "close", "open", "subscribeOpenChange",
           ]);
         }
-        assert.throws(() => SidebarFactory.create());
+        assert.throws(() => Sidebar.create());
         assert.throws(() => Component.create(SidebarComponent, { control: "floating" }));
 
-        const button = ButtonFactory.create();
+        const button = Button.create();
         const { open, close, subscribeOpenChange } = sidebar;
         const changes = [];
         const release = subscribeOpenChange((change) => {
@@ -79,7 +83,7 @@ test("Sidebar owns changeable logical presence through the packed public API", a
         let permitted = false;
         const source = createOpenStateAuthority(true, { allow: () => permitted });
         const sidebar = Component.create(SidebarComponent, { control: "external", authority: source.authority });
-        const modal = ModalFactory.create({ control: "external", authority: source.authority });
+        const modal = Modal.create({ control: "external", authority: source.authority });
         const sidebarChanges = [];
         const modalChanges = [];
         const release = sidebar.subscribeOpenChange((change) => { sidebarChanges.push(change); });
@@ -115,7 +119,7 @@ test("Sidebar owns changeable logical presence through the packed public API", a
     await context.test("a failed physical release still ends requests and observations", () => {
       check(`
         const source = createOpenStateAuthority(true, { release() { throw new Error("Fixture release failed."); } });
-        const sidebar = SidebarFactory.create({ control: "external", authority: source.authority });
+        const sidebar = Sidebar.create({ control: "external", authority: source.authority });
         let observations = 0;
         const release = sidebar.subscribeOpenChange(() => { observations += 1; });
 

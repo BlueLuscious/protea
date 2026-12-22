@@ -8,18 +8,18 @@ decides how to use the selection and the host supplies the labels and input inte
 
 ## Construction and ownership
 
-Import `RadioGroupFactory` and `RadioGroupComponent` from `@luscious-garden/protea-components/radio-group`. The Components root
-and `/families` export the same frozen classes. `RadioGroupComponent.identity` is
+Import `RadioGroup` and `RadioGroupComponent` from `@luscious-garden/protea-components/radio-group`. The Components root
+and `/families` export the same frozen API and component class. `RadioGroupComponent.identity` is
 `{ namespace: "protea", name: "radio-group" }`.
 
-Both `RadioGroupFactory.create(options)` and `Component.create(RadioGroupComponent, options)` create
+Both `RadioGroup.create(options)` and `Component.create(RadioGroupComponent, options)` create
 instances with independent state, registrations and Core lifetime. The caller owns disposal.
 The [exports guide](../../exports.md#family-entries) lists public values and types.
 
 ```ts
-import { RadioGroupFactory } from "@luscious-garden/protea-components/radio-group";
+import { RadioGroup } from "@luscious-garden/protea-components/radio-group";
 
-const order = RadioGroupFactory.create({
+const order = RadioGroup.create({
   choices: [{ key: "title" }, { key: "priority", disabled: true }, { key: "recent" }],
 });
 

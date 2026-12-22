@@ -8,7 +8,7 @@ test("TextInput preserves an exact observable string through the packed public A
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { TextInputFactory, TextInputComponent } from "@luscious-garden/protea-components/input/text";
+        import { TextInput, TextInputComponent } from "@luscious-garden/protea-components/input/text";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -24,7 +24,10 @@ test("TextInput preserves an exact observable string through the packed public A
     await context.test("both creation paths share an identity and own independent state and lifetimes", () => {
       check(String.raw`
         const initialValue = "  title\r\nbody\rnotes\ncaf\u00e9\u{1f4dd}\t\u0000  ";
-        const { create } = TextInputFactory;
+        assert.equal(Object.isFrozen(TextInput), true);
+        assert.deepEqual(Reflect.ownKeys(TextInput), ["create"]);
+        assert.throws(() => Reflect.construct(TextInput, []), TypeError);
+        const { create } = TextInput;
         const { identity } = TextInputComponent;
         const first = create({ initialValue });
         const second = Component.create(TextInputComponent, { initialValue });
@@ -78,7 +81,7 @@ test("TextInput preserves an exact observable string through the packed public A
 
     await context.test("initial values default when absent, are captured once, and require primitive strings", () => {
       check(`
-        const { create } = TextInputFactory;
+        const { create } = TextInput;
         const defaults = [create(), create(undefined), create({}), create({ initialValue: undefined }),
           Component.create(TextInputComponent, undefined)];
         for (const field of defaults) {
@@ -115,7 +118,7 @@ test("TextInput preserves an exact observable string through the packed public A
 
     await context.test("exact changes commit before synchronous delivery and busy precedes validation", () => {
       check(String.raw`
-        const field = TextInputFactory.create({ initialValue: "caf\u00e9" });
+        const field = TextInput.create({ initialValue: "caf\u00e9" });
         const { requestValue, subscribeValueChange } = field;
         const combined = "caf\u00e9";
         const decomposed = "cafe\u0301";
@@ -154,7 +157,7 @@ test("TextInput preserves an exact observable string through the packed public A
 
     await context.test("late registrations wait and failure preserves commitment and eligible delivery", () => {
       check(`
-        const field = TextInputFactory.create();
+        const field = TextInput.create();
         const events = [];
         let releaseRemoved;
         let releaseLate;
@@ -184,7 +187,7 @@ test("TextInput preserves an exact observable string through the packed public A
 
     await context.test("disposal cancels pending delivery and leaves a committed value readable", () => {
       check(`
-        const field = TextInputFactory.create({ initialValue: "first" });
+        const field = TextInput.create({ initialValue: "first" });
         const events = [];
         const release = field.subscribeValueChange((change) => {
           events.push(change);

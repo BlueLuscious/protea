@@ -7,4 +7,4 @@ export * from "./radio-group/index.js";
 export * from "./select/index.js";
 export * from "./sidebar/index.js";
 export * from "./tabs/index.js";
-export type { FamilyFactoryApi } from "../shared/contracts/family-factory-api.contract.js";
+export type { ComponentFactoryApi } from "../shared/contracts/component-factory-api.contract.js";

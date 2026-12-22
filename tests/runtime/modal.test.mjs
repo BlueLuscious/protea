@@ -10,7 +10,7 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { ButtonFactory, ModalFactory, ModalComponent } from "@luscious-garden/protea-components";
+        import { Button, Modal, ModalComponent } from "@luscious-garden/protea-components";
         import { createOpenStateAuthority } from ${JSON.stringify(authorityFixture)};
         ${source}
       `], consumer);
@@ -23,7 +23,11 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
     await context.test("both creation entries preserve the identity and allocate independent live models", () => {
       check(`
         const options = { control: "internal", initialOpen: true };
-        const family = ModalFactory.create(options);
+        assert.equal(Object.isFrozen(Modal), true);
+        assert.deepEqual(Reflect.ownKeys(Modal), ["create"]);
+        assert.throws(() => Reflect.construct(Modal, []), TypeError);
+        const { create } = Modal;
+        const family = create(options);
         const explicit = Component.create(ModalComponent, options);
         options.initialOpen = false;
 
@@ -44,10 +48,10 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
             "close", "open", "subscribeOpenChange",
           ]);
         }
-        const closed = ModalFactory.create({ control: "internal" });
+        const closed = Modal.create({ control: "internal" });
         assert.equal(closed.isOpen, false);
         closed.dispose();
-        assert.throws(() => ModalFactory.create());
+        assert.throws(() => Modal.create());
         assert.throws(() => Component.create(ModalComponent, {}));
 
         const changes = [];
@@ -76,7 +80,7 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
       check(`
         let permitted = false;
         const source = createOpenStateAuthority(true, { allow: () => permitted });
-        const modal = ModalFactory.create({ control: "external", authority: source.authority });
+        const modal = Modal.create({ control: "external", authority: source.authority });
         const changes = [];
         modal.subscribeOpenChange((change) => { changes.push(change); });
         assert.deepEqual(changes, []);
@@ -110,7 +114,7 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
           }
         } });
         const options = { control: "external", authority: source.authority };
-        const survivor = ModalFactory.create(options);
+        const survivor = Modal.create(options);
         failOnRead = source.stats.reads + 2;
         let exposed;
 
@@ -132,7 +136,7 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
         const source = createOpenStateAuthority(true, { release() { throw new Error("Fixture release failed."); } });
         let unrelatedCalls = 0;
         source.authority.subscribeOpenChange(() => { unrelatedCalls += 1; });
-        const modal = ModalFactory.create({ control: "external", authority: source.authority });
+        const modal = Modal.create({ control: "external", authority: source.authority });
         let modalCalls = 0;
         const release = modal.subscribeOpenChange(() => { modalCalls += 1; });
 
@@ -158,8 +162,8 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
       check(`
         let allowClose = false;
         const source = createOpenStateAuthority(true, { allow: (next) => next || allowClose });
-        const modal = ModalFactory.create({ control: "external", authority: source.authority });
-        const trigger = ButtonFactory.create();
+        const modal = Modal.create({ control: "external", authority: source.authority });
+        const trigger = Button.create();
         const closeResults = [];
         const disconnect = trigger.subscribeActivation(() => { closeResults.push(modal.close()); });
 
@@ -188,13 +192,13 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
 
     await context.test("a connection failure or trigger disposal preserves the target's ownership", () => {
       check(`
-        const modal = ModalFactory.create({ control: "internal", initialOpen: true });
-        const expired = ButtonFactory.create();
+        const modal = Modal.create({ control: "internal", initialOpen: true });
+        const expired = Button.create();
         expired.dispose();
         assert.throws(() => expired.subscribeActivation(() => { modal.close(); }));
         assert.equal(modal.isOpen, true);
 
-        const trigger = ButtonFactory.create();
+        const trigger = Button.create();
         modal.subscribeOpenChange(() => { throw new Error("Fixture target observer failed."); });
         const disconnect = trigger.subscribeActivation(() => { modal.close(); });
         let otherCalls = 0;

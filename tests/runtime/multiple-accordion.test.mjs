@@ -8,8 +8,8 @@ test("MultipleOpening and multiple Accordion preserve independent ordered sectio
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component, Scope } from "@luscious-garden/protea-core";
-        import { AccordionFactory } from "@luscious-garden/protea-components/accordion";
-        import { MultipleAccordionFactory, MultipleAccordionComponent } from "@luscious-garden/protea-components/accordion/multiple";
+        import { Accordion } from "@luscious-garden/protea-components/accordion";
+        import { MultipleAccordion, MultipleAccordionComponent } from "@luscious-garden/protea-components/accordion/multiple";
         import { MultipleOpening } from "@luscious-garden/protea-components/capabilities/opening/multiple";
 
         const changed = { status: "changed" };
@@ -115,12 +115,15 @@ test("MultipleOpening and multiple Accordion preserve independent ordered sectio
 
     await context.test("shares one identity across both creation routes with independent lifetimes", () => {
       check(`
-        const { create } = MultipleAccordionFactory;
+        assert.equal(Object.isFrozen(MultipleAccordion), true);
+        assert.deepEqual(Reflect.ownKeys(MultipleAccordion), ["create"]);
+        assert.throws(() => Reflect.construct(MultipleAccordion, []), TypeError);
+        const { create } = MultipleAccordion;
         const { identity } = MultipleAccordionComponent;
         const options = { sectionKeys: ["one", "two"], initialOpenKeys: ["two"] };
         const convenient = create(options);
         const direct = Component.create(MultipleAccordionComponent, options);
-        const exclusive = AccordionFactory.create({ sectionKeys: options.sectionKeys, initialOpenKey: "two" });
+        const exclusive = Accordion.create({ sectionKeys: options.sectionKeys, initialOpenKey: "two" });
 
         assert.equal(identity, MultipleAccordionComponent.identity);
         assert.equal(convenient.identity, identity);
@@ -152,7 +155,7 @@ test("MultipleOpening and multiple Accordion preserve independent ordered sectio
       check(`
         const sectionKeys = ["A", "a", " B "];
         const initialOpenKeys = [" B ", "A"];
-        const faq = MultipleAccordionFactory.create({ sectionKeys, initialOpenKeys });
+        const faq = MultipleAccordion.create({ sectionKeys, initialOpenKeys });
         const originalSections = faq.sectionKeys;
         const originalReading = faq.openKeys;
         const { requestOpen, subscribeOpenChange } = faq;
@@ -204,7 +207,7 @@ test("MultipleOpening and multiple Accordion preserve independent ordered sectio
     await context.test("rejects invalid inputs without changing existing section state", () => {
       check(`
         const sectionKeys = ["A", "B"];
-        const active = MultipleAccordionFactory.create({ sectionKeys, initialOpenKeys: ["B"] });
+        const active = MultipleAccordion.create({ sectionKeys, initialOpenKeys: ["B"] });
         const original = active.openKeys;
         for (const options of [
           undefined, null, [], {}, { sectionKeys: "A" }, { sectionKeys: [] }, { sectionKeys: new Array(1) },
@@ -214,12 +217,12 @@ test("MultipleOpening and multiple Accordion preserve independent ordered sectio
           { sectionKeys, initialOpenKeys: [""] }, { sectionKeys, initialOpenKeys: ["A", "A"] },
           { sectionKeys, initialOpenKeys: ["unknown", "A", "A"] },
         ]) {
-          assert.throws(() => MultipleAccordionFactory.create(options), TypeError);
+          assert.throws(() => MultipleAccordion.create(options), TypeError);
         }
         assert.throws(() => Component.create(MultipleAccordionComponent, { sectionKeys, initialOpenKeys: ["a"] }), RangeError);
 
-        const omitted = MultipleAccordionFactory.create({ sectionKeys });
-        const empty = MultipleAccordionFactory.create({ sectionKeys, initialOpenKeys: [] });
+        const omitted = MultipleAccordion.create({ sectionKeys });
+        const empty = MultipleAccordion.create({ sectionKeys, initialOpenKeys: [] });
         assert.deepEqual(omitted.openKeys, []);
         assert.deepEqual(empty.openKeys, []);
 
@@ -247,8 +250,8 @@ test("MultipleOpening and multiple Accordion preserve independent ordered sectio
 
     await context.test("delivers eligible callbacks after failures and clears local occupation", () => {
       check(`
-        const faq = MultipleAccordionFactory.create({ sectionKeys: ["A", "B"], initialOpenKeys: ["A"] });
-        const sibling = MultipleAccordionFactory.create({ sectionKeys: ["A"] });
+        const faq = MultipleAccordion.create({ sectionKeys: ["A", "B"], initialOpenKeys: ["A"] });
+        const sibling = MultipleAccordion.create({ sectionKeys: ["A"] });
         const calls = [];
         const nested = [];
         const releaseFailure = faq.subscribeOpenChange(() => {
@@ -280,7 +283,7 @@ test("MultipleOpening and multiple Accordion preserve independent ordered sectio
 
     await context.test("finalisation during delivery preserves the committed reading and skips pending callbacks", () => {
       check(`
-        const faq = MultipleAccordionFactory.create({ sectionKeys: ["A", "B"] });
+        const faq = MultipleAccordion.create({ sectionKeys: ["A", "B"] });
         const originalSections = faq.sectionKeys;
         const calls = [];
         const release = faq.subscribeOpenChange(({ current }) => {

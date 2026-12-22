@@ -9,20 +9,20 @@ application decides what to do with accepted changes.
 
 ## Construction and ownership
 
-Use `InputFactory.create(options)` for an application-specific rule,
-`TextInputFactory.create(options?)` for text and `NumberInputFactory.create(options)` for safe
+Use `Input.create(options)` for an application-specific rule,
+`TextInput.create(options?)` for text and `NumberInput.create(options)` for safe
 integers. Import each editor from `/input`, `/input/text` or `/input/number`, or import all
-three component classes and factories from `/families/input`. The Components root and
-`/families` re-export those classes, factories and their public types. For Core
+three component classes and member APIs from `/families/input`. The Components root and
+`/families` re-export those classes, APIs and their public types. For Core
 creation, pass the chosen class with its options to
 [`Component.create`](../../../core/api/index.md). Every creation gives the caller an independent
 instance, registrations and Core lifetime. The caller owns disposal.
 
 ```ts
-import { NumberInputFactory, TextInputFactory } from "@luscious-garden/protea-components/families/input";
+import { NumberInput, TextInput } from "@luscious-garden/protea-components/families/input";
 
-const title = TextInputFactory.create({ initialValue: "Release notes" });
-const quantity = NumberInputFactory.create({ initialValue: 4 });
+const title = TextInput.create({ initialValue: "Release notes" });
+const quantity = NumberInput.create({ initialValue: 4 });
 
 title.requestValue("Draft release notes");
 quantity.requestValue(-7);
@@ -35,7 +35,7 @@ and component entries.
 
 ## Generic editor construction
 
-`InputFactory.create(options)` returns an `InputComponent<Value>` that implements `InputInstance<Value>`
+`Input.create(options)` returns an `InputComponent<Value>` that implements `InputInstance<Value>`
 using `InputOptionsType<Value>`.
 The `initialValue` and synchronous `accepts` type guard follow the
 [Inputting options and request contract](../../capabilities/inputting/index.md#construction-and-value-policy).
@@ -43,12 +43,12 @@ The editor retains the exact admitted primitive value. Its value, requests and c
 snapshots carry the domain type inferred from the guard and initial value.
 
 `InputComponent.identity` is `{ namespace: "protea", name: "input" }`. Inputs in different domains
-share that class identity. The generic factory infers the concrete value type and direct
+share that class identity. The generic API infers the concrete value type and direct
 Core creation can specialise the constructor, for example `InputComponent<number>`.
 
 ```ts
 import { Component } from "@luscious-garden/protea-core";
-import { InputComponent, InputFactory, type InputOptionsType } from "@luscious-garden/protea-components/input";
+import { Input, InputComponent, type InputOptionsType } from "@luscious-garden/protea-components/input";
 
 const options: InputOptionsType<number> = {
   initialValue: 50,
@@ -56,7 +56,7 @@ const options: InputOptionsType<number> = {
     typeof candidate === "number" && Number.isInteger(candidate) && candidate >= 0 && candidate <= 100,
 };
 
-const volume = InputFactory.create(options);
+const volume = Input.create(options);
 const otherVolume = Component.create(InputComponent<number>, options);
 
 volume.requestValue(75);

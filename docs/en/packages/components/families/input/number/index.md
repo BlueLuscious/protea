@@ -5,10 +5,10 @@ adjustment separately from the host's editing draft.
 
 ## Construction
 
-Import `NumberInputFactory` and `NumberInputComponent` from `@luscious-garden/protea-components/input/number`. The class
+Import `NumberInput` and `NumberInputComponent` from `@luscious-garden/protea-components/input/number`. The class
 has identity `{ namespace: "protea", name: "number-input" }`.
 
-`NumberInputFactory.create(options)` requires a non-null, non-array `NumberInputOptionsType` object with
+`NumberInput.create(options)` requires a non-null, non-array `NumberInputOptionsType` object with
 an explicit `initialValue`. Invalid options, a missing initial value and non-number values throw
 `TypeError`. Fractions, `NaN`, infinities and integers outside the safe-integer range throw
 `RangeError`. Creation captures the value once, normalises `-0` to `0` and emits no initial change.
