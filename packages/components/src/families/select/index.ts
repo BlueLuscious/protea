@@ -1,0 +1,11 @@
+export { SelectFactory } from "./primary/runtime/select.factory.js";
+export { SelectComponent } from "./primary/runtime/select.component.js";
+export type { SelectFactoryApi } from "./primary/contracts/select-factory-api.contract.js";
+export { selectResultStatuses } from "./primary/constants/select-result-statuses.constant.js";
+export type { SelectInstance } from "./primary/contracts/select-instance.contract.js";
+export type { SelectOption } from "./primary/contracts/select-option.contract.js";
+export type { SelectionAuthority } from "./primary/contracts/selection-authority.contract.js";
+export type { SelectChangeType } from "./primary/types/select-change.type.js";
+export type { SelectOptionsType } from "./primary/types/select-options.type.js";
+export type { SelectResultStatusType } from "./primary/types/select-result-status.type.js";
+export type { SelectResultType } from "./primary/types/select-result.type.js";

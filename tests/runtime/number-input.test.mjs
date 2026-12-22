@@ -8,7 +8,7 @@ test("NumberInput confirms safe integers through the packed public API", async (
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { NumberInput } from "@luscious-garden/protea-components/input/number";
+        import { NumberInputFactory, NumberInputComponent } from "@luscious-garden/protea-components/input/number";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -23,20 +23,21 @@ test("NumberInput confirms safe integers through the packed public API", async (
 
     await context.test("both creation paths share an identity, capture options and isolate lifetimes", () => {
       check(`
-        const { create, identity } = NumberInput;
+        const { create } = NumberInputFactory;
+        const { identity } = NumberInputComponent;
         let initialValue = Number.MIN_SAFE_INTEGER;
         let reads = 0;
         const options = { get initialValue() { reads += 1; return initialValue; } };
         const first = create(options);
-        const second = Component.create(NumberInput, { initialValue: -0 });
+        const second = Component.create(NumberInputComponent, { initialValue: -0 });
         initialValue = 1;
 
-        assert.equal(Object.isFrozen(NumberInput), true);
+        assert.equal(Object.isFrozen(NumberInputComponent), true);
         assert.deepEqual(identity, { namespace: "protea", name: "number-input" });
-        assert.equal(identity, NumberInput.identity);
+        assert.equal(identity, NumberInputComponent.identity);
         assert.equal(first.identity, identity);
-        assert.ok(first instanceof NumberInput);
-        assert.ok(second instanceof NumberInput);
+        assert.ok(first instanceof NumberInputComponent);
+        assert.ok(second instanceof NumberInputComponent);
         assert.equal(second.identity, identity);
         assert.notEqual(first, second);
         assert.equal(reads, 1);
@@ -56,11 +57,31 @@ test("NumberInput confirms safe integers through the packed public API", async (
       `);
     });
 
+    await context.test("initial state capture cannot revive a disposed construction scope", () => {
+      check(`
+        let scope;
+        class EndingInput extends NumberInputComponent {
+          static identity = Object.freeze({ name: "ending-input" });
+
+          constructor(context) {
+            scope = context.scope;
+            super(context);
+          }
+        }
+        const options = { get initialValue() {
+          scope.dispose();
+          return 1;
+        } };
+        assert.throws(() => Component.create(EndingInput, options), TypeError);
+        assert.equal(scope.lifecycle, "disposed");
+      `);
+    });
+
     await context.test("construction requires explicit options and validation preserves the confirmed value", () => {
       check(`
-        const { create } = NumberInput;
+        const { create } = NumberInputFactory;
         assert.throws(() => create(), TypeError);
-        assert.throws(() => Component.create(NumberInput, undefined), TypeError);
+        assert.throws(() => Component.create(NumberInputComponent, undefined), TypeError);
         for (const invalid of [undefined, null, [], false, 0, "options", Symbol(), () => {}, {}]) {
           assert.throws(() => create(invalid), TypeError);
         }
@@ -86,7 +107,7 @@ test("NumberInput confirms safe integers through the packed public API", async (
 
     await context.test("normalised changes survive listener failure and disposal cancels pending delivery", () => {
       check(`
-        const field = NumberInput.create({ initialValue: 1 });
+        const field = NumberInputFactory.create({ initialValue: 1 });
         const failure = new Error("observer failed");
         const changes = [];
         const releaseFailure = field.subscribeValueChange(() => { throw failure; });

@@ -1,3 +1,4 @@
+import { OptionsValidator } from "../../../../shared/runtime/options.validator.js";
 import type { ComponentScope } from "@luscious-garden/protea-core";
 import { ObservationListeners } from "../../../../shared/runtime/observation-listeners.js";
 import { capabilityRejectionReasons } from "../../../../shared/constants/capability-rejection-reasons.constant.js";
@@ -30,9 +31,7 @@ export class ExclusiveOpenableGroup implements ExclusiveOpenableGroupContract {
   constructor(scope: ComponentScope, options: ExclusiveOpenableGroupOptionsType) {
     this.#lifetime = new CapabilityLifetime(scope, "ExclusiveOpening");
 
-    if (options === null || typeof options !== "object" || Array.isArray(options)) {
-      throw new TypeError("ExclusiveOpening options must be an object.");
-    }
+    OptionsValidator.requireNonArrayObject(options, "ExclusiveOpening options must be an object.");
 
     this.#memberKeys = this.#captureKeys(options.memberKeys);
     this.#openKey = "initialOpenKey" in options ? this.#requireMember(options.initialOpenKey) : null;

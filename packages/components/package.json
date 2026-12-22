@@ -26,9 +26,9 @@
       "default": "./dist/capabilities/index.js"
     },
     "./capabilities/*": {
-      "types": "./dist/capabilities/*/api/index.d.ts",
-      "import": "./dist/capabilities/*/api/index.js",
-      "default": "./dist/capabilities/*/api/index.js"
+      "types": "./dist/capabilities/*/index.d.ts",
+      "import": "./dist/capabilities/*/index.js",
+      "default": "./dist/capabilities/*/index.js"
     },
     "./families": {
       "types": "./dist/families/index.d.ts",
@@ -36,14 +36,14 @@
       "default": "./dist/families/index.js"
     },
     "./families/*": {
-      "types": "./dist/families/*/api/family.api.d.ts",
-      "import": "./dist/families/*/api/family.api.js",
-      "default": "./dist/families/*/api/family.api.js"
+      "types": "./dist/families/*/family.api.d.ts",
+      "import": "./dist/families/*/family.api.js",
+      "default": "./dist/families/*/family.api.js"
     },
     "./*": {
-      "types": "./dist/families/*/api/index.d.ts",
-      "import": "./dist/families/*/api/index.js",
-      "default": "./dist/families/*/api/index.js"
+      "types": "./dist/families/*/index.d.ts",
+      "import": "./dist/families/*/index.js",
+      "default": "./dist/families/*/index.js"
     }
   },
   "files": [

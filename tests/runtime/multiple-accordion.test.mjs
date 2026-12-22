@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { runNode, withComponentsConsumer } from "../shared/core-candidate.mjs";
 
-test("multiple Accordion preserves independent ordered section states through the packed API", async (context) => {
+test("MultipleOpening and multiple Accordion preserve independent ordered section states through the packed API", async (context) => {
   await withComponentsConsumer("protea-multiple-accordion-runtime-test", async ({ consumer }) => {
     function check(source) {
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
-        import { Component } from "@luscious-garden/protea-core";
-        import { Accordion } from "@luscious-garden/protea-components/accordion";
-        import { MultipleAccordion } from "@luscious-garden/protea-components/accordion/multiple";
+        import { Component, Scope } from "@luscious-garden/protea-core";
+        import { AccordionFactory } from "@luscious-garden/protea-components/accordion";
+        import { MultipleAccordionFactory, MultipleAccordionComponent } from "@luscious-garden/protea-components/accordion/multiple";
+        import { MultipleOpening } from "@luscious-garden/protea-components/capabilities/opening/multiple";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -22,18 +23,109 @@ test("multiple Accordion preserves independent ordered section states through th
       assert.equal(result.stderr, "");
     }
 
+    await context.test("multiple opening copies membership and retains independent state on a borrowed lifetime", () => {
+      check(`
+        const scope = Scope.create();
+        const memberKeys = ["A", "a", " B "];
+        const initialOpenKeys = [" B ", "A"];
+        const group = MultipleOpening.create(scope, { memberKeys, initialOpenKeys });
+        const sibling = MultipleOpening.create(scope, { memberKeys });
+        const original = group.openKeys;
+        memberKeys.reverse();
+        initialOpenKeys.length = 0;
+
+        assert.equal("dispose" in group, false);
+        assert.equal("sectionKeys" in group, false);
+        assert.deepEqual(group.memberKeys, ["A", "a", " B "]);
+        assert.deepEqual(original, ["A", " B "]);
+        assert.ok(Object.isFrozen(group.memberKeys));
+        assert.ok(Object.isFrozen(original));
+
+        const changes = [];
+        const release = group.subscribeOpenChange((change) => {
+          assert.ok(Object.isFrozen(change));
+          assert.ok(Object.isFrozen(change.current));
+          assert.equal(group.openKeys, change.current);
+          changes.push(change);
+          assert.deepEqual(group.requestOpen(null, undefined), rejection("busy"));
+          assert.deepEqual(sibling.requestOpen("a", true), changed);
+        });
+        assert.deepEqual(group.requestOpen("a", true), changed);
+        assert.deepEqual(group.openKeys, ["A", "a", " B "]);
+        assert.deepEqual(sibling.openKeys, ["a"]);
+        assert.equal(changes[0].previous, original);
+        assert.deepEqual(group.requestOpen("a", true), unchanged);
+        assert.equal(changes.length, 1);
+
+        scope.dispose();
+        assert.deepEqual(group.openKeys, ["A", "a", " B "]);
+        assert.deepEqual(group.requestOpen("A", false), rejection("disposed"));
+        assert.deepEqual(sibling.requestOpen("a", false), rejection("disposed"));
+        assert.throws(() => group.subscribeOpenChange(() => {}));
+        release();
+        release();
+      `);
+    });
+
+    await context.test("multiple opening rejects malformed membership without adopting the borrowed lifetime", () => {
+      check(`
+        const owner = Scope.create();
+        let registrations = 0;
+        let refuseRegistration = false;
+        let retainedRelease;
+        const scope = {
+          get lifecycle() { return owner.lifecycle; },
+          addCleanup(release) {
+            registrations += 1;
+            if (refuseRegistration) {
+              retainedRelease = release;
+              throw new Error("Registration failed.");
+            }
+            owner.addCleanup(release);
+          },
+          dispose() { owner.dispose(); },
+        };
+        const memberKeys = ["A", "B"];
+        const active = MultipleOpening.create(scope, { memberKeys, initialOpenKeys: ["B"] });
+        for (const options of [
+          undefined, null, [], {}, { memberKeys: [] }, { memberKeys: new Array(1) },
+          { memberKeys: ["A", "A"] }, { memberKeys, initialOpenKeys: undefined },
+          { memberKeys, initialOpenKeys: ["A", "A"] }, { memberKeys, initialOpenKeys: new Array(1) },
+        ]) {
+          assert.throws(() => MultipleOpening.create(scope, options), TypeError);
+        }
+        assert.throws(() => MultipleOpening.create(scope, { memberKeys, initialOpenKeys: ["C"] }), RangeError);
+        assert.equal(registrations, 1);
+        assert.equal(scope.lifecycle, "active");
+
+        const original = active.openKeys;
+        assert.throws(() => active.requestOpen("", true), TypeError);
+        assert.throws(() => active.requestOpen("A", null), TypeError);
+        assert.throws(() => active.requestOpen("C", true), RangeError);
+        assert.equal(active.openKeys, original);
+        refuseRegistration = true;
+        assert.throws(() => MultipleOpening.create(scope, { memberKeys }));
+        assert.equal(registrations, 2);
+        assert.equal(scope.lifecycle, "active");
+        assert.doesNotThrow(retainedRelease);
+        assert.deepEqual(active.requestOpen("A", true), changed);
+        owner.dispose();
+      `);
+    });
+
     await context.test("shares one identity across both creation routes with independent lifetimes", () => {
       check(`
-        const { create, identity } = MultipleAccordion;
+        const { create } = MultipleAccordionFactory;
+        const { identity } = MultipleAccordionComponent;
         const options = { sectionKeys: ["one", "two"], initialOpenKeys: ["two"] };
         const convenient = create(options);
-        const direct = Component.create(MultipleAccordion, options);
-        const exclusive = Accordion.create({ sectionKeys: options.sectionKeys, initialOpenKey: "two" });
+        const direct = Component.create(MultipleAccordionComponent, options);
+        const exclusive = AccordionFactory.create({ sectionKeys: options.sectionKeys, initialOpenKey: "two" });
 
-        assert.equal(identity, MultipleAccordion.identity);
+        assert.equal(identity, MultipleAccordionComponent.identity);
         assert.equal(convenient.identity, identity);
-        assert.ok(convenient instanceof MultipleAccordion);
-        assert.ok(direct instanceof MultipleAccordion);
+        assert.ok(convenient instanceof MultipleAccordionComponent);
+        assert.ok(direct instanceof MultipleAccordionComponent);
         assert.equal(direct.identity, identity);
         assert.notEqual(exclusive.identity, identity);
         assert.notEqual(convenient, direct);
@@ -60,7 +152,7 @@ test("multiple Accordion preserves independent ordered section states through th
       check(`
         const sectionKeys = ["A", "a", " B "];
         const initialOpenKeys = [" B ", "A"];
-        const faq = MultipleAccordion.create({ sectionKeys, initialOpenKeys });
+        const faq = MultipleAccordionFactory.create({ sectionKeys, initialOpenKeys });
         const originalSections = faq.sectionKeys;
         const originalReading = faq.openKeys;
         const { requestOpen, subscribeOpenChange } = faq;
@@ -112,7 +204,7 @@ test("multiple Accordion preserves independent ordered section states through th
     await context.test("rejects invalid inputs without changing existing section state", () => {
       check(`
         const sectionKeys = ["A", "B"];
-        const active = MultipleAccordion.create({ sectionKeys, initialOpenKeys: ["B"] });
+        const active = MultipleAccordionFactory.create({ sectionKeys, initialOpenKeys: ["B"] });
         const original = active.openKeys;
         for (const options of [
           undefined, null, [], {}, { sectionKeys: "A" }, { sectionKeys: [] }, { sectionKeys: new Array(1) },
@@ -122,12 +214,12 @@ test("multiple Accordion preserves independent ordered section states through th
           { sectionKeys, initialOpenKeys: [""] }, { sectionKeys, initialOpenKeys: ["A", "A"] },
           { sectionKeys, initialOpenKeys: ["unknown", "A", "A"] },
         ]) {
-          assert.throws(() => MultipleAccordion.create(options), TypeError);
+          assert.throws(() => MultipleAccordionFactory.create(options), TypeError);
         }
-        assert.throws(() => Component.create(MultipleAccordion, { sectionKeys, initialOpenKeys: ["a"] }), RangeError);
+        assert.throws(() => Component.create(MultipleAccordionComponent, { sectionKeys, initialOpenKeys: ["a"] }), RangeError);
 
-        const omitted = MultipleAccordion.create({ sectionKeys });
-        const empty = MultipleAccordion.create({ sectionKeys, initialOpenKeys: [] });
+        const omitted = MultipleAccordionFactory.create({ sectionKeys });
+        const empty = MultipleAccordionFactory.create({ sectionKeys, initialOpenKeys: [] });
         assert.deepEqual(omitted.openKeys, []);
         assert.deepEqual(empty.openKeys, []);
 
@@ -155,8 +247,8 @@ test("multiple Accordion preserves independent ordered section states through th
 
     await context.test("delivers eligible callbacks after failures and clears local occupation", () => {
       check(`
-        const faq = MultipleAccordion.create({ sectionKeys: ["A", "B"], initialOpenKeys: ["A"] });
-        const sibling = MultipleAccordion.create({ sectionKeys: ["A"] });
+        const faq = MultipleAccordionFactory.create({ sectionKeys: ["A", "B"], initialOpenKeys: ["A"] });
+        const sibling = MultipleAccordionFactory.create({ sectionKeys: ["A"] });
         const calls = [];
         const nested = [];
         const releaseFailure = faq.subscribeOpenChange(() => {
@@ -188,7 +280,7 @@ test("multiple Accordion preserves independent ordered section states through th
 
     await context.test("finalisation during delivery preserves the committed reading and skips pending callbacks", () => {
       check(`
-        const faq = MultipleAccordion.create({ sectionKeys: ["A", "B"] });
+        const faq = MultipleAccordionFactory.create({ sectionKeys: ["A", "B"] });
         const originalSections = faq.sectionKeys;
         const calls = [];
         const release = faq.subscribeOpenChange(({ current }) => {

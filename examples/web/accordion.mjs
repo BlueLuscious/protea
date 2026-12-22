@@ -1,7 +1,7 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
-import { Accordion } from "@luscious-garden/protea-components/accordion";
-import { MultipleAccordion } from "@luscious-garden/protea-components/accordion/multiple";
-import { Button } from "@luscious-garden/protea-components/button";
+import { AccordionFactory } from "@luscious-garden/protea-components/accordion";
+import { MultipleAccordionFactory } from "@luscious-garden/protea-components/accordion/multiple";
+import { ButtonFactory } from "@luscious-garden/protea-components/button";
 import { bindButton } from "./button.mjs";
 
 /**
@@ -10,7 +10,7 @@ import { bindButton } from "./button.mjs";
  * the committed state, hiding closed panels before showing open panels. Failed setup releases
  * acquired connections and preserves the borrowed models.
  * @param {readonly { key: string, control: HTMLElement | null, panel: HTMLElement | null, button: import("@luscious-garden/protea-components/button").ButtonInstance }[]} bindings - The ordered host pairs and their borrowed Buttons.
- * @param {ReturnType<typeof Accordion.create | typeof MultipleAccordion.create>} model - The live group model in either opening mode.
+ * @param {ReturnType<typeof AccordionFactory.create | typeof MultipleAccordionFactory.create>} model - The live group model in either opening mode.
  * @returns {() => void} An idempotent detach that preserves the models and last projection.
  */
 export function bindAccordion(bindings, model) {
@@ -118,7 +118,7 @@ export function mountFaqs(lifetime) {
 
   /**
    * @param {string} prefix
-   * @param {typeof Accordion.create | typeof MultipleAccordion.create} create
+   * @param {typeof AccordionFactory.create | typeof MultipleAccordionFactory.create} create
    */
   function mountCase(prefix, create) {
     const faq = Scope.create();
@@ -132,7 +132,7 @@ export function mountFaqs(lifetime) {
     faq.addCleanup(model.dispose);
 
     const bindings = model.sectionKeys.map((key) => {
-      const button = Button.create();
+      const button = ButtonFactory.create();
       faq.addCleanup(button.dispose);
 
       return {
@@ -146,6 +146,6 @@ export function mountFaqs(lifetime) {
     detach = bindAccordion(bindings, model);
   }
 
-  mountCase("faq", Accordion.create);
-  mountCase("faq-multiple", MultipleAccordion.create);
+  mountCase("faq", AccordionFactory.create);
+  mountCase("faq-multiple", MultipleAccordionFactory.create);
 }

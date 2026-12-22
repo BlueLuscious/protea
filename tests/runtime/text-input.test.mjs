@@ -8,7 +8,7 @@ test("TextInput preserves an exact observable string through the packed public A
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { TextInput } from "@luscious-garden/protea-components/input/text";
+        import { TextInputFactory, TextInputComponent } from "@luscious-garden/protea-components/input/text";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -24,14 +24,15 @@ test("TextInput preserves an exact observable string through the packed public A
     await context.test("both creation paths share an identity and own independent state and lifetimes", () => {
       check(String.raw`
         const initialValue = "  title\r\nbody\rnotes\ncaf\u00e9\u{1f4dd}\t\u0000  ";
-        const { create, identity } = TextInput;
+        const { create } = TextInputFactory;
+        const { identity } = TextInputComponent;
         const first = create({ initialValue });
-        const second = Component.create(TextInput, { initialValue });
-        assert.equal(Object.isFrozen(TextInput), true);
-        assert.equal(identity, TextInput.identity);
+        const second = Component.create(TextInputComponent, { initialValue });
+        assert.equal(Object.isFrozen(TextInputComponent), true);
+        assert.equal(identity, TextInputComponent.identity);
         assert.equal(first.identity, identity);
-        assert.ok(first instanceof TextInput);
-        assert.ok(second instanceof TextInput);
+        assert.ok(first instanceof TextInputComponent);
+        assert.ok(second instanceof TextInputComponent);
         assert.equal(second.identity, identity);
         assert.notEqual(first, second);
         assert.equal(first.value, initialValue);
@@ -55,11 +56,31 @@ test("TextInput preserves an exact observable string through the packed public A
       `);
     });
 
+    await context.test("initial state capture cannot revive a disposed construction scope", () => {
+      check(`
+        let scope;
+        class EndingInput extends TextInputComponent {
+          static identity = Object.freeze({ name: "ending-input" });
+
+          constructor(context) {
+            scope = context.scope;
+            super(context);
+          }
+        }
+        const options = { get initialValue() {
+          scope.dispose();
+          return "valid";
+        } };
+        assert.throws(() => Component.create(EndingInput, options), TypeError);
+        assert.equal(scope.lifecycle, "disposed");
+      `);
+    });
+
     await context.test("initial values default when absent, are captured once, and require primitive strings", () => {
       check(`
-        const { create } = TextInput;
+        const { create } = TextInputFactory;
         const defaults = [create(), create(undefined), create({}), create({ initialValue: undefined }),
-          Component.create(TextInput, undefined)];
+          Component.create(TextInputComponent, undefined)];
         for (const field of defaults) {
           assert.equal(field.value, "");
           field.dispose();
@@ -94,7 +115,7 @@ test("TextInput preserves an exact observable string through the packed public A
 
     await context.test("exact changes commit before synchronous delivery and busy precedes validation", () => {
       check(String.raw`
-        const field = TextInput.create({ initialValue: "caf\u00e9" });
+        const field = TextInputFactory.create({ initialValue: "caf\u00e9" });
         const { requestValue, subscribeValueChange } = field;
         const combined = "caf\u00e9";
         const decomposed = "cafe\u0301";
@@ -133,7 +154,7 @@ test("TextInput preserves an exact observable string through the packed public A
 
     await context.test("late registrations wait and failure preserves commitment and eligible delivery", () => {
       check(`
-        const field = TextInput.create();
+        const field = TextInputFactory.create();
         const events = [];
         let releaseRemoved;
         let releaseLate;
@@ -163,7 +184,7 @@ test("TextInput preserves an exact observable string through the packed public A
 
     await context.test("disposal cancels pending delivery and leaves a committed value readable", () => {
       check(`
-        const field = TextInput.create({ initialValue: "first" });
+        const field = TextInputFactory.create({ initialValue: "first" });
         const events = [];
         const release = field.subscribeValueChange((change) => {
           events.push(change);

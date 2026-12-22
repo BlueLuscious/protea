@@ -1,30 +1,43 @@
 import * as core from "@luscious-garden/protea-core";
 import { Component, type ComponentInstance, type ComponentLifetime, type ComponentContext, type ComponentIdentity } from "@luscious-garden/protea-core";
 import {
-  Accordion,
-  Button,
-  Checkbox,
-  Input,
-  Modal,
-  MultipleAccordion,
-  NumberInput,
-  RadioGroup,
-  Select,
-  Sidebar,
-  Tabs,
-  TextInput,
-  ToggleButton,
+  AccordionComponent,
+  AccordionFactory,
+  ButtonComponent,
+  ButtonFactory,
+  CheckboxComponent,
+  CheckboxFactory,
+  InputComponent,
+  InputFactory,
+  ModalComponent,
+  ModalFactory,
+  MultipleAccordionComponent,
+  MultipleAccordionFactory,
+  NumberInputComponent,
+  NumberInputFactory,
+  RadioGroupComponent,
+  RadioGroupFactory,
+  SelectComponent,
+  SelectFactory,
+  SidebarComponent,
+  SidebarFactory,
+  TabsComponent,
+  TabsFactory,
+  TextInputComponent,
+  TextInputFactory,
+  ToggleButtonComponent,
+  ToggleButtonFactory,
   radioGroupResultStatuses,
   selectResultStatuses,
   tabsResultStatuses,
 } from "@luscious-garden/protea-components";
 import type {
-  AccordionApi,
+  AccordionFactoryApi,
   AccordionInstance,
   AccordionOptionsType,
   Activatable,
   ActivatableResultType,
-  ButtonApi,
+  ButtonFactoryApi,
   ButtonDisabledChangeType,
   ButtonInstance,
   ButtonOptionsType,
@@ -32,28 +45,29 @@ import type {
   CapabilityUnsubscribeType,
   Checkable,
   CheckableResultType,
-  CheckboxApi,
+  CheckboxFactoryApi,
   CheckboxInstance,
   CheckboxOptionsType,
   CheckedStateAuthority,
   ExclusiveOpenableGroupChangeType,
   ExclusiveOpenableGroupResultType,
-  InputApi,
+  FamilyFactoryApi,
+  InputFactoryApi,
   InputInstance,
   InputOptionsType,
   Inputtable,
   InputtableResultType,
   InputtableValueChangeType,
   InputtableValueType,
-  ModalApi,
+  ModalFactoryApi,
   ModalInstance,
   ModalOptionsType,
-  MultipleAccordionApi,
+  MultipleAccordionFactoryApi,
   MultipleAccordionChangeType,
   MultipleAccordionInstance,
   MultipleAccordionOptionsType,
   MultipleAccordionResultType,
-  NumberInputApi,
+  NumberInputFactoryApi,
   NumberInputInstance,
   NumberInputOptionsType,
   NumberInputResultType,
@@ -62,13 +76,13 @@ import type {
   OpenableResultType,
   OpenStateAuthority,
   RadioChoice,
-  RadioGroupApi,
+  RadioGroupFactoryApi,
   RadioGroupChangeType,
   RadioGroupInstance,
   RadioGroupOptionsType,
   RadioGroupResultStatusType,
   RadioGroupResultType,
-  SelectApi,
+  SelectFactoryApi,
   SelectChangeType,
   SelectInstance,
   SelectOption,
@@ -76,17 +90,17 @@ import type {
   SelectResultStatusType,
   SelectResultType,
   SelectionAuthority,
-  SidebarApi,
+  SidebarFactoryApi,
   SidebarInstance,
   SidebarOptionsType,
   TabOption,
-  TabsApi,
+  TabsFactoryApi,
   TabsChangeType,
   TabsInstance,
   TabsOptionsType,
   TabsResultStatusType,
   TabsResultType,
-  TextInputApi,
+  TextInputFactoryApi,
   TextInputInstance,
   TextInputOptionsType,
   TextInputResultType,
@@ -94,66 +108,75 @@ import type {
   ToggleButtonInstance,
 } from "@luscious-garden/protea-components";
 import {
-  Accordion as SubpathAccordion,
-  type AccordionApi as SubpathAccordionApi,
+  AccordionComponent as SubpathAccordionComponent,
+  AccordionFactory as SubpathAccordionFactory,
+  type AccordionFactoryApi as SubpathAccordionFactoryApi,
   type AccordionInstance as SubpathAccordionInstance,
   type AccordionOptionsType as SubpathAccordionOptionsType,
 } from "@luscious-garden/protea-components/accordion";
 import {
-  MultipleAccordion as SubpathMultipleAccordion,
-  type MultipleAccordionApi as SubpathMultipleAccordionApi,
+  MultipleAccordionComponent as SubpathMultipleAccordionComponent,
+  MultipleAccordionFactory as SubpathMultipleAccordionFactory,
+  type MultipleAccordionFactoryApi as SubpathMultipleAccordionFactoryApi,
   type MultipleAccordionChangeType as SubpathMultipleAccordionChangeType,
   type MultipleAccordionInstance as SubpathMultipleAccordionInstance,
   type MultipleAccordionOptionsType as SubpathMultipleAccordionOptionsType,
   type MultipleAccordionResultType as SubpathMultipleAccordionResultType,
 } from "@luscious-garden/protea-components/accordion/multiple";
 import {
-  Button as SubpathButton,
-  type ButtonApi as SubpathButtonApi,
+  ButtonComponent as SubpathButtonComponent,
+  ButtonFactory as SubpathButtonFactory,
+  type ButtonFactoryApi as SubpathButtonFactoryApi,
   type ButtonDisabledChangeType as SubpathButtonDisabledChangeType,
   type ButtonInstance as SubpathButtonInstance,
   type ButtonOptionsType as SubpathButtonOptionsType,
 } from "@luscious-garden/protea-components/button";
 import {
-  ToggleButton as SubpathToggleButton,
+  ToggleButtonComponent as SubpathToggleButtonComponent,
+  ToggleButtonFactory as SubpathToggleButtonFactory,
   type ButtonDisabledChangeType as ToggleButtonDisabledChangeType,
-  type ToggleButtonApi,
+  type ToggleButtonFactoryApi,
   type ToggleButtonInstance as SubpathToggleButtonInstance,
   type ToggleButtonOptionsType,
   type ToggleButtonPressedChangeType,
   type ToggleButtonResultType,
 } from "@luscious-garden/protea-components/button/toggle";
 import {
-  Checkbox as SubpathCheckbox,
-  type CheckboxApi as SubpathCheckboxApi,
+  CheckboxComponent as SubpathCheckboxComponent,
+  CheckboxFactory as SubpathCheckboxFactory,
+  type CheckboxFactoryApi as SubpathCheckboxFactoryApi,
   type CheckboxInstance as SubpathCheckboxInstance,
   type CheckboxOptionsType as SubpathCheckboxOptionsType,
 } from "@luscious-garden/protea-components/checkbox";
 import {
-  Input as SubpathInput,
-  type InputApi as SubpathInputApi,
+  InputComponent as SubpathInputComponent,
+  InputFactory as SubpathInputFactory,
+  type InputFactoryApi as SubpathInputFactoryApi,
   type InputInstance as SubpathInputInstance,
   type InputOptionsType as SubpathInputOptionsType,
 } from "@luscious-garden/protea-components/input";
 import {
-  Modal as SubpathModal,
-  type ModalApi as SubpathModalApi,
+  ModalComponent as SubpathModalComponent,
+  ModalFactory as SubpathModalFactory,
+  type ModalFactoryApi as SubpathModalFactoryApi,
   type ModalInstance as SubpathModalInstance,
   type ModalOptionsType as SubpathModalOptionsType,
 } from "@luscious-garden/protea-components/modal";
 import {
-  NumberInput as SubpathNumberInput,
-  type NumberInputApi as SubpathNumberInputApi,
+  NumberInputComponent as SubpathNumberInputComponent,
+  NumberInputFactory as SubpathNumberInputFactory,
+  type NumberInputFactoryApi as SubpathNumberInputFactoryApi,
   type NumberInputInstance as SubpathNumberInputInstance,
   type NumberInputOptionsType as SubpathNumberInputOptionsType,
   type NumberInputResultType as SubpathNumberInputResultType,
   type NumberInputValueChangeType as SubpathNumberInputValueChangeType,
 } from "@luscious-garden/protea-components/input/number";
 import {
-  RadioGroup as SubpathRadioGroup,
+  RadioGroupComponent as SubpathRadioGroupComponent,
+  RadioGroupFactory as SubpathRadioGroupFactory,
   radioGroupResultStatuses as subpathRadioGroupResultStatuses,
   type RadioChoice as SubpathRadioChoice,
-  type RadioGroupApi as SubpathRadioGroupApi,
+  type RadioGroupFactoryApi as SubpathRadioGroupFactoryApi,
   type RadioGroupChangeType as SubpathRadioGroupChangeType,
   type RadioGroupInstance as SubpathRadioGroupInstance,
   type RadioGroupOptionsType as SubpathRadioGroupOptionsType,
@@ -161,15 +184,17 @@ import {
   type RadioGroupResultType as SubpathRadioGroupResultType,
 } from "@luscious-garden/protea-components/radio-group";
 import {
-  Sidebar as SubpathSidebar,
-  type SidebarApi as SubpathSidebarApi,
+  SidebarComponent as SubpathSidebarComponent,
+  SidebarFactory as SubpathSidebarFactory,
+  type SidebarFactoryApi as SubpathSidebarFactoryApi,
   type SidebarInstance as SubpathSidebarInstance,
   type SidebarOptionsType as SubpathSidebarOptionsType,
 } from "@luscious-garden/protea-components/sidebar";
 import {
-  Select as SubpathSelect,
+  SelectComponent as SubpathSelectComponent,
+  SelectFactory as SubpathSelectFactory,
   selectResultStatuses as subpathSelectResultStatuses,
-  type SelectApi as SubpathSelectApi,
+  type SelectFactoryApi as SubpathSelectFactoryApi,
   type SelectChangeType as SubpathSelectChangeType,
   type SelectInstance as SubpathSelectInstance,
   type SelectOption as SubpathSelectOption,
@@ -179,10 +204,11 @@ import {
   type SelectionAuthority as SubpathSelectionAuthority,
 } from "@luscious-garden/protea-components/select";
 import {
-  Tabs as SubpathTabs,
+  TabsComponent as SubpathTabsComponent,
+  TabsFactory as SubpathTabsFactory,
   tabsResultStatuses as subpathTabsResultStatuses,
   type TabOption as SubpathTabOption,
-  type TabsApi as SubpathTabsApi,
+  type TabsFactoryApi as SubpathTabsFactoryApi,
   type TabsChangeType as SubpathTabsChangeType,
   type TabsInstance as SubpathTabsInstance,
   type TabsOptionsType as SubpathTabsOptionsType,
@@ -190,8 +216,9 @@ import {
   type TabsResultType as SubpathTabsResultType,
 } from "@luscious-garden/protea-components/tabs";
 import {
-  TextInput as SubpathTextInput,
-  type TextInputApi as SubpathTextInputApi,
+  TextInputComponent as SubpathTextInputComponent,
+  TextInputFactory as SubpathTextInputFactory,
+  type TextInputFactoryApi as SubpathTextInputFactoryApi,
   type TextInputInstance as SubpathTextInputInstance,
   type TextInputOptionsType as SubpathTextInputOptionsType,
   type TextInputResultType as SubpathTextInputResultType,
@@ -199,24 +226,24 @@ import {
 } from "@luscious-garden/protea-components/input/text";
 import * as FamiliesAggregate from "@luscious-garden/protea-components/families";
 import * as InputFamily from "@luscious-garden/protea-components/families/input";
-import { Accordion as FamilyAccordion, MultipleAccordion as FamilyMultipleAccordion } from "@luscious-garden/protea-components/families/accordion";
-import { Button as FamilyButton, ToggleButton as FamilyToggleButton } from "@luscious-garden/protea-components/families/button";
-import { Checkbox as FamilyCheckbox } from "@luscious-garden/protea-components/families/checkbox";
-import { Modal as FamilyModal } from "@luscious-garden/protea-components/families/modal";
-import { RadioGroup as FamilyRadioGroup } from "@luscious-garden/protea-components/families/radio-group";
-import { Select as FamilySelect } from "@luscious-garden/protea-components/families/select";
-import { Sidebar as FamilySidebar } from "@luscious-garden/protea-components/families/sidebar";
-import { Tabs as FamilyTabs } from "@luscious-garden/protea-components/families/tabs";
+import { AccordionComponent as FamilyAccordion, MultipleAccordionComponent as FamilyMultipleAccordion } from "@luscious-garden/protea-components/families/accordion";
+import { ButtonComponent as FamilyButton, ToggleButtonComponent as FamilyToggleButton } from "@luscious-garden/protea-components/families/button";
+import { CheckboxComponent as FamilyCheckbox } from "@luscious-garden/protea-components/families/checkbox";
+import { ModalComponent as FamilyModal } from "@luscious-garden/protea-components/families/modal";
+import { RadioGroupComponent as FamilyRadioGroup } from "@luscious-garden/protea-components/families/radio-group";
+import { SelectComponent as FamilySelect } from "@luscious-garden/protea-components/families/select";
+import { SidebarComponent as FamilySidebar } from "@luscious-garden/protea-components/families/sidebar";
+import { TabsComponent as FamilyTabs } from "@luscious-garden/protea-components/families/tabs";
 // @ts-expect-error The definitions aggregate is retired.
 import * as RetiredDefinitions from "@luscious-garden/protea-components/definitions";
 // @ts-expect-error The individual definition routes are retired.
 import { ButtonDefinition as RetiredButtonDefinition } from "@luscious-garden/protea-components/definitions/button";
 // @ts-expect-error The generic Input definition route is retired.
 import { InputDefinition as RetiredInputDefinition } from "@luscious-garden/protea-components/definitions/input";
-// @ts-expect-error The root exports the component constructor.
+// @ts-expect-error The root exports the component classes and factories.
 import { AccordionDefinition as RootAccordionDefinition } from "@luscious-garden/protea-components";
 // @ts-expect-error The individual route excludes the multiple variant.
-import { MultipleAccordion as ExclusiveEntryMultipleAccordion } from "@luscious-garden/protea-components/accordion";
+import { MultipleAccordionComponent as ExclusiveEntryMultipleAccordion } from "@luscious-garden/protea-components/accordion";
 // @ts-expect-error The former Switch construction route has been retired.
 import { Switch as RetiredSwitch } from "@luscious-garden/protea-components/switch";
 // @ts-expect-error The former TextField construction route has been retired.
@@ -224,17 +251,17 @@ import { TextField as RetiredTextField } from "@luscious-garden/protea-component
 // @ts-expect-error The former NumberField construction route has been retired.
 import { NumberField as RetiredNumberField } from "@luscious-garden/protea-components/number-field";
 // @ts-expect-error The generic construction entry excludes the text variant.
-import { TextInput as GenericEntryTextInput } from "@luscious-garden/protea-components/input";
+import { TextInputFactory as GenericEntryTextInput } from "@luscious-garden/protea-components/input";
 // @ts-expect-error The isolated text variant excludes the generic factory.
-import { Input as TextEntryInput } from "@luscious-garden/protea-components/input/text";
+import { InputFactory as TextEntryInput } from "@luscious-garden/protea-components/input/text";
 // @ts-expect-error The grouped construction contract was retired.
 export type { AccordionFamilyApi } from "@luscious-garden/protea-components";
 // @ts-expect-error The exclusive entry does not expose the multiple options.
 export type { MultipleAccordionOptionsType as ExclusiveEntryMultipleOptions } from "@luscious-garden/protea-components/accordion";
 // @ts-expect-error A family aggregate excludes unrelated family factories.
-export { Input as AccordionFamilyInput } from "@luscious-garden/protea-components/families/accordion";
+export { InputFactory as AccordionFamilyInput } from "@luscious-garden/protea-components/families/accordion";
 // @ts-expect-error Variants expose their own construction routes rather than child family aggregates.
-export { ToggleButton as ToggleButtonFamily } from "@luscious-garden/protea-components/families/button/toggle";
+export { ToggleButtonFactory as ToggleButtonFamily } from "@luscious-garden/protea-components/families/button/toggle";
 // @ts-expect-error The retired definitions aggregate is not reachable through the family wildcard.
 export * as UnintendedDefinitionFamily from "@luscious-garden/protea-components/families/definitions";
 
@@ -253,38 +280,40 @@ import { Activation as SubpathActivation } from "@luscious-garden/protea-compone
 void [SubpathOpening, SubpathChecking, SubpathActivation];
 
 // @ts-expect-error The multiple Accordion component module is private.
-import * as MultipleAccordionRuntime from "@luscious-garden/protea-components/dist/families/accordion/multiple/runtime/multiple-accordion.js";
+import * as MultipleAccordionRuntime from "@luscious-garden/protea-components/dist/families/accordion/multiple/runtime/multiple-accordion.component.js";
 // @ts-expect-error The Button component module is private.
-import * as ButtonRuntime from "@luscious-garden/protea-components/dist/families/button/runtime/button.js";
+import * as ButtonRuntime from "@luscious-garden/protea-components/dist/families/button/primary/runtime/button.component.js";
 // @ts-expect-error The Select component module is private.
-import * as SelectRuntime from "@luscious-garden/protea-components/dist/families/select/runtime/select.js";
+import * as SelectRuntime from "@luscious-garden/protea-components/dist/families/select/primary/runtime/select.component.js";
 // @ts-expect-error The Tabs component module is private.
-import * as TabsRuntime from "@luscious-garden/protea-components/dist/families/tabs/runtime/tabs.js";
+import * as TabsRuntime from "@luscious-garden/protea-components/dist/families/tabs/primary/runtime/tabs.component.js";
 // @ts-expect-error The Accordion instance contract module is private.
-import * as AccordionInstanceContractModule from "@luscious-garden/protea-components/dist/families/accordion/contracts/accordion-instance.contract.js";
+import * as AccordionInstanceContractModule from "@luscious-garden/protea-components/dist/families/accordion/primary/contracts/accordion-instance.contract.js";
 // @ts-expect-error The multiple Accordion instance contract module is private.
 import * as MultipleAccordionInstanceContractModule from "@luscious-garden/protea-components/dist/families/accordion/multiple/contracts/multiple-accordion-instance.contract.js";
 // @ts-expect-error The Button instance contract module is private.
-import * as ButtonInstanceContractModule from "@luscious-garden/protea-components/dist/families/button/contracts/button-instance.contract.js";
+import * as ButtonInstanceContractModule from "@luscious-garden/protea-components/dist/families/button/primary/contracts/button-instance.contract.js";
 // @ts-expect-error The Select instance contract module is private.
-import * as SelectInstanceContractModule from "@luscious-garden/protea-components/dist/families/select/contracts/select-instance.contract.js";
+import * as SelectInstanceContractModule from "@luscious-garden/protea-components/dist/families/select/primary/contracts/select-instance.contract.js";
 // @ts-expect-error The Tabs instance contract module is private.
-import * as TabsInstanceContractModule from "@luscious-garden/protea-components/dist/families/tabs/contracts/tabs-instance.contract.js";
+import * as TabsInstanceContractModule from "@luscious-garden/protea-components/dist/families/tabs/primary/contracts/tabs-instance.contract.js";
 
 // @ts-expect-error The built Checkbox component is private to the package.
-import * as CheckboxRuntime from "@luscious-garden/protea-components/dist/families/checkbox/runtime/checkbox.js";
+import * as CheckboxRuntime from "@luscious-garden/protea-components/dist/families/checkbox/primary/runtime/checkbox.component.js";
 // @ts-expect-error The built generic Input component is private to the package.
-import * as InputRuntime from "@luscious-garden/protea-components/dist/families/input/runtime/input.js";
+import * as InputRuntime from "@luscious-garden/protea-components/dist/families/input/primary/runtime/input.component.js";
 
 void [MultipleAccordionRuntime, ButtonRuntime, SelectRuntime, TabsRuntime, CheckboxRuntime, InputRuntime];
 void [AccordionInstanceContractModule, MultipleAccordionInstanceContractModule, ButtonInstanceContractModule, SelectInstanceContractModule, TabsInstanceContractModule];
 
 function consumeAggregates(): void {
-  const buttonApi: FamiliesAggregate.ButtonApi = FamiliesAggregate.Button;
-  const accordionApi: FamiliesAggregate.AccordionApi = FamiliesAggregate.Accordion;
-  const multipleApi: FamiliesAggregate.MultipleAccordionApi = FamiliesAggregate.MultipleAccordion;
-  const defaultComponent: typeof Button = FamiliesAggregate.Button;
+  const buttonApi: FamiliesAggregate.ButtonFactoryApi = FamiliesAggregate.ButtonFactory;
+  const accordionApi: FamiliesAggregate.AccordionFactoryApi = FamiliesAggregate.AccordionFactory;
+  const multipleApi: FamiliesAggregate.MultipleAccordionFactoryApi = FamiliesAggregate.MultipleAccordionFactory;
+  const defaultComponent: typeof ButtonComponent = FamiliesAggregate.ButtonComponent;
   const statuses: typeof selectResultStatuses = FamiliesAggregate.selectResultStatuses;
+  const baseFactory: FamilyFactoryApi<typeof ButtonFactory.create> = ButtonFactory;
+  const aggregateBase: FamiliesAggregate.FamilyFactoryApi<typeof ButtonFactory.create> = baseFactory;
 
   const button: ButtonInstance = buttonApi.create();
   const options: FamiliesAggregate.MultipleAccordionOptionsType = { sectionKeys: ["one"] };
@@ -296,25 +325,33 @@ function consumeAggregates(): void {
   // @ts-expect-error Obsolete definitions are excluded from the family aggregate.
   FamiliesAggregate.ButtonDefinition;
   // @ts-expect-error A component obtained through the aggregate still requires its options.
-  Component.create(FamiliesAggregate.MultipleAccordion);
+  Component.create(FamiliesAggregate.MultipleAccordionComponent);
 
   button.dispose();
   multiple.dispose();
-  void [accordionApi, defaultComponent, multipleIdentity, statuses];
+  void [accordionApi, defaultComponent, multipleIdentity, statuses, aggregateBase];
 }
 
 void consumeAggregates;
 
+// @ts-expect-error Generic construction is provided directly by Core.
+export { ComponentFactory } from "@luscious-garden/protea-components";
+// @ts-expect-error Components has no duplicate global factory route.
+export * as GlobalFactory from "@luscious-garden/protea-components/factory";
+// @ts-expect-error The former class name is retired.
+export { Button as RetiredButton } from "@luscious-garden/protea-components/button";
+
+
 function consumeAccordion(): void {
-  const api: AccordionApi = Accordion;
-  const subpathApi: SubpathAccordionApi = SubpathAccordion;
+  const api: AccordionFactoryApi = AccordionFactory;
+  const subpathApi: SubpathAccordionFactoryApi = SubpathAccordionFactory;
 
   const options: AccordionOptionsType = { sectionKeys: ["one", "two"] as const };
   const subpathOptions: SubpathAccordionOptionsType = { ...options, initialOpenKey: "one" };
 
   const accordion: AccordionInstance = api.create(options);
   const subpathInstance: SubpathAccordionInstance = subpathApi.create(subpathOptions);
-  const direct: AccordionInstance = Component.create(Accordion, options);
+  const direct: AccordionInstance = Component.create(AccordionComponent, options);
   const lifetime: ComponentLifetime = direct;
   const identity: ComponentIdentity = subpathInstance.identity;
   const openKey: string | null = accordion.openKey;
@@ -330,11 +367,11 @@ function consumeAccordion(): void {
   void [identity, openKey, sectionKeys, result];
 
   // @ts-expect-error Accordion construction requires section keys.
-  Accordion.create({});
+  AccordionFactory.create({});
   // @ts-expect-error The public family names the captured keys sectionKeys.
-  Accordion.create({ memberKeys: ["one"] });
+  AccordionFactory.create({ memberKeys: ["one"] });
   // @ts-expect-error The component constructor requires the same options as the family.
-  Component.create(Accordion, { sectionKeys: ["one"], initialOpenKey: undefined });
+  Component.create(AccordionComponent, { sectionKeys: ["one"], initialOpenKey: undefined });
   // @ts-expect-error Captured section keys cannot be mutated.
   accordion.sectionKeys.push("three");
   // @ts-expect-error Requests own changes to the effective key.
@@ -344,11 +381,11 @@ function consumeAccordion(): void {
   // @ts-expect-error The exclusive instance reads one key.
   accordion.openKeys;
   // @ts-expect-error An exclusive constructor retains its own options.
-  Component.create(Accordion, { sectionKeys: ["one"], initialOpenKeys: ["one"] });
+  Component.create(AccordionComponent, { sectionKeys: ["one"], initialOpenKeys: ["one"] });
   // @ts-expect-error The root Accordion only exposes its own construction.
-  Accordion.multiple;
+  AccordionComponent.multiple;
   // @ts-expect-error The individual Accordion entry shares the same contract.
-  SubpathAccordion.multiple;
+  SubpathAccordionComponent.multiple;
   // @ts-expect-error Exclusive construction requires the singular initial key field when supplied.
   subpathApi.create({ sectionKeys: ["one"], initialOpenKeys: ["one"] });
 }
@@ -356,14 +393,14 @@ function consumeAccordion(): void {
 void consumeAccordion;
 
 function consumeMultipleAccordion(): void {
-  const api: MultipleAccordionApi = MultipleAccordion;
-  const subpathApi: SubpathMultipleAccordionApi = SubpathMultipleAccordion;
+  const api: MultipleAccordionFactoryApi = MultipleAccordionFactory;
+  const subpathApi: SubpathMultipleAccordionFactoryApi = SubpathMultipleAccordionFactory;
 
   const options: MultipleAccordionOptionsType = { sectionKeys: ["one", "two"], initialOpenKeys: ["two"] };
   const subpathOptions: SubpathMultipleAccordionOptionsType = { sectionKeys: options.sectionKeys };
   const multiple: MultipleAccordionInstance = api.create(options);
   const subpathMultiple: SubpathMultipleAccordionInstance = subpathApi.create(subpathOptions);
-  const direct = Component.create(subpathApi, options);
+  const direct = Component.create(SubpathMultipleAccordionComponent, options);
   const retainedIdentity: ComponentIdentity = multiple.identity;
   const reading: readonly string[] = direct.openKeys;
 
@@ -386,31 +423,31 @@ function consumeMultipleAccordion(): void {
   // @ts-expect-error The multiple constructor distinguishes omission from explicit undefined.
   api.create({ sectionKeys: ["one"], initialOpenKeys: undefined });
   // @ts-expect-error Explicit Core construction still requires the multiple options.
-  Component.create(MultipleAccordion);
+  Component.create(MultipleAccordionComponent);
   // @ts-expect-error The constructor governs the initial opening field.
-  Component.create(MultipleAccordion, { sectionKeys: ["one"], initialOpenKey: "one" });
+  Component.create(MultipleAccordionComponent, { sectionKeys: ["one"], initialOpenKey: "one" });
 }
 
 void consumeMultipleAccordion;
 
 function consumeFamilies(authority: OpenStateAuthority): void {
-  const construction: ButtonApi = Button;
+  const construction: ButtonFactoryApi = ButtonFactory;
   void construction;
 
   const buttonOptions: ButtonOptionsType = { initialDisabled: undefined };
-  const button: ButtonInstance = Button.create(buttonOptions);
-  const explicit: ButtonInstance = Component.create(Button, buttonOptions);
-  const inferred = Component.create(Button, undefined);
+  const button: ButtonInstance = ButtonFactory.create(buttonOptions);
+  const explicit: ButtonInstance = Component.create(ButtonComponent, buttonOptions);
+  const inferred = Component.create(ButtonComponent, undefined);
   const inferredDisabled: boolean = inferred.isDisabled;
   const identity: ComponentIdentity = explicit.identity;
   void [inferredDisabled, identity];
-  Button.create();
-  Button.create(undefined);
+  ButtonFactory.create();
+  ButtonFactory.create(undefined);
   // @ts-expect-error Core requires an explicit options argument even for Button.
-  Component.create(Button);
-  Button.create({ initialDisabled: false });
+  Component.create(ButtonComponent);
+  ButtonFactory.create({ initialDisabled: false });
 
-  class SaveButton extends Button {
+  class SaveButton extends ButtonComponent {
     static override readonly identity = Object.freeze({ name: "save-button" });
 
     readonly action = "save";
@@ -423,26 +460,26 @@ function consumeFamilies(authority: OpenStateAuthority): void {
 
   const modalInternal: ModalOptionsType = { control: "internal", initialOpen: true };
   const modalExternal: ModalOptionsType = { control: "external", authority };
-  const modalApi: ModalApi = Modal;
+  const modalApi: ModalFactoryApi = ModalFactory;
   const modal: ModalInstance = modalApi.create(modalInternal);
-  const explicitModal: ModalInstance = Component.create(Modal, modalExternal);
-  const inferredModal: Modal = Component.create(Modal, { control: "internal" });
+  const explicitModal: ModalInstance = Component.create(ModalComponent, modalExternal);
+  const inferredModal: ModalComponent = Component.create(ModalComponent, { control: "internal" });
   const modalIdentity: ComponentIdentity = inferredModal.identity;
   const modalOpen: boolean = inferredModal.isOpen;
   const modalOutcome: OpenableResultType = explicitModal.close();
-  Modal.create(modalExternal);
+  ModalFactory.create(modalExternal);
   void [modalIdentity, modalOpen, modalOutcome];
 
   const sidebarInternal: SidebarOptionsType = { control: "internal" };
   const sidebarExternal: SidebarOptionsType = { control: "external", authority };
-  const sidebarApi: SidebarApi = Sidebar;
+  const sidebarApi: SidebarFactoryApi = SidebarFactory;
   const sidebar: SidebarInstance = sidebarApi.create(sidebarInternal);
-  const explicitSidebar: SidebarInstance = Component.create(Sidebar, sidebarExternal);
-  const inferredSidebar = Component.create(Sidebar, sidebarInternal);
+  const explicitSidebar: SidebarInstance = Component.create(SidebarComponent, sidebarExternal);
+  const inferredSidebar = Component.create(SidebarComponent, sidebarInternal);
   const sidebarIdentity: ComponentIdentity = inferredSidebar.identity;
   const sidebarOpen: boolean = inferredSidebar.isOpen;
   const sidebarOutcome: OpenableResultType = explicitSidebar.close();
-  Sidebar.create(sidebarExternal);
+  SidebarFactory.create(sidebarExternal);
   void [sidebarIdentity, sidebarOpen, sidebarOutcome];
 
   const component: ComponentLifetime = button;
@@ -502,17 +539,26 @@ function consumeFamilies(authority: OpenStateAuthority): void {
   // @ts-expect-error Family options are read-only configuration.
   buttonOptions.initialDisabled = false;
   // @ts-expect-error Button configuration accepts no non-boolean initial value.
-  Button.create({ initialDisabled: "disabled" });
+  ButtonFactory.create({ initialDisabled: "disabled" });
   // @ts-expect-error Null is not Button configuration.
-  Button.create(null);
+  ButtonFactory.create(null);
   // @ts-expect-error An array is not Button configuration.
-  Button.create([]);
+  ButtonFactory.create([]);
   // @ts-expect-error Button does not expose a second authorisation configuration.
-  Button.create({ canActivate: () => true });
+  ButtonFactory.create({ canActivate: () => true });
   // @ts-expect-error The construction operation is read-only.
-  Button.create = () => button;
+  ButtonFactory.create = () => button;
   // @ts-expect-error The public API is not a callable function.
-  Button();
+  ButtonFactory();
+  // @ts-expect-error Component classes no longer own static creation.
+  ButtonComponent.create;
+  // @ts-expect-error Factories are not component constructors.
+  Component.create(ButtonFactory, undefined);
+  // @ts-expect-error Concrete factory construction is private.
+  new ButtonFactory();
+  // @ts-expect-error Identity belongs to the component class.
+  ButtonFactory.identity;
+
   // @ts-expect-error Button exposes no public resource-owner extension.
   button.addCleanup(() => {});
   // @ts-expect-error The family's private scope is not part of the public contract.
@@ -529,11 +575,11 @@ function consumeFamilies(authority: OpenStateAuthority): void {
   const sidebarInstance: ComponentInstance = sidebar;
   void [componentInstance, modalInstance, sidebarInstance];
   // @ts-expect-error The built-in identity is read-only on its API.
-  Button.identity = button.identity;
+  ButtonComponent.identity = button.identity;
   // @ts-expect-error The identity is read-only on the instance as well.
-  button.identity = Button.identity;
+  button.identity = ButtonComponent.identity;
   // @ts-expect-error Explicit construction checks the same options as the Button API.
-  Component.create(Button, { initialDisabled: "disabled" });
+  Component.create(ButtonComponent, { initialDisabled: "disabled" });
 
   // @ts-expect-error Modal construction requires an explicit state-authority mode.
   modalApi.create();
@@ -544,15 +590,15 @@ function consumeFamilies(authority: OpenStateAuthority): void {
   // @ts-expect-error External Modal state excludes a second initial value.
   modalApi.create({ control: "external", authority, initialOpen: false });
   // @ts-expect-error Internal Modal state does not accept an explicit undefined initial value.
-  Modal.create({ control: "internal", initialOpen: undefined });
+  ModalFactory.create({ control: "internal", initialOpen: undefined });
   // @ts-expect-error Modal construction does not consume Button options.
   modalApi.create(buttonOptions);
   // @ts-expect-error Explicit Modal creation also requires options.
-  Component.create(Modal);
+  Component.create(ModalComponent);
   // @ts-expect-error Explicit Modal creation requires a source for external opening.
-  Component.create(Modal, { control: "external" });
+  Component.create(ModalComponent, { control: "external" });
   // @ts-expect-error Button-to-Modal composition is registered by the application.
-  Modal.create({ control: "internal", closeControl: button });
+  ModalFactory.create({ control: "internal", closeControl: button });
   // @ts-expect-error Modal does not acquire activation merely by being a component.
   modal.activate();
   // @ts-expect-error Modal projects its selected opening authority through a read-only view.
@@ -562,9 +608,9 @@ function consumeFamilies(authority: OpenStateAuthority): void {
   // @ts-expect-error The Modal construction operation cannot be replaced.
   modalApi.create = () => modal;
   // @ts-expect-error The built-in Modal identity cannot be replaced.
-  Modal.identity = modal.identity;
+  ModalComponent.identity = modal.identity;
   // @ts-expect-error The instance retains a readonly identity.
-  explicitModal.identity = Modal.identity;
+  explicitModal.identity = ModalComponent.identity;
 
   // @ts-expect-error Sidebar construction requires explicit options.
   sidebarApi.create();
@@ -577,11 +623,11 @@ function consumeFamilies(authority: OpenStateAuthority): void {
   // @ts-expect-error The reviewed Sidebar contract has no presentation-based control mode.
   sidebarApi.create({ control: "floating" });
   // @ts-expect-error Constructing a Sidebar does not select its presentation.
-  Sidebar.create({ control: "internal", positioning: "floating" });
+  SidebarFactory.create({ control: "internal", positioning: "floating" });
   // @ts-expect-error Explicit Sidebar creation also requires options.
-  Component.create(Sidebar);
+  Component.create(SidebarComponent);
   // @ts-expect-error Explicit creation requires the same authority as the Sidebar API.
-  Component.create(Sidebar, { control: "external" });
+  Component.create(SidebarComponent, { control: "external" });
   // @ts-expect-error Sidebar has no inherited activation operation.
   sidebar.activate();
   // @ts-expect-error Sidebar exposes explicit requests through open and close.
@@ -593,9 +639,9 @@ function consumeFamilies(authority: OpenStateAuthority): void {
   // @ts-expect-error The Sidebar construction operation cannot be replaced.
   sidebarApi.create = () => sidebar;
   // @ts-expect-error The built-in Sidebar identity cannot be replaced.
-  Sidebar.identity = sidebar.identity;
+  SidebarComponent.identity = sidebar.identity;
   // @ts-expect-error The instance retains a readonly identity.
-  explicitSidebar.identity = Sidebar.identity;
+  explicitSidebar.identity = SidebarComponent.identity;
 
   // @ts-expect-error Activation acceptance is not an opening result.
   const openingFromActivation: OpenableResultType = accepted;
@@ -609,25 +655,26 @@ function consumeFamilies(authority: OpenStateAuthority): void {
   core.Modal;
   // @ts-expect-error Core does not export the Sidebar family.
   core.Sidebar;
-  // @ts-expect-error The Button constructor requires a construction context.
-  new Button();
+  // @ts-expect-error Concrete component factories are exported by Components.
+  core.ButtonFactory;  // @ts-expect-error The Button constructor requires a construction context.
+  new ButtonFactory();
   // @ts-expect-error The Modal constructor requires a construction context.
-  new Modal();
+  new ModalComponent();
   // @ts-expect-error The Sidebar constructor requires a construction context.
-  new Sidebar();
+  new SidebarComponent();
 }
 
 void consumeFamilies;
 
 function consumeCheckbox(authority: CheckedStateAuthority): void {
-  const api: CheckboxApi = Checkbox;
+  const api: CheckboxFactoryApi = CheckboxFactory;
   const internal: CheckboxOptionsType = { control: "internal", initialChecked: true };
   const external: CheckboxOptionsType = { control: "external", authority };
 
   const local: CheckboxInstance = api.create(internal);
   const delegated: CheckboxInstance = api.create(external);
-  const explicitLocal = Component.create(Checkbox, internal);
-  const explicitDelegated = Component.create(Checkbox, external);
+  const explicitLocal = Component.create(CheckboxComponent, internal);
+  const explicitDelegated = Component.create(CheckboxComponent, external);
   const identity: ComponentIdentity = explicitDelegated.identity;
   const instance: ComponentInstance = explicitLocal;
   const checking: Checkable = explicitDelegated;
@@ -640,67 +687,67 @@ function consumeCheckbox(authority: CheckedStateAuthority): void {
   void [identity, instance, checking, result];
 
   // @ts-expect-error Checkbox requires an explicit control mode.
-  Checkbox.create();
+  CheckboxFactory.create();
   // @ts-expect-error Core creation requires the same explicit control mode.
-  Component.create(Checkbox);
+  Component.create(CheckboxComponent);
   // @ts-expect-error External control cannot add a separate initial value.
-  Checkbox.create({ control: "external", authority, initialChecked: true });
+  CheckboxFactory.create({ control: "external", authority, initialChecked: true });
   // @ts-expect-error External control requires an authority through Core construction too.
-  Component.create(Checkbox, { control: "external" });
+  Component.create(CheckboxComponent, { control: "external" });
   // @ts-expect-error Options for logical opening are not checked-state options.
-  Component.create(Checkbox, { control: "internal", initialOpen: true });
+  Component.create(CheckboxComponent, { control: "internal", initialOpen: true });
   // @ts-expect-error Checkbox exposes an explicit checked-state request rather than opening.
   local.open();
   // @ts-expect-error The borrowed authority does not make the family view writable.
   delegated.isChecked = true;
-  // @ts-expect-error The shared family identity is readonly.
-  api.identity = identity;
+  // @ts-expect-error Identity belongs to the component class rather than the factory contract.
+  api.identity;
   // @ts-expect-error The foundation does not export a Checkbox family.
   core.Checkbox;
   // @ts-expect-error The Checkbox constructor requires a construction context.
-  new Checkbox();
+  new CheckboxComponent();
 }
 
 void consumeCheckbox;
 
 function consumeSubpaths(opening: OpenStateAuthority, checking: CheckedStateAuthority): void {
-  const buttonApi: SubpathButtonApi = Button;
+  const buttonApi: SubpathButtonFactoryApi = ButtonFactory;
   const buttonOptions: SubpathButtonOptionsType = { initialDisabled: true };
-  const button: SubpathButtonInstance = SubpathButton.create(buttonOptions);
+  const button: SubpathButtonInstance = SubpathButtonFactory.create(buttonOptions);
   const rootButton: ButtonInstance = button;
-  const explicitButton: SubpathButtonInstance = Component.create(Button, buttonOptions);
-  const inferredButton: SubpathButton = Component.create(SubpathButton, undefined);
+  const explicitButton: SubpathButtonInstance = Component.create(ButtonComponent, buttonOptions);
+  const inferredButton: SubpathButtonComponent = Component.create(SubpathButtonComponent, undefined);
   const disabled: boolean = inferredButton.isDisabled;
   const activation: ActivatableResultType = inferredButton.activate();
   const change: SubpathButtonDisabledChangeType = { previous: true, current: false };
   const buttonIdentity: ComponentIdentity = button.identity;
-  SubpathButton.create();
-  SubpathButton.create(undefined);
-  Component.create(Button, undefined);
+  SubpathButtonFactory.create();
+  SubpathButtonFactory.create(undefined);
+  Component.create(ButtonComponent, undefined);
 
-  const modalApi: SubpathModalApi = Modal;
+  const modalApi: SubpathModalFactoryApi = ModalFactory;
   const modalOptions: SubpathModalOptionsType = { control: "external", authority: opening };
-  const modal: SubpathModalInstance = SubpathModal.create(modalOptions);
+  const modal: SubpathModalInstance = SubpathModalFactory.create(modalOptions);
   const rootModal: ModalInstance = modal;
-  const inferredModal: Modal = Component.create(Modal, { control: "internal" });
+  const inferredModal: ModalComponent = Component.create(ModalComponent, { control: "internal" });
   const modalIdentity: ComponentIdentity = modal.identity;
   const modalOpen: boolean = inferredModal.isOpen;
   const modalResult: OpenableResultType = inferredModal.close();
 
-  const sidebarApi: SubpathSidebarApi = Sidebar;
+  const sidebarApi: SubpathSidebarFactoryApi = SidebarFactory;
   const sidebarOptions: SubpathSidebarOptionsType = { control: "internal", initialOpen: true };
-  const sidebar: SubpathSidebarInstance = SubpathSidebar.create(sidebarOptions);
+  const sidebar: SubpathSidebarInstance = SubpathSidebarFactory.create(sidebarOptions);
   const rootSidebar: SidebarInstance = sidebar;
-  const inferredSidebar: Sidebar = Component.create(Sidebar, { control: "external", authority: opening });
+  const inferredSidebar: SidebarComponent = Component.create(SidebarComponent, { control: "external", authority: opening });
   const sidebarIdentity: ComponentIdentity = sidebar.identity;
   const sidebarOpen: boolean = inferredSidebar.isOpen;
   const sidebarResult: OpenableResultType = inferredSidebar.open();
 
-  const checkboxApi: SubpathCheckboxApi = Checkbox;
+  const checkboxApi: SubpathCheckboxFactoryApi = CheckboxFactory;
   const checkboxOptions: SubpathCheckboxOptionsType = { control: "external", authority: checking };
-  const checkbox: SubpathCheckboxInstance = SubpathCheckbox.create(checkboxOptions);
+  const checkbox: SubpathCheckboxInstance = SubpathCheckboxFactory.create(checkboxOptions);
   const rootCheckbox: CheckboxInstance = checkbox;
-  const inferredCheckbox: Checkbox = Component.create(Checkbox, { control: "internal" });
+  const inferredCheckbox: CheckboxComponent = Component.create(CheckboxComponent, { control: "internal" });
   const checkboxIdentity: ComponentIdentity = checkbox.identity;
   const checked: boolean = inferredCheckbox.isChecked;
   const checkboxResult: CheckableResultType = inferredCheckbox.requestChecked(true);
@@ -708,10 +755,10 @@ function consumeSubpaths(opening: OpenStateAuthority, checking: CheckedStateAuth
   // Equivalent opening surfaces retain structural compatibility across the new routes.
   const modalFromSidebar: SubpathModalInstance = inferredSidebar;
   const sidebarFromModal: SubpathSidebarInstance = inferredModal;
-  const modalFromSidebarApi: ModalApi = Sidebar;
-  const sidebarFromModalApi: SidebarApi = Modal;
+  const modalFromSidebarApi: ModalFactoryApi = SidebarFactory;
+  const sidebarFromModalApi: SidebarFactoryApi = ModalFactory;
   // @ts-expect-error Concrete classes have their own private opening state.
-  const modalClassFromSidebar: Modal = inferredSidebar;
+  const modalClassFromSidebar: ModalComponent = inferredSidebar;
   void [buttonApi, rootButton, explicitButton, disabled, activation, change, buttonIdentity,
     modalApi, rootModal, modalIdentity, modalOpen, modalResult,
     sidebarApi, rootSidebar, sidebarIdentity, sidebarOpen, sidebarResult,
@@ -719,37 +766,37 @@ function consumeSubpaths(opening: OpenStateAuthority, checking: CheckedStateAuth
     modalFromSidebar, sidebarFromModal, modalFromSidebarApi, sidebarFromModalApi, modalClassFromSidebar];
 
   // @ts-expect-error The component constructor preserves Button's boolean configuration.
-  Component.create(Button, { initialDisabled: "disabled" });
+  Component.create(ButtonComponent, { initialDisabled: "disabled" });
   // @ts-expect-error Button's family route accepts the same boolean configuration as the root.
-  SubpathButton.create({ initialDisabled: "disabled" });
+  SubpathButtonFactory.create({ initialDisabled: "disabled" });
   // @ts-expect-error Direct Button creation retains availability as readonly state.
   inferredButton.isDisabled = false;
   // @ts-expect-error The component identity remains readonly.
-  Button.identity.name = "other";
+  ButtonComponent.identity.name = "other";
   // @ts-expect-error Modal requires explicit options through its family route.
-  SubpathModal.create();
+  SubpathModalFactory.create();
   // @ts-expect-error Modal requires explicit options through its component constructor.
-  Component.create(Modal);
+  Component.create(ModalComponent);
   // @ts-expect-error External Modal state requires its sole authority.
-  Component.create(Modal, { control: "external" });
+  Component.create(ModalComponent, { control: "external" });
   // @ts-expect-error Internal Modal state cannot add an external authority.
-  SubpathModal.create({ control: "internal", authority: opening });
+  SubpathModalFactory.create({ control: "internal", authority: opening });
   // @ts-expect-error Sidebar requires explicit options through its family route.
-  SubpathSidebar.create();
+  SubpathSidebarFactory.create();
   // @ts-expect-error Sidebar requires explicit options through its component constructor.
-  Component.create(Sidebar);
+  Component.create(SidebarComponent);
   // @ts-expect-error External Sidebar state excludes a competing initial value.
-  Component.create(Sidebar, { control: "external", authority: opening, initialOpen: true });
+  Component.create(SidebarComponent, { control: "external", authority: opening, initialOpen: true });
   // @ts-expect-error External Sidebar control cannot omit its authority.
-  SubpathSidebar.create({ control: "external" });
+  SubpathSidebarFactory.create({ control: "external" });
   // @ts-expect-error Checkbox requires explicit options through its family route.
-  SubpathCheckbox.create();
+  SubpathCheckboxFactory.create();
   // @ts-expect-error Checkbox requires explicit options through its component constructor.
-  Component.create(Checkbox);
+  Component.create(CheckboxComponent);
   // @ts-expect-error External Checkbox state cannot add a competing initial value.
-  Component.create(Checkbox, { control: "external", authority: checking, initialChecked: true });
+  Component.create(CheckboxComponent, { control: "external", authority: checking, initialChecked: true });
   // @ts-expect-error Internal Checkbox state excludes an external authority.
-  SubpathCheckbox.create({ control: "internal", authority: checking });
+  SubpathCheckboxFactory.create({ control: "internal", authority: checking });
   // @ts-expect-error Direct creation does not add opening to Checkbox's contract.
   inferredCheckbox.open();
 }
@@ -757,14 +804,14 @@ function consumeSubpaths(opening: OpenStateAuthority, checking: CheckedStateAuth
 void consumeSubpaths;
 
 function consumeToggleButton(): void {
-  const variantApi: ToggleButtonApi = ToggleButton;
-  const aggregateApi: FamiliesAggregate.ToggleButtonApi = SubpathToggleButton;
-  const component: typeof ToggleButton = FamiliesAggregate.ToggleButton;
+  const variantApi: ToggleButtonFactoryApi = ToggleButtonFactory;
+  const aggregateApi: FamiliesAggregate.ToggleButtonFactoryApi = SubpathToggleButtonFactory;
+  const component: typeof ToggleButtonComponent = FamiliesAggregate.ToggleButtonComponent;
   const options: ToggleButtonOptionsType = { initialPressed: true, initialDisabled: undefined };
   const convenient: SubpathToggleButtonInstance = variantApi.create(options);
   const direct = Component.create(component, { initialPressed: undefined, initialDisabled: true });
   const defaultVariant: ToggleButtonInstance = aggregateApi.create();
-  const defaultDirect: ToggleButtonInstance = Component.create(ToggleButton, undefined);
+  const defaultDirect: ToggleButtonInstance = Component.create(ToggleButtonComponent, undefined);
   const directIdentity: ComponentIdentity = direct.identity;
   const pressed: boolean = direct.isPressed;
   const disabled: boolean = direct.isDisabled;
@@ -804,11 +851,11 @@ function consumeToggleButton(): void {
   // @ts-expect-error ToggleButton exposes a state-changing toggle instead of activation.
   direct.activate();
   // @ts-expect-error The base Button API does not offer toggle construction.
-  SubpathButton.toggle;
+  SubpathButtonComponent.toggle;
   // @ts-expect-error Core creation requires boolean initial pressed values.
-  Component.create(ToggleButton, { initialPressed: "pressed" });
+  Component.create(ToggleButtonComponent, { initialPressed: "pressed" });
   // @ts-expect-error Variant creation requires boolean initial disabled values.
-  SubpathToggleButton.create({ initialDisabled: "disabled" });
+  SubpathToggleButtonFactory.create({ initialDisabled: "disabled" });
 
   unsubscribePressed();
   unsubscribeDisabled();
@@ -828,13 +875,13 @@ function consumeSelect(authority: SelectionAuthority): void {
   const options: readonly SelectOption[] = [option, disabledOption, { value: "system" }];
   const config: SubpathSelectOptionsType = { options, authority: leafAuthority };
   const rootConfig: SelectOptionsType = config;
-  const api: SubpathSelectApi = Select;
-  const rootApi: SelectApi = SubpathSelect;
+  const api: SubpathSelectFactoryApi = SelectFactory;
+  const rootApi: SelectFactoryApi = SubpathSelectFactory;
 
   const select: SubpathSelectInstance = api.create(config);
   const rootSelect: SelectInstance = select;
-  const explicit: SelectInstance = Component.create(Select, rootConfig);
-  const inferred = Component.create(Select, config);
+  const explicit: SelectInstance = Component.create(SelectComponent, rootConfig);
+  const inferred = Component.create(SelectComponent, config);
   const selected: string = inferred.selectedValue;
   const captured: readonly SubpathSelectOption[] = inferred.options;
   const identity: ComponentIdentity = select.identity;
@@ -867,21 +914,21 @@ function consumeSelect(authority: SelectionAuthority): void {
   void [rootApi, rootSelect, explicit, selected, captured, identity, leafStatus, status, rootChange];
 
   // @ts-expect-error Select requires its fixed options and external authority.
-  SubpathSelect.create();
+  SubpathSelectFactory.create();
   // @ts-expect-error Core creation requires the same Select configuration.
-  Component.create(Select);
+  Component.create(SelectComponent);
   // @ts-expect-error The selected authority is required.
-  Select.create({ options });
+  SelectFactory.create({ options });
   // @ts-expect-error The catalogue is required.
-  Select.create({ authority });
+  SelectFactory.create({ authority });
   // @ts-expect-error The first Select does not offer a locally owned selection mode.
-  SubpathSelect.create({ options, control: "internal", initialValue: "light" });
+  SubpathSelectFactory.create({ options, control: "internal", initialValue: "light" });
   // @ts-expect-error An external authority excludes an additional initial selection field.
-  Component.create(Select, { options, authority, initialValue: "light" });
+  Component.create(SelectComponent, { options, authority, initialValue: "light" });
   // @ts-expect-error Option values are strings.
-  SubpathSelect.create({ options: [{ value: 1 }], authority });
+  SubpathSelectFactory.create({ options: [{ value: 1 }], authority });
   // @ts-expect-error Explicit option availability must be boolean.
-  SubpathSelect.create({ options: [{ value: "light", disabled: "yes" }], authority });
+  SubpathSelectFactory.create({ options: [{ value: "light", disabled: "yes" }], authority });
   // @ts-expect-error Selection requests require string keys.
   inferred.requestSelection(false);
   // @ts-expect-error A selection request requires a target.
@@ -895,11 +942,11 @@ function consumeSelect(authority: SelectionAuthority): void {
   // @ts-expect-error Change snapshots are readonly.
   change.current = "dark";
   // @ts-expect-error Instance identity cannot be replaced.
-  select.identity = Select.identity;
+  select.identity = SelectComponent.identity;
   // @ts-expect-error The family result vocabulary is immutable.
   subpathSelectResultStatuses.changed = "changed";
   // @ts-expect-error Selection authority outcomes must be synchronous booleans.
-  Select.create({ options, authority: { ...authority, async requestSelection() { return true; } } });
+  SelectFactory.create({ options, authority: { ...authority, async requestSelection() { return true; } } });
   // @ts-expect-error A rejected selection result includes its reason.
   const rejection: SelectResultType = { status: "rejected" };
   void rejection;
@@ -918,12 +965,12 @@ function consumeTabs(): void {
   const history: SubpathTabOption = { key: "history", panelKey: "note-history" };
   const options: TabsOptionsType = { tabs: [preview, history], initialTabKey: preview.key };
   const subpathOptions: SubpathTabsOptionsType = options;
-  const api: TabsApi = SubpathTabs;
-  const subpathApi: SubpathTabsApi = Tabs;
+  const api: TabsFactoryApi = SubpathTabsFactory;
+  const subpathApi: SubpathTabsFactoryApi = TabsFactory;
 
   const tabs: TabsInstance = api.create(options);
   const subpathTabs: SubpathTabsInstance = subpathApi.create(subpathOptions);
-  const direct = Component.create(Tabs, options);
+  const direct = Component.create(TabsComponent, options);
   const identity: ComponentIdentity = direct.identity;
   const captured: readonly SubpathTabOption[] = direct.tabs;
   const activePanel: string = direct.activeTab.panelKey;
@@ -952,15 +999,15 @@ function consumeTabs(): void {
   void [identity, captured, activePanel, status, subpathStatus];
 
   // @ts-expect-error Both creation routes require a configuration.
-  Tabs.create();
+  TabsFactory.create();
   // @ts-expect-error The constructor retains required configuration.
-  Component.create(Tabs);
+  Component.create(TabsComponent);
   // @ts-expect-error The initial tab key is required.
-  SubpathTabs.create({ tabs: [preview, history] });
+  SubpathTabsFactory.create({ tabs: [preview, history] });
   // @ts-expect-error Each tab declares its logical panel key.
-  SubpathTabs.create({ tabs: [{ key: "preview" }], initialTabKey: "preview" });
+  SubpathTabsFactory.create({ tabs: [{ key: "preview" }], initialTabKey: "preview" });
   // @ts-expect-error An explicitly supplied disabled flag must be boolean.
-  SubpathTabs.create({ tabs: [{ ...preview, disabled: undefined }], initialTabKey: "preview" });
+  SubpathTabsFactory.create({ tabs: [{ ...preview, disabled: undefined }], initialTabKey: "preview" });
   // @ts-expect-error Selection requests take logical string keys.
   direct.requestSelection(1);
   // @ts-expect-error The active tab is a readonly projection.
@@ -972,7 +1019,7 @@ function consumeTabs(): void {
   // @ts-expect-error The family result vocabulary is readonly.
   subpathTabsResultStatuses.changed = "changed";
   // @ts-expect-error Tabs does not provide an external state authority.
-  Tabs.create({ ...options, authority: {} });
+  TabsFactory.create({ ...options, authority: {} });
   // @ts-expect-error Tabs does not expose its private cleanup-registration owner.
   tabs.addCleanup(() => {});
 
@@ -985,13 +1032,13 @@ function consumeTabs(): void {
 void consumeTabs;
 
 function consumeInput(): void {
-  const api: InputApi = SubpathInput;
-  const subpathApi: SubpathInputApi = Input;
-  const aggregateApi: FamiliesAggregate.InputApi = FamiliesAggregate.Input;
-  const familyApi: InputFamily.InputApi = InputFamily.Input;
+  const api: InputFactoryApi = SubpathInputFactory;
+  const subpathApi: SubpathInputFactoryApi = InputFactory;
+  const aggregateApi: FamiliesAggregate.InputFactoryApi = FamiliesAggregate.InputFactory;
+  const familyApi: InputFamily.InputFactoryApi = InputFamily.InputFactory;
   const constructor: new <Value extends InputtableValueType>(
     context: ComponentContext<InputOptionsType<Value>>,
-  ) => InputInstance<Value> = Input;
+  ) => InputInstance<Value> = InputComponent;
   const options: InputOptionsType<number> = {
     initialValue: 50,
     accepts: (candidate: unknown): candidate is number =>
@@ -1005,17 +1052,17 @@ function consumeInput(): void {
   const anotherVolume: SubpathInputInstance<number> = subpathApi.create(subpathOptions);
   const aggregateVolume: FamiliesAggregate.InputInstance<number> = aggregateApi.create(aggregateOptions);
   const familyVolume: InputFamily.InputInstance<number> = familyApi.create(familyOptions);
-  const direct: InputInstance<number> = Component.create<InputOptionsType<number>, Input<number>>(Input, options);
-  const typedComponent = Input<number>;
-  const inferredDirect: Input<number> = Component.create(typedComponent, options);
-  const unionInstance = Component.create(Input, options);
+  const direct: InputInstance<number> = Component.create<InputOptionsType<number>, InputComponent<number>>(InputComponent, options);
+  const typedComponent = InputComponent<number>;
+  const inferredDirect: InputComponent<number> = Component.create(typedComponent, options);
+  const unionInstance = Component.create(InputComponent, options);
   const unionValue: string | number = unionInstance.value;
 
-  const inferred = Input.create({
+  const inferred = InputFactory.create({
     initialValue: 0,
     accepts: (candidate: unknown): candidate is number => typeof candidate === "number" && candidate >= 0,
   });
-  const inferredText = SubpathInput.create({
+  const inferredText = SubpathInputFactory.create({
     initialValue: "initial",
     accepts: (candidate: unknown) => typeof candidate === "string",
   });
@@ -1056,26 +1103,26 @@ function consumeInput(): void {
   volume.value = 25;
   // @ts-expect-error The public request operation is readonly.
   volume.requestValue = volume.requestValue;
-  // @ts-expect-error The shared identity is readonly on the construction API.
-  api.identity = Input.identity;
+  // @ts-expect-error Identity belongs to the component class rather than the factory contract.
+  api.identity;
   // @ts-expect-error The instance's identity cannot be replaced.
-  volume.identity = Input.identity;
+  volume.identity = InputComponent.identity;
   // @ts-expect-error The public creation operation is readonly.
   familyApi.create = familyApi.create;
   // @ts-expect-error An Input requires initial configuration.
-  Input.create();
+  InputFactory.create();
   // @ts-expect-error The editor no longer accepts kind-based construction.
-  Input.create("number", { initialValue: 50 });
+  InputFactory.create("number", { initialValue: 50 });
   // @ts-expect-error Creation requires an admission predicate.
-  SubpathInput.create({ initialValue: 50 });
+  SubpathInputFactory.create({ initialValue: 50 });
   // @ts-expect-error Creation requires an initial value.
-  SubpathInput.create({ accepts: options.accepts });
+  SubpathInputFactory.create({ accepts: options.accepts });
   // @ts-expect-error The initial value and predicate must agree on the domain.
-  SubpathInput.create({ initialValue: "50", accepts: options.accepts });
+  SubpathInputFactory.create({ initialValue: "50", accepts: options.accepts });
   // @ts-expect-error An asynchronous predicate cannot decide commitment.
-  Input.create({ initialValue: 50, accepts: async () => true });
+  InputFactory.create({ initialValue: 50, accepts: async () => true });
   // @ts-expect-error Boolean values are outside the editor's supported value domain.
-  Input.create({ initialValue: true, accepts: (candidate: unknown) => typeof candidate === "boolean" });
+  InputFactory.create({ initialValue: true, accepts: (candidate: unknown) => typeof candidate === "boolean" });
 
   void [numericValue, textValue, editingSurface, unionValue, concreteValue, widened, constructor];
   release();
@@ -1093,11 +1140,11 @@ function consumeInput(): void {
 void consumeInput;
 
 function consumeTextInput(): void {
-  const api: TextInputApi = SubpathTextInput;
-  const subpathApi: SubpathTextInputApi = TextInput;
-  const aggregateApi: FamiliesAggregate.TextInputApi = FamiliesAggregate.TextInput;
-  const familyApi: InputFamily.TextInputApi = InputFamily.TextInput;
-  const component: typeof TextInput = FamiliesAggregate.TextInput;
+  const api: TextInputFactoryApi = SubpathTextInputFactory;
+  const subpathApi: SubpathTextInputFactoryApi = TextInputFactory;
+  const aggregateApi: FamiliesAggregate.TextInputFactoryApi = FamiliesAggregate.TextInputFactory;
+  const familyApi: InputFamily.TextInputFactoryApi = InputFamily.TextInputFactory;
+  const component: typeof TextInputComponent = FamiliesAggregate.TextInputComponent;
   const options: TextInputOptionsType = { initialValue: "Title" };
   const subpathOptions: SubpathTextInputOptionsType = { initialValue: undefined };
   const title: TextInputInstance = api.create(options);
@@ -1137,7 +1184,7 @@ function consumeTextInput(): void {
   // @ts-expect-error Value requests require primitive strings.
   direct.requestValue(1);
   // @ts-expect-error Core creation requires a string initial value when supplied.
-  Component.create(TextInput, { initialValue: false });
+  Component.create(TextInputComponent, { initialValue: false });
   // @ts-expect-error TextInput only rejects requests for lifetime or reentrancy.
   const denied: TextInputResultType = { status: "rejected", reason: "denied" };
   void [directIdentity, value, editingSurface, denied];
@@ -1153,11 +1200,11 @@ function consumeTextInput(): void {
 void consumeTextInput;
 
 function consumeNumberInput(): void {
-  const api: NumberInputApi = SubpathNumberInput;
-  const subpathApi: SubpathNumberInputApi = NumberInput;
-  const aggregateApi: FamiliesAggregate.NumberInputApi = FamiliesAggregate.NumberInput;
-  const familyApi: InputFamily.NumberInputApi = InputFamily.NumberInput;
-  const component: typeof NumberInput = FamiliesAggregate.NumberInput;
+  const api: NumberInputFactoryApi = SubpathNumberInputFactory;
+  const subpathApi: SubpathNumberInputFactoryApi = NumberInputFactory;
+  const aggregateApi: FamiliesAggregate.NumberInputFactoryApi = FamiliesAggregate.NumberInputFactory;
+  const familyApi: InputFamily.NumberInputFactoryApi = InputFamily.NumberInputFactory;
+  const component: typeof NumberInputComponent = FamiliesAggregate.NumberInputComponent;
   const options: NumberInputOptionsType = { initialValue: -7 };
   const subpathOptions: SubpathNumberInputOptionsType = { initialValue: 0 };
   const field: NumberInputInstance = api.create(options);
@@ -1199,11 +1246,11 @@ function consumeNumberInput(): void {
   // @ts-expect-error The family factory requires explicit creation options.
   api.create();
   // @ts-expect-error Core creation requires explicit options for this component.
-  Component.create(NumberInput);
+  Component.create(NumberInputComponent);
   // @ts-expect-error A NumberInput options object requires an initial value.
   api.create({});
   // @ts-expect-error The initial value cannot be undefined.
-  Component.create(NumberInput, { initialValue: undefined });
+  Component.create(NumberInputComponent, { initialValue: undefined });
   // @ts-expect-error NumberInput only rejects requests for lifetime or reentrancy.
   const denied: NumberInputResultType = { status: "rejected", reason: "denied" };
   void [directIdentity, value, editingSurface, denied];
@@ -1221,10 +1268,10 @@ void consumeNumberInput;
 function consumeRadioGroup(): void {
   const title: RadioChoice = { key: "title" };
   const recent: SubpathRadioChoice = { key: "recent", disabled: false };
-  const api: RadioGroupApi = SubpathRadioGroup;
-  const subpathApi: SubpathRadioGroupApi = RadioGroup;
-  const aggregateApi: FamiliesAggregate.RadioGroupApi = FamiliesAggregate.RadioGroup;
-  const component: typeof RadioGroup = FamiliesAggregate.RadioGroup;
+  const api: RadioGroupFactoryApi = SubpathRadioGroupFactory;
+  const subpathApi: SubpathRadioGroupFactoryApi = RadioGroupFactory;
+  const aggregateApi: FamiliesAggregate.RadioGroupFactoryApi = FamiliesAggregate.RadioGroupFactory;
+  const component: typeof RadioGroupComponent = FamiliesAggregate.RadioGroupComponent;
   const options: RadioGroupOptionsType = { choices: [title, recent] };
   const subpathOptions: SubpathRadioGroupOptionsType = { ...options, initialSelectedKey: recent.key };
   const group: RadioGroupInstance = api.create(options);
@@ -1263,7 +1310,7 @@ function consumeRadioGroup(): void {
   // @ts-expect-error The family factory requires choices.
   api.create();
   // @ts-expect-error Core creation requires options for this component.
-  Component.create(RadioGroup);
+  Component.create(RadioGroupComponent);
   // @ts-expect-error The options object requires choices.
   api.create({});
   // @ts-expect-error Omit the initial key to start empty.
@@ -1306,11 +1353,42 @@ void [
   unchangedOutcome satisfies Extract<RadioGroupResultType, { status: "unchanged" }>,
 ];
 
-const aggregateFactories: [
-  typeof Accordion, typeof MultipleAccordion, typeof Button, typeof ToggleButton,
-  typeof Checkbox, typeof Modal, typeof RadioGroup, typeof Select, typeof Sidebar, typeof Tabs,
+const aggregateComponents: [
+  typeof AccordionComponent, typeof MultipleAccordionComponent, typeof ButtonComponent, typeof ToggleButtonComponent,
+  typeof CheckboxComponent, typeof ModalComponent, typeof RadioGroupComponent, typeof SelectComponent, typeof SidebarComponent, typeof TabsComponent,
 ] = [
   FamilyAccordion, FamilyMultipleAccordion, FamilyButton, FamilyToggleButton,
   FamilyCheckbox, FamilyModal, FamilyRadioGroup, FamilySelect, FamilySidebar, FamilyTabs,
 ];
-void aggregateFactories;
+void aggregateComponents;
+
+const independentComponents: [
+  typeof AccordionComponent,
+  typeof ButtonComponent,
+  typeof CheckboxComponent,
+  typeof InputComponent,
+  typeof ModalComponent,
+  typeof MultipleAccordionComponent,
+  typeof NumberInputComponent,
+  typeof RadioGroupComponent,
+  typeof SelectComponent,
+  typeof SidebarComponent,
+  typeof TabsComponent,
+  typeof TextInputComponent,
+  typeof ToggleButtonComponent,
+] = [
+  SubpathAccordionComponent,
+  SubpathButtonComponent,
+  SubpathCheckboxComponent,
+  SubpathInputComponent,
+  SubpathModalComponent,
+  SubpathMultipleAccordionComponent,
+  SubpathNumberInputComponent,
+  SubpathRadioGroupComponent,
+  SubpathSelectComponent,
+  SubpathSidebarComponent,
+  SubpathTabsComponent,
+  SubpathTextInputComponent,
+  SubpathToggleButtonComponent,
+];
+void independentComponents;

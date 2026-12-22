@@ -9,7 +9,7 @@ test("Input creates independent confirmed-value editors through the packed publi
         import assert from "node:assert/strict";
         import { Component, ComponentBase } from "@luscious-garden/protea-core";
         import { Inputting } from "@luscious-garden/protea-components/capabilities/inputting";
-        import { Input } from "@luscious-garden/protea-components/input";
+        import { InputFactory, InputComponent } from "@luscious-garden/protea-components/input";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -26,19 +26,20 @@ test("Input creates independent confirmed-value editors through the packed publi
 
     await context.test("the factory and direct Core creation share one identity across value domains", () => {
       check(`
-        const { create, identity } = Input;
+        const { create } = InputFactory;
+        const { identity } = InputComponent;
         const options = { initialValue: 50, accepts: acceptsVolume };
         const first = create(options);
-        const second = Component.create(Input, options);
+        const second = Component.create(InputComponent, options);
         const text = create({ initialValue: "title", accepts: (value) => typeof value === "string" });
         const third = Component.create(first.constructor, { initialValue: 25, accepts: acceptsVolume });
-        assert.ok(Object.isFrozen(Input));
-        assert.ok(Object.isFrozen(Input.identity));
+        assert.ok(Object.isFrozen(InputComponent));
+        assert.ok(Object.isFrozen(InputComponent.identity));
         assert.deepEqual(identity, { namespace: "protea", name: "input" });
-        assert.equal(identity, Input.identity);
+        assert.equal(identity, InputComponent.identity);
         for (const editor of [first, second, text, third]) {
           assert.equal(editor.identity, identity);
-          assert.ok(editor instanceof Input);
+          assert.ok(editor instanceof InputComponent);
           assert.equal(editor.lifecycle, "active");
         }
         assert.notEqual(first, second);
@@ -99,7 +100,7 @@ test("Input creates independent confirmed-value editors through the packed publi
 
           get value() { return this.#editable.value; }
         }
-        const generic = Input.create({ initialValue: 50, accepts: acceptsVolume });
+        const generic = InputFactory.create({ initialValue: 50, accepts: acceptsVolume });
         const volume = Component.create(Volume, { initialValue: 50 });
         assert.notEqual(generic.identity, volume.identity);
         assert.ok(volume instanceof Volume);
@@ -126,9 +127,9 @@ test("Input creates independent confirmed-value editors through the packed publi
 
     await context.test("creation failures propagate through both entries and Core releases a failed model scope", () => {
       check(`
-        const sibling = Input.create({ initialValue: 50, accepts: acceptsVolume });
+        const sibling = InputFactory.create({ initialValue: 50, accepts: acceptsVolume });
         const failure = new Error("initial predicate failed");
-        for (const create of [Input.create, (options) => Component.create(Input, options)]) {
+        for (const create of [InputFactory.create, (options) => Component.create(InputComponent, options)]) {
           assert.throws(() => create(), TypeError);
           assert.throws(() => create({ initialValue: 50 }), TypeError);
           assert.throws(() => create({ initialValue: null, accepts: acceptsVolume }), TypeError);
@@ -142,7 +143,7 @@ test("Input creates independent confirmed-value editors through the packed publi
 
         let ownedScope;
         let releases = 0;
-        class ContainingInput extends Input {
+        class ContainingInput extends InputComponent {
           static identity = Object.freeze({ name: "containing-input" });
 
           constructor(context) {
@@ -168,7 +169,7 @@ test("Input creates independent confirmed-value editors through the packed publi
     await context.test("owned lifetime and bound operations preserve reentrancy and notification cleanup", () => {
       check(`
         let input;
-        input = Input.create({ initialValue: 50, accepts(next) {
+        input = InputFactory.create({ initialValue: 50, accepts(next) {
           if (input) assert.deepEqual(input.requestValue(51), rejected("busy"));
           return acceptsVolume(next);
         } });
@@ -196,7 +197,7 @@ test("Input creates independent confirmed-value editors through the packed publi
         dispose();
 
         let ending;
-        ending = Input.create({ initialValue: 50, accepts() {
+        ending = InputFactory.create({ initialValue: 50, accepts() {
           if (ending) ending.dispose();
           return true;
         } });

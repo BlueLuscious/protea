@@ -1,4 +1,4 @@
-import { Select } from "@luscious-garden/protea-components/select";
+import { SelectFactory } from "@luscious-garden/protea-components/select";
 import { bindSelect } from "./select.mjs";
 import { ThemeManager } from "./theme-manager.mjs";
 
@@ -41,7 +41,7 @@ export function mountTheme(lifetime, listenerOptions) {
   lifetime.addCleanup(() => manager.dispose());
 
   const options = Array.from(control.options, ({ value, disabled }) => ({ value, disabled }));
-  model = Select.create({ options, authority: manager });
+  model = SelectFactory.create({ options, authority: manager });
   detach = bindSelect(control, model);
 
   useSystem.addEventListener("click", () => manager.requestSelection("system"), listenerOptions);

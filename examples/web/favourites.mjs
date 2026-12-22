@@ -1,5 +1,5 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
-import { ToggleButton } from "@luscious-garden/protea-components/button/toggle";
+import { ToggleButtonFactory } from "@luscious-garden/protea-components/button/toggle";
 import { bindToggleButton } from "./toggle-button.mjs";
 
 /**
@@ -23,7 +23,7 @@ export function mountFavourites(lifetime) {
   const connection = Scope.create();
   lifetime.addCleanup(connection.dispose);
 
-  const model = ToggleButton.create({ initialDisabled: disableControl.checked });
+  const model = ToggleButtonFactory.create({ initialDisabled: disableControl.checked });
   lifetime.addCleanup(model.dispose);
 
   function projectFilter(favouritesOnly) {

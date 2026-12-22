@@ -8,8 +8,8 @@ test("ToggleButton preserves pressed state and availability through the packed p
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { Button } from "@luscious-garden/protea-components/button";
-        import { ToggleButton } from "@luscious-garden/protea-components/button/toggle";
+        import { ButtonComponent } from "@luscious-garden/protea-components/button";
+        import { ToggleButtonFactory, ToggleButtonComponent } from "@luscious-garden/protea-components/button/toggle";
 
         const changed = { status: "changed" };
         const rejection = (reason) => ({ status: "rejected", reason });
@@ -23,16 +23,17 @@ test("ToggleButton preserves pressed state and availability through the packed p
 
     await context.test("both creation paths share an identity and own independent state and lifetimes", () => {
       check(`
-        const { create, identity } = ToggleButton;
+        const { create } = ToggleButtonFactory;
+        const { identity } = ToggleButtonComponent;
         const convenient = create({ initialPressed: true });
-        const direct = Component.create(ToggleButton, { initialPressed: true });
-        assert.equal(Object.isFrozen(ToggleButton), true);
-        assert.equal(identity, ToggleButton.identity);
+        const direct = Component.create(ToggleButtonComponent, { initialPressed: true });
+        assert.equal(Object.isFrozen(ToggleButtonComponent), true);
+        assert.equal(identity, ToggleButtonComponent.identity);
         assert.deepEqual(identity, { namespace: "protea", name: "toggle-button" });
-        assert.notEqual(identity, Button.identity);
+        assert.notEqual(identity, ButtonComponent.identity);
         assert.equal(convenient.identity, identity);
-        assert.ok(convenient instanceof ToggleButton);
-        assert.ok(direct instanceof ToggleButton);
+        assert.ok(convenient instanceof ToggleButtonComponent);
+        assert.ok(direct instanceof ToggleButtonComponent);
         assert.equal(direct.identity, identity);
         assert.notEqual(convenient, direct);
         for (const name of ["scope", "activate", "subscribeActivation", "requestPressed"]) {
@@ -54,9 +55,9 @@ test("ToggleButton preserves pressed state and availability through the packed p
 
     await context.test("creation defaults omitted values and validates captured configuration", () => {
       check(`
-        const defaults = [ToggleButton.create(), ToggleButton.create(undefined),
-          ToggleButton.create({}), Component.create(ToggleButton, undefined),
-          ToggleButton.create({ initialPressed: undefined, initialDisabled: undefined })];
+        const defaults = [ToggleButtonFactory.create(), ToggleButtonFactory.create(undefined),
+          ToggleButtonFactory.create({}), Component.create(ToggleButtonComponent, undefined),
+          ToggleButtonFactory.create({ initialPressed: undefined, initialDisabled: undefined })];
         for (const button of defaults) {
           assert.equal(button.isPressed, false);
           assert.equal(button.isDisabled, false);
@@ -70,7 +71,7 @@ test("ToggleButton preserves pressed state and availability through the packed p
           get initialPressed() { readsPressed += 1; return initial; },
           get initialDisabled() { readsDisabled += 1; return initial; },
         };
-        const captured = ToggleButton.create(options);
+        const captured = ToggleButtonFactory.create(options);
         initial = false;
         assert.equal(Object.isFrozen(options), false);
         assert.equal(captured.isPressed, true);
@@ -83,14 +84,14 @@ test("ToggleButton preserves pressed state and availability through the packed p
         assert.equal(readsDisabled, 1);
 
         for (const invalid of [null, [], false, 0, "options", () => {}]) {
-          assert.throws(() => ToggleButton.create(invalid), TypeError);
+          assert.throws(() => ToggleButtonFactory.create(invalid), TypeError);
         }
         for (const invalid of [null, 0, "false", {}, [], () => {}]) {
-          assert.throws(() => ToggleButton.create({ initialPressed: invalid }), TypeError);
-          assert.throws(() => ToggleButton.create({ initialDisabled: invalid }), TypeError);
+          assert.throws(() => ToggleButtonFactory.create({ initialPressed: invalid }), TypeError);
+          assert.throws(() => ToggleButtonFactory.create({ initialDisabled: invalid }), TypeError);
         }
         const failure = new Error("read failed");
-        assert.throws(() => ToggleButton.create({ get initialPressed() { throw failure; } }),
+        assert.throws(() => ToggleButtonFactory.create({ get initialPressed() { throw failure; } }),
           (error) => error === failure);
         assert.equal(captured.lifecycle, "active");
         captured.dispose();
@@ -99,7 +100,7 @@ test("ToggleButton preserves pressed state and availability through the packed p
 
     await context.test("bound methods deliver committed frozen changes synchronously and release one registration", () => {
       check(`
-        const button = ToggleButton.create();
+        const button = ToggleButtonFactory.create();
         const { toggle, subscribePressedChange, subscribeDisabledChange, setDisabled } = button;
         const changes = [];
         const listen = (change) => {
@@ -142,7 +143,7 @@ test("ToggleButton preserves pressed state and availability through the packed p
 
     await context.test("availability and pressed delivery use separate occupation and committed reads", () => {
       check(`
-        const button = ToggleButton.create();
+        const button = ToggleButtonFactory.create();
         const events = [];
         const releasePressed = button.subscribePressedChange((change) => {
           events.push(["pressed", change.current]);
@@ -177,7 +178,7 @@ test("ToggleButton preserves pressed state and availability through the packed p
 
     await context.test("observer failure preserves commitment and later requests after ordered delivery", () => {
       check(`
-        const button = ToggleButton.create();
+        const button = ToggleButtonFactory.create();
         const events = [];
         let releaseSkipped;
         const releaseFailing = button.subscribePressedChange(() => {
@@ -202,7 +203,7 @@ test("ToggleButton preserves pressed state and availability through the packed p
 
     await context.test("disposal takes priority and stops pending delivery while retaining both readings", () => {
       check(`
-        const button = ToggleButton.create();
+        const button = ToggleButtonFactory.create();
         const events = [];
         button.subscribeDisabledChange((change) => { events.push(["disabled", change.current]); });
         const release = button.subscribePressedChange((change) => {

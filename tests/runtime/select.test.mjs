@@ -8,7 +8,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { Select, selectResultStatuses } from "@luscious-garden/protea-components/select";
+        import { SelectFactory, SelectComponent, selectResultStatuses } from "@luscious-garden/protea-components/select";
 
         function createAuthority(initialValue = "system", hooks = {}) {
           let value = initialValue;
@@ -90,9 +90,9 @@ test("Select preserves bounded selection and borrowed authority through the pack
         const source = createAuthority();
         const authored = [{ value: "light" }, { value: "dark", disabled: true }, { value: "system" }];
         const config = { options: authored, authority: source.authority };
-        const select = Select.create(config);
-        assert.equal(select.identity, Select.identity);
-        assert.ok(select instanceof Select);
+        const select = SelectFactory.create(config);
+        assert.equal(select.identity, SelectComponent.identity);
+        assert.ok(select instanceof SelectComponent);
         assert.equal(select.selectedValue, "system");
         assert.equal(Object.isFrozen(select.options), true);
         for (const option of select.options) assert.equal(Object.isFrozen(option), true);
@@ -142,22 +142,22 @@ test("Select preserves bounded selection and borrowed authority through the pack
         ]) {
           const source = createAuthority();
           const config = invalid && !Array.isArray(invalid) ? { ...invalid, authority: source.authority } : invalid;
-          assert.throws(() => Select.create(config), TypeError);
+          assert.throws(() => SelectFactory.create(config), TypeError);
           assert.equal(source.stats.reads, 0);
           assert.equal(source.stats.subscriptions, 0);
           assert.equal(source.stats.disposals, 0);
         }
         for (const initial of [null, 1, "", "unknown"]) {
           const source = createAuthority(initial);
-          assert.throws(() => Select.create({ options, authority: source.authority }));
+          assert.throws(() => SelectFactory.create({ options, authority: source.authority }));
           assert.equal(source.stats.subscriptions, 0);
           assert.equal(source.stats.disposals, 0);
         }
         for (const authority of [undefined, null, {}, { selectedValue: "system", requestSelection() { return true; } }]) {
-          assert.throws(() => Select.create({ options, authority }), TypeError);
+          assert.throws(() => SelectFactory.create({ options, authority }), TypeError);
         }
         const source = createAuthority();
-        const select = Select.create({ options, authority: source.authority });
+        const select = SelectFactory.create({ options, authority: source.authority });
         for (const value of [undefined, null, false, 1, ""]) {
           assert.throws(() => select.requestSelection(value), TypeError);
         }
@@ -181,7 +181,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
           },
         };
 
-        assert.throws(() => Select.create(config), TypeError);
+        assert.throws(() => SelectFactory.create(config), TypeError);
         assert.equal(authorityReads, 0);
         assert.equal(source.stats.reads, 0);
         assert.equal(source.stats.subscriptions, 0);
@@ -190,7 +190,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
           yield this[2];
           yield this[0];
         };
-        const select = Component.create(Select, config);
+        const select = Component.create(SelectComponent, config);
         assert.deepEqual(select.options.map(({ value }) => value), ["system", "light"]);
         assert.equal(select.selectedValue, "system");
         select.dispose();
@@ -200,12 +200,12 @@ test("Select preserves bounded selection and borrowed authority through the pack
     await context.test("shares an external source while keeping connections, snapshots and finalisation independent", () => {
       check(`
         const source = createAuthority();
-        const first = Select.create({ options, authority: source.authority });
-        const second = Component.create(Select, { options, authority: source.authority });
+        const first = SelectFactory.create({ options, authority: source.authority });
+        const second = Component.create(SelectComponent, { options, authority: source.authority });
         assert.notEqual(first, second);
         assert.equal(first.identity, second.identity);
-        assert.ok(first instanceof Select);
-        assert.ok(second instanceof Select);
+        assert.ok(first instanceof SelectComponent);
+        assert.ok(second instanceof SelectComponent);
         assert.equal(source.registrationCount(), 2);
         const firstChanges = [];
         const secondChanges = [];
@@ -242,7 +242,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
       check(`
         const hooks = {};
         const source = createAuthority("system", hooks);
-        const select = Select.create({ options, authority: source.authority });
+        const select = SelectFactory.create({ options, authority: source.authority });
         source.authority.requestSelection = () => { assert.fail("A replaced request was consulted."); };
         source.authority.subscribeSelectionChange = () => { assert.fail("A replaced subscription was consulted."); };
         const changes = [];
@@ -263,7 +263,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
       check(`
         const hooks = {};
         const source = createAuthority("system", hooks);
-        const select = Select.create({ options, authority: source.authority });
+        const select = SelectFactory.create({ options, authority: source.authority });
         const calls = [];
         let releaseLater;
         let releaseAdded;
@@ -298,7 +298,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
       check(`
         const hooks = {};
         const source = createAuthority("system", hooks);
-        const select = Select.create({ options, authority: source.authority });
+        const select = SelectFactory.create({ options, authority: source.authority });
         const changes = [];
         select.subscribeSelectionChange((change) => changes.push(change));
         hooks.request = () => true;
@@ -334,7 +334,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
         const source = createAuthority();
         const reads = [];
         const releaseEarlier = source.authority.subscribeSelectionChange(() => reads.push(select.selectedValue));
-        const select = Select.create({ options, authority: source.authority });
+        const select = SelectFactory.create({ options, authority: source.authority });
         const changes = [];
         select.subscribeSelectionChange((change) => changes.push(change));
         assert.deepEqual(select.requestSelection("light"), changed);
@@ -353,21 +353,21 @@ test("Select preserves bounded selection and borrowed authority through the pack
         let retained;
         const hooks = { onSubscribe(listener) { retained = listener; source.setRaw("light"); } };
         const source = createAuthority("system", hooks);
-        const select = Select.create({ options, authority: source.authority });
+        const select = SelectFactory.create({ options, authority: source.authority });
         assert.equal(select.selectedValue, "light");
         select.dispose();
         retained(null);
 
         const failureHooks = { onSubscribe(listener) { retained = listener; failedSource.setRaw("unknown"); } };
         const failedSource = createAuthority("system", failureHooks);
-        assert.throws(() => Select.create({ options, authority: failedSource.authority }));
+        assert.throws(() => SelectFactory.create({ options, authority: failedSource.authority }));
         assert.equal(failedSource.stats.releases, 1);
         assert.equal(failedSource.registrationCount(), 0);
         retained(null);
 
         const thrownHooks = { onSubscribe(listener) { retained = listener; throw new Error("subscription"); } };
         const thrownSource = createAuthority("system", thrownHooks);
-        assert.throws(() => Select.create({ options, authority: thrownSource.authority }));
+        assert.throws(() => SelectFactory.create({ options, authority: thrownSource.authority }));
         assert.equal(thrownSource.stats.releases, 0);
         retained(null);
         assert.equal(thrownSource.stats.disposals, 0);
@@ -381,7 +381,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
         const source = createAuthority("system", {
           onSubscribe(listener) { retained = listener; scope.dispose(); },
         });
-        class InstrumentedSelect extends Select {
+        class InstrumentedSelect extends SelectComponent {
           static identity = Object.freeze({ name: "select-probe" });
 
           constructor(context) {
@@ -403,7 +403,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
         for (const committed of [false, true]) {
           const hooks = {};
           const source = createAuthority("system", hooks);
-          const select = Select.create({ options, authority: source.authority });
+          const select = SelectFactory.create({ options, authority: source.authority });
           if (committed) {
             select.subscribeSelectionChange(() => select.dispose());
             select.subscribeSelectionChange(() => assert.fail("Disposed delivery continued."));
@@ -428,7 +428,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
             source.setValue(next);
             return false;
           };
-          const select = Select.create({ options, authority: source.authority });
+          const select = SelectFactory.create({ options, authority: source.authority });
           const changes = [];
           select.subscribeSelectionChange((change) => {
             changes.push(change);
@@ -453,7 +453,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
       check(`
         const hooks = {};
         const source = createAuthority("system", hooks);
-        const select = Select.create({ options, authority: source.authority });
+        const select = SelectFactory.create({ options, authority: source.authority });
         const changes = [];
         let read;
         select.subscribeSelectionChange((change) => changes.push(change));
@@ -480,7 +480,7 @@ test("Select preserves bounded selection and borrowed authority through the pack
           onSubscribe(listener) { retained = listener; },
           onRelease() { throw new Error("release"); },
         });
-        const select = Select.create({ options, authority: source.authority });
+        const select = SelectFactory.create({ options, authority: source.authority });
         const changes = [];
         const release = select.subscribeSelectionChange((change) => changes.push(change));
         assert.throws(() => select.dispose());

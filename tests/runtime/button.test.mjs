@@ -8,7 +8,7 @@ test("Button composes owned lifetime, observable availability and activation thr
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component, Scope } from "@luscious-garden/protea-core";
-        import { Button, Opening } from "@luscious-garden/protea-components";
+        import { ButtonFactory, ButtonComponent, Opening } from "@luscious-garden/protea-components";
         function mustFail(operation) {
           let failed = false;
           try { operation(); } catch { failed = true; }
@@ -24,9 +24,13 @@ test("Button composes owned lifetime, observable availability and activation thr
 
     await context.test("creation captures configuration and keeps independent private lifetimes", () => {
       check(`
-        assert.equal(Object.isFrozen(Button), true);
-        const defaults = [Button.create(), Button.create(undefined),
-          Button.create({}), Button.create({ initialDisabled: undefined })];
+        assert.equal(Object.isFrozen(ButtonComponent), true);
+        assert.equal(Object.isFrozen(ButtonFactory), true);
+        assert.equal("create" in ButtonComponent, false);
+        assert.equal("identity" in ButtonFactory, false);
+        const { create } = ButtonFactory;
+        const defaults = [create(), create(undefined), Component.create(ButtonComponent, undefined),
+          create({}), create({ initialDisabled: undefined })];
         for (const button of defaults) {
           assert.equal(button.lifecycle, "active");
           assert.equal(button.isDisabled, false);
@@ -40,26 +44,26 @@ test("Button composes owned lifetime, observable availability and activation thr
           }
         }
         assert.equal(new Set(defaults).size, defaults.length);
-        class SaveButton extends Button {
+        class SaveButton extends ButtonComponent {
           static identity = Object.freeze({ name: "save-button" });
           action = "save";
         }
         const save = Component.create(SaveButton, undefined);
         assert.equal(save instanceof SaveButton, true);
-        assert.equal(save instanceof Button, true);
+        assert.equal(save instanceof ButtonComponent, true);
         assert.equal(save.identity, SaveButton.identity);
-        assert.notEqual(save.identity, Button.identity);
+        assert.notEqual(save.identity, ButtonComponent.identity);
         assert.equal(save.action, "save");
         assert.equal(save.activate().status, "activated");
         save.dispose();
         const options = { initialDisabled: true };
-        const disabled = Button.create(options);
+        const disabled = ButtonFactory.create(options);
         options.initialDisabled = false;
         assert.equal(disabled.isDisabled, true);
         assert.equal(Object.isFrozen(options), false);
         let reads = 0;
         let initial = true;
-        const captured = Button.create({ get initialDisabled() {
+        const captured = ButtonFactory.create({ get initialDisabled() {
           reads += 1;
           return initial;
         } });
@@ -76,14 +80,14 @@ test("Button composes owned lifetime, observable availability and activation thr
         let notifications = 0;
         defaults[1].subscribeActivation(() => { notifications += 1; });
         for (const invalid of [null, [], false, 0, "options", () => {}]) {
-          mustFail(() => Button.create(invalid));
+          mustFail(() => ButtonFactory.create(invalid));
         }
         for (const invalid of [null, 0, "false", {}, [], () => {}]) {
-          mustFail(() => Button.create({ initialDisabled: invalid }));
+          mustFail(() => ButtonFactory.create({ initialDisabled: invalid }));
         }
         for (const failure of [undefined, null, false, 0, ""]) {
           let reads = 0;
-          mustFail(() => Button.create({ get initialDisabled() {
+          mustFail(() => ButtonFactory.create({ get initialDisabled() {
             reads += 1;
             throw failure;
           } }));
@@ -99,7 +103,7 @@ test("Button composes owned lifetime, observable availability and activation thr
 
     await context.test("activation checks occupation before disabled authorisation and preserves observer failures", () => {
       check(`
-        const button = Button.create();
+        const button = ButtonFactory.create();
         const { activate, setDisabled, subscribeActivation } = button;
         const delivered = [];
         let nested;
@@ -127,7 +131,7 @@ test("Button composes owned lifetime, observable availability and activation thr
 
     await context.test("availability commits frozen opposite-direction snapshots and ignores idle repeats", () => {
       check(`
-        const button = Button.create();
+        const button = ButtonFactory.create();
         const { subscribeDisabledChange } = button;
         const changes = [];
         subscribeDisabledChange((change) => {
@@ -160,7 +164,7 @@ test("Button composes owned lifetime, observable availability and activation thr
 
     await context.test("availability registrations retain independent duplicates and ordered mutation", () => {
       check(`
-        const button = Button.create();
+        const button = ButtonFactory.create();
         const delivered = [];
         let mutate = true;
         let releaseSkipped;
@@ -191,7 +195,7 @@ test("Button composes owned lifetime, observable availability and activation thr
 
     await context.test("availability delivery rejects every nested write while allowing idle activation", () => {
       check(`
-        const button = Button.create({ initialDisabled: true });
+        const button = ButtonFactory.create({ initialDisabled: true });
         const delivered = [];
         button.subscribeActivation(() => {
           delivered.push("activation");
@@ -220,7 +224,7 @@ test("Button composes owned lifetime, observable availability and activation thr
     await context.test("falsey availability failures do not undo commitment or cancel eligible observers", () => {
       check(`
         for (const failure of [undefined, null, false, 0, ""]) {
-          const button = Button.create();
+          const button = ButtonFactory.create();
           const delivered = [];
           const release = button.subscribeDisabledChange(() => {
             delivered.push("failure");
@@ -244,7 +248,7 @@ test("Button composes owned lifetime, observable availability and activation thr
 
     await context.test("finalisation cancels pending delivery and retains terminal state without synthetic changes", () => {
       check(`
-        const button = Button.create();
+        const button = ButtonFactory.create();
         const delivered = [];
         let terminalObservation;
         const releaseFailure = button.subscribeDisabledChange(() => {
@@ -271,7 +275,7 @@ test("Button composes owned lifetime, observable availability and activation thr
         button.dispose();
         assert.deepEqual(delivered, ["failure", "dispose"]);
 
-        const accepting = Button.create();
+        const accepting = ButtonFactory.create();
         let changes = 0;
         let skipped = 0;
         accepting.subscribeDisabledChange(() => { changes += 1; });
@@ -290,7 +294,7 @@ test("Button composes owned lifetime, observable availability and activation thr
 
     await context.test("application-owned connections preserve independent target and Button lifetimes", () => {
       check(`
-        const trigger = Button.create();
+        const trigger = ButtonFactory.create();
         const targetScope = Scope.create();
         const target = Opening.create(targetScope, { control: "internal" });
         const outcomes = [];
@@ -306,7 +310,7 @@ test("Button composes owned lifetime, observable availability and activation thr
         assert.equal(outcomes.length, 2);
         trigger.dispose();
 
-        const otherTrigger = Button.create();
+        const otherTrigger = ButtonFactory.create();
         const borrowedScope = Scope.create();
         const borrowed = Opening.create(borrowedScope, { control: "internal" });
         let requests = 0;

@@ -1,0 +1,10 @@
+export { TabsFactory } from "./primary/runtime/tabs.factory.js";
+export { TabsComponent } from "./primary/runtime/tabs.component.js";
+export type { TabsFactoryApi } from "./primary/contracts/tabs-factory-api.contract.js";
+export type { TabsInstance } from "./primary/contracts/tabs-instance.contract.js";
+export { tabsResultStatuses } from "./primary/constants/tabs-result-statuses.constant.js";
+export type { TabOption } from "./primary/contracts/tab-option.contract.js";
+export type { TabsChangeType } from "./primary/types/tabs-change.type.js";
+export type { TabsOptionsType } from "./primary/types/tabs-options.type.js";
+export type { TabsResultStatusType } from "./primary/types/tabs-result-status.type.js";
+export type { TabsResultType } from "./primary/types/tabs-result.type.js";

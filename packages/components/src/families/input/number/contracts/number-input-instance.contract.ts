@@ -1,3 +1,4 @@
+import type { Inputtable } from "../../../../capabilities/inputting/primary/contracts/inputtable.contract.js";
 import type { ComponentInstance } from "@luscious-garden/protea-core";
 import type { CapabilityUnsubscribeType } from "../../../../shared/types/capability-unsubscribe.type.js";
 import type { NumberInputResultType } from "../types/number-input-result.type.js";
@@ -8,10 +9,7 @@ import type { NumberInputValueChangeType } from "../types/number-input-value-cha
  * @remarks Disposal releases observers and retains the last confirmed value.
  * @see [NumberInput](https://github.com/BlueLuscious/protea/blob/master/docs/en/packages/components/families/input/number/index.md)
  */
-export interface NumberInputInstance extends ComponentInstance {
-  /** @description The confirmed safe integer, retaining its last value after finalisation. */
-  readonly value: number;
-
+export interface NumberInputInstance extends ComponentInstance, Inputtable<number> {
   /**
    * @description Requests a safe integer and synchronously delivers any effective change.
    * @remarks Checks lifetime, delivery occupation and input in that order. Equality is tested
@@ -22,7 +20,7 @@ export interface NumberInputInstance extends ComponentInstance {
    * @throws {TypeError} If an eligible request supplies a value other than a primitive number.
    * @throws {RangeError} If an eligible request supplies a number outside the safe integer domain.
    */
-  requestValue(next: number): NumberInputResultType;
+  readonly requestValue: (next: number) => NumberInputResultType;
 
   /**
    * @description Observes future effective value changes without an initial replay.
@@ -31,5 +29,5 @@ export interface NumberInputInstance extends ComponentInstance {
    * @param listener - Borrowed observer of the previous and confirmed integers.
    * @returns An idempotent release for only this registration.
    */
-  subscribeValueChange(listener: (change: NumberInputValueChangeType) => void): CapabilityUnsubscribeType;
+  readonly subscribeValueChange: (listener: (change: NumberInputValueChangeType) => void) => CapabilityUnsubscribeType;
 }

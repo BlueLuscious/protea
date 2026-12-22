@@ -52,7 +52,9 @@ try {
 ## Requests and observation
 
 `InputtableResultType` uses the immutable `inputtableResultStatuses` vocabulary and its derived
-`InputtableResultStatusType`. Requests follow this order and use the
+`InputtableResultStatusType`. The shared `ConfirmedValueResultType` describes commitment, equality and refusal for
+disposal or occupation. Inputting extends these outcomes with policy denial. Requests
+follow this order and use the
 [shared reasons](../../shared/index.md#rejection-reasons) for expected refusal.
 
 | Condition | Outcome |

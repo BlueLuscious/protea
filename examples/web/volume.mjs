@@ -1,5 +1,5 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
-import { Input } from "@luscious-garden/protea-components/input";
+import { InputFactory } from "@luscious-garden/protea-components/input";
 
 /**
  * @description Owns a generic Input model and connects its confirmed volume to a native range.
@@ -32,7 +32,7 @@ export function mountVolume(lifetime) {
       candidate >= 0 && candidate <= 100;
   }
 
-  const model = Input.create({
+  const model = InputFactory.create({
     initialValue: 50,
     accepts: acceptsVolume,
   });

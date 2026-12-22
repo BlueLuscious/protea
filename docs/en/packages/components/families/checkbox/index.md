@@ -4,15 +4,15 @@ Status: **Portable runtime for retained boolean checked state**
 
 Checkbox models a two-state choice such as marking a note as reviewed. Its checked value remains
 available between requests. The Components root, `/families` and
-`@luscious-garden/protea-components/checkbox` export the same frozen `Checkbox` class and the
-family types `CheckboxApi`, `CheckboxInstance` and `CheckboxOptionsType`. `CheckboxInstance` combines
+`@luscious-garden/protea-components/checkbox` export the same frozen `CheckboxComponent` and `CheckboxFactory` classes and the family
+types `CheckboxFactoryApi`, `CheckboxInstance` and `CheckboxOptionsType`. `CheckboxInstance` combines
 [ComponentInstance](../../../core/component/index.md) with
 [Checkable](../../capabilities/checking/index.md).
 
 ## Construction and ownership
 
-`Checkbox.identity` is { namespace: "protea", name: "checkbox" }.
-`Checkbox.create(options)` delegates to `Component.create(Checkbox, options)`. Both paths
+`CheckboxComponent.identity` is { namespace: "protea", name: "checkbox" }.
+`CheckboxFactory.create(options)` delegates to `Component.create(CheckboxComponent, options)`. Both paths
 create independent instances on Core-owned scopes. The caller owns disposal.
 
 `CheckboxOptionsType` aliases `CheckableOptionsType`. Choose `control: "internal"` to own an
@@ -24,7 +24,7 @@ finalising other instances or their borrowed authority.
 
 ## Runtime
 
-The [Checkbox class](../../../../../../packages/components/src/families/checkbox/runtime/checkbox.ts) extends Core's `ComponentBase`.
+The [CheckboxComponent](../../../../../../packages/components/src/families/checkbox/primary/runtime/checkbox.component.ts) extends Core's `ComponentBase`.
 The component calls `Checking.create` on Core's scope with the selected authority options. It exposes
 a live `isChecked` getter and binds the checked-state requests and observations to that capability.
 

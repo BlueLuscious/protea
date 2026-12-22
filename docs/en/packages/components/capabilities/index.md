@@ -1,8 +1,8 @@
 # Reusable Capabilities
 
-Status: **Portable activation, individual and exclusive opening, checking, confirmed-value editing and determinate progress runtimes**
+Status: **Portable activation, individual, exclusive and multiple opening, checking, confirmed-value editing and determinate progress runtimes**
 
-Capabilities supply narrow behaviour to a instance and borrow a [ComponentScope](../../core/lifetime/index.md#contracts)
+Capabilities supply narrow behaviour to an instance and borrow a [ComponentScope](../../core/lifetime/index.md#contracts)
 for lifetime and release registration. Each capability retains its own state and registrations.
 Use `@luscious-garden/protea-components/capabilities` for the combined API or an
 [individual capability entry](../exports.md#capability-entries) for a single factory and its
@@ -17,16 +17,18 @@ contracts. The Components root also exposes these values and types.
 | [Inputtable](inputting/index.md) | Confirmed values, caller-supplied admission rules, requests and observation. |
 | [Openable](opening/index.md) | Logical opening, state authority, changes and request results. |
 | [ExclusiveOpenableGroup](opening/exclusive/index.md) | Fixed member keys, one open member or none, requests and observation. |
+| [MultipleOpenableGroup](opening/multiple/index.md) | Fixed member keys, independent open membership, requests and observation. |
 | [Progressible](progress/index.md) | Accepted measurements, a fixed total, report results and change observation. |
-| [Shared](shared/index.md) | Private eligibility within a borrowed component lifetime. |
+| [Shared](shared/index.md) | Private lifetime eligibility and the boolean state authority mechanism. |
 
 ### Domain organisation
 
-Each capability's source directory and guide use its public key. Its `api/index.ts`
-owns construction and public exports. Its `contracts/` and `runtime/` hold the contracts and
-their implementation. Opening governs the open state of one unit. ExclusiveOpening governs
-which member of a fixed group is open, if any, from the nested `opening/exclusive/` directory.
-Their APIs have independent entry points.
+Each capability's source directory and guide use its public key. Its `index.ts` owns
+construction and public exports. The principal member's `primary/` directory holds its contracts,
+runtime and types. Opening governs the open state of one unit. ExclusiveOpening
+governs which member of a fixed group is open, if any, from `opening/exclusive/`.
+MultipleOpening governs independent open membership from `opening/multiple/`. These modes
+have independent entry points.
 
 The aggregate at `src/capabilities/index.ts` re-exports each capability API. The
 [API guide](../exports.md#capability-entries) defines the public entry points.
@@ -34,9 +36,9 @@ The aggregate at `src/capabilities/index.ts` re-exports each capability API. The
 ## Construction and composition
 
 `Activation.create(scope, options?)`, `Opening.create(scope, options)`,
-`Checking.create(scope, options)`, `Inputting.create(scope, options)`, `Progress.create(scope, options)` and
-`ExclusiveOpening.create(scope, options)` require an active
-conforming `ComponentScope`. The caller retains disposal authority. A capability borrows the
+`Checking.create(scope, options)`, `Inputting.create(scope, options)`,
+`Progress.create(scope, options)`, `ExclusiveOpening.create(scope, options)` and
+`MultipleOpening.create(scope, options)` require an active conforming `ComponentScope`. The caller retains disposal authority. A capability borrows the
 scope for terminal observation and cleanup registration. See the
 [API guide](../exports.md#contracts-and-values) for their public contracts.
 
@@ -95,13 +97,14 @@ capability replacement, reparenting, detach operation or independent capability 
 
 ## Results and named vocabularies
 
-Each capability owns an immutable runtime vocabulary and derives its status type from that
-authority. It explicitly selects [shared literals](../shared/index.md#operation-result-statuses).
+Operation results use the [shared literals](../shared/index.md#operation-result-statuses).
+Most capabilities expose a frozen feature-specific vocabulary and derive their status types
+from it. MultipleOpening directly uses the shared transition result.
 Rejected results carry a reason from the [shared vocabulary](../shared/index.md#rejection-reasons)
 as permitted by the capability's own contract.
 
-Requests, including exclusive opening, and progress reports check disposed before busy, then
-their operation-specific conditions.
+Requests, including exclusive and multiple opening, and progress reports check disposed before
+busy, then their operation-specific conditions.
 A satisfied state target is considered after those first checks. Occupation lasts through guard and
 source calls, commitment and notification delivery, including source-driven delivery. A reentrant
 request or report on the same occupied capability returns `rejected` with `busy` without queuing work.
@@ -116,6 +119,7 @@ Unexpected exceptions are not members of the result unions and do not establish 
 
 Opening and checked-change subscribers receive previous/current booleans for one effective transition.
 Exclusive-group subscribers receive previous/current member keys, with `null` for no open member.
+Multiple-group subscribers receive frozen previous/current arrays of open keys in captured order.
 Progress change subscribers receive numeric previous/current readings. Activation subscribers receive
 acceptance without a universal payload. Inputting subscribers receive previous/current confirmed
 values of the selected type. Rejected and unchanged operations produce no change
@@ -147,7 +151,8 @@ the capability's source registration while the borrowed source retains its value
 registrations. The progress capability retains its accepted value and fixed total. Inputting retains
 its last confirmed value. Observers receive effective changes or accepted actions during the active
 lifetime. Exclusive groups retain
-their captured membership and last open key without a synthetic close.
+their captured membership and last open key without a synthetic close. Multiple groups preserve
+their captured membership and last open-key snapshot.
 
 An application subscription on another instance remains application-owned even if its target ends.
 The application must release its own connection; target disposal cannot remove records owned by

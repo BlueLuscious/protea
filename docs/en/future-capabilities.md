@@ -35,7 +35,7 @@ Importance does not establish implementation order.
 | `P4` | Conversion between component families. | A case cannot reasonably be served by representation changes, composition or replacement. |
 | `P2` | Independent capability distribution. | Consumers need capabilities independently of the family catalogue and an actual dependency, loading, support or release requirement justifies extraction. |
 | `P2` | [Independent capability retirement and replacement](#capability-lifetime-and-replacement). | A family needs to end one capability while retaining its own lifetime. |
-| `P2` | [Shared family construction and coordination](#family-construction-and-coordination). | A consumer needs a common construction contract, borrowed component parts or scoped membership. |
+| `P2` | [Scoped instance management and family coordination](#family-construction-and-coordination). | A consumer needs scoped membership, lookup, ownership or borrowed component parts. |
 | `P4` | Framework adapters, Icon/Aster and motion integrations. | Stable public contracts and one supported host/provider scenario exist. |
 | `P4` | [Host click input](#host-click-input) (`Clickable` candidate). | A host consumer needs reusable event-origin information or default-action cancellation. |
 | `P2` | Shared development tooling. | Common mechanisms can serve the observed repositories while their product policies remain separate. |
@@ -192,9 +192,12 @@ preserve the parent lifetime and prevent retired callbacks from acting on a repl
 
 ## Family construction and coordination
 
-If a consumer needs to work with several family APIs through one contract, preserve the relation
-between each factory's options, returned instance and disposal ownership. A shared implementation
-class needs behaviour or invariants of its own.
+The [family factory contract](packages/components/families/index.md#family-construction-convention)
+supplies a shared typed creation signature, with concrete factories delegating to Core. A future
+generic instance manager belongs to Core when it can operate on custom components as well as
+the built-in catalogue. Evaluate an independent management entry and preserve the relation
+between each construction's options, its returned instance and disposal ownership. A family
+manager can add its own policy where an actual consumer needs it.
 
 A family that borrows a control must specify its ownership, multiplicity, retention, replacement
 and release when setup fails or either model ends. Shared controls need explicit fan-out or

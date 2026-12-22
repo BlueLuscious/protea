@@ -1,5 +1,5 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
-import { RadioGroup } from "@luscious-garden/protea-components/radio-group";
+import { RadioGroupFactory } from "@luscious-garden/protea-components/radio-group";
 
 /**
  * @description Connects a borrowed RadioGroup to a fixed set of native radios.
@@ -114,7 +114,7 @@ export function mountNoteOrder(lifetime) {
   scope.addCleanup(() => detach?.());
   scope.addCleanup(() => release?.());
 
-  const model = RadioGroup.create({
+  const model = RadioGroupFactory.create({
     choices: [{ key: "title" }, { key: "priority", disabled: true }, { key: "recent" }],
   });
   scope.addCleanup(model.dispose);

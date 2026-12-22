@@ -2,8 +2,8 @@
 
 Status: **Portable Button and ToggleButton runtimes**
 
-The Button family provides `Button` for a discrete application action and
-[ToggleButton](#toggle-button) for retained pressed state. Each instance has its own lifetime and
+The Button family provides Button for a discrete application action and
+[ToggleButtonComponent](#toggle-button) for retained pressed state. Each instance has its own lifetime and
 observable availability. The discrete Button contract combines
 [ComponentInstance](../../../core/component/index.md) and
 [Activatable](../../capabilities/activation/index.md). Activation fits the request/acceptance case;
@@ -19,17 +19,17 @@ for an isolated activation capability.
 
 ## Construction and ownership
 
-`@luscious-garden/protea-components/button` exports the frozen `Button` class and the family
-types `ButtonApi`, `ButtonInstance`, `ButtonOptionsType` and `ButtonDisabledChangeType`. Both
+`@luscious-garden/protea-components/button` exports the frozen `ButtonComponent` and
+`ButtonFactory` classes and the family types `ButtonFactoryApi`, `ButtonInstance`, `ButtonOptionsType` and `ButtonDisabledChangeType`. Both
 classes and their types are available through `/families/button` and the general family
 and root entries. The
-[instance contract](../../../../../../packages/components/src/families/button/contracts/button-instance.contract.ts)
+[instance contract](../../../../../../packages/components/src/families/button/primary/contracts/button-instance.contract.ts)
 owns its family operations.
 
 The class has identity `{ namespace: "protea", name: "button" }`.
-`Button.create(options?)` delegates to `Component.create(Button, options)`.
+`ButtonFactory.create(options?)` delegates to `Component.create(ButtonComponent, options)`.
 
-Both entry points create active instances sharing `Button.identity`. Every
+Both entry points create active instances sharing `ButtonComponent.identity`. Every
 call receives an independent scope, disabled state and set of observation registrations. The
 caller owns the resulting instance's disposal authority. When present, configuration must be a
 non-null, non-array object. Omission or undefined selects the defaults.
@@ -52,13 +52,13 @@ describes cleanup and failure reporting.
 
 ## Runtime
 
-[Button](../../../../../../packages/components/src/families/button/runtime/button.ts)
+[ButtonComponent](../../../../../../packages/components/src/families/button/primary/runtime/button.component.ts)
 extends Core's `ComponentBase` and implements
-[ButtonInstance](../../../../../../packages/components/src/families/button/contracts/button-instance.contract.ts)
+[ButtonInstance](../../../../../../packages/components/src/families/button/primary/contracts/button-instance.contract.ts)
 with activation operations and live availability. Core supplies identity, scope and options
 during construction.
 
-`Button` composes `Activatable` and the family's private
+`ButtonComponent` composes `Activatable` and the family's private
 [ButtonAvailability](../../../../../../packages/components/src/families/button/shared/runtime/button-availability.ts)
 on the same scope. Availability owns the disabled state and its delivery and cleanup. The
 instance delegates availability requests and observations to that collaborator.
@@ -66,9 +66,9 @@ instance delegates availability requests and observations to that collaborator.
 ## Activation and input
 
 ```ts
-import { Button } from "@luscious-garden/protea-components";
+import { ButtonFactory } from "@luscious-garden/protea-components";
 
-const save = Button.create({ initialDisabled: true });
+const save = ButtonFactory.create({ initialDisabled: true });
 const disconnect = save.subscribeActivation(() => {
   save.setDisabled(true);
 });
@@ -182,23 +182,23 @@ Accessible interaction, browser input and rendering require evidence at a host b
 
 ## Toggle Button
 
-`ToggleButton` models a control with a retained boolean pressed state. For a favourites filter,
+ToggleButton models a control with a retained boolean pressed state. For a favourites filter,
 the application can use `isPressed` to decide which notes to show. The host owns the control's
 label, input handling and representation of pressed and disabled state.
 
 ### Toggle construction
 
-Import `ToggleButton` from `@luscious-garden/protea-components/button/toggle`.
+Import `ToggleButtonFactory` and `ToggleButtonComponent` from `@luscious-garden/protea-components/button/toggle`.
 The class has identity `{ namespace: "protea", name: "toggle-button" }`.
-Both `ToggleButton.create(options?)` and `Component.create(ToggleButton, options)`
+Both `ToggleButtonFactory.create(options?)` and `Component.create(ToggleButtonComponent, options)`
 allocate independent scopes, state and registrations. The caller owns disposal.
 
 ```ts
 import { Component } from "@luscious-garden/protea-core";
-import { ToggleButton } from "@luscious-garden/protea-components/button/toggle";
+import { ToggleButtonComponent, ToggleButtonFactory } from "@luscious-garden/protea-components/button/toggle";
 
-const favourites = ToggleButton.create();
-const other = Component.create(ToggleButton, undefined);
+const favourites = ToggleButtonFactory.create();
+const other = Component.create(ToggleButtonComponent, undefined);
 
 favourites.toggle();
 favourites.isPressed; // true
@@ -212,7 +212,7 @@ non-null, non-array object. Omitted or `undefined` `initialPressed` and `initial
 default to `false`. Other supplied values must be booleans. Invalid option shapes or values throw
 `TypeError`. Creation reads each option once and emits no initial change.
 
-[ToggleButton](../../../../../../packages/components/src/families/button/toggle/runtime/toggle-button.ts)
+[ToggleButtonComponent](../../../../../../packages/components/src/families/button/toggle/runtime/toggle-button.component.ts)
 owns the pressed value on Core's scope and uses the same private availability runtime as Button.
 Its getters and operations implement
 [ToggleButtonInstance](../../../../../../packages/components/src/families/button/toggle/contracts/toggle-button-instance.contract.ts),

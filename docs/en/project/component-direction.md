@@ -32,7 +32,7 @@ implementation objects.
 | Variant | A member of a family with a distinct behavioural or structural guarantee. |
 | Component type | A component class with a logical identity and behaviour. It can compose capabilities and work with state supplied by an external authority. |
 | Instance | The constructed component with its class identity and independent lifetime. The [Core foundation](../packages/core/component/index.md) owns this construction contract. |
-| Capability | A narrow reusable behaviour. The [capability guides](../packages/components/capabilities/index.md) own activation, individual and exclusive opening, checking, confirmed-value editing, determinate progress and their resource boundaries. |
+| Capability | A narrow reusable behaviour. The [capability guides](../packages/components/capabilities/index.md) own activation, individual, exclusive and multiple opening, checking, confirmed-value editing, determinate progress and their resource boundaries. |
 | Behaviour and controller | Behaviour is promised observable meaning. A controller is a possible implementation mechanism needing real responsibility, state and consumers; the two terms do not require parallel abstractions. |
 | Manager and coordination | A manager may own justified scoped membership/lookup. Family/application coordination policy uses public operations; neither automatically owns member state or lifetime. |
 | Part | A composition role with explicitly selected representation, retention, borrowing, replacement and cleanup. |

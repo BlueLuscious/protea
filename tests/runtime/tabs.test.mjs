@@ -8,7 +8,7 @@ test("Tabs preserves local selection and panel association through the packed pu
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { Tabs, tabsResultStatuses } from "@luscious-garden/protea-components/tabs";
+        import { TabsFactory, TabsComponent, tabsResultStatuses } from "@luscious-garden/protea-components/tabs";
 
         const options = {
           tabs: [
@@ -32,14 +32,14 @@ test("Tabs preserves local selection and panel association through the packed pu
     await context.test("captures ordered records and keeps independent selections across both creation routes", () => {
       check(`
         const authored = options.tabs;
-        const first = Tabs.create(options);
-        const second = Component.create(Tabs, options);
+        const first = TabsFactory.create(options);
+        const second = Component.create(TabsComponent, options);
         const [preview, history, blocked] = first.tabs;
         assert.notEqual(first, second);
-        assert.equal(first.identity, Tabs.identity);
-        assert.ok(first instanceof Tabs);
-        assert.ok(second instanceof Tabs);
-        assert.equal(second.identity, Tabs.identity);
+        assert.equal(first.identity, TabsComponent.identity);
+        assert.ok(first instanceof TabsComponent);
+        assert.ok(second instanceof TabsComponent);
+        assert.equal(second.identity, TabsComponent.identity);
         assert.notEqual(first.tabs, authored);
         assert.notEqual(first.tabs, second.tabs);
         assert.notEqual(preview, authored[0]);
@@ -99,13 +99,13 @@ test("Tabs preserves local selection and panel association through the packed pu
           { ...options, tabs: [...options.tabs, { key: "Preview", panelKey: "other" }] },
           { ...options, tabs: [...options.tabs, { key: "other", panelKey: "history" }] },
         ]) {
-          assert.throws(() => Tabs.create(invalid), TypeError);
+          assert.throws(() => TabsFactory.create(invalid), TypeError);
         }
         for (const initialTabKey of ["missing", " blocked "]) {
-          assert.throws(() => Component.create(Tabs, { ...options, initialTabKey }), RangeError);
+          assert.throws(() => Component.create(TabsComponent, { ...options, initialTabKey }), RangeError);
         }
 
-        const model = Tabs.create(options);
+        const model = TabsFactory.create(options);
         for (const malformed of [undefined, null, 1, ""]) {
           assert.throws(() => model.requestSelection(malformed), TypeError);
         }
@@ -130,14 +130,14 @@ test("Tabs preserves local selection and panel association through the packed pu
           },
         };
 
-        assert.throws(() => Tabs.create(config), TypeError);
+        assert.throws(() => TabsFactory.create(config), TypeError);
         assert.equal(initialReads, 0);
 
         authored[Symbol.iterator] = function* () {
           yield this[1];
           yield this[0];
         };
-        const model = Component.create(Tabs, config);
+        const model = Component.create(TabsComponent, config);
         assert.deepEqual(model.tabs.map(({ key }) => key), ["history", "Preview"]);
         assert.equal(model.activeTab, model.tabs[0]);
         model.dispose();
@@ -146,7 +146,7 @@ test("Tabs preserves local selection and panel association through the packed pu
 
     await context.test("attempts eligible observations after failure and clears request occupation", () => {
       check(`
-        const model = Tabs.create(options);
+        const model = TabsFactory.create(options);
         const calls = [];
         const nested = [];
         const first = model.subscribeSelectionChange(() => {
@@ -172,7 +172,7 @@ test("Tabs preserves local selection and panel association through the packed pu
 
     await context.test("preserves a committed selection when disposal stops pending delivery", () => {
       check(`
-        const model = Tabs.create(options);
+        const model = TabsFactory.create(options);
         const calls = [];
         const release = model.subscribeSelectionChange(({ current }) => {
           calls.push(current.key);
