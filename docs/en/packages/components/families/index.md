@@ -36,7 +36,7 @@ The following files support construction under `src/families/`.
 | File | Responsibility |
 | --- | --- |
 | `<key>/index.ts` | Defines the frozen member API, delegates creation to Core and re-exports the concrete class with its public types. |
-| `<member>/contracts/<name>-api.contract.ts` | Declares the structural instance and creation-parameter tuple through `ComponentFactoryApi`. |
+| `<member>/contracts/<name>-api.contract.ts` | Declares the member's [shared creation signature](../shared/index.md#component-creation-signatures). |
 | `<member>/runtime/<name>.component.ts` | Implements the component class, behaviour, state and composition. |
 | `<member>/contracts/<name>-instance.contract.ts` | Declares the structural public instance contract. |
 | `<family>/family.api.ts` | Collects the family's member APIs, component classes and public types, including variants. |
@@ -68,10 +68,8 @@ submit.dispose();
 
 The member API constructs its associated component class and supports detached calls.
 The concrete return type is preserved through the public API, and the named API contract
-provides a structural creation signature. The shared `ComponentFactoryApi<Instance, Options>`
-contract uses an options parameter tuple to preserve the member's required or optional
-configuration. `InputApi` specialises the generic creation operation so each call retains its
-selected value domain. For a derived component with its own identity, use Core with the derived class.
+provides a [structural creation signature](../shared/index.md#component-creation-signatures).
+For a derived component with its own identity, use Core with the derived class.
 
 Write JSDoc in parallel for equivalent roles across families and describe differences where their
 contracts diverge. Follow

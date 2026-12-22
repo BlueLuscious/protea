@@ -28,9 +28,9 @@ own evidence.
 ## Measurement method
 
 The Windows x64 reference uses Node `24.22.2`, V8 `13.6.233.17-node.63`, TypeScript `5.9.3`,
-pnpm `10.28.1` and esbuild `0.28.1`. It compares the source with centralised validator keys
-against the packed direct-instance reference at `6bf8c6f`, including an identical reference
-control.
+pnpm `10.28.1` and esbuild `0.28.1`. It compares the Core source with centralised validator keys
+recorded in `f3a02e9` against the packed direct-instance reference at `6bf8c6f`, including an
+identical reference control.
 
 Each workload uses four fresh Node processes per alternative in rotated order, three warm-up
 batches and five measured batches of 4,096 creations per process. Explicit garbage collection

@@ -8,7 +8,6 @@ import { SelectState } from "./internal/select-state.js";
 export class SelectComponent extends ComponentBase<SelectOptionsType> implements SelectInstance {
   /** @description The shared logical identity of Select instances. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "select" });
-
   /** @description The private state and connection to the borrowed authority. */
   readonly #state: SelectState;
 

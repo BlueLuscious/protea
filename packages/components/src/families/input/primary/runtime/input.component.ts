@@ -12,7 +12,6 @@ import type { InputOptionsType } from "../types/input-options.type.js";
 export class InputComponent<Value extends InputtableValueType> extends ComponentBase<InputOptionsType<Value>> implements InputInstance<Value> {
   /** @description The shared logical identity of Input. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "input" });
-
   /** @description The private editor capability for this instance. */
   readonly #inputtable: Inputtable<Value>;
 

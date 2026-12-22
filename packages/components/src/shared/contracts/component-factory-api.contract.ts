@@ -9,6 +9,10 @@ export interface ComponentFactoryApi<
   Instance extends ComponentInstance,
   Options extends unknown[],
 > {
-  /** @description Constructs an independent component using its specialised options. */
+  /**
+   * @description Constructs an independent component using its specialised options.
+   * @param options - The creation arguments accepted by the component.
+   * @returns The constructed instance with its own lifetime.
+   */
   readonly create: (...options: Options) => Instance;
 }

@@ -6,6 +6,17 @@ import type { CapabilityRejectionReasonType } from "../capability-rejection-reas
  * @typeParam Reason - The rejection reasons supported by this operation.
  */
 export type TTransitionResult<Reason extends CapabilityRejectionReasonType> =
-  | { readonly status: typeof operationResultStatuses.changed }
-  | { readonly status: typeof operationResultStatuses.unchanged }
-  | { readonly status: typeof operationResultStatuses.rejected; readonly reason: Reason };
+  | {
+      /** @description The requested transition changed the committed state. */
+      readonly status: typeof operationResultStatuses.changed;
+    }
+  | {
+      /** @description The requested state was already committed. */
+      readonly status: typeof operationResultStatuses.unchanged;
+    }
+  | {
+      /** @description The request was rejected. */
+      readonly status: typeof operationResultStatuses.rejected;
+      /** @description The domain-specific cause of rejection. */
+      readonly reason: Reason;
+    };

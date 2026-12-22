@@ -9,7 +9,6 @@ import { TextInputValidator } from "./internal/text-input.validator.js";
 export class TextInputComponent extends ComponentBase<TextInputOptionsType | undefined> implements TextInputInstance {
   /** @description The shared logical identity of TextInput. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "text-input" });
-
   /** @description The private confirmed value and its observation lifecycle. */
   readonly #confirmed: ConfirmedValue<string>;
 

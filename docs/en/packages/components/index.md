@@ -42,3 +42,4 @@ responsibilities.
 | [Component Families](families/index.md) | Built-in family behaviour and contracts. |
 | [Shared](shared/index.md) | Result-status composition, rejection and observation-release contracts, and listener delivery. |
 | [Quality](quality.md) | Runtime, declaration and packed-consumer evidence. |
+| [Quality Baseline](quality-baseline.md) | Representative construction, operation, distribution and resource measurements. |

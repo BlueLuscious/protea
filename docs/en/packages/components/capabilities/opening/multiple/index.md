@@ -4,7 +4,7 @@ Status: **Independent opening over fixed member keys**
 
 `MultipleOpening.create(scope, options)` returns a `MultipleOpenableGroup` with readonly
 `memberKeys` and `openKeys`, `requestOpen(key, open)` and `subscribeOpenChange(listener)`.
-Import the frozen factory and its types from
+Import the frozen creation API and its types from
 `@luscious-garden/protea-components/capabilities/opening/multiple`, the capability aggregate
 or the Components root. The [API guide](../../../exports.md#capability-entries) lists the exports.
 

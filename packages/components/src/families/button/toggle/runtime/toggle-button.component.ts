@@ -14,7 +14,6 @@ import { ButtonAvailability } from "../../shared/runtime/button-availability.js"
 export class ToggleButtonComponent extends ComponentBase<ToggleButtonOptionsType | undefined> implements ToggleButtonInstance {
   /** @description The shared logical identity of ToggleButton instances. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "toggle-button" });
-
   /** @description The instance's observable disabled policy on its Core-owned scope. */
   readonly #availability: ButtonAvailability;
 

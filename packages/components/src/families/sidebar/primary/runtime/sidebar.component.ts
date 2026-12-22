@@ -8,7 +8,6 @@ import type { SidebarOptionsType } from "../types/sidebar-options.type.js";
 export class SidebarComponent extends ComponentBase<SidebarOptionsType> implements SidebarInstance {
   /** @description The shared logical identity of Sidebar. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "sidebar" });
-
   /** @description The private opening capability on this instance scope. */
   readonly #opening: Openable;
 

@@ -9,7 +9,6 @@ import type { MultipleAccordionOptionsType } from "../types/multiple-accordion-o
 export class MultipleAccordionComponent extends ComponentBase<MultipleAccordionOptionsType> implements MultipleAccordionInstance {
   /** @description The shared logical identity of MultipleAccordion instances. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "multiple-accordion" });
-
   /** @description The private multiple opening group on this instance scope. */
   readonly #group: MultipleOpenableGroup;
 

@@ -12,7 +12,6 @@ import { ButtonAvailability } from "../../shared/runtime/button-availability.js"
 export class ButtonComponent extends ComponentBase<ButtonOptionsType | undefined> implements ButtonInstance {
   /** @description The shared logical identity of Button instances. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "button" });
-
   /** @description The instance's observable disabled policy on its Core-owned scope. */
   readonly #availability: ButtonAvailability;
 

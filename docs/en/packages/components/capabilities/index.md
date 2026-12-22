@@ -5,7 +5,7 @@ Status: **Portable activation, individual, exclusive and multiple opening, check
 Capabilities supply narrow behaviour to an instance and borrow a [ComponentScope](../../core/lifetime/index.md#contracts)
 for lifetime and release registration. Each capability retains its own state and registrations.
 Use `@luscious-garden/protea-components/capabilities` for the combined API or an
-[individual capability entry](../exports.md#capability-entries) for a single factory and its
+[individual capability entry](../exports.md#capability-entries) for a single creation API and its
 contracts. The Components root also exposes these values and types.
 
 ## Documentation
@@ -79,7 +79,7 @@ is bypassed and no Button, Sidebar or Modal implementation is required by this c
 
 ### Failed setup
 
-Factories validate their owning inputs and establish required connections before exposing a
+Capability creation operations validate their owning inputs and establish required connections before exposing a
 completed capability. Failure exposes no partial capability: invalidate callbacks and links
 allocated for that attempt before attempting all its required cleanup, including after another
 cleanup failure. Propagate an opaque failure without disposing the borrowed scope, earlier
@@ -92,7 +92,7 @@ its own attempt, without retaining a source-release handle for an unintended ret
 of effects already performed by collaborators is promised.
 
 An application wanting all-or-nothing composition owns disposal of its scope when an intermediate
-creation fails, as in the example. The current factory protocol introduces no resource transfer,
+creation fails, as in the example. The current capability construction protocol introduces no resource transfer,
 capability replacement, reparenting, detach operation or independent capability lifetime.
 
 ## Results and named vocabularies

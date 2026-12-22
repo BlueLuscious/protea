@@ -17,18 +17,20 @@ instances with independent state, registrations and Core lifetime. The caller ow
 The [exports guide](../../exports.md#family-entries) lists public values and types.
 
 ```ts
-import { RadioGroup } from "@luscious-garden/protea-components/radio-group";
+import { RadioGroup, type RadioGroupChangeType } from "@luscious-garden/protea-components/radio-group";
 
 const order = RadioGroup.create({
   choices: [{ key: "title" }, { key: "priority", disabled: true }, { key: "recent" }],
 });
 
-const release = order.subscribeSelectionChange(({ previous, current }) => {
-  console.log(previous, current);
+const changes: RadioGroupChangeType[] = [];
+const release = order.subscribeSelectionChange((change) => {
+  changes.push(change);
 });
 
 order.requestSelection("title");
 order.requestSelection("recent");
+changes;
 release();
 order.dispose();
 ```

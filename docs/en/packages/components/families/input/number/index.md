@@ -1,5 +1,7 @@
 # NumberInput
 
+Status: **Portable editor for safe integers**
+
 NumberInput owns one safe integer for the [Input family](../index.md). It can retain a signed
 adjustment separately from the host's editing draft.
 

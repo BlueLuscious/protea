@@ -1,5 +1,7 @@
 # TextInput
 
+Status: **Portable editor for exact strings**
+
 TextInput owns one exact string for the [Input family](../index.md). The instance retains whitespace,
 Unicode and line endings.
 

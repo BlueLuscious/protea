@@ -12,7 +12,7 @@ available between requests. The Components root, `/families` and
 
 ## Construction and ownership
 
-`CheckboxComponent.identity` is { namespace: "protea", name: "checkbox" }.
+`CheckboxComponent.identity` is `{ namespace: "protea", name: "checkbox" }`.
 `Checkbox.create(options)` delegates to `Component.create(CheckboxComponent, options)`. Both paths
 create independent instances on Core-owned scopes. The caller owns disposal.
 

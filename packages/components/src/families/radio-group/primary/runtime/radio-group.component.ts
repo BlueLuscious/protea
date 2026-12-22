@@ -14,7 +14,6 @@ import type { RadioGroupResultType } from "../types/radio-group-result.type.js";
 export class RadioGroupComponent extends ComponentBase<RadioGroupOptionsType> implements RadioGroupInstance {
   /** @description The shared logical identity of RadioGroup instances. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "radio-group" });
-
   /** @description The frozen ordered choice records captured from configuration. */
   readonly #choices: readonly RadioChoice[];
   /** @description The instance scope for lifetime checks and observation cleanup. */

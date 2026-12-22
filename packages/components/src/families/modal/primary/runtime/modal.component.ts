@@ -8,7 +8,6 @@ import type { ModalOptionsType } from "../types/modal-options.type.js";
 export class ModalComponent extends ComponentBase<ModalOptionsType> implements ModalInstance {
   /** @description The shared logical identity of Modal. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "modal" });
-
   /** @description The private opening capability on this instance scope. */
   readonly #opening: Openable;
 

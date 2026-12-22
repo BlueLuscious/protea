@@ -9,7 +9,6 @@ import { NumberInputValidator } from "./internal/number-input.validator.js";
 export class NumberInputComponent extends ComponentBase<NumberInputOptionsType> implements NumberInputInstance {
   /** @description The shared logical identity of NumberInput. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "number-input" });
-
   /** @description The private confirmed value and its observation lifecycle. */
   readonly #confirmed: ConfirmedValue<number>;
 

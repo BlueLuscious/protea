@@ -102,6 +102,8 @@ The [lifetime guide](../../docs/en/packages/core/lifetime/index.md) owns cleanup
 
 - [Package guide](../../docs/en/packages/core/index.md): public responsibilities and feature guides.
 - [API](../../docs/en/packages/core/api/index.md): construction signatures, generic authoring and exports.
+- [Quality](../../docs/en/packages/core/quality.md): runtime, declaration and packed-consumer conformance.
+- [Quality baseline](../../docs/en/packages/core/quality-baseline.md): representative construction, distribution and resource measurements.
 - [Tooling](../../docs/en/tooling/index.md): contributor prerequisites and verification.
 
 ## Licence

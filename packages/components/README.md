@@ -1,6 +1,7 @@
-# Protea Components
+# @luscious-garden/protea-components
 
-Private portable component families and capabilities for Protea.
+Private ES2022 ESM component families and reusable capabilities for portable behaviour,
+construction and composition through Core.
 
 ## Usage
 
@@ -25,6 +26,8 @@ capability imports and explicit construction through Core.
 
 - [Package guide](../../docs/en/packages/components/index.md): boundaries and feature guides.
 - [Component families](../../docs/en/packages/components/families/index.md): component classes, variants and authoring conventions.
+- [Capabilities](../../docs/en/packages/components/capabilities/index.md): reusable operations and ownership boundaries.
+- [Quality](../../docs/en/packages/components/quality.md): functional and packed-consumer evidence and the measured baseline.
 - [Core](../../docs/en/packages/core/index.md): construction, scopes and lifetime.
 
 Components depends on `@luscious-garden/protea-core` and builds ES2022 ESM with declarations.

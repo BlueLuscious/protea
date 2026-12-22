@@ -14,7 +14,6 @@ import type { TabsResultType } from "../types/tabs-result.type.js";
 export class TabsComponent extends ComponentBase<TabsOptionsType> implements TabsInstance {
   /** @description The shared logical identity of Tabs instances. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "tabs" });
-
   /** @description The frozen ordered tab records captured from configuration. */
   readonly #tabs: readonly TabOption[];
   /** @description The Core scope for lifetime checks and observation cleanup. */

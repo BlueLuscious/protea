@@ -4,13 +4,13 @@ Status: **Exclusive opening over fixed member keys**
 
 `ExclusiveOpening.create(scope, options)` returns an `ExclusiveOpenableGroup` with readonly
 `memberKeys` and `openKey`, `requestOpen(key, open)` and `subscribeOpenChange(listener)`.
-Import the frozen factory and its types from
+Import the frozen creation API and its types from
 `@luscious-garden/protea-components/capabilities/opening/exclusive`, the capability aggregate
 or the Components root. The [API guide](../../../exports.md#capability-entries) lists the exports.
 
 The capability owns one open member key or `null` when all members are closed. Opening a
 different member replaces that key in one commitment. It can be used directly or composed by
-the [exclusive Accordion recipe](../../../families/accordion/index.md#construction-and-ownership).
+the [exclusive Accordion component](../../../families/accordion/index.md#construction-and-ownership).
 The caller owns the active
 [ComponentScope](../../../../core/lifetime/index.md#contracts) supplied at creation.
 

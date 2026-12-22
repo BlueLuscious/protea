@@ -3,7 +3,7 @@
 Status: **Determinate measurement with a fixed total**
 
 `Progress.create(scope, options)` returns a `Progressible` with readonly `value` and
-`total`, `report(value)` and `subscribeProgressChange(listener)`. Import the frozen factory
+`total`, `report(value)` and `subscribeProgressChange(listener)`. Import the frozen creation API
 and its types from `@luscious-garden/protea-components/capabilities/progress`, the capability
 aggregate or the Components root. The [API guide](../../exports.md#capability-entries) lists
 their matching exports.

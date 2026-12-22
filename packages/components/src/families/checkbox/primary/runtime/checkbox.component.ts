@@ -8,7 +8,6 @@ import type { CheckboxOptionsType } from "../types/checkbox-options.type.js";
 export class CheckboxComponent extends ComponentBase<CheckboxOptionsType> implements CheckboxInstance {
   /** @description The shared logical identity of Checkbox instances. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "checkbox" });
-
   /** @description The private checking capability on this instance scope. */
   readonly #checking: Checkable;
 

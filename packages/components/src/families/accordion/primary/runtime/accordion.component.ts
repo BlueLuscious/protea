@@ -9,7 +9,6 @@ import type { AccordionOptionsType } from "../types/accordion-options.type.js";
 export class AccordionComponent extends ComponentBase<AccordionOptionsType> implements AccordionInstance {
   /** @description The shared logical identity of Accordion instances. */
   static readonly identity: ComponentIdentity = Object.freeze({ namespace: "protea", name: "accordion" });
-
   /** @description The private exclusive opening group on this instance scope. */
   readonly #group: ExclusiveOpenableGroup;
 

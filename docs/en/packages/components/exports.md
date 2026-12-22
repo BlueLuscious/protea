@@ -66,14 +66,12 @@ immutable class identity and have independent state and lifetimes. Each concrete
 class provides a static `identity`, and each frozen family API provides a `create` operation. See
 [Button](families/button/index.md#construction-and-ownership) for configuration and disposal.
 
-All concrete [families and variants](families/index.md) support both creation routes with their own options.
-Both creation routes preserve the concrete instance type. The named family `*Api`
-contracts extend `ComponentFactoryApi` with their structural instance type and creation-parameter
-tuple. The tuple preserves required or optional options. Generic `InputApi` specialises its
-creation signature for the selected value domain. The `*Instance` contracts let integrations
-consume behaviour structurally. Direct Core creation
-always takes its second argument, so use `Component.create(ButtonComponent, undefined)` for default
-Button options. The generic Input component supports specialised construction with `InputComponent<number>`.
+All concrete [families and variants](families/index.md) support both creation routes with their
+own options and preserve the concrete instance type. The named family `*Api` and `*Instance`
+contracts let integrations consume [creation signatures](shared/index.md#component-creation-signatures)
+and behaviour structurally. Direct Core creation always takes its second argument, so use
+`Component.create(ButtonComponent, undefined)` for default Button options. The generic Input
+component supports specialised construction with `InputComponent<number>`.
 The [capabilities guide](capabilities/index.md#construction-and-composition) shows composition with a
 standalone scope.
 
@@ -209,8 +207,8 @@ and their contracts.
 | `/capabilities/progress` | `progressibleResultStatuses`, `Progress` | `ProgressApi`, `Progressible`, `ProgressibleChangeType`, `ProgressibleOptionsType`, `ProgressibleResultStatusType`, `ProgressibleResultType` |
 
 The `/capabilities` entry collects these exports and adds `capabilityRejectionReasons`,
-`CapabilityRejectionReasonType` and `CapabilityUnsubscribeType`. A factory or vocabulary
-keeps the same object identity wherever it is exported.
+`CapabilityRejectionReasonType` and `CapabilityUnsubscribeType`. Each creation API or vocabulary object
+keeps the same identity wherever it is exported.
 The aggregate resolves to `dist/capabilities/index.js`, with its matching declaration.
 The `./capabilities/*` pattern resolves each entry directly to
 `dist/capabilities/*/index.js` and its matching declaration. It captures nested keys such as

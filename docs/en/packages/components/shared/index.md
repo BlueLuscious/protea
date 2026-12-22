@@ -2,10 +2,23 @@
 
 Status: **Implemented in Components**
 
-The shared feature owns result-status composition, rejection and observation-release contracts,
-input-shape validation and synchronous listener delivery across Components families and
-capabilities. Each operation retains its request rules, result payloads and applicable rejection
-reasons.
+The shared feature owns creation signatures for family members, result-status composition,
+rejection and observation-release contracts, input-shape validation and synchronous listener
+delivery across Components families and capabilities. Each operation retains its request rules,
+result payloads and applicable rejection reasons.
+
+## Component creation signatures
+
+[ComponentFactoryApi](../../../../../packages/components/src/shared/contracts/component-factory-api.contract.ts)
+expresses the common readonly `create` operation through a structural instance type and a tuple
+of creation parameters. For example, `ButtonApi` uses `ButtonInstance` and
+`[options?: ButtonOptionsType]`, while `AccordionApi` requires `[options: AccordionOptionsType]`.
+`InputApi` specialises the creation signature to retain the value domain selected at each call.
+The member APIs retain concrete return types through their own inferred implementation signatures.
+
+The shared contract is available through `/families` and the Components root. It adds no runtime
+construction responsibility. Follow the [family construction convention](../families/index.md#family-construction-convention)
+for the member API and Core delegation roles.
 
 ## Operation result statuses
 
@@ -63,8 +76,8 @@ Each owner chooses its payload, eligibility and when to deliver or clear registr
 
 | Class | Responsibility | Relations |
 | --- | --- | --- |
-| `OptionsValidator` | Validates option object shapes for owning runtimes. | Individual families and capabilities retain their domain-specific checks and errors. |
-| `ObservationListeners` | Registers independent listeners, attempts each eligible callback in delivery order and clears registrations on request. | Used by [Openable](../capabilities/opening/index.md), [Activatable](../capabilities/activation/index.md), [Checkable](../capabilities/checking/index.md), [ExclusiveOpenableGroup](../capabilities/opening/exclusive/index.md), [Progressible](../capabilities/progress/index.md), [Inputtable](../capabilities/inputting/index.md), [MultipleOpenableGroup](../capabilities/opening/multiple/index.md), [Button availability](../families/button/index.md#availability-and-changes), [ToggleButton](../families/button/index.md#toggle-requests-and-finalisation), [Select](../families/select/index.md), [Tabs](../families/tabs/index.md) and the [Input runtime](../families/input/index.md#runtime). |
+| [`OptionsValidator`](../../../../../packages/components/src/shared/runtime/options.validator.ts) | Validates option object shapes for owning runtimes. | Individual families and capabilities retain their domain-specific checks and errors. |
+| [`ObservationListeners`](../../../../../packages/components/src/shared/runtime/observation-listeners.ts) | Registers independent listeners, attempts each eligible callback in delivery order and clears registrations on request. | Used by [Openable](../capabilities/opening/index.md), [Activatable](../capabilities/activation/index.md), [Checkable](../capabilities/checking/index.md), [ExclusiveOpenableGroup](../capabilities/opening/exclusive/index.md), [Progressible](../capabilities/progress/index.md), [Inputtable](../capabilities/inputting/index.md), [MultipleOpenableGroup](../capabilities/opening/multiple/index.md), [Button availability](../families/button/index.md#availability-and-changes), [ToggleButton](../families/button/index.md#toggle-requests-and-finalisation), [RadioGroup](../families/radio-group/index.md), [Select](../families/select/index.md), [Tabs](../families/tabs/index.md) and the [Input runtime](../families/input/index.md#runtime). |
 
 Subscribing while active records one registration for future deliveries. The helper neither invokes
 the listener immediately nor merges repeated subscriptions to the same function. An inactive owner
