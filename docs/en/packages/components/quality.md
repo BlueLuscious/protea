@@ -5,6 +5,8 @@ Status: **Public runtime and packed-consumer coverage**
 This page owns conformance evidence for `@luscious-garden/protea-components`. The
 [API guide](exports.md) lists exact public exports, and
 [workspace tooling](../../tooling/workspace/index.md) owns both output producers.
+[Components Quality Baseline](quality-baseline.md) owns representative performance workloads,
+distribution measurements and comparison limits.
 
 ## Checks
 
@@ -48,9 +50,18 @@ all 32 public entries, including each family aggregate, individual variants and
 the three independent Opening capability entries.
 
 The [web example](../../../../examples/web/README.md) owns the native browser cases, including
-interaction and connection teardown. Browser evidence is collected at that host boundary.
+interaction and connection teardown. The packed Components consumer typechecks every example
+`.mjs` file with strict JavaScript checking under NodeNext and Bundler, using the ES2022, DOM and
+DOM iterable libraries. These DOM types belong to the host example consumer. Browser evidence
+is collected at the native interaction boundary.
 
-The [root tooling commands](../../tooling/index.md#installation-and-commands) run the checks in
+## Support and evidence
+
+The qualification targets are Node 24.22.2, TypeScript 5.9.3 and the Ubuntu and Windows jobs
+documented by [repository automation](../../tooling/automation/index.md#continuous-integration).
+Hosted evidence belongs to the revision the jobs checked. The
+[root tooling commands](../../tooling/index.md#installation-and-commands) run the checks in
 the pinned contributor environment. Portable component checks establish lifecycle and behaviour
-within the declared cases. Rendered accessibility, browser events, framework support and
-publication require evidence at their own boundaries.
+within the declared cases. The package's portable [ES2022 ESM boundary](index.md#boundary)
+remains its separate runtime contract. Rendered accessibility, browser events, framework
+support and publication require evidence at their own boundaries.

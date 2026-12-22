@@ -1,14 +1,26 @@
 /** @description Owns the page's theme preference, system input and effective-theme observations. */
 export class ThemeManager {
-  /** @description The selected preference, initially following the system. */
+  /**
+   * @description The selected preference, initially following the system.
+   * @type {"light" | "dark" | "system"}
+   */
   #selectedValue = "system";
   /** @description The latest system theme, retained while a fixed preference is selected. */
   #systemTheme;
-  /** @description The borrowed application policy, released when the manager ends. */
+  /**
+   * @description The borrowed application policy, released when the manager ends.
+   * @type {((preference: string) => boolean) | undefined}
+   */
   #canSetPreference;
-  /** @description Independent observations of effective preference changes. */
+  /**
+   * @description Independent observations of effective preference changes.
+   * @type {Set<(change: import("@luscious-garden/protea-components/select").SelectChangeType) => void>}
+   */
   #selectionListeners = new Set();
-  /** @description Independent observations of effective theme changes. */
+  /**
+   * @description Independent observations of effective theme changes.
+   * @type {Set<(change: Readonly<{ previous: "light" | "dark", current: "light" | "dark" }>) => void>}
+   */
   #effectiveThemeListeners = new Set();
   /** @description Whether the manager may accept mutations or observations. */
   #alive = true;
@@ -54,7 +66,8 @@ export class ThemeManager {
    * @returns {boolean} Whether the preference is authorised and effective.
    */
   requestSelection(preference) {
-    if (!this.#alive || this.#busy) {
+    const policy = this.#canSetPreference;
+    if (!this.#alive || this.#busy || policy === undefined) {
       return false;
     }
     if (preference !== "light" && preference !== "dark" && preference !== "system") {
@@ -67,7 +80,6 @@ export class ThemeManager {
     this.#busy = true;
 
     try {
-      const policy = this.#canSetPreference;
       const accepted = policy(preference);
       if (typeof accepted !== "boolean") {
         throw new TypeError("Theme preference policy must return a boolean.");
@@ -156,8 +168,9 @@ export class ThemeManager {
 
   /**
    * @description Adds an independent registration to one manager-owned stream.
-   * @param registrations - The chosen stream's registrations.
-   * @param listener - Borrowed synchronous observer.
+   * @template Change - The change snapshot delivered by this stream.
+   * @param {Set<(change: Change) => void>} registrations - The chosen stream's registrations.
+   * @param {(change: Change) => void} listener - Borrowed synchronous observer.
    * @returns {() => void} An idempotent release for this registration.
    */
   #subscribe(registrations, listener) {
@@ -168,6 +181,7 @@ export class ThemeManager {
       throw new TypeError("A theme observation listener must be callable.");
     }
 
+    /** @param {Change} change - The snapshot delivered to this registration. */
     const registration = (change) => listener(change);
     registrations.add(registration);
 
@@ -180,7 +194,7 @@ export class ThemeManager {
    * @description Commits both inputs before delivering preference and then effective-theme changes.
    * @remarks Both delivery snapshots precede callbacks; additions wait for a later update.
    * Remaining eligible observers are attempted before reporting failures.
-   * @param {string} preference - The validated next preference.
+   * @param {"light" | "dark" | "system"} preference - The validated next preference.
    * @param {"light" | "dark"} systemTheme - The validated latest system input.
    * @returns No value.
    */
@@ -194,6 +208,7 @@ export class ThemeManager {
     const currentTheme = this.effectiveTheme;
     const preferenceObservers = [...this.#selectionListeners];
     const themeObservers = [...this.#effectiveThemeListeners];
+    /** @type {unknown[]} */
     const failures = [];
 
     if (previousPreference !== preference) {
@@ -212,10 +227,11 @@ export class ThemeManager {
 
   /**
    * @description Attempts eligible observers from one committed update's stream snapshot.
-   * @param registrations - The stream's current registrations.
-   * @param snapshot - Registrations captured before either stream began delivery.
-   * @param change - Immutable effective transition supplied to each observer.
-   * @param failures - Collection retaining callback failures until both streams finish.
+   * @template Change - The change snapshot delivered by this stream.
+   * @param {Set<(change: Change) => void>} registrations - The stream's current registrations.
+   * @param {readonly ((change: Change) => void)[]} snapshot - Registrations captured before either stream began delivery.
+   * @param {Change} change - Immutable effective transition supplied to each observer.
+   * @param {unknown[]} failures - Collection retaining callback failures until both streams finish.
    * @returns No value.
    */
   #deliver(registrations, snapshot, change, failures) {

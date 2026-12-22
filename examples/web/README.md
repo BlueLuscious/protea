@@ -35,6 +35,14 @@ python -m http.server --bind 127.0.0.1 8000
 Open [the example in your browser](http://127.0.0.1:8000/examples/web/).
 Stop the server with Ctrl+C when finished.
 
+## Verification
+
+`pnpm run test:consumer` checks the example's JavaScript against installed Core and Components
+archives under NodeNext and Bundler resolution, using strict TypeScript analysis with the DOM
+libraries. The browser workflows below exercise the live native controls, projections, focus and
+connection teardown separately from declaration conformance. See
+[Components quality](../../docs/en/packages/components/quality.md) for the evidence boundaries.
+
 ## Try the dialogue
 
 1. Use Tab to focus **Open dialogue**, then press Enter. The heading names the dialogue and

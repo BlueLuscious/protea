@@ -15,6 +15,7 @@ export function bindTextInput(control, model) {
     throw new TypeError("The TextInput binding requires a native text control and a live model.");
   }
 
+  /** @param {string} value */
   function requireRepresentable(value) {
     if (value.includes("\r") || (singleLine && value.includes("\n"))) {
       throw new RangeError("The native text control cannot represent the requested line endings.");
@@ -31,6 +32,7 @@ export function bindTextInput(control, model) {
       model.lifecycle === componentLifecycleStates.active;
   }
 
+  /** @param {string} value */
   function projectValue(value) {
     if (!isConnected()) {
       return;
@@ -73,6 +75,7 @@ export function bindTextInput(control, model) {
     requestCurrent();
   }
 
+  /** @param {Event & { isComposing?: boolean }} event */
   function handleInput(event) {
     if (!composing && !event.isComposing) {
       requestCurrent();

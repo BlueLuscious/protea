@@ -1144,5 +1144,19 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "family-consumer.ts": await readFile(new URL("./family-consumer.test.ts", import.meta.url), "utf8"),
     });
     await checkFamilyDeclarations(consumer);
+
+    const exampleDirectory = new URL("../../examples/web/", import.meta.url);
+    const exampleFiles = (await readdir(exampleDirectory, { withFileTypes: true }))
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".mjs"));
+    const exampleSources = Object.fromEntries(await Promise.all(exampleFiles.map(async (entry) => [
+      entry.name,
+      await readFile(new URL(entry.name, exampleDirectory), "utf8"),
+    ])));
+
+    await checkConsumerTypes(consumer, exampleSources, {
+      lib: ["ES2022", "DOM", "DOM.Iterable"],
+      allowJs: true,
+      checkJs: true,
+    });
   });
 });

@@ -11,16 +11,20 @@ import { SampleExport } from "./sample-export.mjs";
  * @returns No value.
  */
 export function mountSampleExport(lifetime) {
-  const control = document.getElementById("export-action");
-  const progress = document.getElementById("export-progress");
-  const count = document.getElementById("export-count");
-  const status = document.getElementById("export-status");
+  const actionElement = document.getElementById("export-action");
+  const progressElement = document.getElementById("export-progress");
+  const countElement = document.getElementById("export-count");
+  const statusElement = document.getElementById("export-status");
 
-  if (!(control instanceof HTMLButtonElement) || !(progress instanceof HTMLProgressElement) ||
-    !(count instanceof HTMLElement) || !(status instanceof HTMLOutputElement)) {
+  if (!(actionElement instanceof HTMLButtonElement) || !(progressElement instanceof HTMLProgressElement) ||
+    !(countElement instanceof HTMLElement) || !(statusElement instanceof HTMLOutputElement)) {
     throw new TypeError("The sample export requires its action, progress bar, count and status.");
   }
 
+  const control = actionElement;
+  const progress = progressElement;
+  const count = countElement;
+  const status = statusElement;
   const scope = Scope.create();
   lifetime.addCleanup(scope.dispose);
 
@@ -29,11 +33,13 @@ export function mountSampleExport(lifetime) {
   const button = Button.create();
   scope.addCleanup(button.dispose);
 
+  /** @param {number} value */
   function projectMeasurement(value) {
     progress.value = value;
     count.textContent = `${value} of ${measurement.total}`;
   }
 
+  /** @param {number} value */
   function projectStage(value) {
     if (sample.isComplete) {
       status.value = "Export complete";
@@ -46,6 +52,7 @@ export function mountSampleExport(lifetime) {
     }
   }
 
+  /** @param {import("@luscious-garden/protea-components/capabilities/progress").ProgressibleChangeType} change */
   function projectAdvance({ current }) {
     if (scope.lifecycle === componentLifecycleStates.active) {
       projectMeasurement(current);

@@ -11,14 +11,15 @@ import { bindToggleButton } from "./toggle-button.mjs";
  */
 export function mountFavourites(lifetime) {
   const control = document.getElementById("filter-favourites");
-  const disableControl = document.getElementById("disable-favourites-filter");
+  const disableElement = document.getElementById("disable-favourites-filter");
   const list = document.getElementById("filter-notes-list");
 
-  if (!(control instanceof HTMLButtonElement) || !(disableControl instanceof HTMLInputElement) ||
-    disableControl.type !== "checkbox" || !(list instanceof HTMLUListElement)) {
+  if (!(control instanceof HTMLButtonElement) || !(disableElement instanceof HTMLInputElement) ||
+    disableElement.type !== "checkbox" || !(list instanceof HTMLUListElement)) {
     throw new TypeError("The favourites filter requires its native button, checkbox and list.");
   }
 
+  const disableControl = disableElement;
   const notes = list.querySelectorAll("li");
   const connection = Scope.create();
   lifetime.addCleanup(connection.dispose);
@@ -26,6 +27,7 @@ export function mountFavourites(lifetime) {
   const model = ToggleButton.create({ initialDisabled: disableControl.checked });
   lifetime.addCleanup(model.dispose);
 
+  /** @param {boolean} favouritesOnly */
   function projectFilter(favouritesOnly) {
     if (connection.lifecycle === componentLifecycleStates.active) {
       for (const note of notes) {
