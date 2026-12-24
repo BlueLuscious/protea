@@ -641,10 +641,11 @@ function consumeInputting(): void {
 
   class Volume extends ComponentBase {
     static readonly identity = Object.freeze({ name: "volume" });
-
     readonly #editable: Inputtable<number>;
     readonly unit = "%" as const;
+
     readonly requestValue: Inputtable<number>["requestValue"];
+
     readonly subscribeValueChange: Inputtable<number>["subscribeValueChange"];
 
     constructor(context: ComponentContext) {
