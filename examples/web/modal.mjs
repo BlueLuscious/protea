@@ -21,6 +21,7 @@ export function bindModal(dialog, modal, reconcileNativeClose) {
       modal.lifecycle === componentLifecycleStates.active && dialog.isConnected;
   }
 
+  /** @param {boolean} isOpen */
   function projectOpenness(isOpen) {
     if (!isLive() || dialog.open === isOpen) {
       return;
@@ -33,6 +34,7 @@ export function bindModal(dialog, modal, reconcileNativeClose) {
     }
   }
 
+  /** @param {Event} event */
   function requestClose(event) {
     if (isLive() && dialog.open && event.cancelable) {
       event.preventDefault();

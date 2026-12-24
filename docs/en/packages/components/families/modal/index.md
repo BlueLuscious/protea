@@ -7,7 +7,8 @@ application opens a confirmation dialogue and connects a separate Button to its 
 The instance supplies logical opening and lifetime. The host owns modality, focus and representation.
 
 The Components root and `@luscious-garden/protea-components/modal` export the same frozen
-`Modal` class and the family types `ModalApi`, `ModalInstance` and `ModalOptionsType`.
+`Modal` API and `ModalComponent` class, with the family types `ModalApi`, `ModalInstance`
+and `ModalOptionsType`.
 `ModalInstance` composes
 [ComponentInstance](../../../core/component/index.md) and
 [Openable](../../capabilities/opening/index.md). Production TypeScript and its generated
@@ -15,8 +16,8 @@ declarations own the signatures.
 
 ## Construction and state authority
 
-`Modal.identity` is { namespace: "protea", name: "modal" }.
-`Modal.create(options)` delegates to `Component.create(Modal, options)`. Both paths
+`ModalComponent.identity` is { namespace: "protea", name: "modal" }.
+`Modal.create(options)` delegates to `Component.create(ModalComponent, options)`. Both paths
 require ModalOptionsType, an alias of `OpenableOptionsType`, with an explicit control mode.
 
 With internal control, the instance owns logical openness. With external control, the application
@@ -37,7 +38,7 @@ late-release obligations.
 
 ## Runtime
 
-The [Modal class](../../../../../../packages/components/src/families/modal/runtime/modal.ts) extends Core's `ComponentBase`.
+The [ModalComponent](../../../../../../packages/components/src/families/modal/primary/runtime/modal.component.ts) extends Core's `ComponentBase`.
 The component creates an Opening capability on Core's scope and delegates live reads
 and bound operations to it. The capability applies the opening state and authority rules.
 
@@ -104,8 +105,8 @@ own disposal before or after observed commitment, including already delegated so
 
 `ModalInstance` combines the structural `ComponentInstance` and `Openable` contracts.
 A [Sidebar](../sidebar/index.md) instance can satisfy that structural contract. Concrete
-instances retain their respective classes and logical identities, so `instanceof Modal` and
-`instanceof Sidebar` also distinguish the concrete classes. Structural consumers still need
+instances retain their respective classes and logical identities, so `instanceof ModalComponent` and
+`instanceof SidebarComponent` also distinguish the concrete classes. Structural consumers still need
 to account for each instance's application purpose, ownership and host guarantees.
 
 A future host owns accessible naming, dialogue semantics, supported input and dismissal,

@@ -8,27 +8,29 @@ decides how to use the selection and the host supplies the labels and input inte
 
 ## Construction and ownership
 
-Import `RadioGroup` from `@luscious-garden/protea-components/radio-group`. The Components root
-and `/families` export the same frozen class. `RadioGroup.identity` is
+Import `RadioGroup` and `RadioGroupComponent` from `@luscious-garden/protea-components/radio-group`. The Components root
+and `/families` export the same frozen API and component class. `RadioGroupComponent.identity` is
 `{ namespace: "protea", name: "radio-group" }`.
 
-Both `RadioGroup.create(options)` and `Component.create(RadioGroup, options)` create
+Both `RadioGroup.create(options)` and `Component.create(RadioGroupComponent, options)` create
 instances with independent state, registrations and Core lifetime. The caller owns disposal.
 The [exports guide](../../exports.md#family-entries) lists public values and types.
 
 ```ts
-import { RadioGroup } from "@luscious-garden/protea-components/radio-group";
+import { RadioGroup, type RadioGroupChangeType } from "@luscious-garden/protea-components/radio-group";
 
 const order = RadioGroup.create({
   choices: [{ key: "title" }, { key: "priority", disabled: true }, { key: "recent" }],
 });
 
-const release = order.subscribeSelectionChange(({ previous, current }) => {
-  console.log(previous, current);
+const changes: RadioGroupChangeType[] = [];
+const release = order.subscribeSelectionChange((change) => {
+  changes.push(change);
 });
 
 order.requestSelection("title");
 order.requestSelection("recent");
+changes;
 release();
 order.dispose();
 ```
@@ -46,7 +48,7 @@ Construction establishes the initial selection without emitting a change.
 
 ## Runtime
 
-The [RadioGroup class](../../../../../../packages/components/src/families/radio-group/runtime/radio-group.ts) extends Core's `ComponentBase`.
+The [RadioGroupComponent](../../../../../../packages/components/src/families/radio-group/primary/runtime/radio-group.component.ts) extends Core's `ComponentBase`.
 The component owns the captured choices, selection and observations on Core's scope, exposing live
 getters and operations that support detached use. Core finalises the new scope when construction
 fails.

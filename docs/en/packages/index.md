@@ -2,14 +2,29 @@
 
 Status: **Private Core and Components packages**
 
-| Package | Current responsibility |
-| --- | --- |
-| [Core](core/index.md) | Portable component construction, standalone scopes, lifetime and cleanup. |
-| [Components](components/index.md) | Built-in portable component families and reusable capabilities. |
+| Package | Distribution | Responsibility |
+| --- | --- | --- |
+| [Core](core/index.md) | Private | Portable component construction, standalone scopes, lifetime and cleanup. |
+| [Components](components/index.md) | Private | Built-in portable component families and reusable capabilities. |
 
-Components depends on the public Core root. Core has no runtime dependencies. Both packages
-emit ES2022 ESM and declarations. Core exposes its foundation at the root. Components exposes
-its root and the [family and capability entries](components/exports.md#package-exports).
-Their local versions identify private, unpublished workspace packages.
-The [project guide](../project/index.md) owns product direction.
-The [tooling guide](../tooling/index.md) owns build and verification commands.
+## Production dependencies
+
+Arrows point from a package to its direct runtime dependencies.
+
+```text
+Components -> Core
+Core       -> (none)
+```
+
+Components consumes the public Core root. Both packages emit ES2022 ESM and declarations.
+The [Core API](core/api/index.md) and [Components exports](components/exports.md#package-exports)
+own their respective public entries. The [workspace tooling](../tooling/workspace/index.md)
+owns the build producers and their output boundaries.
+
+## Documentation ownership
+
+Each package guide identifies its public API, contracts and responsible features. Its quality
+guide owns conformance evidence, and its comparison baseline owns representative measurements
+and interpretation limits. The local versions identify private workspace packages. The
+[project guide](../project/index.md) owns product direction and the
+[tooling guide](../tooling/index.md) owns build and verification commands.

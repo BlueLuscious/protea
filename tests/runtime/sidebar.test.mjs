@@ -10,7 +10,7 @@ test("Sidebar owns changeable logical presence through the packed public API", a
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { Button, Modal, Sidebar } from "@luscious-garden/protea-components";
+        import { Button, Modal, ModalComponent, Sidebar, SidebarComponent } from "@luscious-garden/protea-components";
         import { createOpenStateAuthority } from ${JSON.stringify(authorityFixture)};
         ${source}
       `], consumer);
@@ -23,16 +23,20 @@ test("Sidebar owns changeable logical presence through the packed public API", a
     await context.test("both entries create independent models and the application can request opening through Button", () => {
       check(`
         const options = { control: "internal" };
-        const sidebar = Sidebar.create(options);
-        const explicit = Component.create(Sidebar, options);
+        assert.equal(Object.isFrozen(Sidebar), true);
+        assert.deepEqual(Reflect.ownKeys(Sidebar), ["create"]);
+        assert.throws(() => Reflect.construct(Sidebar, []), TypeError);
+        const { create } = Sidebar;
+        const sidebar = create(options);
+        const explicit = Component.create(SidebarComponent, options);
         options.initialOpen = true;
 
-        assert.deepEqual(Sidebar.identity, { namespace: "protea", name: "sidebar" });
-        assert.notEqual(Sidebar.identity, Modal.identity);
+        assert.deepEqual(SidebarComponent.identity, { namespace: "protea", name: "sidebar" });
+        assert.notEqual(SidebarComponent.identity, ModalComponent.identity);
         assert.notEqual(sidebar, explicit);
         for (const model of [sidebar, explicit]) {
-          assert.equal(model.identity, Sidebar.identity);
-          assert.ok(model instanceof Sidebar);
+          assert.equal(model.identity, SidebarComponent.identity);
+          assert.ok(model instanceof SidebarComponent);
           assert.equal(model.isOpen, false);
           assert.equal(model.lifecycle, "active");
           assert.deepEqual(Object.keys(model).sort(), [
@@ -40,7 +44,7 @@ test("Sidebar owns changeable logical presence through the packed public API", a
           ]);
         }
         assert.throws(() => Sidebar.create());
-        assert.throws(() => Component.create(Sidebar, { control: "floating" }));
+        assert.throws(() => Component.create(SidebarComponent, { control: "floating" }));
 
         const button = Button.create();
         const { open, close, subscribeOpenChange } = sidebar;
@@ -78,7 +82,7 @@ test("Sidebar owns changeable logical presence through the packed public API", a
       check(`
         let permitted = false;
         const source = createOpenStateAuthority(true, { allow: () => permitted });
-        const sidebar = Component.create(Sidebar, { control: "external", authority: source.authority });
+        const sidebar = Component.create(SidebarComponent, { control: "external", authority: source.authority });
         const modal = Modal.create({ control: "external", authority: source.authority });
         const sidebarChanges = [];
         const modalChanges = [];

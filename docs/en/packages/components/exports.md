@@ -2,11 +2,13 @@
 
 Status: **Public family and capability construction implemented**
 
-Each family owns a concrete component class and its public contracts. Family APIs
-live at `src/families/<key>/api/index.ts` and re-export the class implemented in that member's
-`runtime/`. The key can include a variant, as in `accordion/multiple` or `input/text`.
-Capability APIs live at `src/capabilities/<key>/api/index.ts` and import their runtimes directly.
-The capability key can include a nested mode, as in `opening/exclusive`.
+Each family member owns a concrete component class, a frozen public creation API and its
+contracts. Family APIs live at `src/families/<key>/index.ts`, delegate creation directly to
+Core and re-export those classes from the member's runtime. The principal member keeps its
+implementation under `primary/`. Variants use their own named directories, such as
+`accordion/multiple` or `input/text`. Capability APIs
+live at `src/capabilities/<key>/index.ts` and import their runtimes directly. Opening includes
+individual, exclusive and multiple modes using the same structure.
 The family and capability aggregates re-export those owners, and the root reuses both
 aggregates. Capability constructors receive an active scope from the caller. Each family
 instance receives its own scope from [Core](../core/api/index.md). This guide owns the public
@@ -15,10 +17,12 @@ guides for semantics.
 
 ## Contracts and values
 
-Named API contracts live in their family or capability's `contracts/` directory alongside
-the other public contracts. `AccordionApi` lives in `src/families/accordion/contracts/` and
-`MultipleAccordionApi` lives in `src/families/accordion/multiple/contracts/`. Each is exported
-through its respective factory entry.
+Member API contracts live in their member's `contracts/` directory and are exported through that
+member's entry. For example, `AccordionApi` lives in `src/families/accordion/primary/contracts/`
+and `MultipleAccordionApi` lives in `src/families/accordion/multiple/contracts/`.
+[Shared family creation contracts](shared/index.md#component-creation-signatures) and
+[shared capability creation contracts](capabilities/shared/index.md#capability-creation-signatures)
+are available from their respective aggregates and the package root.
 
 | Contract | Operation | Result |
 | --- | --- | --- |
@@ -26,6 +30,7 @@ through its respective factory entry.
 | `CheckingApi` | `Checking.create(scope, options)` | `Checkable`, bound to the borrowed scope and selected state authority. |
 | `ExclusiveOpeningApi` | `ExclusiveOpening.create(scope, options)` | `ExclusiveOpenableGroup`, bound to the borrowed scope over captured member keys. |
 | `InputtingApi` | `Inputting.create(scope, options)` | `Inputtable<Value>`, bound to the borrowed scope with a caller-supplied admission rule. |
+| `MultipleOpeningApi` | `MultipleOpening.create(scope, options)` | `MultipleOpenableGroup`, bound to the borrowed scope over captured member keys. |
 | `OpeningApi` | `Opening.create(scope, options)` | `Openable`, bound to the borrowed scope and selected authority. |
 | `ProgressApi` | `Progress.create(scope, options)` | `Progressible`, bound to the borrowed scope with a fixed total and accepted value. |
 | `AccordionApi` | `Accordion.create(options)` | A fresh `AccordionInstance` with fixed sections and exclusive opening. |
@@ -46,54 +51,81 @@ through its respective factory entry.
 
 ```ts
 import { Component } from "@luscious-garden/protea-core";
-import { Button } from "@luscious-garden/protea-components/button";
+import { Button, ButtonComponent } from "@luscious-garden/protea-components/button";
 
 const save = Button.create();
-const submit = Component.create(Button, { initialDisabled: true });
+const submit = Component.create(ButtonComponent, { initialDisabled: true });
 
 save.identity === submit.identity;
-save instanceof Button;
+save instanceof ButtonComponent;
 save.activate();
 save.dispose();
 submit.dispose();
 ```
 
-The Button factory delegates to Core with its own class. Both instances share the immutable
-class identity and have independent state and lifetimes. Every concrete class provides its own
-static `identity` and `create` operation. See
+`Button.create` delegates to Core with `ButtonComponent`. Both instances share the
+immutable class identity and have independent state and lifetimes. Each concrete component
+class provides a static `identity`, and each frozen family API provides a `create` operation. See
 [Button](families/button/index.md#construction-and-ownership) for configuration and disposal.
 
-All concrete [families and variants](families/index.md) support both creation routes with their own options.
-The public class preserves the concrete type through either route. Its named `*Api` and
-`*Instance` contracts let integrations consume behaviour structurally. Direct Core creation
-always takes its second argument, so use `Component.create(Button, undefined)` for default
-Button options. The generic Input class supports specialised construction with `Input<number>`.
+All concrete [families and variants](families/index.md) support both creation routes with their
+own options and preserve the concrete instance type. The named family `*Api` and `*Instance`
+contracts let integrations consume [creation signatures](shared/index.md#component-creation-signatures)
+and behaviour structurally. Direct Core creation always takes its second argument, so use
+`Component.create(ButtonComponent, undefined)` for default Button options. The generic Input
+component supports specialised construction with `InputComponent<number>`.
 The [capabilities guide](capabilities/index.md#construction-and-composition) shows composition with a
 standalone scope.
 
 ## Package exports
 
-The public `"."` entry of `@luscious-garden/protea-components` exposes these runtime values:
+The [manifest](../../../../packages/components/package.json) resolves six export keys,
+each with matching JavaScript and TypeScript declarations.
+
+| Key | Runtime target |
+| --- | --- |
+| `.` | `dist/index.js` |
+| `./families` | `dist/families/index.js` |
+| `./families/*` | `dist/families/*/family.api.js` |
+| `./*` | `dist/families/*/index.js` |
+| `./capabilities` | `dist/capabilities/index.js` |
+| `./capabilities/*` | `dist/capabilities/*/index.js` |
+
+The public `"."` entry of `@luscious-garden/protea-components` exposes these runtime values.
 
 - `Accordion`
+- `AccordionComponent`
 - `Activation`
 - `Button`
+- `ButtonComponent`
 - `Checkbox`
+- `CheckboxComponent`
 - `Checking`
 - `ExclusiveOpening`
 - `Input`
+- `InputComponent`
 - `Inputting`
 - `Modal`
+- `ModalComponent`
 - `MultipleAccordion`
+- `MultipleAccordionComponent`
+- `MultipleOpening`
 - `NumberInput`
+- `NumberInputComponent`
 - `Opening`
 - `Progress`
 - `RadioGroup`
+- `RadioGroupComponent`
 - `Select`
+- `SelectComponent`
 - `Sidebar`
+- `SidebarComponent`
 - `Tabs`
+- `TabsComponent`
 - `TextInput`
+- `TextInputComponent`
 - `ToggleButton`
+- `ToggleButtonComponent`
 - `activatableResultStatuses`
 - `capabilityRejectionReasons`
 - `checkableResultStatuses`
@@ -111,54 +143,55 @@ The root re-exports the public contracts and types from the
 ### Aggregate entries
 
 The exact `/families` entry collects the construction APIs listed below with their public types,
-`radioGroupResultStatuses`, `selectResultStatuses` and `tabsResultStatuses`. It resolves to
+including `ComponentFactoryApi`. It also exports `radioGroupResultStatuses`,
+`selectResultStatuses` and `tabsResultStatuses`. It resolves to
 `dist/families/index.js`, with its matching declaration. The root re-exports that same
 aggregate alongside `/capabilities`.
 
-Each `/families/<family>` entry collects the factories and public types of that family, including
-its variants. The general `/families` aggregate re-exports the Accordion, Button and Input
+Each `/families/<family>` entry collects the member APIs, component classes and public types
+of that family, including its variants. The general `/families` aggregate re-exports the Accordion, Button and Input
 family aggregates and the individual entries of the other six families.
 
-These aggregates forward the same classes as their individual entries. Importing them acquires
-no scope. Instance creation constructs an independent component through Core.
+These aggregates forward the same API objects and component classes as their individual
+entries. Importing them acquires no scope. Instance creation constructs an independent component through Core.
 
 ### Family entries
 
-The `./*` wildcard resolves each family or variant key to `dist/families/*/api/index.js`.
+The `./*` wildcard resolves each family or variant key to `dist/families/*/index.js`.
 The `./families/*` wildcard resolves each family aggregate to
-`dist/families/*/api/family.api.js`. Both patterns provide matching declarations and capture
+`dist/families/*/family.api.js`. Both patterns provide matching declarations and capture
 the whole key, such as `input/number`.
 
 The available entries use suffixes of `@luscious-garden/protea-components`.
 
-| Suffix | Named runtime export | Named type exports |
+| Suffix | Named runtime exports | Named type exports |
 | --- | --- | --- |
-| `/accordion` | `Accordion` | `AccordionApi`, `AccordionInstance`, `AccordionOptionsType` |
-| `/accordion/multiple` | `MultipleAccordion` | `MultipleAccordionApi`, `MultipleAccordionInstance`, `MultipleAccordionOptionsType`, `MultipleAccordionChangeType`, `MultipleAccordionResultType` |
-| `/button` | `Button` | `ButtonApi`, `ButtonInstance`, `ButtonOptionsType`, `ButtonDisabledChangeType` |
-| `/button/toggle` | `ToggleButton` | `ToggleButtonApi`, `ToggleButtonInstance`, `ToggleButtonOptionsType`, `ToggleButtonPressedChangeType`, `ToggleButtonResultType`, `ButtonDisabledChangeType` |
-| `/checkbox` | `Checkbox` | `CheckboxApi`, `CheckboxInstance`, `CheckboxOptionsType` |
-| `/input` | `Input` | `InputApi`, `InputOptionsType`, `InputInstance`, `InputtableValueType` |
-| `/input/number` | `NumberInput` | `NumberInputApi`, `NumberInputInstance`, `NumberInputOptionsType`, `NumberInputValueChangeType`, `NumberInputResultType` |
-| `/input/text` | `TextInput` | `TextInputApi`, `TextInputInstance`, `TextInputOptionsType`, `TextInputValueChangeType`, `TextInputResultType` |
-| `/modal` | `Modal` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
-| `/radio-group` | `RadioGroup`, `radioGroupResultStatuses` | `RadioGroupApi`, `RadioGroupInstance`, `RadioChoice`, `RadioGroupOptionsType`, `RadioGroupChangeType`, `RadioGroupResultStatusType`, `RadioGroupResultType` |
-| `/select` | `Select`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectOptionsType`, `SelectionAuthority`, `SelectChangeType`, `SelectResultStatusType`, `SelectResultType` |
-| `/sidebar` | `Sidebar` | `SidebarApi`, `SidebarInstance`, `SidebarOptionsType` |
-| `/tabs` | `Tabs`, `tabsResultStatuses` | `TabsApi`, `TabsInstance`, `TabOption`, `TabsOptionsType`, `TabsChangeType`, `TabsResultStatusType`, `TabsResultType` |
-| `/families/accordion` | `Accordion`, `MultipleAccordion` | Public types from `/accordion` and `/accordion/multiple`. |
-| `/families/button` | `Button`, `ToggleButton` | Public types from `/button` and `/button/toggle`. |
-| `/families/checkbox` | `Checkbox` | Public types from `/checkbox`. |
-| `/families/input` | `Input`, `TextInput`, `NumberInput` | Public types from `/input`, `/input/text` and `/input/number`. |
-| `/families/modal` | `Modal` | Public types from `/modal`. |
-| `/families/radio-group` | `RadioGroup`, `radioGroupResultStatuses` | Public types from `/radio-group`. |
-| `/families/select` | `Select`, `selectResultStatuses` | Public types from `/select`. |
-| `/families/sidebar` | `Sidebar` | Public types from `/sidebar`. |
-| `/families/tabs` | `Tabs`, `tabsResultStatuses` | Public types from `/tabs`. |
+| `/accordion` | `Accordion`, `AccordionComponent` | `AccordionApi`, `AccordionInstance`, `AccordionOptionsType` |
+| `/accordion/multiple` | `MultipleAccordion`, `MultipleAccordionComponent` | `MultipleAccordionApi`, `MultipleAccordionInstance`, `MultipleAccordionChangeType`, `MultipleAccordionOptionsType`, `MultipleAccordionResultType` |
+| `/button` | `Button`, `ButtonComponent` | `ButtonApi`, `ButtonInstance`, `ButtonDisabledChangeType`, `ButtonOptionsType` |
+| `/button/toggle` | `ToggleButton`, `ToggleButtonComponent` | `ToggleButtonApi`, `ToggleButtonInstance`, `ButtonDisabledChangeType`, `ToggleButtonOptionsType`, `ToggleButtonPressedChangeType`, `ToggleButtonResultType` |
+| `/checkbox` | `Checkbox`, `CheckboxComponent` | `CheckboxApi`, `CheckboxInstance`, `CheckboxOptionsType` |
+| `/input` | `Input`, `InputComponent` | `InputApi`, `InputInstance`, `InputOptionsType`, `InputtableValueType` |
+| `/input/number` | `NumberInput`, `NumberInputComponent` | `NumberInputApi`, `NumberInputInstance`, `NumberInputOptionsType`, `NumberInputResultType`, `NumberInputValueChangeType`, `ConfirmedValueResultType` |
+| `/input/text` | `TextInput`, `TextInputComponent` | `TextInputApi`, `TextInputInstance`, `TextInputOptionsType`, `TextInputResultType`, `TextInputValueChangeType`, `ConfirmedValueResultType` |
+| `/modal` | `Modal`, `ModalComponent` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
+| `/radio-group` | `RadioGroup`, `RadioGroupComponent`, `radioGroupResultStatuses` | `RadioGroupApi`, `RadioChoice`, `RadioGroupInstance`, `RadioGroupChangeType`, `RadioGroupOptionsType`, `RadioGroupResultStatusType`, `RadioGroupResultType` |
+| `/select` | `Select`, `SelectComponent`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectionAuthority`, `SelectChangeType`, `SelectOptionsType`, `SelectResultStatusType`, `SelectResultType` |
+| `/sidebar` | `Sidebar`, `SidebarComponent` | `SidebarApi`, `SidebarInstance`, `SidebarOptionsType` |
+| `/tabs` | `Tabs`, `TabsComponent`, `tabsResultStatuses` | `TabsApi`, `TabsInstance`, `TabOption`, `TabsChangeType`, `TabsOptionsType`, `TabsResultStatusType`, `TabsResultType` |
+| `/families/accordion` | `Accordion`, `AccordionComponent`, `MultipleAccordion`, `MultipleAccordionComponent` | Public types from `/accordion` and `/accordion/multiple`. |
+| `/families/button` | `Button`, `ButtonComponent`, `ToggleButton`, `ToggleButtonComponent` | Public types from `/button` and `/button/toggle`. |
+| `/families/checkbox` | `Checkbox`, `CheckboxComponent` | Public types from `/checkbox`. |
+| `/families/input` | `Input`, `InputComponent`, `NumberInput`, `NumberInputComponent`, `TextInput`, `TextInputComponent` | Public types from `/input`, `/input/text` and `/input/number`. |
+| `/families/modal` | `Modal`, `ModalComponent` | Public types from `/modal`. |
+| `/families/radio-group` | `RadioGroup`, `RadioGroupComponent`, `radioGroupResultStatuses` | Public types from `/radio-group`. |
+| `/families/select` | `Select`, `SelectComponent`, `selectResultStatuses` | Public types from `/select`. |
+| `/families/sidebar` | `Sidebar`, `SidebarComponent` | Public types from `/sidebar`. |
+| `/families/tabs` | `Tabs`, `TabsComponent`, `tabsResultStatuses` | Public types from `/tabs`. |
 
-Each class keeps the same object identity across the root, `/families`, its family aggregate
-and its individual entry. Each Button, Accordion and Input variant has its own class and immutable
-identity. The instance contracts expose structural behaviour and lifetime for integrations.
+Each API object and component class keeps the same identity across the root, `/families`,
+its family aggregate and its individual entry. Each Button, Accordion and Input variant has its
+own class and immutable identity. The instance contracts expose structural behaviour and lifetime for integrations.
 
 ### Capability entries
 
@@ -167,19 +200,22 @@ and their contracts.
 
 | Suffix | Named runtime exports | Named type exports |
 | --- | --- | --- |
-| `/capabilities/activation` | `Activation`, `activatableResultStatuses` | `ActivationApi`, `Activatable`, `ActivatableOptionsType`, `ActivatableResultStatusType`, `ActivatableResultType` |
-| `/capabilities/checking` | `Checking`, `checkableResultStatuses` | `CheckingApi`, `Checkable`, `CheckedStateAuthority`, `CheckableChangeType`, `CheckableOptionsType`, `CheckableResultStatusType`, `CheckableResultType` |
-| `/capabilities/inputting` | `Inputting`, `inputtableResultStatuses` | `InputtingApi`, `Inputtable`, `InputtableValueType`, `InputtableOptionsType`, `InputtableValueChangeType`, `InputtableResultStatusType`, `InputtableResultType` |
-| `/capabilities/opening` | `Opening`, `openableResultStatuses` | `OpeningApi`, `Openable`, `OpenStateAuthority`, `OpenableChangeType`, `OpenableOptionsType`, `OpenableResultStatusType`, `OpenableResultType` |
-| `/capabilities/opening/exclusive` | `ExclusiveOpening`, `exclusiveOpenableGroupResultStatuses` | `ExclusiveOpeningApi`, `ExclusiveOpenableGroup`, `ExclusiveOpenableGroupOptionsType`, `ExclusiveOpenableGroupChangeType`, `ExclusiveOpenableGroupResultStatusType`, `ExclusiveOpenableGroupResultType` |
-| `/capabilities/progress` | `Progress`, `progressibleResultStatuses` | `ProgressApi`, `Progressible`, `ProgressibleOptionsType`, `ProgressibleChangeType`, `ProgressibleResultStatusType`, `ProgressibleResultType` |
+| `/capabilities/activation` | `activatableResultStatuses`, `Activation` | `ActivationApi`, `Activatable`, `ActivatableOptionsType`, `ActivatableResultStatusType`, `ActivatableResultType` |
+| `/capabilities/checking` | `checkableResultStatuses`, `Checking` | `CheckingApi`, `Checkable`, `CheckedStateAuthority`, `CheckableChangeType`, `CheckableOptionsType`, `CheckableResultStatusType`, `CheckableResultType` |
+| `/capabilities/inputting` | `inputtableResultStatuses`, `Inputting` | `InputtingApi`, `Inputtable`, `InputtableOptionsType`, `InputtableResultStatusType`, `InputtableResultType`, `InputtableValueChangeType`, `InputtableValueType`, `ConfirmedValueResultType` |
+| `/capabilities/opening` | `openableResultStatuses`, `Opening` | `OpeningApi`, `OpenStateAuthority`, `Openable`, `OpenableChangeType`, `OpenableOptionsType`, `OpenableResultStatusType`, `OpenableResultType` |
+| `/capabilities/opening/exclusive` | `exclusiveOpenableGroupResultStatuses`, `ExclusiveOpening` | `ExclusiveOpeningApi`, `ExclusiveOpenableGroup`, `ExclusiveOpenableGroupChangeType`, `ExclusiveOpenableGroupOptionsType`, `ExclusiveOpenableGroupResultStatusType`, `ExclusiveOpenableGroupResultType` |
+| `/capabilities/opening/multiple` | `MultipleOpening` | `MultipleOpeningApi`, `MultipleOpenableGroup`, `MultipleOpenableGroupChangeType`, `MultipleOpenableGroupOptionsType`, `MultipleOpenableGroupResultType` |
+| `/capabilities/progress` | `progressibleResultStatuses`, `Progress` | `ProgressApi`, `Progressible`, `ProgressibleChangeType`, `ProgressibleOptionsType`, `ProgressibleResultStatusType`, `ProgressibleResultType` |
 
 The `/capabilities` entry collects these exports and adds `capabilityRejectionReasons`,
-`CapabilityRejectionReasonType` and `CapabilityUnsubscribeType`. A factory or vocabulary
-keeps the same object identity wherever it is exported.
+`CapabilityRejectionReasonType`, `CapabilityUnsubscribeType` and the type-only
+[CapabilityFactoryApi](capabilities/shared/index.md#capability-creation-signatures). The Components
+root re-exports all of them. Each creation API or vocabulary object keeps the same identity
+wherever it is exported.
 The aggregate resolves to `dist/capabilities/index.js`, with its matching declaration.
 The `./capabilities/*` pattern resolves each entry directly to
-`dist/capabilities/*/api/index.js` and its matching declaration. It captures nested keys such as
-`opening/exclusive`, preserving independent entry points for individual and exclusive opening.
+`dist/capabilities/*/index.js` and its matching declaration. It captures nested keys such as
+`opening/exclusive` and `opening/multiple`, preserving independent entry points for each mode.
 The [Components shared guide](shared/index.md) describes these contracts and how each
 feature composes its public vocabulary.

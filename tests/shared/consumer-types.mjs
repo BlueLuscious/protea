@@ -31,11 +31,12 @@ async function checkCompiler(consumer, options, files, label) {
   assert.equal(checked.status, 0, `${label}\n${checked.stdout}\n${checked.stderr}`);
 }
 
-export async function checkConsumerTypes(consumer, sources) {
+export async function checkConsumerTypes(consumer, sources, additionalOptions = {}) {
   await writeSources(consumer, sources);
 
   for (const resolution of resolutions) {
-    await checkCompiler(consumer, { ...consumerOptions(resolution), noEmit: true }, Object.keys(sources), resolution);
+    await checkCompiler(consumer, { ...consumerOptions(resolution), ...additionalOptions, noEmit: true },
+      Object.keys(sources), resolution);
   }
 }
 

@@ -7,8 +7,8 @@ opens its supplementary navigation when requested and closes it after selection.
 has its own lifetime and delegates logical opening to its selected authority.
 
 The Components root and `@luscious-garden/protea-components/sidebar` export the same frozen
-`Sidebar` class and the family types `SidebarApi`, `SidebarInstance` and
-`SidebarOptionsType`. `SidebarInstance` composes
+`Sidebar` API and `SidebarComponent` class, with the family types `SidebarApi`,
+`SidebarInstance` and `SidebarOptionsType`. `SidebarInstance` composes
 [ComponentInstance](../../../core/component/index.md) and
 [Openable](../../capabilities/opening/index.md). Production source and generated declarations
 own the signatures.
@@ -32,8 +32,8 @@ Each presentation can choose its policy independently of the opening authority.
 
 ## Construction and state authority
 
-`Sidebar.identity` is { namespace: "protea", name: "sidebar" }.
-`Sidebar.create(options)` delegates to `Component.create(Sidebar, options)`. Both paths
+`SidebarComponent.identity` is { namespace: "protea", name: "sidebar" }.
+`Sidebar.create(options)` delegates to `Component.create(SidebarComponent, options)`. Both paths
 require SidebarOptionsType, an alias of `OpenableOptionsType`, with an explicit control mode.
 
 With internal control, the instance owns logical presence. With external control, the application
@@ -51,7 +51,7 @@ release handles and opaque failures without external rollback.
 
 ## Runtime
 
-The [Sidebar class](../../../../../../packages/components/src/families/sidebar/runtime/sidebar.ts) extends Core's `ComponentBase`.
+The [SidebarComponent](../../../../../../packages/components/src/families/sidebar/primary/runtime/sidebar.component.ts) extends Core's `ComponentBase`.
 The component creates an Opening capability on Core's scope and delegates live reads
 and bound operations to it. The capability applies the opening state and authority rules.
 

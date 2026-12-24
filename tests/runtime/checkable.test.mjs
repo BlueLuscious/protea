@@ -11,7 +11,7 @@ test("Checking and Checkbox preserve checked-state authority through the packed 
         import assert from "node:assert/strict";
         import { Component, Scope } from "@luscious-garden/protea-core";
         import { Button, Checking, checkableResultStatuses } from "@luscious-garden/protea-components";
-        import { Checkbox } from "@luscious-garden/protea-components/checkbox";
+        import { Checkbox, CheckboxComponent } from "@luscious-garden/protea-components/checkbox";
         import { createOpenStateAuthority } from ${JSON.stringify(authorityFixture)};
 
         function createCheckedStateAuthority(initialChecked = false, hooks = {}) {
@@ -355,14 +355,18 @@ test("Checking and Checkbox preserve checked-state authority through the packed 
 
     await context.test("both Checkbox entry points create independent direct models", () => {
       check(`
-        const first = Checkbox.create({ control: "internal", initialChecked: true });
-        const second = Component.create(Checkbox, { control: "internal" });
+        assert.equal(Object.isFrozen(Checkbox), true);
+        assert.deepEqual(Reflect.ownKeys(Checkbox), ["create"]);
+        assert.throws(() => Reflect.construct(Checkbox, []), TypeError);
+        const { create } = Checkbox;
+        const first = create({ control: "internal", initialChecked: true });
+        const second = Component.create(CheckboxComponent, { control: "internal" });
         assert.notEqual(first, second);
-        assert.equal(Object.isFrozen(Checkbox.identity), true);
-        assert.deepEqual(Checkbox.identity, { namespace: "protea", name: "checkbox" });
+        assert.equal(Object.isFrozen(CheckboxComponent.identity), true);
+        assert.deepEqual(CheckboxComponent.identity, { namespace: "protea", name: "checkbox" });
         for (const instance of [first, second]) {
-          assert.equal(instance.identity, Checkbox.identity);
-          assert.ok(instance instanceof Checkbox);
+          assert.equal(instance.identity, CheckboxComponent.identity);
+          assert.ok(instance instanceof CheckboxComponent);
           assert.equal(instance.lifecycle, "active");
           assert.deepEqual(Object.keys(instance).sort(), [
             "requestChecked", "subscribeCheckedChange",
@@ -398,7 +402,7 @@ test("Checking and Checkbox preserve checked-state authority through the packed 
         const source = createCheckedStateAuthority(false, { allow: () => permitted });
         const options = { control: "external", authority: source.authority };
         const first = Checkbox.create(options);
-        const second = Component.create(Checkbox, options);
+        const second = Component.create(CheckboxComponent, options);
         const button = Button.create();
         const firstChanges = [];
         const secondChanges = [];

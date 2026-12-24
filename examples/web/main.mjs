@@ -53,6 +53,7 @@ function mountDialogue(lifetime, dialog, canClose) {
   });
   lifetime.addCleanup(modal.dispose);
 
+  /** @type {(() => void) | undefined} */
   let detach;
   lifetime.addCleanup(() => {
     try {
@@ -132,14 +133,18 @@ function mountEditor(lifetime, listenerOptions) {
  */
 function mountHelp(lifetime) {
   const control = document.getElementById("show-help");
-  const toggle = document.getElementById("toggle-help");
-  const help = document.getElementById("help-content");
+  const toggleElement = document.getElementById("toggle-help");
+  const helpElement = document.getElementById("help-content");
 
-  if (!(control instanceof HTMLInputElement) || !(toggle instanceof HTMLButtonElement) ||
-    !(help instanceof HTMLElement)) {
+  if (!(control instanceof HTMLInputElement) || !(toggleElement instanceof HTMLButtonElement) ||
+    !(helpElement instanceof HTMLElement)) {
     throw new TypeError("The example requires its native help controls and content.");
   }
 
+  const toggle = toggleElement;
+  const help = helpElement;
+
+  /** @param {boolean} isChecked */
   function projectHelp(isChecked) {
     help.hidden = !isChecked;
     toggle.setAttribute("aria-expanded", String(isChecked));
@@ -181,6 +186,10 @@ function mountDisclosure(lifetime) {
   const control = document.getElementById("toggle-details");
   const region = document.getElementById("details-content");
 
+  if (!(control instanceof HTMLButtonElement) || !(region instanceof HTMLElement)) {
+    throw new TypeError("The example requires its native disclosure button and content.");
+  }
+
   const disclosure = Scope.create();
   lifetime.addCleanup(disclosure.dispose);
 
@@ -197,6 +206,10 @@ function mountDisclosure(lifetime) {
  */
 function mountNotePanels(lifetime) {
   const tabList = document.getElementById("note-tablist");
+  if (!(tabList instanceof HTMLElement)) {
+    throw new TypeError("The example requires its native tab list.");
+  }
+
   const bindings = [
     {
       key: "preview",
@@ -218,6 +231,7 @@ function mountNotePanels(lifetime) {
   });
   lifetime.addCleanup(model.dispose);
 
+  /** @type {(() => void) | undefined} */
   let detach;
   lifetime.addCleanup(() => detach?.());
   detach = bindTabs(tabList, bindings, model);
@@ -230,6 +244,9 @@ function mountNotePanels(lifetime) {
  */
 function mountNoteReview(lifetime) {
   const control = document.getElementById("review-note");
+  if (!(control instanceof HTMLInputElement)) {
+    throw new TypeError("The example requires its native review checkbox.");
+  }
 
   const review = Checkbox.create({ control: "internal" });
   lifetime.addCleanup(review.dispose);

@@ -8,7 +8,7 @@ test("capabilities compose through public operations and explicit lifetime owner
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Scope } from "@luscious-garden/protea-core";
-        import { Activation, Checking, ExclusiveOpening, Opening, Progress } from "@luscious-garden/protea-components";
+        import { Activation, Checking, ExclusiveOpening, MultipleOpening, Opening, Progress } from "@luscious-garden/protea-components";
         ${source}
       `], consumer);
 
@@ -28,6 +28,7 @@ test("capabilities compose through public operations and explicit lifetime owner
           [Activation, "canActivate"],
           [Checking, "control"],
           [ExclusiveOpening, "memberKeys"],
+          [MultipleOpening, "memberKeys"],
           [Opening, "control"],
           [Progress, "total"],
         ]) {

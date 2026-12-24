@@ -22,7 +22,7 @@ Its [API guide](../packages/core/api/index.md) owns usage and exports. Its
 [component guide](../packages/core/component/index.md) owns the construction contracts and the
 [lifetime guide](../packages/core/lifetime/index.md) owns lifetime and cleanup registration.
 The [Components package](../packages/components/index.md) uses Core for activation,
-individual and exclusive opening, checking, confirmed-value editing and determinate progress over
+individual, exclusive and multiple opening, checking, confirmed-value editing and determinate progress over
 borrowed scopes and to build component instances. The
 [family guides](../packages/components/families/index.md)
 own their state, construction and ownership.

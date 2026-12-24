@@ -8,8 +8,8 @@ test("ToggleButton preserves pressed state and availability through the packed p
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { Button } from "@luscious-garden/protea-components/button";
-        import { ToggleButton } from "@luscious-garden/protea-components/button/toggle";
+        import { ButtonComponent } from "@luscious-garden/protea-components/button";
+        import { ToggleButton, ToggleButtonComponent } from "@luscious-garden/protea-components/button/toggle";
 
         const changed = { status: "changed" };
         const rejection = (reason) => ({ status: "rejected", reason });
@@ -23,16 +23,20 @@ test("ToggleButton preserves pressed state and availability through the packed p
 
     await context.test("both creation paths share an identity and own independent state and lifetimes", () => {
       check(`
-        const { create, identity } = ToggleButton;
-        const convenient = create({ initialPressed: true });
-        const direct = Component.create(ToggleButton, { initialPressed: true });
         assert.equal(Object.isFrozen(ToggleButton), true);
-        assert.equal(identity, ToggleButton.identity);
+        assert.deepEqual(Reflect.ownKeys(ToggleButton), ["create"]);
+        assert.throws(() => Reflect.construct(ToggleButton, []), TypeError);
+        const { create } = ToggleButton;
+        const { identity } = ToggleButtonComponent;
+        const convenient = create({ initialPressed: true });
+        const direct = Component.create(ToggleButtonComponent, { initialPressed: true });
+        assert.equal(Object.isFrozen(ToggleButtonComponent), true);
+        assert.equal(identity, ToggleButtonComponent.identity);
         assert.deepEqual(identity, { namespace: "protea", name: "toggle-button" });
-        assert.notEqual(identity, Button.identity);
+        assert.notEqual(identity, ButtonComponent.identity);
         assert.equal(convenient.identity, identity);
-        assert.ok(convenient instanceof ToggleButton);
-        assert.ok(direct instanceof ToggleButton);
+        assert.ok(convenient instanceof ToggleButtonComponent);
+        assert.ok(direct instanceof ToggleButtonComponent);
         assert.equal(direct.identity, identity);
         assert.notEqual(convenient, direct);
         for (const name of ["scope", "activate", "subscribeActivation", "requestPressed"]) {
@@ -55,7 +59,7 @@ test("ToggleButton preserves pressed state and availability through the packed p
     await context.test("creation defaults omitted values and validates captured configuration", () => {
       check(`
         const defaults = [ToggleButton.create(), ToggleButton.create(undefined),
-          ToggleButton.create({}), Component.create(ToggleButton, undefined),
+          ToggleButton.create({}), Component.create(ToggleButtonComponent, undefined),
           ToggleButton.create({ initialPressed: undefined, initialDisabled: undefined })];
         for (const button of defaults) {
           assert.equal(button.isPressed, false);

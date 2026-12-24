@@ -23,7 +23,7 @@
   "scripts": {
     "format": "prettier --write package.json packages/*/package.json .prettierrc.json eslint.config.mjs",
     "format:check": "prettier --check package.json packages/*/package.json .prettierrc.json eslint.config.mjs",
-    "lint": "eslint packages tooling tests eslint.config.mjs --max-warnings 0",
+    "lint": "eslint packages tooling tests examples eslint.config.mjs --max-warnings 0",
     "typecheck": "node tooling/workspace/build-core.mjs && tsc --project packages/core/tsconfig.json && tsc --project packages/components/tsconfig.json",
     "build": "node tooling/workspace/build-components.mjs",
     "test:tooling": "node --test tests/tooling/core-build.test.mjs",

@@ -8,9 +8,9 @@ The instance owns selection; the host supplies panel content and representation.
 
 ## Construction and ownership
 
-Import `Tabs` and its family types from `@luscious-garden/protea-components/tabs` or the
-Components root. `Tabs.identity` is `{ namespace: "protea", name: "tabs" }`.
-Both `Tabs.create(options)` and `Component.create(Tabs, options)` create independent instances
+Import `Tabs`, `TabsComponent` and their family types from `@luscious-garden/protea-components/tabs` or the
+Components root. `TabsComponent.identity` is `{ namespace: "protea", name: "tabs" }`.
+Both `Tabs.create(options)` and `Component.create(TabsComponent, options)` create independent instances
 with their own Core lifetime. The caller owns disposal. The
 [API guide](../../exports.md#family-entries) lists the public values and types.
 
@@ -50,9 +50,9 @@ membership for its lifetime.
 
 ## Runtime
 
-The [Tabs class](../../../../../../packages/components/src/families/tabs/runtime/tabs.ts) extends Core's `ComponentBase`.
+The [TabsComponent](../../../../../../packages/components/src/families/tabs/primary/runtime/tabs.component.ts) extends Core's `ComponentBase`.
 The component owns the captured tabs, active selection and change observations on Core's scope. It
-implements [TabsInstance](../../../../../../packages/components/src/families/tabs/contracts/tabs-instance.contract.ts)
+implements [TabsInstance](../../../../../../packages/components/src/families/tabs/primary/contracts/tabs-instance.contract.ts)
 with live getters and operations that support detached use.
 
 ## Requests and observations
@@ -86,7 +86,7 @@ eligible callbacks. A returned promise is not awaited. The
 
 ## Finalisation
 
-`Tabs` registers observation cleanup on the scope created by Core.
+`TabsComponent` registers observation cleanup on the scope created by Core.
 Failed creation exposes no partial instance and finalises that attempt's scope under the
 [Core construction protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 Other instances and caller-owned inputs retain their ownership.

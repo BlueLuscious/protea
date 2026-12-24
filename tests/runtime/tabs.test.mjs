@@ -8,7 +8,7 @@ test("Tabs preserves local selection and panel association through the packed pu
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { Tabs, tabsResultStatuses } from "@luscious-garden/protea-components/tabs";
+        import { Tabs, TabsComponent, tabsResultStatuses } from "@luscious-garden/protea-components/tabs";
 
         const options = {
           tabs: [
@@ -32,14 +32,18 @@ test("Tabs preserves local selection and panel association through the packed pu
     await context.test("captures ordered records and keeps independent selections across both creation routes", () => {
       check(`
         const authored = options.tabs;
-        const first = Tabs.create(options);
-        const second = Component.create(Tabs, options);
+        assert.equal(Object.isFrozen(Tabs), true);
+        assert.deepEqual(Reflect.ownKeys(Tabs), ["create"]);
+        assert.throws(() => Reflect.construct(Tabs, []), TypeError);
+        const { create } = Tabs;
+        const first = create(options);
+        const second = Component.create(TabsComponent, options);
         const [preview, history, blocked] = first.tabs;
         assert.notEqual(first, second);
-        assert.equal(first.identity, Tabs.identity);
-        assert.ok(first instanceof Tabs);
-        assert.ok(second instanceof Tabs);
-        assert.equal(second.identity, Tabs.identity);
+        assert.equal(first.identity, TabsComponent.identity);
+        assert.ok(first instanceof TabsComponent);
+        assert.ok(second instanceof TabsComponent);
+        assert.equal(second.identity, TabsComponent.identity);
         assert.notEqual(first.tabs, authored);
         assert.notEqual(first.tabs, second.tabs);
         assert.notEqual(preview, authored[0]);
@@ -102,7 +106,7 @@ test("Tabs preserves local selection and panel association through the packed pu
           assert.throws(() => Tabs.create(invalid), TypeError);
         }
         for (const initialTabKey of ["missing", " blocked "]) {
-          assert.throws(() => Component.create(Tabs, { ...options, initialTabKey }), RangeError);
+          assert.throws(() => Component.create(TabsComponent, { ...options, initialTabKey }), RangeError);
         }
 
         const model = Tabs.create(options);
@@ -137,7 +141,7 @@ test("Tabs preserves local selection and panel association through the packed pu
           yield this[1];
           yield this[0];
         };
-        const model = Component.create(Tabs, config);
+        const model = Component.create(TabsComponent, config);
         assert.deepEqual(model.tabs.map(({ key }) => key), ["history", "Preview"]);
         assert.equal(model.activeTab, model.tabs[0]);
         model.dispose();

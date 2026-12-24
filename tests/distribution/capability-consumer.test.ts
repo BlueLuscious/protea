@@ -4,6 +4,7 @@ import {
   Checking,
   ExclusiveOpening,
   Inputting,
+  MultipleOpening,
   Opening,
   Progress,
   activatableResultStatuses,
@@ -18,6 +19,7 @@ import * as capabilityEntries from "@luscious-garden/protea-components/capabilit
 import * as activationEntry from "@luscious-garden/protea-components/capabilities/activation";
 import * as checkingEntry from "@luscious-garden/protea-components/capabilities/checking";
 import * as exclusiveOpeningEntry from "@luscious-garden/protea-components/capabilities/opening/exclusive";
+import * as multipleOpeningEntry from "@luscious-garden/protea-components/capabilities/opening/multiple";
 import * as inputtingEntry from "@luscious-garden/protea-components/capabilities/inputting";
 import * as openingEntry from "@luscious-garden/protea-components/capabilities/opening";
 import * as progressEntry from "@luscious-garden/protea-components/capabilities/progress";
@@ -27,6 +29,7 @@ import type {
   ActivatableOptionsType,
   ActivatableResultStatusType,
   ActivatableResultType,
+  CapabilityFactoryApi,
   CapabilityRejectionReasonType,
   CapabilityUnsubscribeType,
   Checkable,
@@ -49,6 +52,12 @@ import type {
   InputtableValueChangeType,
   InputtableValueType,
   InputtingApi,
+  ConfirmedValueResultType,
+  MultipleOpenableGroup,
+  MultipleOpenableGroupChangeType,
+  MultipleOpenableGroupOptionsType,
+  MultipleOpenableGroupResultType,
+  MultipleOpeningApi,
   Openable,
   OpenableChangeType,
   OpeningApi,
@@ -65,9 +74,9 @@ import type {
 } from "@luscious-garden/protea-components";
 
 // @ts-expect-error The built Opening module is private to the package.
-import { Opening as InternalOpening } from "@luscious-garden/protea-components/dist/capabilities/opening/api/index.js";
+import { Opening as InternalOpening } from "@luscious-garden/protea-components/dist/capabilities/opening/index.js";
 // @ts-expect-error The built Inputtable runtime is private to the package.
-import { Inputtable as InternalInputtable } from "@luscious-garden/protea-components/dist/capabilities/inputting/runtime/inputtable.js";
+import { Inputtable as InternalInputtable } from "@luscious-garden/protea-components/dist/capabilities/inputting/primary/runtime/inputtable.js";
 // @ts-expect-error The former exclusive opening capability route has been retired.
 import { ExclusiveOpening as RetiredExclusiveOpening } from "@luscious-garden/protea-components/capabilities/exclusive-opening";
 // @ts-expect-error Individual opening does not expose exclusive opening.
@@ -285,6 +294,37 @@ openingApi.create = openingApi.create;
 // @ts-expect-error A creation operation cannot be replaced.
 activationApi.create = activationApi.create;
 
+function consumeCapabilityFactoryContracts(): void {
+  const rootActivation: CapabilityFactoryApi<Activatable, [options?: ActivatableOptionsType]> = Activation;
+  const aggregateActivation: capabilityEntries.CapabilityFactoryApi<Activatable, [options?: ActivatableOptionsType]> = rootActivation;
+  const checking: CapabilityFactoryApi<Checkable, [options: CheckableOptionsType]> = capabilityEntries.Checking;
+
+  consumeActivation(aggregateActivation.create(scope));
+  consumeActivation(aggregateActivation.create(scope, undefined));
+  const checked: Checkable = checking.create(scope, { control: "internal" });
+
+  // @ts-expect-error A scope is required even when the options are optional.
+  aggregateActivation.create();
+  // @ts-expect-error The shared contract preserves required creation options.
+  checking.create(scope);
+  // @ts-expect-error The shared creation operation is readonly.
+  checking.create = checking.create;
+  // @ts-expect-error The common factory contract is a type-only export.
+  capabilityEntries.CapabilityFactoryApi;
+  // @ts-expect-error The shared contract permits at most one configuration argument.
+  const extraOptions: CapabilityFactoryApi<Activatable, [options: ActivatableOptionsType, retry: boolean]> = Activation;
+  void [
+    checked,
+    extraOptions,
+    Opening satisfies CapabilityFactoryApi<Openable, [options: OpenableOptionsType]>,
+    ExclusiveOpening satisfies CapabilityFactoryApi<ExclusiveOpenableGroup, [options: ExclusiveOpenableGroupOptionsType]>,
+    MultipleOpening satisfies CapabilityFactoryApi<MultipleOpenableGroup, [options: MultipleOpenableGroupOptionsType]>,
+    Progress satisfies CapabilityFactoryApi<Progressible, [options: ProgressibleOptionsType]>,
+  ];
+}
+
+void consumeCapabilityFactoryContracts;
+
 function consumeCapabilityEntries(openAuthority: OpenStateAuthority, checkedAuthority: CheckedStateAuthority): void {
   const leafActivationApi: activationEntry.ActivationApi = capabilityEntries.Activation;
   const leafActivationOptions: activationEntry.ActivatableOptionsType = activationOptions;
@@ -481,6 +521,69 @@ function consumeExclusiveOpening(): void {
 
 void consumeExclusiveOpening;
 
+function consumeMultipleOpening(): void {
+  const rootApi: MultipleOpeningApi = MultipleOpening;
+  const aggregateApi: capabilityEntries.MultipleOpeningApi = capabilityEntries.MultipleOpening;
+  const leafApi: multipleOpeningEntry.MultipleOpeningApi = multipleOpeningEntry.MultipleOpening;
+
+  const options: MultipleOpenableGroupOptionsType = { memberKeys: ["first", "second"] };
+  const aggregateOptions: capabilityEntries.MultipleOpenableGroupOptionsType = options;
+  const leafOptions: multipleOpeningEntry.MultipleOpenableGroupOptionsType = {
+    ...options, initialOpenKeys: ["second"],
+  };
+
+  const rootGroup: MultipleOpenableGroup = rootApi.create(scope, options);
+  const aggregateGroup: capabilityEntries.MultipleOpenableGroup = aggregateApi.create(scope, aggregateOptions);
+  const leafGroup: multipleOpeningEntry.MultipleOpenableGroup = leafApi.create(scope, leafOptions);
+  const result: MultipleOpenableGroupResultType = rootGroup.requestOpen("first", true);
+  const aggregateResult: capabilityEntries.MultipleOpenableGroupResultType = aggregateGroup.requestOpen("second", true);
+  const leafResult: multipleOpeningEntry.MultipleOpenableGroupResultType = leafGroup.requestOpen("second", false);
+  const openKeys: readonly string[] = rootGroup.openKeys;
+  const release: CapabilityUnsubscribeType = rootGroup.subscribeOpenChange((change) => {
+    const aggregateChange: capabilityEntries.MultipleOpenableGroupChangeType = change;
+    const leafChange: multipleOpeningEntry.MultipleOpenableGroupChangeType = aggregateChange;
+    const rootChange: MultipleOpenableGroupChangeType = leafChange;
+    const current: readonly string[] = rootChange.current;
+    // @ts-expect-error Committed snapshots cannot be modified.
+    rootChange.current = [];
+    // @ts-expect-error The captured open-key list is readonly.
+    rootChange.previous.push("third");
+    void current;
+  });
+  release();
+
+  if (result.status === "rejected") {
+    const reason: "busy" | "disposed" = result.reason;
+    void reason;
+  } else {
+    // @ts-expect-error An accepted result has no rejection reason.
+    result.reason;
+  }
+
+  // @ts-expect-error Creation requires fixed member keys.
+  rootApi.create(scope, {});
+  // @ts-expect-error The optional initial open keys cannot be explicitly undefined.
+  rootApi.create(scope, { memberKeys: ["first"], initialOpenKeys: undefined });
+  // @ts-expect-error A lifetime without cleanup registration cannot own the group.
+  rootApi.create(minimumComponent, options);
+  // @ts-expect-error Requests require an explicit boolean target.
+  rootGroup.requestOpen("first");
+  // @ts-expect-error Captured keys cannot be changed by consumers.
+  rootGroup.memberKeys.push("third");
+  // @ts-expect-error The group exposes an array of open keys.
+  rootGroup.openKey;
+  // @ts-expect-error The group borrows its lifetime.
+  rootGroup.dispose();
+  // @ts-expect-error The multiple-opening contract is not a runtime export.
+  multipleOpeningEntry.MultipleOpenableGroup;
+  // @ts-expect-error Individual opening does not export the group factory.
+  openingEntry.MultipleOpening;
+
+  void [aggregateResult, leafResult, openKeys];
+}
+
+void consumeMultipleOpening;
+
 function consumeInputting(): void {
   const rootApi: InputtingApi = Inputting;
   const aggregateApi: capabilityEntries.InputtingApi = capabilityEntries.Inputting;
@@ -492,10 +595,11 @@ function consumeInputting(): void {
   };
   const aggregateOptions: capabilityEntries.InputtableOptionsType<number> = options;
   const leafOptions: inputtingEntry.InputtableOptionsType<number> = aggregateOptions;
+  const numericFactory: CapabilityFactoryApi<Inputtable<number>, [options: InputtableOptionsType<number>]> = leafApi;
 
   const editable: Inputtable<number> = rootApi.create(scope, options);
   const aggregateEditable: capabilityEntries.Inputtable<number> = aggregateApi.create(scope, aggregateOptions);
-  const leafEditable: inputtingEntry.Inputtable<number> = leafApi.create(scope, leafOptions);
+  const leafEditable: inputtingEntry.Inputtable<number> = numericFactory.create(scope, leafOptions);
   const value: InputtableValueType = editable.value;
   const aggregateValue: capabilityEntries.InputtableValueType = value;
   const leafValue: inputtingEntry.InputtableValueType = aggregateValue;
@@ -615,6 +719,11 @@ void [
   unchangedOutcome satisfies Extract<ProgressibleResultType, { status: "unchanged" }>,
   changedOutcome satisfies Extract<ExclusiveOpenableGroupResultType, { status: "changed" }>,
   unchangedOutcome satisfies Extract<ExclusiveOpenableGroupResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<MultipleOpenableGroupResultType, { status: "changed" }>,
+  unchangedOutcome satisfies Extract<MultipleOpenableGroupResultType, { status: "unchanged" }>,
+  changedOutcome satisfies Extract<ConfirmedValueResultType, { status: "changed" }>,
+  changedOutcome satisfies Extract<inputtingEntry.ConfirmedValueResultType, { status: "changed" }>,
+  changedOutcome satisfies Extract<capabilityEntries.ConfirmedValueResultType, { status: "changed" }>,
   changedOutcome satisfies Extract<InputtableResultType, { status: "changed" }>,
   unchangedOutcome satisfies Extract<InputtableResultType, { status: "unchanged" }>,
 ];

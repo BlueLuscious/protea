@@ -1,11 +1,13 @@
 # NumberInput
 
+Status: **Portable editor for safe integers**
+
 NumberInput owns one safe integer for the [Input family](../index.md). It can retain a signed
 adjustment separately from the host's editing draft.
 
 ## Construction
 
-Import `NumberInput` from `@luscious-garden/protea-components/input/number`. The class
+Import `NumberInput` and `NumberInputComponent` from `@luscious-garden/protea-components/input/number`. The class
 has identity `{ namespace: "protea", name: "number-input" }`.
 
 `NumberInput.create(options)` requires a non-null, non-array `NumberInputOptionsType` object with

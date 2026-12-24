@@ -25,6 +25,7 @@ export function bindNumberInput(control, applyControl, cancelControl, feedback, 
       model.lifecycle === componentLifecycleStates.active;
   }
 
+  /** @param {string} message */
   function setFeedback(message) {
     if (message) {
       control.setAttribute("aria-invalid", "true");
@@ -37,6 +38,7 @@ export function bindNumberInput(control, applyControl, cancelControl, feedback, 
     }
   }
 
+  /** @param {number} value */
   function projectValue(value) {
     if (!isConnected()) {
       return;

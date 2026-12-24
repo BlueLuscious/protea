@@ -1,11 +1,13 @@
 # TextInput
 
+Status: **Portable editor for exact strings**
+
 TextInput owns one exact string for the [Input family](../index.md). The instance retains whitespace,
 Unicode and line endings.
 
 ## Construction
 
-Import `TextInput` from `@luscious-garden/protea-components/input/text`. The class
+Import `TextInput` and `TextInputComponent` from `@luscious-garden/protea-components/input/text`. The class
 has identity `{ namespace: "protea", name: "text-input" }`.
 
 `TextInput.create(options?)` accepts an optional `TextInputOptionsType` object. It starts at `""`

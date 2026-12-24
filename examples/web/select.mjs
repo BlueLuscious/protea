@@ -20,6 +20,7 @@ export function bindSelect(control, model) {
       model.lifecycle === componentLifecycleStates.active;
   }
 
+  /** @param {string} value */
   function projectSelection(value) {
     if (isLive() && control.value !== value) {
       control.value = value;

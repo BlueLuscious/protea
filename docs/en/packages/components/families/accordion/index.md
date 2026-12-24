@@ -2,20 +2,21 @@
 
 Status: **Portable runtime for exclusive and multiple opening over fixed sections**
 
-Accordion exposes a fixed ordered set of logical sections. Use the default exclusive variant to
+Accordion exposes a fixed ordered set of logical sections. Use the principal exclusive member to
 keep at most one section open, or the multiple variant to keep several sections open.
 Both variants allow all sections to close.
 
 ## Construction and ownership
 
-Import `Accordion` from `@luscious-garden/protea-components/accordion` for exclusive opening.
-Both classes are available through `/families/accordion`, the general family and root entries.
-All entries retain the same frozen classes. `Accordion.identity` is
+Import `Accordion` and `AccordionComponent` from
+`@luscious-garden/protea-components/accordion` for exclusive opening.
+Both members' component classes and frozen APIs are available through `/families/accordion`,
+the general family and root entries. All entries retain the same class and API identities. `AccordionComponent.identity` is
 `{ namespace: "protea", name: "accordion" }`. The
 [exports guide](../../exports.md#family-entries) lists the available entries.
 
-The exclusive factory and `Component.create(Accordion, options)` create independent
-active `Accordion` instances with exclusive opening. For either variant, the caller owns
+`Accordion.create(options)` and `Component.create(AccordionComponent, options)` create independent
+active Accordion instances with exclusive opening. For either variant, the caller owns
 disposal. Failed creation finalises that attempt's scope and preserves
 other instances and caller-owned data under the
 [Core construction protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
@@ -43,18 +44,19 @@ group.
 
 ## Multiple construction
 
-Import `MultipleAccordion` from `@luscious-garden/protea-components/accordion/multiple` for
-multiple opening. Its `create(options)` and `Component.create(MultipleAccordion, options)`
-return independent instances. `MultipleAccordion.identity` is
+Import `MultipleAccordion` and `MultipleAccordionComponent` from
+`@luscious-garden/protea-components/accordion/multiple` for multiple opening.
+`MultipleAccordion.create(options)` and
+`Component.create(MultipleAccordionComponent, options)` return independent instances. `MultipleAccordionComponent.identity` is
 `{ namespace: "protea", name: "multiple-accordion" }`.
 
 ```ts
 import { Component } from "@luscious-garden/protea-core";
-import { MultipleAccordion } from "@luscious-garden/protea-components/accordion/multiple";
+import { MultipleAccordion, MultipleAccordionComponent } from "@luscious-garden/protea-components/accordion/multiple";
 
 const options = { sectionKeys: ["usage", "storage", "privacy"], initialOpenKeys: ["usage"] };
 const faq = MultipleAccordion.create(options);
-const otherFaq = Component.create(MultipleAccordion, options);
+const otherFaq = Component.create(MultipleAccordionComponent, options);
 
 faq.requestOpen("storage", true);
 faq.openKeys; // ["usage", "storage"]
@@ -76,15 +78,16 @@ an observation. Each instance owns its state even when callers reuse the same op
 
 ## Runtime
 
-[Accordion](../../../../../../packages/components/src/families/accordion/runtime/accordion.ts)
+[AccordionComponent](../../../../../../packages/components/src/families/accordion/primary/runtime/accordion.component.ts)
 captures and adapts the section options, then calls `ExclusiveOpening.create` on
 Core's scope. It implements
-[AccordionInstance](../../../../../../packages/components/src/families/accordion/contracts/accordion-instance.contract.ts),
+[AccordionInstance](../../../../../../packages/components/src/families/accordion/primary/contracts/accordion-instance.contract.ts),
 with live getters and bound request and observation operations.
 
-[MultipleAccordion](../../../../../../packages/components/src/families/accordion/multiple/runtime/multiple-accordion.ts)
-owns the open collection on its Core scope and uses
-[ObservationListeners](../../shared/index.md#runtime) for delivery. It implements
+[MultipleAccordionComponent](../../../../../../packages/components/src/families/accordion/multiple/runtime/multiple-accordion.component.ts)
+adapts section options to
+[MultipleOpening](../../capabilities/opening/multiple/index.md) on its Core scope. The group
+owns the open collection and change delivery. It implements
 [MultipleAccordionInstance](../../../../../../packages/components/src/families/accordion/multiple/contracts/multiple-accordion-instance.contract.ts)
 with live getters and operations that support detached use.
 

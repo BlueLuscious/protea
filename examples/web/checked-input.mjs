@@ -22,6 +22,7 @@ export function bindCheckedInput(control, model) {
       model.lifecycle === componentLifecycleStates.active;
   }
 
+  /** @param {boolean} isChecked */
   function projectChecked(isChecked) {
     if (isLive()) {
       control.checked = isChecked;

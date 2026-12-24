@@ -3,7 +3,7 @@
 Status: **Portable editing of one confirmed value under a supplied admission rule**
 
 `Inputting.create(scope, options)` returns an `Inputtable<Value>` with a readonly `value`,
-`requestValue(next)` and `subscribeValueChange(listener)`. Import the frozen factory and its
+`requestValue(next)` and `subscribeValueChange(listener)`. Import the frozen creation API and its
 types from `@luscious-garden/protea-components/capabilities/inputting`, the capability aggregate
 or Components root. The [exports guide](../../exports.md#capability-entries) lists their matching
 exports.
@@ -21,7 +21,7 @@ synchronously to admit values of `Value`. The capability captures those two prop
 invokes the retained function without a receiver. The caller may express a live policy through
 the function's own state. The stored value is the exact candidate admitted by the rule.
 
-The factory checks scope eligibility before accessing the options. An invalid options shape,
+The creation operation checks scope eligibility before accessing the options. An invalid options shape,
 unsupported value type, missing or non-callable predicate, or a non-boolean predicate result
 throws `TypeError`. A supported initial primitive refused by the predicate throws `RangeError`.
 Predicate exceptions propagate. The capability rechecks scope eligibility around calling the
@@ -52,7 +52,9 @@ try {
 ## Requests and observation
 
 `InputtableResultType` uses the immutable `inputtableResultStatuses` vocabulary and its derived
-`InputtableResultStatusType`. Requests follow this order and use the
+`InputtableResultStatusType`. The shared `ConfirmedValueResultType` describes commitment, equality and refusal for
+disposal or occupation. Inputting extends these outcomes with policy denial. Requests
+follow this order and use the
 [shared reasons](../../shared/index.md#rejection-reasons) for expected refusal.
 
 | Condition | Outcome |

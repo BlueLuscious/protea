@@ -3,7 +3,10 @@
  * @typeParam Arguments - The exact argument tuple delivered to each borrowed listener.
  */
 export class ObservationListeners<Arguments extends unknown[]> {
-  /** @description Reports whether the owning model or capability may accept or deliver observations. */
+  /**
+   * @description Checks the owning model's or capability's eligibility for observations.
+   * @returns Whether registration and delivery are still allowed.
+   */
   readonly #isActive: () => boolean;
   /** @description Distinct registrations, including repeated references to one listener. */
   readonly #registrations = new Set<(...arguments_: Arguments) => void>();

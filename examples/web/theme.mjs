@@ -11,26 +11,32 @@ import { ThemeManager } from "./theme-manager.mjs";
  */
 export function mountTheme(lifetime, listenerOptions) {
   const control = document.getElementById("theme-preference");
-  const effective = document.getElementById("effective-theme");
+  const effectiveElement = document.getElementById("effective-theme");
   const refuse = document.getElementById("refuse-theme");
   const useSystem = document.getElementById("use-system-theme");
 
-  if (!(control instanceof HTMLSelectElement) || !(effective instanceof HTMLOutputElement) ||
+  if (!(control instanceof HTMLSelectElement) || !(effectiveElement instanceof HTMLOutputElement) ||
     !(refuse instanceof HTMLInputElement) || !(useSystem instanceof HTMLButtonElement)) {
     throw new TypeError("The example requires its native theme controls and output.");
   }
 
+  const effective = effectiveElement;
   const systemPreference = window.matchMedia("(prefers-color-scheme: dark)");
   const manager = new ThemeManager(systemPreference.matches ? "dark" : "light", () => !refuse.checked);
+  /** @type {import("@luscious-garden/protea-components/select").SelectInstance | undefined} */
   let model;
+  /** @type {(() => void) | undefined} */
   let detach;
 
+  /** @param {"light" | "dark"} value - The effective colour scheme. */
   function project(value) {
     document.documentElement.style.colorScheme = value;
     effective.value = `Effective theme: ${value}`;
   }
 
-  function updateSystem({ matches }) {
+  /** @param {MediaQueryListEvent} event - The changed system colour scheme. */
+  function updateSystem(event) {
+    const { matches } = event;
     manager.setSystemTheme(matches ? "dark" : "light");
   }
 

@@ -9,7 +9,7 @@ test("Input creates independent confirmed-value editors through the packed publi
         import assert from "node:assert/strict";
         import { Component, ComponentBase } from "@luscious-garden/protea-core";
         import { Inputting } from "@luscious-garden/protea-components/capabilities/inputting";
-        import { Input } from "@luscious-garden/protea-components/input";
+        import { Input, InputComponent } from "@luscious-garden/protea-components/input";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -24,21 +24,25 @@ test("Input creates independent confirmed-value editors through the packed publi
       assert.equal(result.stderr, "");
     }
 
-    await context.test("the factory and direct Core creation share one identity across value domains", () => {
+    await context.test("the public API and direct Core creation share one identity across value domains", () => {
       check(`
-        const { create, identity } = Input;
+        assert.equal(Object.isFrozen(Input), true);
+        assert.deepEqual(Reflect.ownKeys(Input), ["create"]);
+        assert.throws(() => Reflect.construct(Input, []), TypeError);
+        const { create } = Input;
+        const { identity } = InputComponent;
         const options = { initialValue: 50, accepts: acceptsVolume };
         const first = create(options);
-        const second = Component.create(Input, options);
+        const second = Component.create(InputComponent, options);
         const text = create({ initialValue: "title", accepts: (value) => typeof value === "string" });
         const third = Component.create(first.constructor, { initialValue: 25, accepts: acceptsVolume });
-        assert.ok(Object.isFrozen(Input));
-        assert.ok(Object.isFrozen(Input.identity));
+        assert.ok(Object.isFrozen(InputComponent));
+        assert.ok(Object.isFrozen(InputComponent.identity));
         assert.deepEqual(identity, { namespace: "protea", name: "input" });
-        assert.equal(identity, Input.identity);
+        assert.equal(identity, InputComponent.identity);
         for (const editor of [first, second, text, third]) {
           assert.equal(editor.identity, identity);
-          assert.ok(editor instanceof Input);
+          assert.ok(editor instanceof InputComponent);
           assert.equal(editor.lifecycle, "active");
         }
         assert.notEqual(first, second);
@@ -128,7 +132,7 @@ test("Input creates independent confirmed-value editors through the packed publi
       check(`
         const sibling = Input.create({ initialValue: 50, accepts: acceptsVolume });
         const failure = new Error("initial predicate failed");
-        for (const create of [Input.create, (options) => Component.create(Input, options)]) {
+        for (const create of [Input.create, (options) => Component.create(InputComponent, options)]) {
           assert.throws(() => create(), TypeError);
           assert.throws(() => create({ initialValue: 50 }), TypeError);
           assert.throws(() => create({ initialValue: null, accepts: acceptsVolume }), TypeError);
@@ -142,7 +146,7 @@ test("Input creates independent confirmed-value editors through the packed publi
 
         let ownedScope;
         let releases = 0;
-        class ContainingInput extends Input {
+        class ContainingInput extends InputComponent {
           static identity = Object.freeze({ name: "containing-input" });
 
           constructor(context) {

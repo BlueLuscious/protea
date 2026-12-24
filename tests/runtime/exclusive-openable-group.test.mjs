@@ -8,7 +8,7 @@ test("exclusive opening and Accordion preserve one committed open key through th
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component, Scope } from "@luscious-garden/protea-core";
-        import { Accordion } from "@luscious-garden/protea-components/accordion";
+        import { Accordion, AccordionComponent } from "@luscious-garden/protea-components/accordion";
         import { ExclusiveOpening, exclusiveOpenableGroupResultStatuses } from "@luscious-garden/protea-components/capabilities/opening/exclusive";
 
         const { changed, unchanged, rejected } = exclusiveOpenableGroupResultStatuses;
@@ -184,13 +184,17 @@ test("exclusive opening and Accordion preserve one committed open key through th
       check(`
         const sectionKeys = ["one", "two"];
         const options = { sectionKeys, initialOpenKey: "one" };
-        const convenient = Accordion.create(options);
-        const explicit = Component.create(Accordion, options);
+        assert.equal(Object.isFrozen(Accordion), true);
+        assert.deepEqual(Reflect.ownKeys(Accordion), ["create"]);
+        assert.throws(() => Reflect.construct(Accordion, []), TypeError);
+        const { create } = Accordion;
+        const convenient = create(options);
+        const explicit = Component.create(AccordionComponent, options);
         const initiallyClosed = Accordion.create({ sectionKeys });
-        assert.equal(convenient.identity, Accordion.identity);
-        assert.ok(convenient instanceof Accordion);
-        assert.ok(explicit instanceof Accordion);
-        assert.equal(explicit.identity, Accordion.identity);
+        assert.equal(convenient.identity, AccordionComponent.identity);
+        assert.ok(convenient instanceof AccordionComponent);
+        assert.ok(explicit instanceof AccordionComponent);
+        assert.equal(explicit.identity, AccordionComponent.identity);
         assert.equal(convenient.identity, explicit.identity);
         assert.notEqual(convenient, explicit);
         assert.notEqual(convenient.sectionKeys, explicit.sectionKeys);

@@ -24,33 +24,34 @@ async function checkFamilyDeclarations(consumer) {
   ];
   const scope = "@luscious-garden/protea-components";
   const sources = {};
-  const factories = [];
+  const memberCreations = [];
 
   for (const [key, name, options] of entries) {
     const directOptions = options.length > 0 ? options : "undefined";
 
     sources[`direct-${name}.ts`] = `
 import { Component } from "@luscious-garden/protea-core";
-import { ${name} } from "${scope}/${key}";
-export const instance = Component.create(${name}, ${directOptions});
+import { ${name}Component } from "${scope}/${key}";
+export const instance = Component.create(${name}Component, ${directOptions});
 `;
-    sources[`factory-${name}.ts`] = `
+    sources[`member-${name}.ts`] = `
 import { ${name} } from "${scope}/${key}";
-export const instance = ${name}.create(${options});
+const { create } = ${name};
+export const instance = create(${options});
 `;
-    factories.push(`export const ${name} = families.${name}.create(${options});`);
-    factories.push(`export const ${name}Direct = Component.create(families.${name}, ${directOptions});`);
+    memberCreations.push(`export const ${name} = families.${name}.create(${options});`);
+    memberCreations.push(`export const ${name}Direct = Component.create(families.${name}Component, ${directOptions});`);
   }
 
-  sources["factory-catalogue.ts"] = `
+  sources["member-catalogue.ts"] = `
 import { Component } from "@luscious-garden/protea-core";
 import * as families from "${scope}/families";
-${factories.join("\n")}
+${memberCreations.join("\n")}
 `;
   sources["input-specialisation.ts"] = `
 import { Component } from "@luscious-garden/protea-core";
-import { Input, type InputOptionsType } from "${scope}/input";
-export const instance = Component.create<InputOptionsType<number>, Input<number>>(Input, {
+import { InputComponent, type InputOptionsType } from "${scope}/input";
+export const instance = Component.create<InputOptionsType<number>, InputComponent<number>>(InputComponent, {
   initialValue: 1,
   accepts: (value: unknown): value is number => typeof value === "number",
 });
@@ -59,38 +60,55 @@ export const instance = Component.create<InputOptionsType<number>, Input<number>
   await checkConsumerDeclarations(consumer, sources, (outDir) => {
     const imports = [
       `import type { ComponentInstance } from "@luscious-garden/protea-core";`,
-      `import * as Families from "./${outDir}/factory-catalogue.js";`,
+      `import * as Families from "./${outDir}/member-catalogue.js";`,
       `import { instance as specialisedInput } from "./${outDir}/input-specialisation.js";`,
       `import type * as FamilyContracts from "${scope}/families";`,
       `import type * as RootContracts from "${scope}";`,
     ];
-    const checks = [];
+    const checks = [
+      `// @ts-expect-error The former common factory contract is retired.`,
+      `export type RetiredAggregateFactoryApi = FamilyContracts.FamilyFactoryApi<() => ComponentInstance>;`,
+      `// @ts-expect-error The former common factory contract is retired.`,
+      `export type RetiredRootFactoryApi = RootContracts.FamilyFactoryApi<() => ComponentInstance>;`,
+    ];
 
     for (const [key, name] of entries) {
       const options = `${name}OptionsType`;
       const typeArguments = name === "Input" ? "<RootContracts.InputtableValueType>" : "";
-      const factoryTypeArguments = name === "Input" ? "<number>" : "";
+      const memberTypeArguments = name === "Input" ? "<number>" : "";
 
       imports.push(
         `import { instance as ${name}Direct } from "./${outDir}/direct-${name}.js";`,
-        `import { instance as ${name}Factory } from "./${outDir}/factory-${name}.js";`,
+        `import { instance as ${name}ApiInstance } from "./${outDir}/member-${name}.js";`,
         `import * as ${name}Api from "${scope}/${key}";`,
         `import type * as ${name}Family from "${scope}/families/${key.split("/")[0]}";`,
       );
       checks.push(
         `${name}Api.${name} satisfies ${name}Api.${name}Api;`,
+        `// @ts-expect-error The member API cannot be constructed.`,
+        `new ${name}Api.${name}();`,
+        `// @ts-expect-error Public creation is readonly.`,
+        `${name}Api.${name}.create = ${name}Api.${name}.create;`,
+        `// @ts-expect-error The former factory class is retired.`,
+        `${name}Api.${name}Factory;`,
+        `// @ts-expect-error The former member factory contract is retired.`,
+        `export type Retired${name}FactoryApi = ${name}Api.${name}FactoryApi;`,
+        `// @ts-expect-error The retired contract is absent from the family aggregate.`,
+        `export type Retired${name}AggregateFactoryApi = FamilyContracts.${name}FactoryApi;`,
+        `// @ts-expect-error The retired contract is absent from the package root.`,
+        `export type Retired${name}RootFactoryApi = RootContracts.${name}FactoryApi;`,
         `${name}Direct satisfies ComponentInstance & ${name}Api.${name}Instance${typeArguments};`,
-        `${name}Direct satisfies ${name}Api.${name}${typeArguments};`,
-        `${name}Factory satisfies ${name}Api.${name}Instance${factoryTypeArguments};`,
-        `${name}Factory satisfies ${name}Api.${name}${factoryTypeArguments};`,
-        `Families.${name} satisfies FamilyContracts.${name}Instance${factoryTypeArguments};`,
+        `${name}Direct satisfies ${name}Api.${name}Component${typeArguments};`,
+        `${name}ApiInstance satisfies ${name}Api.${name}Instance${memberTypeArguments};`,
+        `${name}ApiInstance satisfies ${name}Api.${name}Component${memberTypeArguments};`,
+        `Families.${name} satisfies FamilyContracts.${name}Instance${memberTypeArguments};`,
         `Families.${name}Direct satisfies FamilyContracts.${name}Instance${typeArguments};`,
-        `${name}Factory satisfies ${name}Family.${name}Instance${factoryTypeArguments};`,
-        `${name}Factory satisfies RootContracts.${name}Instance${factoryTypeArguments};`,
+        `${name}ApiInstance satisfies ${name}Family.${name}Instance${memberTypeArguments};`,
+        `${name}ApiInstance satisfies RootContracts.${name}Instance${memberTypeArguments};`,
         `export type ${name}OptionsCheck = [`,
-        `  Assert<Equal<${name}Api.${options}${factoryTypeArguments}, FamilyContracts.${options}${factoryTypeArguments}>>,`,
-        `  Assert<Equal<${name}Api.${options}${factoryTypeArguments}, ${name}Family.${options}${factoryTypeArguments}>>,`,
-        `  Assert<Equal<${name}Api.${options}${factoryTypeArguments}, RootContracts.${options}${factoryTypeArguments}>>,`,
+        `  Assert<Equal<${name}Api.${options}${memberTypeArguments}, FamilyContracts.${options}${memberTypeArguments}>>,`,
+        `  Assert<Equal<${name}Api.${options}${memberTypeArguments}, ${name}Family.${options}${memberTypeArguments}>>,`,
+        `  Assert<Equal<${name}Api.${options}${memberTypeArguments}, RootContracts.${options}${memberTypeArguments}>>,`,
         `];`,
       );
     }
@@ -105,14 +123,14 @@ export type SharedInputDomain = [
 ];
 ${checks.join("\n")}
 const value: number = specialisedInput.value;
-const factoryValue: number = InputFactory.value;
+const memberValue: number = InputApiInstance.value;
 // @ts-expect-error Generic Core construction retains the union until explicitly specialised.
 const directValue: number = InputDirect.value;
 // @ts-expect-error Cleanup registration remains private to a component's scope.
 ButtonDirect.addCleanup(() => {});
 // @ts-expect-error Instances no longer carry a separate recipe definition.
 ButtonDirect.definition;
-void [value, factoryValue, directValue];
+void [value, memberValue, directValue];
 `;
   });
 }
@@ -148,42 +166,57 @@ test("packed Components borrows the installed Core and exposes only the implemen
     };
     const familyAggregateKeys = Object.keys(familyMembers);
     const constructionKeys = Object.values(familyMembers).flat();
-    const constructionTargets = constructionKeys.map((key) => `families/${key}/api/index`);
+    const constructionTargets = constructionKeys.map((key) => `families/${key}/index`);
     const variantClassNames = {
       [multipleAccordionKey]: "multiple-accordion",
       [toggleButtonKey]: "toggle-button",
       "input/number": "number-input",
       "input/text": "text-input",
     };
-    const classTargets = Object.fromEntries(constructionKeys.map((key) => [key, `families/${key}/runtime/${variantClassNames[key] ?? key}`]));
+    const memberPath = (key) => key.includes("/") ? key : `${key}/primary`;
+    const classTargets = Object.fromEntries(constructionKeys.map((key) => [
+      key, `families/${memberPath(key)}/runtime/${variantClassNames[key] ?? key}.component`,
+    ]));
+    const retiredFactoryTargets = constructionKeys.flatMap((key) => [
+      `families/${memberPath(key)}/runtime/${variantClassNames[key] ?? key}.factory`,
+      `families/${memberPath(key)}/contracts/${variantClassNames[key] ?? key}-factory-api.contract`,
+    ]);
     const surfaceKeys = [
       "accordion", multipleAccordionKey, "button", toggleButtonKey, "input/number", "input/text",
       "radio-group", "select", "tabs",
     ];
-    const surfaceTargets = surfaceKeys.map((key) => `families/${key}/contracts/${variantClassNames[key] ?? key}-surface.contract`);
+    const surfaceTargets = surfaceKeys.flatMap((key) => [
+      `families/${key}/contracts/${variantClassNames[key] ?? key}-surface.contract`,
+      `families/${memberPath(key)}/contracts/${variantClassNames[key] ?? key}-surface.contract`,
+    ]);
     const retiredSurfaceTargets = [...surfaceTargets, ...surfaceTargets.map((target) => target.replace("/contracts/", "/contracts/internal/"))];
-    const retiredModelTargets = Object.values(classTargets).map((target) => `${target}.model`);
-    const selectStateModule = "families/select/runtime/internal/select-state";
-    const familyAggregateTargets = familyAggregateKeys.map((key) => `families/${key}/api/family.api`);
+    const retiredModelTargets = constructionKeys.flatMap((key) => [
+      `families/${key}/runtime/${variantClassNames[key] ?? key}`,
+      `families/${key}/runtime/${variantClassNames[key] ?? key}.model`,
+    ]);
+    const selectStateModule = "families/select/primary/runtime/internal/select-state";
+    const familyAggregateTargets = familyAggregateKeys.map((key) => `families/${key}/family.api`);
     const capabilityContractKeys = {
       activation: "activation",
       checking: "checking",
       inputting: "inputting",
       opening: "opening",
       "opening/exclusive": "exclusive-opening",
+      "opening/multiple": "multiple-opening",
       progress: "progress",
     };
     const capabilities = Object.keys(capabilityContractKeys);
-    const capabilityTargets = capabilities.map((key) => `capabilities/${key}/api/index`);
-    const openingRuntime = "capabilities/opening/runtime/openable";
+    const capabilityTargets = capabilities.map((key) => `capabilities/${key}/index`);
+    const openingRuntime = "capabilities/opening/primary/runtime/openable";
     const exclusiveOpeningRuntime = "capabilities/opening/exclusive/runtime/exclusive-openable-group";
+    const multipleOpeningRuntime = "capabilities/opening/multiple/runtime/multiple-openable-group";
     const publicEntries = {
       ".": "index",
       "./capabilities": "capabilities/index",
-      "./capabilities/*": "capabilities/*/api/index",
+      "./capabilities/*": "capabilities/*/index",
       "./families": "families/index",
-      "./families/*": "families/*/api/family.api",
-      "./*": "families/*/api/index",
+      "./families/*": "families/*/family.api",
+      "./*": "families/*/index",
     };
 
     assert.deepEqual(Object.keys(manifest.exports).sort(), Object.keys(publicEntries).sort());
@@ -209,7 +242,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 31);
+    assert.equal(expectedRoutes.length, 32);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -242,6 +275,13 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ...capabilityTargets,
     ];
     const retiredEntryTargets = [
+      "shared/api/component-factory.api",
+      "shared/contracts/family-factory-api.contract",
+      ...constructionKeys.map((key) => `families/${key}/api/index`),
+      ...familyAggregateKeys.map((key) => `families/${key}/api/family.api`),
+      ...capabilities.map((key) => `capabilities/${key}/api/index`),
+      ...retiredFactoryTargets,
+      ...familyAggregateKeys.map((key) => `families/${key}/contracts/${key}-api.contract`),
       "families/definitions",
       ...constructionKeys.map((key) => `families/${key}/api/recipe.definition`),
       ...constructionKeys.map((key) => `families/api/${key}/component.api`),
@@ -310,35 +350,38 @@ test("packed Components borrows the installed Core and exposes only the implemen
     }
 
     const privateModulePaths = [
-      ...Object.entries(capabilityContractKeys).map(([key, name]) => `capabilities/${key}/contracts/${name}-api.contract`),
-      ...familyAggregateKeys.map((name) => `families/${name}/contracts/${name}-api.contract`),
-      "families/accordion/multiple/contracts/multiple-accordion-api.contract",
-      "families/button/toggle/contracts/toggle-button-api.contract",
+      ...Object.entries(capabilityContractKeys).map(([key, name]) => `capabilities/${memberPath(key)}/contracts/${name}-api.contract`),
+      ...constructionKeys.map((key) => `families/${memberPath(key)}/contracts/${variantClassNames[key] ?? key}-api.contract`),
       exclusiveOpeningRuntime,
-      "capabilities/activation/runtime/activatable",
-      "capabilities/checking/runtime/checkable",
-      "capabilities/inputting/constants/inputtable-result-statuses.constant",
-      "capabilities/inputting/contracts/inputtable.contract",
-      "capabilities/inputting/runtime/inputtable",
-      "capabilities/inputting/runtime/internal/confirmed-value",
-      "capabilities/inputting/types/inputtable-options.type",
-      "capabilities/inputting/types/inputtable-result-status.type",
-      "capabilities/inputting/types/inputtable-result.type",
-      "capabilities/inputting/types/inputtable-value-change.type",
-      "capabilities/inputting/types/inputtable-value.type",
-      "capabilities/inputting/types/internal/confirmed-value-result.type",
-      "capabilities/inputting/types/internal/inputtable-denial.type",
+      multipleOpeningRuntime,
+      "capabilities/activation/primary/runtime/activatable",
+      "capabilities/checking/primary/runtime/checkable",
+      "capabilities/inputting/primary/constants/inputtable-result-statuses.constant",
+      "capabilities/inputting/primary/contracts/inputtable.contract",
+      "capabilities/inputting/primary/runtime/inputtable",
+      "capabilities/inputting/primary/runtime/internal/confirmed-value",
+      "capabilities/inputting/primary/types/inputtable-options.type",
+      "capabilities/inputting/primary/types/inputtable-result-status.type",
+      "capabilities/inputting/primary/types/inputtable-result.type",
+      "capabilities/inputting/primary/types/inputtable-value-change.type",
+      "capabilities/inputting/primary/types/inputtable-value.type",
+      "capabilities/inputting/primary/types/confirmed-value-result.type",
+      "capabilities/inputting/primary/types/internal/inputtable-denial.type",
       openingRuntime,
-      "capabilities/progress/runtime/progressible",
+      "capabilities/progress/primary/runtime/progressible",
+      "capabilities/shared/contracts/capability-factory-api.contract",
       "capabilities/shared/runtime/capability-lifetime",
       "families/button/shared/contracts/internal/button-availability.contract",
       "families/button/shared/runtime/button-availability",
       "families/button/shared/types/button-disabled-change.type",
-      "families/input/contracts/input-instance.contract",
-      "families/input/number/contracts/number-input-api.contract",
-      "families/input/text/contracts/text-input-api.contract",
-      "families/input/types/input-options.type",
+      "families/input/primary/contracts/input-instance.contract",
+      "families/input/primary/types/input-options.type",
       ...Object.values(classTargets),
+      "capabilities/shared/runtime/boolean-state",
+      "shared/runtime/options.validator",
+      "shared/contracts/component-factory-api.contract",
+      "families/input/number/runtime/internal/number-input.validator",
+      "families/input/text/runtime/internal/text-input.validator",
       selectStateModule,
       "shared/constants/capability-rejection-reasons.constant",
       "shared/constants/operation-result-statuses.constant",
@@ -412,6 +455,11 @@ test("packed Components borrows the installed Core and exposes only the implemen
       import { fileURLToPath } from "node:url";
       import { Component, ComponentBase, Scope } from "@luscious-garden/protea-core";
       const components = await import("@luscious-garden/protea-components");
+      function createDetached(api, options) {
+        const { create } = api;
+        return create(options);
+      }
+
       function assertDirectComponent(instance, component, property) {
         assert.equal(instance.identity, component.identity);
         assert.equal("definition" in instance, false);
@@ -436,8 +484,12 @@ test("packed Components borrows the installed Core and exposes only the implemen
         fileURLToPath(import.meta.resolve("@luscious-garden/protea-core")),
       );
       assert.deepEqual(Object.keys(components).sort(), [
-        "Accordion", "Activation", "Button", "Checkbox", "Checking", "ExclusiveOpening", "Input", "Inputting", "Modal", "MultipleAccordion",
-        "NumberInput", "Opening", "Progress", "RadioGroup", "Select", "Sidebar", "Tabs", "TextInput", "ToggleButton",
+        "Accordion", "AccordionComponent", "Activation", "Button", "ButtonComponent",
+        "Checkbox", "CheckboxComponent", "Checking", "ExclusiveOpening", "Input", "InputComponent",
+        "Inputting", "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent", "MultipleOpening",
+        "NumberInput", "NumberInputComponent", "Opening", "Progress", "RadioGroup", "RadioGroupComponent",
+        "Select", "SelectComponent", "Sidebar", "SidebarComponent", "Tabs", "TabsComponent",
+        "TextInput", "TextInputComponent", "ToggleButton", "ToggleButtonComponent",
         "activatableResultStatuses", "capabilityRejectionReasons",
         "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "inputtableResultStatuses", "openableResultStatuses",
         "progressibleResultStatuses", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
@@ -464,11 +516,24 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const families = await import("@luscious-garden/protea-components/families");
       assert.deepEqual(Object.keys(families).sort(), [
-        "Accordion", "Button", "Checkbox", "Input", "Modal", "MultipleAccordion", "NumberInput", "RadioGroup", "Select",
-        "Sidebar", "Tabs", "TextInput", "ToggleButton", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
+        "Accordion", "AccordionComponent", "Button", "ButtonComponent", "Checkbox", "CheckboxComponent",
+        "Input", "InputComponent", "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent",
+        "NumberInput", "NumberInputComponent", "RadioGroup", "RadioGroupComponent", "Select", "SelectComponent",
+        "Sidebar", "SidebarComponent", "Tabs", "TabsComponent", "TextInput", "TextInputComponent",
+        "ToggleButton", "ToggleButtonComponent", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
       for (const [name, value] of Object.entries(families)) {
         assert.equal(value, components[name]);
+        if (Object.hasOwn(value, "create")) {
+          assert.equal(typeof value, "object");
+          assert.deepEqual(Object.keys(value), ["create"]);
+          assert.equal(typeof value.create, "function");
+          assert.equal(Object.isFrozen(value), true);
+          assert.throws(() => Reflect.construct(value, []), TypeError);
+        } else if (name.endsWith("Component")) {
+          assert.deepEqual(Object.keys(value), ["identity"]);
+          assert.equal(Object.isFrozen(value.identity), true);
+        }
       }
 
       for (const [familyKey, members] of Object.entries(${JSON.stringify(familyMembers)})) {
@@ -486,7 +551,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const capabilities = await import("@luscious-garden/protea-components/capabilities");
       assert.deepEqual(Object.keys(capabilities).sort(), [
-        "Activation", "Checking", "ExclusiveOpening", "Inputting", "Opening", "Progress", "activatableResultStatuses",
+        "Activation", "Checking", "ExclusiveOpening", "Inputting", "MultipleOpening", "Opening", "Progress", "activatableResultStatuses",
         "capabilityRejectionReasons", "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses",
         "inputtableResultStatuses", "openableResultStatuses", "progressibleResultStatuses",
       ]);
@@ -499,6 +564,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         ["activation", ["Activation", "activatableResultStatuses"]],
         ["checking", ["Checking", "checkableResultStatuses"]],
         ["opening/exclusive", ["ExclusiveOpening", "exclusiveOpenableGroupResultStatuses"]],
+        ["opening/multiple", ["MultipleOpening"]],
         ["inputting", ["Inputting", "inputtableResultStatuses"]],
         ["opening", ["Opening", "openableResultStatuses"]],
         ["progress", ["Progress", "progressibleResultStatuses"]],
@@ -516,6 +582,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const opening = capabilityEntries.opening.Opening.create(capabilityScope, { control: "internal" });
       const checking = capabilityEntries.checking.Checking.create(capabilityScope, { control: "internal" });
       const group = capabilityEntries["opening/exclusive"].ExclusiveOpening.create(capabilityScope, { memberKeys: ["details"] });
+      const multipleGroup = capabilityEntries["opening/multiple"].MultipleOpening.create(capabilityScope, { memberKeys: ["first", "second"] });
       const progress = capabilityEntries.progress.Progress.create(capabilityScope, { total: 2 });
       const volumeOptions = {
         initialValue: 50,
@@ -529,6 +596,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(opening.isOpen, true);
       assert.deepEqual(group.requestOpen("details", true), { status: "changed" });
       assert.equal(group.openKey, "details");
+      assert.deepEqual(multipleGroup.requestOpen("first", true), { status: "changed" });
+      assert.deepEqual(multipleGroup.requestOpen("second", true), { status: "changed" });
+      assert.deepEqual(multipleGroup.openKeys, ["first", "second"]);
       assert.deepEqual(progress.report(2), { status: "changed" });
       assert.equal(progress.value, 2);
       assert.equal(editable.value, 50);
@@ -540,6 +610,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.deepEqual(opening.close(), { status: "rejected", reason: "disposed" });
       assert.deepEqual(checking.requestChecked(false), { status: "rejected", reason: "disposed" });
       assert.deepEqual(group.requestOpen("details", false), { status: "rejected", reason: "disposed" });
+      assert.deepEqual(multipleGroup.requestOpen("first", false), { status: "rejected", reason: "disposed" });
+      assert.deepEqual(multipleGroup.openKeys, ["first", "second"]);
       assert.deepEqual(progress.report(1), { status: "rejected", reason: "disposed" });
       assert.deepEqual(editable.requestValue(25), { status: "rejected", reason: "disposed" });
       assert.equal(editable.value, 75);
@@ -585,8 +657,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       secondVolume.dispose();
 
       const button = components.Button.create({ initialDisabled: true });
-      const explicit = Component.create(components.Button, { initialDisabled: true });
-      assert.equal(button.identity, components.Button.identity);
+      const explicit = Component.create(components.ButtonComponent, { initialDisabled: true });
+      assert.equal(button.identity, components.ButtonComponent.identity);
       assert.equal(explicit.identity, button.identity);
       assert.deepEqual(button.identity, { namespace: "protea", name: "button" });
       assert.notEqual(explicit, button);
@@ -610,23 +682,29 @@ test("packed Components borrows the installed Core and exposes only the implemen
       for (const name of ["Button", "Checkbox", "Modal", "Sidebar"]) {
         const family = name.toLowerCase();
         const entry = await import("@luscious-garden/protea-components/" + family);
-        assert.deepEqual(Object.keys(entry), [name]);
+        assert.deepEqual(Object.keys(entry), [name, name + "Component"]);
 
         const api = entry[name];
+        const component = entry[name + "Component"];
         assert.equal(api, components[name]);
+        assert.equal(component, components[name + "Component"]);
         assert.equal(Object.isFrozen(api), true);
-        assert.equal(Object.isFrozen(api.identity), true);
-        assert.deepEqual(api.identity, { namespace: "protea", name: family });
+        assert.equal(Object.isFrozen(component), true);
+        assert.equal(Object.isFrozen(component.identity), true);
+        assert.deepEqual(component.identity, { namespace: "protea", name: family });
+        assert.deepEqual(Object.keys(api), ["create"]);
+        assert.equal("create" in component, false);
+        assert.equal("identity" in api, false);
 
         const options = name === "Button" ? { initialDisabled: true } : { control: "internal" };
-        const convenient = api.create(options);
-        const direct = Component.create(api, options);
+        const convenient = createDetached(api, options);
+        const direct = Component.create(component, options);
         assert.notEqual(convenient, direct);
-        assert.equal(convenient.identity, api.identity);
-        assert.equal(direct.identity, api.identity);
+        assert.equal(convenient.identity, component.identity);
+        assert.equal(direct.identity, component.identity);
         const property = name === "Button" ? "isDisabled" : name === "Checkbox" ? "isChecked" : "isOpen";
-        assertDirectComponent(convenient, api, property);
-        assertDirectComponent(direct, api, property);
+        assertDirectComponent(convenient, component, property);
+        assertDirectComponent(direct, component, property);
         assert.equal(convenient.lifecycle, "active");
         assert.equal(direct.lifecycle, "active");
 
@@ -661,17 +739,17 @@ test("packed Components borrows the installed Core and exposes only the implemen
       }
 
       const toggleEntry = await import("@luscious-garden/protea-components/button/toggle");
-      assert.deepEqual(Object.keys(toggleEntry), ["ToggleButton"]);
-      assert.equal(toggleEntry.ToggleButton, components.ToggleButton);
-      assert.deepEqual(toggleEntry.ToggleButton.identity, { namespace: "protea", name: "toggle-button" });
+      assert.deepEqual(Object.keys(toggleEntry), ["ToggleButton", "ToggleButtonComponent"]);
+      assert.equal(toggleEntry.ToggleButtonComponent, components.ToggleButtonComponent);
+      assert.deepEqual(toggleEntry.ToggleButtonComponent.identity, { namespace: "protea", name: "toggle-button" });
 
-      const convenientToggle = toggleEntry.ToggleButton.create({ initialPressed: true, initialDisabled: true });
-      const directToggle = Component.create(toggleEntry.ToggleButton, undefined);
+      const convenientToggle = createDetached(toggleEntry.ToggleButton, { initialPressed: true, initialDisabled: true });
+      const directToggle = Component.create(toggleEntry.ToggleButtonComponent, undefined);
       assert.notEqual(convenientToggle, directToggle);
-      assert.equal(convenientToggle.identity, toggleEntry.ToggleButton.identity);
-      assert.equal(directToggle.identity, toggleEntry.ToggleButton.identity);
-      assertDirectComponent(convenientToggle, toggleEntry.ToggleButton, "isPressed");
-      assertDirectComponent(directToggle, toggleEntry.ToggleButton, "isPressed");
+      assert.equal(convenientToggle.identity, toggleEntry.ToggleButtonComponent.identity);
+      assert.equal(directToggle.identity, toggleEntry.ToggleButtonComponent.identity);
+      assertDirectComponent(convenientToggle, toggleEntry.ToggleButtonComponent, "isPressed");
+      assertDirectComponent(directToggle, toggleEntry.ToggleButtonComponent, "isPressed");
       assert.equal(convenientToggle.isPressed, true);
       assert.deepEqual(convenientToggle.toggle(), { status: "rejected", reason: "denied" });
       assert.equal(directToggle.isPressed, false);
@@ -687,12 +765,12 @@ test("packed Components borrows the installed Core and exposes only the implemen
       directToggle.dispose();
 
       const selectEntry = await import("@luscious-garden/protea-components/select");
-      assert.deepEqual(Object.keys(selectEntry), ["Select", "selectResultStatuses"]);
-      assert.equal(selectEntry.Select, components.Select);
+      assert.deepEqual(Object.keys(selectEntry), ["Select", "SelectComponent", "selectResultStatuses"]);
+      assert.equal(selectEntry.SelectComponent, components.SelectComponent);
       assert.equal(selectEntry.selectResultStatuses, components.selectResultStatuses);
       assert.deepEqual(selectEntry.selectResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
-      assert.equal(Object.isFrozen(selectEntry.Select), true);
-      assert.deepEqual(selectEntry.Select.identity, { namespace: "protea", name: "select" });
+      assert.equal(Object.isFrozen(selectEntry.SelectComponent), true);
+      assert.deepEqual(selectEntry.SelectComponent.identity, { namespace: "protea", name: "select" });
       function selectionAuthority(initial) {
         let selectedValue = initial;
         const listeners = new Set();
@@ -709,12 +787,12 @@ test("packed Components borrows the installed Core and exposes only the implemen
         };
       }
       const selectOptions = [{ value: "light" }, { value: "dark" }, { value: "system" }];
-      const convenientSelect = selectEntry.Select.create({ options: selectOptions, authority: selectionAuthority("system") });
-      const directSelect = Component.create(selectEntry.Select, { options: selectOptions, authority: selectionAuthority("light") });
-      assert.equal(convenientSelect.identity, selectEntry.Select.identity);
+      const convenientSelect = createDetached(selectEntry.Select, { options: selectOptions, authority: selectionAuthority("system") });
+      const directSelect = Component.create(selectEntry.SelectComponent, { options: selectOptions, authority: selectionAuthority("light") });
+      assert.equal(convenientSelect.identity, selectEntry.SelectComponent.identity);
       assert.equal(directSelect.identity, convenientSelect.identity);
-      assertDirectComponent(convenientSelect, selectEntry.Select, "selectedValue");
-      assertDirectComponent(directSelect, selectEntry.Select, "selectedValue");
+      assertDirectComponent(convenientSelect, selectEntry.SelectComponent, "selectedValue");
+      assertDirectComponent(directSelect, selectEntry.SelectComponent, "selectedValue");
       assert.notEqual(convenientSelect, directSelect);
       assert.deepEqual(convenientSelect.requestSelection("dark"), { status: "changed" });
       assert.equal(directSelect.selectedValue, "light");
@@ -725,23 +803,23 @@ test("packed Components borrows the installed Core and exposes only the implemen
       directSelect.dispose();
 
       const tabsEntry = await import("@luscious-garden/protea-components/tabs");
-      assert.deepEqual(Object.keys(tabsEntry), ["Tabs", "tabsResultStatuses"]);
-      assert.equal(tabsEntry.Tabs, components.Tabs);
+      assert.deepEqual(Object.keys(tabsEntry), ["Tabs", "TabsComponent", "tabsResultStatuses"]);
+      assert.equal(tabsEntry.TabsComponent, components.TabsComponent);
       assert.equal(tabsEntry.tabsResultStatuses, components.tabsResultStatuses);
       assert.deepEqual(tabsEntry.tabsResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
-      assert.equal(Object.isFrozen(tabsEntry.Tabs), true);
-      assert.equal(Object.isFrozen(tabsEntry.Tabs.identity), true);
-      assert.deepEqual(tabsEntry.Tabs.identity, { namespace: "protea", name: "tabs" });
+      assert.equal(Object.isFrozen(tabsEntry.TabsComponent), true);
+      assert.equal(Object.isFrozen(tabsEntry.TabsComponent.identity), true);
+      assert.deepEqual(tabsEntry.TabsComponent.identity, { namespace: "protea", name: "tabs" });
       const tabsOptions = {
         tabs: [{ key: "preview", panelKey: "note-preview" }, { key: "history", panelKey: "note-history" }],
         initialTabKey: "preview",
       };
-      const convenientTabs = tabsEntry.Tabs.create(tabsOptions);
-      const directTabs = Component.create(tabsEntry.Tabs, tabsOptions);
-      assert.equal(convenientTabs.identity, tabsEntry.Tabs.identity);
-      assert.equal(directTabs.identity, tabsEntry.Tabs.identity);
-      assertDirectComponent(convenientTabs, tabsEntry.Tabs, "activeTab");
-      assertDirectComponent(directTabs, tabsEntry.Tabs, "activeTab");
+      const convenientTabs = createDetached(tabsEntry.Tabs, tabsOptions);
+      const directTabs = Component.create(tabsEntry.TabsComponent, tabsOptions);
+      assert.equal(convenientTabs.identity, tabsEntry.TabsComponent.identity);
+      assert.equal(directTabs.identity, tabsEntry.TabsComponent.identity);
+      assertDirectComponent(convenientTabs, tabsEntry.TabsComponent, "activeTab");
+      assertDirectComponent(directTabs, tabsEntry.TabsComponent, "activeTab");
       assert.notEqual(directTabs, convenientTabs);
       assert.deepEqual(convenientTabs.requestSelection("history"), { status: "changed" });
       assert.equal(convenientTabs.activeTab.panelKey, "note-history");
@@ -751,16 +829,17 @@ test("packed Components borrows the installed Core and exposes only the implemen
       directTabs.dispose();
 
       const accordionEntry = await import("@luscious-garden/protea-components/accordion");
-      assert.deepEqual(Object.keys(accordionEntry), ["Accordion"]);
-      const accordion = accordionEntry.Accordion;
-      assert.equal(accordion, components.Accordion);
-      assert.equal(accordion, families.Accordion);
-      assert.deepEqual(Object.keys(accordion).sort(), ["create", "identity"]);
+      assert.deepEqual(Object.keys(accordionEntry), ["Accordion", "AccordionComponent"]);
+      const accordion = accordionEntry.AccordionComponent;
+      assert.equal(accordion, components.AccordionComponent);
+      assert.equal(accordion, families.AccordionComponent);
+      assert.deepEqual(Object.keys(accordion), ["identity"]);
+      assert.deepEqual(Object.keys(accordionEntry.Accordion), ["create"]);
       assert.equal(Object.isFrozen(accordion), true);
       assert.equal(Object.isFrozen(accordion.identity), true);
       assert.deepEqual(accordion.identity, { namespace: "protea", name: "accordion" });
       const accordionOptions = { sectionKeys: ["first", "second"] };
-      const convenientAccordion = accordion.create(accordionOptions);
+      const convenientAccordion = createDetached(accordionEntry.Accordion, accordionOptions);
       const directAccordion = Component.create(accordion, { ...accordionOptions, initialOpenKey: "first" });
       assert.equal(convenientAccordion.openKey, null);
       assert.equal(directAccordion.openKey, "first");
@@ -772,17 +851,18 @@ test("packed Components borrows the installed Core and exposes only the implemen
       directAccordion.dispose();
 
       const multipleEntry = await import("@luscious-garden/protea-components/accordion/multiple");
-      const multiple = multipleEntry.MultipleAccordion;
-      assert.deepEqual(Object.keys(multipleEntry), ["MultipleAccordion"]);
-      assert.equal(multiple, components.MultipleAccordion);
-      assert.equal(multiple, families.MultipleAccordion);
-      assert.deepEqual(Object.keys(multiple).sort(), ["create", "identity"]);
+      const multiple = multipleEntry.MultipleAccordionComponent;
+      assert.deepEqual(Object.keys(multipleEntry), ["MultipleAccordion", "MultipleAccordionComponent"]);
+      assert.equal(multiple, components.MultipleAccordionComponent);
+      assert.equal(multiple, families.MultipleAccordionComponent);
+      assert.deepEqual(Object.keys(multiple), ["identity"]);
+      assert.deepEqual(Object.keys(multipleEntry.MultipleAccordion), ["create"]);
       assert.notEqual(multiple, accordion);
       assert.equal(Object.isFrozen(multiple), true);
       assert.equal(Object.isFrozen(multiple.identity), true);
       assert.deepEqual(multiple.identity, { namespace: "protea", name: "multiple-accordion" });
 
-      const convenientMultiple = multiple.create(accordionOptions);
+      const convenientMultiple = createDetached(multipleEntry.MultipleAccordion, accordionOptions);
       const directMultiple = Component.create(multiple, { ...accordionOptions, initialOpenKeys: ["second", "first"] });
       assert.equal(convenientMultiple.identity, multiple.identity);
       assert.equal(directMultiple.identity, convenientMultiple.identity);
@@ -794,28 +874,29 @@ test("packed Components borrows the installed Core and exposes only the implemen
       directMultiple.dispose();
 
       const inputFamily = await import("@luscious-garden/protea-components/families/input");
-      assert.deepEqual(Object.keys(inputFamily), ["Input", "NumberInput", "TextInput"]);
+      assert.deepEqual(Object.keys(inputFamily), ["Input", "InputComponent", "NumberInput", "NumberInputComponent", "TextInput", "TextInputComponent"]);
 
       const inputEntry = await import("@luscious-garden/protea-components/input");
-      assert.deepEqual(Object.keys(inputEntry), ["Input"]);
-      const { Input } = inputEntry;
-      assert.equal(Input, components.Input);
-      assert.equal(Input, families.Input);
-      assert.equal(Input, inputFamily.Input);
-      assert.deepEqual(Object.keys(Input).sort(), ["create", "identity"]);
-      assert.deepEqual(Input.identity, { namespace: "protea", name: "input" });
-      assert.equal(Object.isFrozen(Input), true);
-      assert.equal(Object.isFrozen(Input.identity), true);
+      assert.deepEqual(Object.keys(inputEntry), ["Input", "InputComponent"]);
+      const { InputComponent, Input } = inputEntry;
+      assert.equal(InputComponent, components.InputComponent);
+      assert.equal(InputComponent, families.InputComponent);
+      assert.equal(InputComponent, inputFamily.InputComponent);
+      assert.deepEqual(Object.keys(InputComponent), ["identity"]);
+      assert.deepEqual(Object.keys(Input), ["create"]);
+      assert.deepEqual(InputComponent.identity, { namespace: "protea", name: "input" });
+      assert.equal(Object.isFrozen(InputComponent), true);
+      assert.equal(Object.isFrozen(InputComponent.identity), true);
 
-      const genericVolume = Input.create(volumeOptions);
-      const directVolume = Component.create(Input, { ...volumeOptions, initialValue: 25 });
+      const genericVolume = createDetached(Input, volumeOptions);
+      const directVolume = Component.create(InputComponent, { ...volumeOptions, initialValue: 25 });
       const genericText = Input.create({ initialValue: "start", accepts: (value) => typeof value === "string" });
-      assert.equal(genericVolume.identity, Input.identity);
-      assert.equal(directVolume.identity, Input.identity);
-      assert.equal(genericText.identity, Input.identity);
-      assertDirectComponent(genericVolume, Input, "value");
-      assertDirectComponent(directVolume, Input, "value");
-      assertDirectComponent(genericText, Input, "value");
+      assert.equal(genericVolume.identity, InputComponent.identity);
+      assert.equal(directVolume.identity, InputComponent.identity);
+      assert.equal(genericText.identity, InputComponent.identity);
+      assertDirectComponent(genericVolume, InputComponent, "value");
+      assertDirectComponent(directVolume, InputComponent, "value");
+      assertDirectComponent(genericText, InputComponent, "value");
       assert.equal(Object.isSealed(genericVolume), true);
       assert.deepEqual(Object.keys(genericVolume).sort(), [
         "requestValue", "subscribeValueChange",
@@ -850,19 +931,19 @@ test("packed Components borrows the installed Core and exposes only the implemen
       genericText.dispose();
 
       const textInputEntry = await import("@luscious-garden/protea-components/input/text");
-      assert.deepEqual(Object.keys(textInputEntry), ["TextInput"]);
-      const { TextInput } = textInputEntry;
-      assert.equal(TextInput, families.TextInput);
-      assert.equal(TextInput, components.TextInput);
-      assert.equal(TextInput, inputFamily.TextInput);
-      assert.deepEqual(TextInput.identity, { namespace: "protea", name: "text-input" });
+      assert.deepEqual(Object.keys(textInputEntry), ["TextInput", "TextInputComponent"]);
+      const { TextInputComponent } = textInputEntry;
+      assert.equal(TextInputComponent, families.TextInputComponent);
+      assert.equal(TextInputComponent, components.TextInputComponent);
+      assert.equal(TextInputComponent, inputFamily.TextInputComponent);
+      assert.deepEqual(TextInputComponent.identity, { namespace: "protea", name: "text-input" });
 
-      const title = inputFamily.TextInput.create();
-      const body = Component.create(TextInput, { initialValue: "Body" });
-      assert.equal(title.identity, TextInput.identity);
-      assert.equal(body.identity, TextInput.identity);
-      assertDirectComponent(title, TextInput, "value");
-      assertDirectComponent(body, TextInput, "value");
+      const title = createDetached(inputFamily.TextInput);
+      const body = Component.create(TextInputComponent, { initialValue: "Body" });
+      assert.equal(title.identity, TextInputComponent.identity);
+      assert.equal(body.identity, TextInputComponent.identity);
+      assertDirectComponent(title, TextInputComponent, "value");
+      assertDirectComponent(body, TextInputComponent, "value");
       assert.equal(title.value, "");
       assert.equal(body.value, "Body");
       assert.deepEqual(title.requestValue("Title"), { status: "changed" });
@@ -873,18 +954,18 @@ test("packed Components borrows the installed Core and exposes only the implemen
       body.dispose();
 
       const numberInputEntry = await import("@luscious-garden/protea-components/input/number");
-      assert.deepEqual(Object.keys(numberInputEntry), ["NumberInput"]);
-      const { NumberInput } = numberInputEntry;
-      assert.equal(NumberInput, families.NumberInput);
-      assert.equal(NumberInput, inputFamily.NumberInput);
-      assert.deepEqual(NumberInput.identity, { namespace: "protea", name: "number-input" });
+      assert.deepEqual(Object.keys(numberInputEntry), ["NumberInput", "NumberInputComponent"]);
+      const { NumberInputComponent } = numberInputEntry;
+      assert.equal(NumberInputComponent, families.NumberInputComponent);
+      assert.equal(NumberInputComponent, inputFamily.NumberInputComponent);
+      assert.deepEqual(NumberInputComponent.identity, { namespace: "protea", name: "number-input" });
 
-      const numeric = inputFamily.NumberInput.create({ initialValue: -0 });
-      const directNumber = Component.create(NumberInput, { initialValue: -7 });
-      assert.equal(numeric.identity, NumberInput.identity);
-      assert.equal(directNumber.identity, NumberInput.identity);
-      assertDirectComponent(numeric, NumberInput, "value");
-      assertDirectComponent(directNumber, NumberInput, "value");
+      const numeric = createDetached(inputFamily.NumberInput, { initialValue: -0 });
+      const directNumber = Component.create(NumberInputComponent, { initialValue: -7 });
+      assert.equal(numeric.identity, NumberInputComponent.identity);
+      assert.equal(directNumber.identity, NumberInputComponent.identity);
+      assertDirectComponent(numeric, NumberInputComponent, "value");
+      assertDirectComponent(directNumber, NumberInputComponent, "value");
       assert.equal(numeric.value, 0);
       assert.deepEqual(numeric.requestValue(12), { status: "changed" });
       assert.equal(directNumber.value, -7);
@@ -893,17 +974,17 @@ test("packed Components borrows the installed Core and exposes only the implemen
       directNumber.dispose();
 
       const radioGroupEntry = await import("@luscious-garden/protea-components/radio-group");
-      assert.deepEqual(Object.keys(radioGroupEntry), ["RadioGroup", "radioGroupResultStatuses"]);
-      assert.equal(radioGroupEntry.RadioGroup, families.RadioGroup);
+      assert.deepEqual(Object.keys(radioGroupEntry), ["RadioGroup", "RadioGroupComponent", "radioGroupResultStatuses"]);
+      assert.equal(radioGroupEntry.RadioGroupComponent, families.RadioGroupComponent);
       assert.equal(radioGroupEntry.radioGroupResultStatuses, families.radioGroupResultStatuses);
       assert.deepEqual(radioGroupEntry.radioGroupResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
-      assert.deepEqual(radioGroupEntry.RadioGroup.identity, { namespace: "protea", name: "radio-group" });
-      const radios = radioGroupEntry.RadioGroup.create({ choices: [{ key: "first" }] });
-      assertDirectComponent(radios, radioGroupEntry.RadioGroup, "selectedKey");
+      assert.deepEqual(radioGroupEntry.RadioGroupComponent.identity, { namespace: "protea", name: "radio-group" });
+      const radios = createDetached(radioGroupEntry.RadioGroup, { choices: [{ key: "first" }] });
+      assertDirectComponent(radios, radioGroupEntry.RadioGroupComponent, "selectedKey");
       radios.dispose();
 
       for (const suffix of [
-        "api", "capabilities/openable", "capabilities/exclusive-opening",
+        "api", "factory", "button/primary", "button/toggle/runtime", "capabilities/opening/primary", "capabilities/openable", "capabilities/exclusive-opening",
         "families/switch", "switch", "definitions/switch", "capabilities/checkable", "shared", "package.json",
         "dist/index.js",
         "dist/api/button.api.js", "dist/api/checking.api.js", "dist/api/modal.api.js", "dist/api/sidebar.api.js", "dist/api/switch.api.js",
@@ -981,17 +1062,18 @@ test("packed Components borrows the installed Core and exposes only the implemen
       }
     `;
 
-    const inputtingFactory = "capabilities/inputting/api/index";
-    const inputtableRuntime = "capabilities/inputting/runtime/inputtable";
-    const confirmedValueRuntime = "capabilities/inputting/runtime/internal/confirmed-value";
+    const inputtingFactory = "capabilities/inputting/index";
+    const inputtableRuntime = "capabilities/inputting/primary/runtime/inputtable";
+    const confirmedValueRuntime = "capabilities/inputting/primary/runtime/internal/confirmed-value";
     const inputClass = classTargets.input;
     const numberInputClass = classTargets["input/number"];
     const textInputClass = classTargets["input/text"];
     const moduleUrls = (targets) => targets.map((target) => pathToFileURL(join(installedDist, `${target}.js`)).href);
 
     const focusedIsolation = new Map([
-      ["capabilities/opening", [openingRuntime], [exclusiveOpeningRuntime]],
-      ["capabilities/opening/exclusive", [exclusiveOpeningRuntime], [openingRuntime]],
+      ["capabilities/opening", [openingRuntime], [exclusiveOpeningRuntime, multipleOpeningRuntime]],
+      ["capabilities/opening/exclusive", [exclusiveOpeningRuntime], [openingRuntime, multipleOpeningRuntime]],
+      ["capabilities/opening/multiple", [multipleOpeningRuntime], [openingRuntime, exclusiveOpeningRuntime]],
       ["capabilities/inputting", [inputtableRuntime, confirmedValueRuntime], [
         ...publicTargets.filter((target) => target !== inputtingFactory), inputClass, numberInputClass, textInputClass,
       ]],
@@ -1003,10 +1085,12 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
     const multiMemberAggregates = familyAggregateKeys
       .filter((key) => familyMembers[key].length > 1)
-      .map((key) => `families/${key}/api/family.api`);
+      .map((key) => `families/${key}/family.api`);
     const singletonAggregates = familyAggregateTargets.filter((target) => !multiMemberAggregates.includes(target));
     const allClasses = [...Object.values(classTargets), selectStateModule];
-    const classModules = (key) => key === "select" ? [classTargets[key], selectStateModule] : [classTargets[key]];
+    const classModules = (key) => key === "select"
+      ? [classTargets[key], selectStateModule]
+      : [classTargets[key]];
     const familyBoundary = [
       ...constructionTargets, ...allClasses, ...familyAggregateTargets,
       "families/index", "index", "capabilities/index",
@@ -1020,22 +1104,22 @@ test("packed Components borrows the installed Core and exposes only the implemen
     ];
 
     for (const key of constructionKeys) {
-      const factory = `families/${key}/api/index`;
-      const construction = [factory, ...classModules(key)];
+      const api = `families/${key}/index`;
+      const construction = [api, ...classModules(key)];
       routeIsolation.push([key, construction, familyBoundary.filter((target) => !construction.includes(target))]);
     }
 
     for (const [key, members] of Object.entries(familyMembers)) {
       const expected = [
-        `families/${key}/api/family.api`,
-        ...members.flatMap((member) => [`families/${member}/api/index`, ...classModules(member)]),
+        `families/${key}/family.api`,
+        ...members.flatMap((member) => [`families/${member}/index`, ...classModules(member)]),
       ];
 
       routeIsolation.push([`families/${key}`, expected, familyBoundary.filter((target) => !expected.includes(target))]);
     }
 
     for (const key of capabilities) {
-      const entry = `capabilities/${key}/api/index`;
+      const entry = `capabilities/${key}/index`;
 
       routeIsolation.push([`capabilities/${key}`, [entry], [...familyBoundary, ...capabilityTargets.filter((target) => target !== entry)]]);
     }
@@ -1061,5 +1145,19 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "family-consumer.ts": await readFile(new URL("./family-consumer.test.ts", import.meta.url), "utf8"),
     });
     await checkFamilyDeclarations(consumer);
+
+    const exampleDirectory = new URL("../../examples/web/", import.meta.url);
+    const exampleFiles = (await readdir(exampleDirectory, { withFileTypes: true }))
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".mjs"));
+    const exampleSources = Object.fromEntries(await Promise.all(exampleFiles.map(async (entry) => [
+      entry.name,
+      await readFile(new URL(entry.name, exampleDirectory), "utf8"),
+    ])));
+
+    await checkConsumerTypes(consumer, exampleSources, {
+      lib: ["ES2022", "DOM", "DOM.Iterable"],
+      allowJs: true,
+      checkJs: true,
+    });
   });
 });

@@ -10,7 +10,7 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { Button, Modal } from "@luscious-garden/protea-components";
+        import { Button, Modal, ModalComponent } from "@luscious-garden/protea-components";
         import { createOpenStateAuthority } from ${JSON.stringify(authorityFixture)};
         ${source}
       `], consumer);
@@ -23,15 +23,19 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
     await context.test("both creation entries preserve the identity and allocate independent live models", () => {
       check(`
         const options = { control: "internal", initialOpen: true };
-        const family = Modal.create(options);
-        const explicit = Component.create(Modal, options);
+        assert.equal(Object.isFrozen(Modal), true);
+        assert.deepEqual(Reflect.ownKeys(Modal), ["create"]);
+        assert.throws(() => Reflect.construct(Modal, []), TypeError);
+        const { create } = Modal;
+        const family = create(options);
+        const explicit = Component.create(ModalComponent, options);
         options.initialOpen = false;
 
-        assert.deepEqual(Modal.identity, { namespace: "protea", name: "modal" });
+        assert.deepEqual(ModalComponent.identity, { namespace: "protea", name: "modal" });
         assert.notEqual(family, explicit);
         for (const model of [family, explicit]) {
-          assert.equal(model.identity, Modal.identity);
-          assert.ok(model instanceof Modal);
+          assert.equal(model.identity, ModalComponent.identity);
+          assert.ok(model instanceof ModalComponent);
           assert.equal(model.lifecycle, "active");
           assert.equal(model.isOpen, true);
           assert.equal(Object.isSealed(model), true);
@@ -48,7 +52,7 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
         assert.equal(closed.isOpen, false);
         closed.dispose();
         assert.throws(() => Modal.create());
-        assert.throws(() => Component.create(Modal, {}));
+        assert.throws(() => Component.create(ModalComponent, {}));
 
         const changes = [];
         const { close, subscribeOpenChange } = family;
@@ -114,7 +118,7 @@ test("Modal composes logical opening and an owned lifetime through the packed pu
         failOnRead = source.stats.reads + 2;
         let exposed;
 
-        assert.throws(() => { exposed = Component.create(Modal, options); });
+        assert.throws(() => { exposed = Component.create(ModalComponent, options); });
         assert.equal(exposed, undefined);
         assert.equal(source.stats.subscriptions, 2);
         assert.equal(source.stats.releases, 1);

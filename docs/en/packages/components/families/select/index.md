@@ -10,10 +10,10 @@ an application-owned authority and connects Select to a labelled native chooser.
 
 ## Construction and ownership
 
-Import `Select` and its public family types from
+Import `Select`, `SelectComponent` and their public family types from
 `@luscious-garden/protea-components/select` or the Components root. The class has identity
 `{ namespace: "protea", name: "select" }`. Both `Select.create(config)` and
-`Component.create(Select, config)` create an independent instance with its own Core lifetime.
+`Component.create(SelectComponent, config)` create an independent instance with its own Core lifetime.
 The caller owns disposal. The [exports guide](../../exports.md#family-entries) lists the exact exports.
 
 `SelectOptionsType` requires ordered `options` and a borrowed `SelectionAuthority`. Each
@@ -29,10 +29,10 @@ when instances borrow the same authority.
 
 ## Runtime
 
-The [Select class](../../../../../../packages/components/src/families/select/runtime/select.ts) extends Core's `ComponentBase`.
-The component implements [SelectInstance](../../../../../../packages/components/src/families/select/contracts/select-instance.contract.ts)
+The [SelectComponent](../../../../../../packages/components/src/families/select/primary/runtime/select.component.ts) extends Core's `ComponentBase`.
+The component implements [SelectInstance](../../../../../../packages/components/src/families/select/primary/contracts/select-instance.contract.ts)
 by delegating to its private
-[SelectState](../../../../../../packages/components/src/families/select/runtime/internal/select-state.ts).
+[SelectState](../../../../../../packages/components/src/families/select/primary/runtime/internal/select-state.ts).
 That state captures the option list, connects to the borrowed authority on Core's scope and
 coordinates requests and observations.
 

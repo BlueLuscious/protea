@@ -13,6 +13,7 @@ export function bindSidebar(control, region, sidebar) {
   const connection = Scope.create();
   let mounted = false;
 
+  /** @param {boolean} isOpen */
   function projectPresence(isOpen) {
     if (connection.lifecycle === componentLifecycleStates.active) {
       region.hidden = !isOpen;

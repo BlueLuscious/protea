@@ -21,12 +21,14 @@ export function bindToggleButton(control, model) {
       model.lifecycle === componentLifecycleStates.active;
   }
 
+  /** @param {boolean} pressed */
   function projectPressed(pressed) {
     if (isConnected()) {
       control.setAttribute("aria-pressed", String(pressed));
     }
   }
 
+  /** @param {boolean} disabled */
   function projectDisabled(disabled) {
     if (isConnected()) {
       control.disabled = disabled;

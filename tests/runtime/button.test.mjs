@@ -8,7 +8,7 @@ test("Button composes owned lifetime, observable availability and activation thr
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component, Scope } from "@luscious-garden/protea-core";
-        import { Button, Opening } from "@luscious-garden/protea-components";
+        import { Button, ButtonComponent, Opening } from "@luscious-garden/protea-components";
         function mustFail(operation) {
           let failed = false;
           try { operation(); } catch { failed = true; }
@@ -24,9 +24,15 @@ test("Button composes owned lifetime, observable availability and activation thr
 
     await context.test("creation captures configuration and keeps independent private lifetimes", () => {
       check(`
+        assert.equal(Object.isFrozen(ButtonComponent), true);
         assert.equal(Object.isFrozen(Button), true);
-        const defaults = [Button.create(), Button.create(undefined),
-          Button.create({}), Button.create({ initialDisabled: undefined })];
+        assert.deepEqual(Reflect.ownKeys(Button), ["create"]);
+        assert.throws(() => Reflect.construct(Button, []), TypeError);
+        assert.equal("create" in ButtonComponent, false);
+        assert.equal("identity" in Button, false);
+        const { create } = Button;
+        const defaults = [create(), create(undefined), Component.create(ButtonComponent, undefined),
+          create({}), create({ initialDisabled: undefined })];
         for (const button of defaults) {
           assert.equal(button.lifecycle, "active");
           assert.equal(button.isDisabled, false);
@@ -40,15 +46,15 @@ test("Button composes owned lifetime, observable availability and activation thr
           }
         }
         assert.equal(new Set(defaults).size, defaults.length);
-        class SaveButton extends Button {
+        class SaveButton extends ButtonComponent {
           static identity = Object.freeze({ name: "save-button" });
           action = "save";
         }
         const save = Component.create(SaveButton, undefined);
         assert.equal(save instanceof SaveButton, true);
-        assert.equal(save instanceof Button, true);
+        assert.equal(save instanceof ButtonComponent, true);
         assert.equal(save.identity, SaveButton.identity);
-        assert.notEqual(save.identity, Button.identity);
+        assert.notEqual(save.identity, ButtonComponent.identity);
         assert.equal(save.action, "save");
         assert.equal(save.activate().status, "activated");
         save.dispose();

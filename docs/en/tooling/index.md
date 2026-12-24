@@ -65,7 +65,7 @@ pnpm run verify
 | --- | --- |
 | `pnpm run build` | Produce JavaScript and declarations for Core, then Components through [workspace tooling](workspace/index.md). |
 | `pnpm run typecheck` | Build Core, then run strict no-emit checking for both production projects. |
-| `pnpm run lint` | Check actual package, tooling, test and ESLint inputs with zero warnings. |
+| `pnpm run lint` | Check package, tooling, test and example sources, plus the ESLint configuration, with zero warnings. |
 | `pnpm run format` | Format root/package manifests, Prettier configuration and ESLint configuration. |
 | `pnpm run format:check` | Check that same explicit scope without writing. |
 | `pnpm run test:tooling` | Exercise build ownership and failure boundaries using isolated candidates. |
@@ -90,18 +90,31 @@ No automatic host ambient environment is included. Explicit imports and referenc
 still require review: library choices do not by themselves prohibit host dependencies.
 Node-specific contributor tooling stays outside portable production contracts.
 
-Public type fixtures use fresh installed artefacts under NodeNext and Bundler resolution.
+Public type fixtures use fresh installed artefacts under NodeNext and Bundler resolution. The
+Components consumer also checks the native web example's authored JavaScript strictly against the
+installed packages, with the DOM and DOM iteration libraries enabled. This host-specific test does
+not extend the production compiler's portable library boundary.
 Package-specific type, runtime and distribution evidence belongs to
 [Core quality](../packages/core/quality.md) and [Components quality](../packages/components/quality.md).
 
+## Performance evidence
+
+[Core quality baseline](../packages/core/quality-baseline.md) and
+[Components quality baseline](../packages/components/quality-baseline.md) own their representative
+comparison workloads, measured references and interpretation limits. Development comparisons use
+isolated builds and packed consumers under the selected toolchain, with equivalent workloads and
+identical-source controls. Follow [Garden's performance rules](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#performance-evidence).
+The current commands establish functional conformance; the baseline guides describe how to
+reproduce measured observations.
+
 ## Lint and formatting coverage
 
-[ESLint configuration](../../../eslint.config.mjs) applies Aster's same focused seven rules:
+[ESLint configuration](../../../eslint.config.mjs) applies seven focused rules:
 `curly`, `eqeqeq`, `no-debugger`, `no-eval`, `no-unsafe-finally`, `quotes` and `semi`.
-The command checks actual sources under packages, tooling and tests plus the configuration.
+The command checks actual sources under packages, tooling, tests and examples, plus the configuration.
 It does not enforce all naming, architecture, JSDoc or Garden policy.
 
-Formatting follows Aster's explicit narrow scope:
+The explicit formatting scope covers:
 `package.json`, `packages/*/package.json`, `.prettierrc.json` and `eslint.config.mjs`.
 It checks neither TypeScript sources, Markdown, workflow YAML nor compiler configuration.
 [Prettier configuration](../../../.prettierrc.json) uses semicolons, double quotes, two spaces,

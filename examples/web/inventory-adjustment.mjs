@@ -14,15 +14,19 @@ export function mountInventoryAdjustment(lifetime) {
   const applyControl = document.getElementById("apply-adjustment");
   const cancelControl = document.getElementById("cancel-adjustment");
   const feedback = document.getElementById("inventory-adjustment-feedback");
-  const confirmed = document.getElementById("confirmed-adjustment");
+  const confirmedElement = document.getElementById("confirmed-adjustment");
 
-  if (!(confirmed instanceof HTMLOutputElement)) {
-    throw new TypeError("The inventory adjustment requires its confirmed value output.");
+  if (!(control instanceof HTMLInputElement) || !(applyControl instanceof HTMLButtonElement) ||
+    !(cancelControl instanceof HTMLButtonElement) || !(feedback instanceof HTMLElement) ||
+    !(confirmedElement instanceof HTMLOutputElement)) {
+    throw new TypeError("The inventory adjustment requires its native controls and confirmed value output.");
   }
 
+  const confirmed = confirmedElement;
   const scope = Scope.create();
   lifetime.addCleanup(scope.dispose);
 
+  /** @param {number} value */
   function projectConfirmation(value) {
     confirmed.value = `Confirmed adjustment: ${value}`;
   }

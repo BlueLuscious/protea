@@ -22,7 +22,7 @@ export function bindRadioGroup(group, model) {
 
   const entries = model.choices.map(({ key, disabled }, index) => {
     const radio = radios[index];
-    if (radio.value !== key || radio.name !== first.name || radio.form !== first.form) {
+    if (!radio || radio.value !== key || radio.name !== first.name || radio.form !== first.form) {
       throw new TypeError("The radios must match the ordered choice keys and share a name and form owner.");
     }
 
@@ -49,6 +49,7 @@ export function bindRadioGroup(group, model) {
     }
   }
 
+  /** @param {Event} event - The native radio change event. */
   function requestChange(event) {
     const entry = entries.find(({ radio }) => radio === event.target);
     if (!isLive() || !entry?.radio.checked) {
@@ -102,14 +103,17 @@ export function bindRadioGroup(group, model) {
  */
 export function mountNoteOrder(lifetime) {
   const group = document.getElementById("note-order");
-  const output = document.getElementById("note-order-selection");
-  if (!(group instanceof HTMLFieldSetElement) || !(output instanceof HTMLOutputElement)) {
+  const outputElement = document.getElementById("note-order-selection");
+  if (!(group instanceof HTMLFieldSetElement) || !(outputElement instanceof HTMLOutputElement)) {
     throw new TypeError("The note order example requires its native fieldset and output.");
   }
 
+  const output = outputElement;
   const scope = Scope.create();
   lifetime.addCleanup(scope.dispose);
+  /** @type {(() => void) | undefined} */
   let detach;
+  /** @type {(() => void) | undefined} */
   let release;
   scope.addCleanup(() => detach?.());
   scope.addCleanup(() => release?.());
@@ -125,6 +129,7 @@ export function mountNoteOrder(lifetime) {
     ["recent", "Most recent"],
   ]);
 
+  /** @param {string | null} key - The confirmed choice key, or null when unselected. */
   function projectConfirmation(key) {
     const label = key === null ? "No preference selected" : titles.get(key);
     output.value = `Note order: ${label}.`;

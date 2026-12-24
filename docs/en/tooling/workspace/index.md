@@ -56,4 +56,5 @@ package command invokes its independent build.
 updates and failure handling with isolated candidates. The expected output set follows production
 source inputs. [Core quality](../../packages/core/quality.md#checks) covers standalone runtime
 and distribution checks. [Components quality](../../packages/components/quality.md#checks)
-covers consumers of both fresh archives.
+covers consumers of both fresh archives, including strict declaration consumption and the native
+web example's type-checked bindings.

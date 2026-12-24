@@ -8,7 +8,7 @@ test("RadioGroup owns one optional selection through the packed public API", asy
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
-        import { RadioGroup, radioGroupResultStatuses } from "@luscious-garden/protea-components/radio-group";
+        import { RadioGroup, RadioGroupComponent, radioGroupResultStatuses } from "@luscious-garden/protea-components/radio-group";
 
         const choices = [
           { key: "Title", label: "Title" },
@@ -28,14 +28,17 @@ test("RadioGroup owns one optional selection through the packed public API", asy
 
     await context.test("captures declared fields and commits replacements independently for each instance", () => {
       check(`
+        assert.equal(Object.isFrozen(RadioGroup), true);
+        assert.deepEqual(Reflect.ownKeys(RadioGroup), ["create"]);
+        assert.throws(() => Reflect.construct(RadioGroup, []), TypeError);
         const { create } = RadioGroup;
         const first = create({ choices });
-        const second = Component.create(RadioGroup, { choices, initialSelectedKey: "title" });
+        const second = Component.create(RadioGroupComponent, { choices, initialSelectedKey: "title" });
         const captured = first.choices;
-        assert.equal(first.identity, RadioGroup.identity);
-        assert.ok(first instanceof RadioGroup);
-        assert.ok(second instanceof RadioGroup);
-        assert.equal(second.identity, RadioGroup.identity);
+        assert.equal(first.identity, RadioGroupComponent.identity);
+        assert.ok(first instanceof RadioGroupComponent);
+        assert.ok(second instanceof RadioGroupComponent);
+        assert.equal(second.identity, RadioGroupComponent.identity);
         assert.equal(first.selectedKey, null);
         assert.equal(second.selectedKey, "title");
         assert.notEqual(captured, choices);
@@ -96,7 +99,7 @@ test("RadioGroup owns one optional selection through the packed public API", asy
           assert.throws(() => RadioGroup.create(options), TypeError);
         }
         for (const initialSelectedKey of ["missing", " priority "]) {
-          assert.throws(() => Component.create(RadioGroup, { choices, initialSelectedKey }), RangeError);
+          assert.throws(() => Component.create(RadioGroupComponent, { choices, initialSelectedKey }), RangeError);
         }
 
         const group = RadioGroup.create({ choices: [{ key: "only", disabled: true }] });

@@ -27,6 +27,7 @@ export function bindDisclosure(control, region, button, opening, lifetime) {
       lifetime.lifecycle === componentLifecycleStates.active;
   }
 
+  /** @param {boolean} isOpen */
   function projectPresence(isOpen) {
     if (isConnected()) {
       region.hidden = !isOpen;

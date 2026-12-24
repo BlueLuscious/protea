@@ -25,7 +25,7 @@ references rather than immutable commit pins.
 
 These jobs invoke focused lint, strict production type checking, narrow manifest/configuration
 formatting, build-ownership tests, public component/capability runtime tests and fresh package
-consumers. The tests build isolated candidates and exercise actual factories, state and observations.
+consumers. The tests build isolated candidates and exercise public creation APIs, state and observations.
 Hosted results remain specific to the revision actually
 checked and establish no browser, accessibility or registry-publication support.
 

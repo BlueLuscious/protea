@@ -2,17 +2,18 @@
 
 Status: **Portable editors for confirmed values under generic or specialised rules**
 
-The Input family provides `Input` for a caller-supplied admission rule,
+The Input family provides Input for a caller-supplied admission rule,
 [TextInput](text/index.md) for exact strings and [NumberInput](number/index.md) for safe integers.
 Each editor owns its confirmed value. Its rule determines which new values are admitted. The
 application decides what to do with accepted changes.
 
 ## Construction and ownership
 
-Use `Input.create(options)` for an application-specific rule, `TextInput.create(options?)` for
-text and `NumberInput.create(options)` for safe integers. Import each editor from `/input`,
-`/input/text` or `/input/number`, or import all three classes from `/families/input`. The
-Components root and `/families` re-export those classes and their public types. For Core
+Use `Input.create(options)` for an application-specific rule,
+`TextInput.create(options?)` for text and `NumberInput.create(options)` for safe
+integers. Import each editor from `/input`, `/input/text` or `/input/number`, or import all
+three component classes and member APIs from `/families/input`. The Components root and
+`/families` re-export those classes, APIs and their public types. For Core
 creation, pass the chosen class with its options to
 [`Component.create`](../../../core/api/index.md). Every creation gives the caller an independent
 instance, registrations and Core lifetime. The caller owns disposal.
@@ -34,20 +35,20 @@ and component entries.
 
 ## Generic editor construction
 
-`Input.create(options)` returns an `Input<Value>` that implements `InputInstance<Value>`
+`Input.create(options)` returns an `InputComponent<Value>` that implements `InputInstance<Value>`
 using `InputOptionsType<Value>`.
 The `initialValue` and synchronous `accepts` type guard follow the
 [Inputting options and request contract](../../capabilities/inputting/index.md#construction-and-value-policy).
 The editor retains the exact admitted primitive value. Its value, requests and change
 snapshots carry the domain type inferred from the guard and initial value.
 
-`Input.identity` is `{ namespace: "protea", name: "input" }`. Inputs in different domains
-share that class identity. The generic class factory infers the concrete value type and direct
-Core creation can specialise the constructor, for example `Input<number>`.
+`InputComponent.identity` is `{ namespace: "protea", name: "input" }`. Inputs in different domains
+share that class identity. The generic API infers the concrete value type and direct
+Core creation can specialise the constructor, for example `InputComponent<number>`.
 
 ```ts
 import { Component } from "@luscious-garden/protea-core";
-import { Input, type InputOptionsType } from "@luscious-garden/protea-components/input";
+import { Input, InputComponent, type InputOptionsType } from "@luscious-garden/protea-components/input";
 
 const options: InputOptionsType<number> = {
   initialValue: 50,
@@ -56,7 +57,7 @@ const options: InputOptionsType<number> = {
 };
 
 const volume = Input.create(options);
-const otherVolume = Component.create(Input<number>, options);
+const otherVolume = Component.create(InputComponent<number>, options);
 
 volume.requestValue(75);
 otherVolume.requestValue(25);
@@ -69,13 +70,16 @@ generic editor with a native range input and projects its confirmed value.
 
 ## Runtime
 
-[Input](../../../../../../packages/components/src/families/input/runtime/input.ts) creates an Inputting capability on Core's scope. NumberInput and TextInput compose their
-own confirmed-value state. Each component exposes a live `value` getter and bound operations,
+[InputComponent](../../../../../../packages/components/src/families/input/primary/runtime/input.component.ts) creates an Inputting capability on Core's scope. Each component exposes a live `value` getter and bound operations,
 preserving its concrete request result type. The family shares the private
-[`ConfirmedValue`](../../../../../../packages/components/src/capabilities/inputting/runtime/internal/confirmed-value.ts)
+[`ConfirmedValue`](../../../../../../packages/components/src/capabilities/inputting/primary/runtime/internal/confirmed-value.ts)
 implementation with the [Inputting capability](../../capabilities/inputting/index.md) for
-comparison, commitment, observation and cleanup. TextInput and NumberInput supply their own
-initial-value and request validation. Core finalises the scope if construction fails. See the
+comparison, commitment, observation and cleanup. TextInput and NumberInput compose
+ConfirmedValue directly with the private lifetime helper. Their dedicated validators own
+initial-value capture and request validation. All three editors
+implement the structural `Inputtable<Value>` contract. The specialised editors narrow
+`requestValue` results to `ConfirmedValueResultType` with disposal and occupation refusals.
+Core finalises the scope if construction fails. See the
 [Core construction protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 
 ## Requests and observations

@@ -1,10 +1,10 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Checkbox, Input, Modal, NumberInput, RadioGroup, Select,
-Sidebar, Tabs, TextInput and ToggleButton to native HTML.
+This local page connects Accordion, Button, Checkbox, Input, Modal, MultipleAccordion, NumberInput,
+RadioGroup, Select, Sidebar, Tabs, TextInput and ToggleButton to native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
-The page's [import map](index.html) maps each family factory directly to
-`packages/components/dist/families/<key>/api/index.js`, using the family or variant key
+The page's [import map](index.html) maps each component member API directly to
+`packages/components/dist/families/<key>/index.js`, using the family or variant key
 from its import specifier. It also maps
 `@luscious-garden/protea-components/capabilities`
 to `packages/components/dist/capabilities/index.js`. The Core root supplies the page scope.
@@ -34,6 +34,14 @@ python -m http.server --bind 127.0.0.1 8000
 
 Open [the example in your browser](http://127.0.0.1:8000/examples/web/).
 Stop the server with Ctrl+C when finished.
+
+## Verification
+
+`pnpm run test:consumer` checks the example's JavaScript against installed Core and Components
+archives under NodeNext and Bundler resolution, using strict TypeScript analysis with the DOM
+libraries. The browser workflows below exercise the live native controls, projections, focus and
+connection teardown separately from declaration conformance. See
+[Components quality](../../docs/en/packages/components/quality.md) for the evidence boundaries.
 
 ## Try the dialogue
 
