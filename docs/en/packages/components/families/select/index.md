@@ -7,6 +7,8 @@ application owns the selection and its policy. A host uses the option values for
 supplies labels and presentation.
 The [native theme example](../../../../../../examples/web/README.md#try-theme-selection) supplies
 an application-owned authority and connects Select to a labelled native chooser.
+The [grouped channel example](../../../../../../examples/web/README.md#try-grouped-channel-selection)
+uses native option group labels and captures their effective availability in the catalogue.
 For a component-owned set of zero or more values, use the [MultipleSelect variant](multiple/index.md).
 
 ## Construction and ownership

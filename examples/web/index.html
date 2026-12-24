@@ -28,6 +28,7 @@
           "@luscious-garden/protea-components/modal": "../../packages/components/dist/families/modal/index.js",
           "@luscious-garden/protea-components/radio-group": "../../packages/components/dist/families/radio-group/index.js",
           "@luscious-garden/protea-components/select": "../../packages/components/dist/families/select/index.js",
+          "@luscious-garden/protea-components/select/multiple": "../../packages/components/dist/families/select/multiple/index.js",
           "@luscious-garden/protea-components/sidebar": "../../packages/components/dist/families/sidebar/index.js",
           "@luscious-garden/protea-components/tabs": "../../packages/components/dist/families/tabs/index.js"
         }
@@ -94,6 +95,48 @@
     </p>
     <p><output id="effective-theme" aria-atomic="true"></output></p>
     <p><label><input id="refuse-theme" type="checkbox"> Refuse theme changes</label></p>
+
+    <section aria-labelledby="release-channels">
+      <h2 id="release-channels">Release channels</h2>
+      <form id="grouped-channel-selection">
+        <p><label for="grouped-channel">Primary channel</label></p>
+        <select id="grouped-channel" name="primary-channel" size="8">
+          <optgroup label="Supported">
+            <option value="stable" selected>Stable</option>
+            <option value="extended-support">Extended support</option>
+          </optgroup>
+          <optgroup label="In development">
+            <option value="preview">Preview</option>
+            <option value="nightly">Nightly</option>
+          </optgroup>
+          <optgroup label="Archived" disabled>
+            <option value="legacy">Legacy</option>
+          </optgroup>
+          <option value="any">Any channel</option>
+        </select>
+        <p><output id="grouped-channel-value" for="grouped-channel" aria-atomic="true"></output></p>
+        <p><label><input id="refuse-channel-changes" type="checkbox"> Refuse primary channel changes</label></p>
+        <p><button id="use-preview-channel" type="button">Use Preview as primary</button></p>
+
+        <p><label for="grouped-channels">Subscribed channels</label></p>
+        <select id="grouped-channels" name="subscribed-channels" multiple size="8">
+          <optgroup label="Supported">
+            <option value="stable" selected>Stable</option>
+            <option value="extended-support">Extended support</option>
+          </optgroup>
+          <optgroup label="In development">
+            <option value="preview">Preview</option>
+            <option value="nightly">Nightly</option>
+          </optgroup>
+          <optgroup label="Archived" disabled>
+            <option value="legacy" selected>Legacy</option>
+          </optgroup>
+          <option value="any">Any channel</option>
+        </select>
+        <p><output id="grouped-channels-value" for="grouped-channels" aria-atomic="true"></output></p>
+        <p><button id="use-recommended-channels" type="button">Use recommended channels</button></p>
+      </form>
+    </section>
 
     <section aria-labelledby="note-title">
       <h2 id="note-title">Release notes</h2>

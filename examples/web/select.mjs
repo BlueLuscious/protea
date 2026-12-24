@@ -1,77 +1,33 @@
-import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
+import { componentLifecycleStates } from "@luscious-garden/protea-core";
+import { SelectConnection } from "./select-connection.mjs";
+import { SelectControlOptions } from "./select-control-options.mjs";
 
 /**
  * @description Projects a borrowed Select onto a native single-choice control.
- * @remarks Reconciles the native value after each request, including refusal or failure.
+ * @remarks Reconciles the native value after each change. An empty native selection restores
+ * the model's required value.
  * @param {HTMLSelectElement} control - The caller's labelled select with corresponding choices.
  * @param {import("@luscious-garden/protea-components/select").SelectInstance} model - The live model.
  * @returns {() => void} An idempotent detach of the listener and observation.
  */
 export function bindSelect(control, model) {
-  if (control.multiple || model.lifecycle !== componentLifecycleStates.active) {
+  if (!(control instanceof HTMLSelectElement) || control.multiple ||
+    model.lifecycle !== componentLifecycleStates.active) {
     throw new Error("The Select binding requires a single-choice control and a live model.");
   }
 
-  const connection = Scope.create();
-  let mounted = false;
+  const native = new SelectControlOptions(control);
+  native.requireMatch(model.options);
 
-  function isLive() {
-    return connection.lifecycle === componentLifecycleStates.active &&
-      model.lifecycle === componentLifecycleStates.active;
-  }
-
-  /** @param {string} value */
-  function projectSelection(value) {
-    if (isLive() && control.value !== value) {
-      control.value = value;
-    }
-  }
-
-  function projectCurrent() {
-    if (isLive()) {
-      projectSelection(model.selectedValue);
-    }
-  }
-
-  function requestChange() {
-    if (!mounted || !isLive()) {
-      return;
-    }
-
-    try {
-      model.requestSelection(control.value);
-    } catch (error) {
-      try {
-        projectCurrent();
-      } catch (projectionError) {
-        throw new AggregateError([error, projectionError], "The Select request and state projection failed.");
+  return new SelectConnection(control, model, {
+    read: () => model.selectedValue,
+    project: (value) => native.projectValue(value),
+    request() {
+      const value = native.selectedValue;
+      if (value !== "") {
+        model.requestSelection(value);
       }
-      throw error;
-    }
-
-    projectCurrent();
-  }
-
-  try {
-    connection.addCleanup(model.subscribeSelectionChange(({ current }) => projectSelection(current)));
-    connection.addCleanup(() => control.removeEventListener("change", requestChange));
-    control.addEventListener("change", requestChange);
-
-    projectCurrent();
-    if (!isLive()) {
-      throw new Error("The Select model ended during binding.");
-    }
-
-    mounted = true;
-
-    return connection.dispose;
-  } catch (error) {
-    try {
-      connection.dispose();
-    } catch (cleanupError) {
-      throw new AggregateError([error, cleanupError], "The Select binding failed to connect and release its resources.");
-    }
-
-    throw error;
-  }
+    },
+    subscribe: (listener) => model.subscribeSelectionChange(listener),
+  }).detach;
 }

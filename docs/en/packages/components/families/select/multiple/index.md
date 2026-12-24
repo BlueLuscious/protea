@@ -80,6 +80,9 @@ availability when constructing the model. Group labels and membership belong to 
 An adapter owns the connections it acquires and leaves a borrowed instance's lifetime with its owner.
 [Integration boundaries](../../../../../project/integration-boundaries.md#models-applications-and-hosts)
 
+The [grouped channel example](../../../../../../../examples/web/README.md#try-grouped-channel-selection)
+connects MultipleSelect to a native control and reconciles the full selected set on each change.
+
 The runtime suite exercises atomic replacement, disabled membership, validation, observation and
 cleanup through packed public artefacts.
 [MultipleSelect runtime](../../../../../../../tests/runtime/multiple-select.test.mjs)
