@@ -311,8 +311,11 @@ function consumeCapabilityFactoryContracts(): void {
   checking.create = checking.create;
   // @ts-expect-error The common factory contract is a type-only export.
   capabilityEntries.CapabilityFactoryApi;
+  // @ts-expect-error The shared contract permits at most one configuration argument.
+  const extraOptions: CapabilityFactoryApi<Activatable, [options: ActivatableOptionsType, retry: boolean]> = Activation;
   void [
     checked,
+    extraOptions,
     Opening satisfies CapabilityFactoryApi<Openable, [options: OpenableOptionsType]>,
     ExclusiveOpening satisfies CapabilityFactoryApi<ExclusiveOpenableGroup, [options: ExclusiveOpenableGroupOptionsType]>,
     MultipleOpening satisfies CapabilityFactoryApi<MultipleOpenableGroup, [options: MultipleOpenableGroupOptionsType]>,
