@@ -92,5 +92,12 @@ export function createOpenStateAuthority(initialOpen = false, hooks = {}) {
     },
   };
 
-  return { authority, stats, setOpen: transition, registrationCount: () => registrations.size };
+  return {
+    authority,
+    stats,
+
+    setOpen: transition,
+
+    registrationCount: () => registrations.size,
+  };
 }
