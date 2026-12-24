@@ -8,23 +8,22 @@ import type { CheckableOptionsType } from "../types/checkable-options.type.js";
 import type { CheckableChangeType } from "../types/checkable-change.type.js";
 import type { CheckableResultType } from "../types/checkable-result.type.js";
 
-/** @description Maps checking vocabulary to the shared boolean state owner. */
-const checkingPolicy: IBooleanStatePolicy<CheckableOptionsType, CheckedStateAuthority> = Object.freeze<IBooleanStatePolicy<CheckableOptionsType, CheckedStateAuthority>>({
-  name: "Checking",
-  action: "checking",
-  stateLabel: "checked state",
-  authorityLabel: "checked",
-  changeLabel: "A checked",
-  readInitial: (options) => "initialChecked" in options ? options.initialChecked : false,
-  hasInitial: (options) => "initialChecked" in options,
-  readAuthority: (authority) => authority.isChecked,
-  requestOperation: (authority) => authority.requestChecked,
-  subscribeOperation: (authority) => authority.subscribeCheckedChange,
-  invalidTargetMessage: "The requested checked value must be a boolean.",
-});
-
 /** @description Adapts the checking contract to the shared boolean state runtime. */
 export class Checkable implements CheckableContract {
+  /** @description Maps checking vocabulary to the shared boolean state owner. */
+  static readonly #policy = Object.freeze<IBooleanStatePolicy<CheckableOptionsType, CheckedStateAuthority>>({
+    name: "Checking",
+    action: "checking",
+    stateLabel: "checked state",
+    authorityLabel: "checked",
+    changeLabel: "A checked",
+    readInitial: (options) => "initialChecked" in options ? options.initialChecked : false,
+    hasInitial: (options) => "initialChecked" in options,
+    readAuthority: (authority) => authority.isChecked,
+    requestOperation: (authority) => authority.requestChecked,
+    subscribeOperation: (authority) => authority.subscribeCheckedChange,
+    invalidTargetMessage: "The requested checked value must be a boolean.",
+  });
   /** @description The owned boolean coordination runtime on the borrowed scope. */
   readonly #state: BooleanState<CheckableOptionsType, CheckedStateAuthority>;
 
@@ -34,7 +33,7 @@ export class Checkable implements CheckableContract {
    * @param options - The initial checked state or external authority configuration.
    */
   constructor(scope: ComponentScope, options: CheckableOptionsType) {
-    this.#state = new BooleanState(scope, options, checkingPolicy);
+    this.#state = new BooleanState(scope, options, Checkable.#policy);
   }
 
   /**

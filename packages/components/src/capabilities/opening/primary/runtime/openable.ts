@@ -8,23 +8,22 @@ import type { OpenableOptionsType } from "../types/openable-options.type.js";
 import type { OpenableChangeType } from "../types/openable-change.type.js";
 import type { OpenableResultType } from "../types/openable-result.type.js";
 
-/** @description Maps opening vocabulary to the shared boolean state owner. */
-const openingPolicy: IBooleanStatePolicy<OpenableOptionsType, OpenStateAuthority> = Object.freeze<IBooleanStatePolicy<OpenableOptionsType, OpenStateAuthority>>({
-  name: "Opening",
-  action: "opening",
-  stateLabel: "openness",
-  authorityLabel: "opening",
-  changeLabel: "An opening",
-  readInitial: (options) => "initialOpen" in options ? options.initialOpen : false,
-  hasInitial: (options) => "initialOpen" in options,
-  readAuthority: (authority) => authority.isOpen,
-  requestOperation: (authority) => authority.requestOpen,
-  subscribeOperation: (authority) => authority.subscribeOpenChange,
-  invalidTargetMessage: "The requested open value must be a boolean.",
-});
-
 /** @description Adapts the opening contract to the shared boolean state runtime. */
 export class Openable implements OpenableContract {
+  /** @description Maps opening vocabulary to the shared boolean state owner. */
+  static readonly #policy = Object.freeze<IBooleanStatePolicy<OpenableOptionsType, OpenStateAuthority>>({
+    name: "Opening",
+    action: "opening",
+    stateLabel: "openness",
+    authorityLabel: "opening",
+    changeLabel: "An opening",
+    readInitial: (options) => "initialOpen" in options ? options.initialOpen : false,
+    hasInitial: (options) => "initialOpen" in options,
+    readAuthority: (authority) => authority.isOpen,
+    requestOperation: (authority) => authority.requestOpen,
+    subscribeOperation: (authority) => authority.subscribeOpenChange,
+    invalidTargetMessage: "The requested open value must be a boolean.",
+  });
   /** @description The owned boolean coordination runtime on the borrowed scope. */
   readonly #state: BooleanState<OpenableOptionsType, OpenStateAuthority>;
 
@@ -34,7 +33,7 @@ export class Openable implements OpenableContract {
    * @param options - The initial open state or external authority configuration.
    */
   constructor(scope: ComponentScope, options: OpenableOptionsType) {
-    this.#state = new BooleanState(scope, options, openingPolicy);
+    this.#state = new BooleanState(scope, options, Openable.#policy);
   }
 
   /**
