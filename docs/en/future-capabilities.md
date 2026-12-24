@@ -30,6 +30,7 @@ Importance does not establish implementation order.
 | `P2` | [Inference for dynamically selected component types](#inference-for-dynamically-selected-component-types). | A consumer of several possible constructors needs a common options domain and explicit type arguments impose a demonstrated authoring cost. |
 | `P2` | [Structured construction and cleanup diagnostics](#structured-construction-and-cleanup-diagnostics). | A host or authoring tool needs stable failure information for recovery or reporting. |
 | `P2` | General shared-state integration across independent components. | A consumer needs an integration beyond the existing synchronous checked-state and selection authorities and demonstrates the required state, timing and ownership. |
+| `P2` | [Internal state responsibilities](#internal-state-responsibilities). | A concrete maintenance or testing case benefits from separating option validation, authority connection or transition handling. |
 | `P2` | [Native and custom web presentations](#native-and-custom-web-presentations). | A concrete web control has a presentation or interaction need that justifies a custom view and its host responsibilities. |
 | `P2` | Responsive representation or control replacement. | A concrete host needs different controls at different breakpoints while preserving application state and correct interaction semantics. |
 | `P4` | Conversion between component families. | A case cannot reasonably be served by representation changes, composition or replacement. |
@@ -141,6 +142,18 @@ manager. Consider a reusable Theme Manager API when an independent consumer need
 preference, effective-theme and observation semantics.
 That consumer should help establish which state is portable, who supplies the system preference
 and who owns host projection and connection cleanup.
+
+## Internal state responsibilities
+
+In [Select](packages/components/families/select/index.md#runtime), consider separating option
+validation and capture from the authority connection and request handling in `SelectState`.
+In the `BooleanState` runtime shared by [Checking](packages/components/capabilities/checking/index.md)
+and [Opening](packages/components/capabilities/opening/index.md), consider separating the external
+authority connection from local state and transition handling.
+
+Qualify each separation against the existing synchronous request and observation contracts.
+Check reentrant requests, failed setup and cleanup, and retained readings after finalisation.
+Compare construction and request costs on representative workloads before adopting a split.
 
 ## Native and custom web presentations
 
