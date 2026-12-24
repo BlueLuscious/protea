@@ -29,6 +29,7 @@ import type {
   ActivatableOptionsType,
   ActivatableResultStatusType,
   ActivatableResultType,
+  CapabilityFactoryApi,
   CapabilityRejectionReasonType,
   CapabilityUnsubscribeType,
   Checkable,
@@ -292,6 +293,34 @@ capabilityRejectionReasons.busy = "busy";
 openingApi.create = openingApi.create;
 // @ts-expect-error A creation operation cannot be replaced.
 activationApi.create = activationApi.create;
+
+function consumeCapabilityFactoryContracts(): void {
+  const rootActivation: CapabilityFactoryApi<Activatable, [options?: ActivatableOptionsType]> = Activation;
+  const aggregateActivation: capabilityEntries.CapabilityFactoryApi<Activatable, [options?: ActivatableOptionsType]> = rootActivation;
+  const checking: CapabilityFactoryApi<Checkable, [options: CheckableOptionsType]> = capabilityEntries.Checking;
+
+  consumeActivation(aggregateActivation.create(scope));
+  consumeActivation(aggregateActivation.create(scope, undefined));
+  const checked: Checkable = checking.create(scope, { control: "internal" });
+
+  // @ts-expect-error A scope is required even when the options are optional.
+  aggregateActivation.create();
+  // @ts-expect-error The shared contract preserves required creation options.
+  checking.create(scope);
+  // @ts-expect-error The shared creation operation is readonly.
+  checking.create = checking.create;
+  // @ts-expect-error The common factory contract is a type-only export.
+  capabilityEntries.CapabilityFactoryApi;
+  void [
+    checked,
+    Opening satisfies CapabilityFactoryApi<Openable, [options: OpenableOptionsType]>,
+    ExclusiveOpening satisfies CapabilityFactoryApi<ExclusiveOpenableGroup, [options: ExclusiveOpenableGroupOptionsType]>,
+    MultipleOpening satisfies CapabilityFactoryApi<MultipleOpenableGroup, [options: MultipleOpenableGroupOptionsType]>,
+    Progress satisfies CapabilityFactoryApi<Progressible, [options: ProgressibleOptionsType]>,
+  ];
+}
+
+void consumeCapabilityFactoryContracts;
 
 function consumeCapabilityEntries(openAuthority: OpenStateAuthority, checkedAuthority: CheckedStateAuthority): void {
   const leafActivationApi: activationEntry.ActivationApi = capabilityEntries.Activation;
@@ -563,10 +592,11 @@ function consumeInputting(): void {
   };
   const aggregateOptions: capabilityEntries.InputtableOptionsType<number> = options;
   const leafOptions: inputtingEntry.InputtableOptionsType<number> = aggregateOptions;
+  const numericFactory: CapabilityFactoryApi<Inputtable<number>, [options: InputtableOptionsType<number>]> = leafApi;
 
   const editable: Inputtable<number> = rootApi.create(scope, options);
   const aggregateEditable: capabilityEntries.Inputtable<number> = aggregateApi.create(scope, aggregateOptions);
-  const leafEditable: inputtingEntry.Inputtable<number> = leafApi.create(scope, leafOptions);
+  const leafEditable: inputtingEntry.Inputtable<number> = numericFactory.create(scope, leafOptions);
   const value: InputtableValueType = editable.value;
   const aggregateValue: capabilityEntries.InputtableValueType = value;
   const leafValue: inputtingEntry.InputtableValueType = aggregateValue;

@@ -1,8 +1,8 @@
-# Shared Capability Runtime
+# Shared Capability Contracts and Runtime
 
 Status: **Implemented in Components**
 
-This feature owns the private lifetime mechanism common to [Openable](../opening/index.md),
+This feature owns the common creation contract and private lifetime mechanism for [Openable](../opening/index.md),
 [Activatable](../activation/index.md), [Checkable](../checking/index.md),
 [Progressible](../progress/index.md), [Inputtable](../inputting/index.md),
 [ExclusiveOpenableGroup](../opening/exclusive/index.md) and
@@ -11,6 +11,18 @@ owns its state, operation results and rules for accepting a request or report. T
 [Components shared guide](../../shared/index.md) owns the result-status composition,
 rejection vocabulary, observation-release contracts and in-package observation delivery
 used across families and capabilities.
+
+## Capability creation signatures
+
+[CapabilityFactoryApi](../../../../../../packages/components/src/capabilities/shared/contracts/capability-factory-api.contract.ts)
+describes a readonly `create` operation that receives a borrowed `ComponentScope` first and
+returns the capability. Its options tuple preserves whether the second argument is optional.
+`ActivationApi` allows `[options?: ActivatableOptionsType]`, while `CheckingApi` requires
+`[options: CheckableOptionsType]`. `InputtingApi` specialises `create` so the returned
+`Inputtable<Value>` uses the value domain selected by the options of each call.
+
+The [capability aggregate and Components root](../../exports.md#capability-entries) expose
+`CapabilityFactoryApi` as a type. Each capability entry owns its runtime creation and validation.
 
 ## Private capability lifetime
 

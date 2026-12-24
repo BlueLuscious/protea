@@ -207,8 +207,10 @@ and their contracts.
 | `/capabilities/progress` | `progressibleResultStatuses`, `Progress` | `ProgressApi`, `Progressible`, `ProgressibleChangeType`, `ProgressibleOptionsType`, `ProgressibleResultStatusType`, `ProgressibleResultType` |
 
 The `/capabilities` entry collects these exports and adds `capabilityRejectionReasons`,
-`CapabilityRejectionReasonType` and `CapabilityUnsubscribeType`. Each creation API or vocabulary object
-keeps the same identity wherever it is exported.
+`CapabilityRejectionReasonType`, `CapabilityUnsubscribeType` and the type-only
+[CapabilityFactoryApi](capabilities/shared/index.md#capability-creation-signatures). The Components
+root re-exports all of them. Each creation API or vocabulary object keeps the same identity
+wherever it is exported.
 The aggregate resolves to `dist/capabilities/index.js`, with its matching declaration.
 The `./capabilities/*` pattern resolves each entry directly to
 `dist/capabilities/*/index.js` and its matching declaration. It captures nested keys such as

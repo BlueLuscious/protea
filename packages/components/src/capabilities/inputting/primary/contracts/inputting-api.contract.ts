@@ -1,10 +1,14 @@
 import type { ComponentScope } from "@luscious-garden/protea-core";
+import type { CapabilityFactoryApi } from "../../../shared/contracts/capability-factory-api.contract.js";
 import type { Inputtable } from "./inputtable.contract.js";
 import type { InputtableOptionsType } from "../types/inputtable-options.type.js";
 import type { InputtableValueType } from "../types/inputtable-value.type.js";
 
 /** @description Creates independent confirmed values within borrowed component lifetimes. */
-export interface InputtingApi {
+export interface InputtingApi extends CapabilityFactoryApi<
+  Inputtable<InputtableValueType>,
+  [options: InputtableOptionsType<InputtableValueType>]
+> {
   /**
    * @description Validates the initial value and registers cleanup with an active scope.
    * @remarks The caller owns the supplied scope. The capability owns its value and observations.

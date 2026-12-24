@@ -5,6 +5,7 @@ export * from "./opening/index.js";
 export * from "./opening/exclusive/index.js";
 export * from "./opening/multiple/index.js";
 export * from "./progress/index.js";
+export type { CapabilityFactoryApi } from "./shared/contracts/capability-factory-api.contract.js";
 export { capabilityRejectionReasons } from "../shared/constants/capability-rejection-reasons.constant.js";
 export type { CapabilityRejectionReasonType } from "../shared/types/capability-rejection-reason.type.js";
 export type { CapabilityUnsubscribeType } from "../shared/types/capability-unsubscribe.type.js";

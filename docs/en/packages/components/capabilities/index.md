@@ -19,7 +19,7 @@ contracts. The Components root also exposes these values and types.
 | [ExclusiveOpenableGroup](opening/exclusive/index.md) | Fixed member keys, one open member or none, requests and observation. |
 | [MultipleOpenableGroup](opening/multiple/index.md) | Fixed member keys, independent open membership, requests and observation. |
 | [Progressible](progress/index.md) | Accepted measurements, a fixed total, report results and change observation. |
-| [Shared](shared/index.md) | Private lifetime eligibility and the boolean state authority mechanism. |
+| [Shared](shared/index.md) | Capability creation signatures, private lifetime eligibility and the boolean state authority mechanism. |
 
 ### Domain organisation
 

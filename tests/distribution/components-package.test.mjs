@@ -369,6 +369,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "capabilities/inputting/primary/types/internal/inputtable-denial.type",
       openingRuntime,
       "capabilities/progress/primary/runtime/progressible",
+      "capabilities/shared/contracts/capability-factory-api.contract",
       "capabilities/shared/runtime/capability-lifetime",
       "families/button/shared/contracts/internal/button-availability.contract",
       "families/button/shared/runtime/button-availability",
