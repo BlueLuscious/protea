@@ -43,7 +43,6 @@ export class NumberInputComponent extends ComponentBase<NumberInputOptionsType> 
   get value(): number {
     return this.#confirmed.value;
   }
-
 }
 
 Object.freeze(NumberInputComponent);

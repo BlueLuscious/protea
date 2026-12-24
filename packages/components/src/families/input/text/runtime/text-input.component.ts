@@ -43,7 +43,6 @@ export class TextInputComponent extends ComponentBase<TextInputOptionsType | und
   get value(): string {
     return this.#confirmed.value;
   }
-
 }
 
 Object.freeze(TextInputComponent);

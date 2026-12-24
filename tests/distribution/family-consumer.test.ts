@@ -459,7 +459,6 @@ function consumeFamilies(authority: OpenStateAuthority): void {
 
   class SaveButton extends ButtonComponent {
     static override readonly identity = Object.freeze({ name: "save-button" });
-
     readonly action = "save";
   }
 

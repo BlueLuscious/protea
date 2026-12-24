@@ -52,7 +52,6 @@ const receiveMessage = Symbol("receive-message");
 
 class NoticeModel extends ComponentBase<{ message: string }> {
   static readonly identity = identity;
-
   #message: string;
 
   constructor(context: ComponentContext<{ message: string }>) {
@@ -84,7 +83,6 @@ sharedInstance.addCleanup(() => {});
 
 class OptionalNotice extends ComponentBase<{ message: string } | undefined> {
   static readonly identity = Object.freeze({ name: "optional-notice" });
-
   readonly message: string;
 
   constructor(context: ComponentContext<{ message: string } | undefined>) {
@@ -216,10 +214,11 @@ void scopeInstance;
 // Independently authored structural instances participate without inheriting the base.
 class DirectNotice implements ComponentInstance {
   static readonly identity = Object.freeze({ name: "direct-notice" });
-
   readonly #scope: ComponentScope;
   readonly identity: ComponentIdentity;
+
   readonly dispose: () => void;
+
   readonly message: string;
 
   constructor({ identity, scope, options }: ComponentContext<{ message: string }>) {
@@ -294,7 +293,6 @@ Component.create(textOrNumber, undefined);
 
 class GenericModel<Value> extends ComponentBase<{ value: Value }> {
   static readonly identity = Object.freeze({ name: "generic-model" });
-
   readonly value: Value;
 
   constructor(context: ComponentContext<{ value: Value }>) {
