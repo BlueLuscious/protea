@@ -18,7 +18,7 @@ distribution measurements and comparison limits.
 | [Inputting runtime](../../../../tests/runtime/inputtable.test.mjs) | Direct capability creation and custom Core composition, admission and equality, repeated and nested requests, observation, failures and borrowed lifetime cleanup. | [Inputtable](capabilities/inputting/index.md). |
 | [Exclusive group and Accordion runtime](../../../../tests/runtime/exclusive-openable-group.test.mjs) | Captured keys, initial opening, atomic replacement, repeated and stale close requests, validation, observation, reentrancy, cleanup and family composition through both construction routes. | [ExclusiveOpening](capabilities/opening/exclusive/index.md) and [Accordion](families/accordion/index.md). |
 | [MultipleOpening and Multiple Accordion runtime](../../../../tests/runtime/multiple-accordion.test.mjs) | Direct capability construction and both component construction routes, immutable ordered snapshots, validation, request outcomes, synchronous observation, reentrancy, observer failure and finalisation. | [MultipleOpening](capabilities/opening/multiple/index.md) and [Multiple Accordion](families/accordion/index.md#multiple-requests-and-finalisation). |
-| [Button runtime](../../../../tests/runtime/button.test.mjs) | Independent lifetime, availability, activation, listener changes and terminal behaviour through `Button.create`. | [Button](families/button/index.md). |
+| [Button runtime](../../../../tests/runtime/button.test.mjs) | Both creation routes, independent lifetime, availability, activation, listener changes and terminal behaviour. | [Button](families/button/index.md). |
 | [ToggleButton runtime](../../../../tests/runtime/toggle-button.test.mjs) | Both construction routes, independent state, pressed inversion, availability, observation, reentrancy, failure and finalisation. | [ToggleButton](families/button/index.md#toggle-button). |
 | [Modal runtime](../../../../tests/runtime/modal.test.mjs) | Shared class identity and independent instances, internal and external opening authority, failed setup, terminal projection and application-owned Button collaboration. | [Modal](families/modal/index.md). |
 | [Input runtime](../../../../tests/runtime/input.test.mjs) | Generic member API and explicit Core creation, canonical class identity, independent domains and values, admission, refusal, observation, failures and owned instance finalisation. | [Generic Input](families/input/index.md#generic-editor-construction). |
@@ -38,16 +38,18 @@ owns the separate consumer that installs only Core.
 
 The [capability fixture](../../../../tests/distribution/capability-consumer.test.ts) checks
 aggregate and individual imports, authority modes, request results, vocabularies and scope ownership.
-It also checks determinate progress configuration, readings and report outcomes, and generic
-Inputting inference, typed domain requests and change snapshots.
-The [family fixture](../../../../tests/distribution/family-consumer.test.ts) checks frozen member APIs and
-explicit Core creation for every concrete family and variant. It checks named subpath imports,
+It exercises the [shared factory contract](capabilities/shared/index.md#capability-creation-signatures)
+for all seven factories, including the required scope and optional or required options. It also
+checks determinate progress configuration, readings and report outcomes, and generic Inputting
+inference, typed domain requests and change snapshots.
+The [family fixture](../../../../tests/distribution/family-consumer.test.ts) checks readonly member APIs
+and explicit Core creation for every concrete family and variant. It checks named subpath imports,
 inferred options and instance methods, identity and lifetime contracts, operation results and
 public family contracts, including generic Input domain inference. The distribution suite also
 emits declarations from individual class and family entries and checks their downstream
-consumption under NodeNext and Bundler. Fresh Node imports exercise
-all 32 public entries, including each family aggregate, individual variants and
-the three independent Opening capability entries.
+consumption under NodeNext and Bundler. Fresh Node imports verify frozen factory objects at
+runtime and exercise all 32 public entries, including each family aggregate, individual variants
+and the three independent Opening capability entries.
 
 The [web example](../../../../examples/web/README.md) owns the native browser cases, including
 interaction and connection teardown. The packed Components consumer typechecks every example

@@ -1,7 +1,7 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Checkbox, Input, Modal, NumberInput, RadioGroup, Select,
-Sidebar, Tabs, TextInput and ToggleButton to native HTML.
+This local page connects Accordion, Button, Checkbox, Input, Modal, MultipleAccordion, NumberInput,
+RadioGroup, Select, Sidebar, Tabs, TextInput and ToggleButton to native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
 The page's [import map](index.html) maps each component member API directly to
 `packages/components/dist/families/<key>/index.js`, using the family or variant key

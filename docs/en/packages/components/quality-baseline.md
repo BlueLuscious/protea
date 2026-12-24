@@ -208,6 +208,31 @@ The build measurements include process launch and exclude source copying and pac
 The warm build ranges overlap and the Components typecheck times are close. Treat the timings
 as local observations with the identical controls as comparison context.
 
+### Integration candidate distribution
+
+Fresh isolated builds with Node `24.22.2`, TypeScript `5.9.3` and pnpm `10.28.1` compare F with
+`a92832cce992caab130fb0a4a3062f3d891e5bec` and the documentation review immediately following
+that revision. The latter updates JSDoc for confirmed values, observation listeners and the
+capability factory contract, and removes a trailing blank line from the multiple opening runtime.
+
+| Metric | F | `a92832c` | With final documentation review |
+| --- | ---: | ---: | ---: |
+| Compressed Components archive | 59,918 B | 59,893 B | 59,965 B |
+| Emitted Components JavaScript | 128,863 B | 128,965 B | 129,174 B |
+| Emitted Components declarations | 162,031 B | 161,830 B | 161,856 B |
+| Components JavaScript / declaration files | 187 / 187 | 188 / 188 | 188 / 188 |
+| Components root runtime / declaration modules | 74 / 175 | 74 / 176 | 74 / 176 |
+| `/capabilities` runtime / declaration modules | 36 / 78 | 36 / 79 | 36 / 79 |
+| Compressed Core archive | 8,020 B | 8,104 B | 8,104 B |
+
+The shared capability factory contract adds one declaration to the root and capability aggregate
+graphs, and its emitted JavaScript stub is unreferenced. Runtime reach and named runtime exports
+match F on the eight inspected entries. Compared with F, only the executable bodies of the
+Checking and Opening runtimes changed, moving the frozen policies into private static class fields.
+The review after `a92832c` changes emitted documentation. The Core JavaScript and declarations
+match F byte-for-byte, and the Core archive difference comes from its README. This distribution
+check does not replace the timings and heap observations for F above.
+
 ## Reproduction and comparison limits
 
 Build and pack Core and Components using the [workspace tooling](../../tooling/workspace/index.md)

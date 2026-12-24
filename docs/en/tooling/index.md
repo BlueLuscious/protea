@@ -65,7 +65,7 @@ pnpm run verify
 | --- | --- |
 | `pnpm run build` | Produce JavaScript and declarations for Core, then Components through [workspace tooling](workspace/index.md). |
 | `pnpm run typecheck` | Build Core, then run strict no-emit checking for both production projects. |
-| `pnpm run lint` | Check actual package, tooling, test and ESLint inputs with zero warnings. |
+| `pnpm run lint` | Check package, tooling, test and example sources, plus the ESLint configuration, with zero warnings. |
 | `pnpm run format` | Format root/package manifests, Prettier configuration and ESLint configuration. |
 | `pnpm run format:check` | Check that same explicit scope without writing. |
 | `pnpm run test:tooling` | Exercise build ownership and failure boundaries using isolated candidates. |

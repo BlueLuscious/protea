@@ -191,4 +191,3 @@ export class MultipleOpenableGroup implements MultipleOpenableGroupContract {
     this.#listeners.clear();
   }
 }
-

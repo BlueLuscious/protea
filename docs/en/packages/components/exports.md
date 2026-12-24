@@ -17,10 +17,12 @@ guides for semantics.
 
 ## Contracts and values
 
-Named API contracts live in their family or capability's `contracts/` directory alongside
-the other public contracts. `AccordionApi` lives in `src/families/accordion/primary/contracts/` and
-`MultipleAccordionApi` lives in `src/families/accordion/multiple/contracts/`. Each is exported
-through its respective member entry.
+Member API contracts live in their member's `contracts/` directory and are exported through that
+member's entry. For example, `AccordionApi` lives in `src/families/accordion/primary/contracts/`
+and `MultipleAccordionApi` lives in `src/families/accordion/multiple/contracts/`.
+[Shared family creation contracts](shared/index.md#component-creation-signatures) and
+[shared capability creation contracts](capabilities/shared/index.md#capability-creation-signatures)
+are available from their respective aggregates and the package root.
 
 | Contract | Operation | Result |
 | --- | --- | --- |

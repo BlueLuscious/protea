@@ -20,7 +20,11 @@ export class ConfirmedValue<
 > {
   /** @description Eligibility of this runtime within its borrowed scope. */
   readonly #lifetime: CapabilityLifetime;
-  /** @description Validates and prepares a value or returns a domain refusal. */
+  /**
+   * @description Applies the domain's admission and preparation rules before commitment.
+   * @param candidate - The value supplied by the request.
+   * @returns A prepared value or a domain refusal.
+   */
   readonly #prepare: (candidate: unknown) => Value | Refusal;
   /** @description Independent observers of effective value changes. */
   readonly #listeners: ObservationListeners<[InputtableValueChangeType<Value>]>;
