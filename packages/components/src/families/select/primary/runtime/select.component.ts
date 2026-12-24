@@ -1,6 +1,6 @@
 import { ComponentBase, type ComponentContext, type ComponentIdentity } from "@luscious-garden/protea-core";
 import type { SelectInstance } from "../contracts/select-instance.contract.js";
-import type { SelectOption } from "../contracts/select-option.contract.js";
+import type { SelectOption } from "../../shared/contracts/select-option.contract.js";
 import type { SelectOptionsType } from "../types/select-options.type.js";
 import { SelectState } from "./internal/select-state.js";
 

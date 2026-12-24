@@ -7,6 +7,7 @@ application owns the selection and its policy. A host uses the option values for
 supplies labels and presentation.
 The [native theme example](../../../../../../examples/web/README.md#try-theme-selection) supplies
 an application-owned authority and connects Select to a labelled native chooser.
+For a component-owned set of zero or more values, use the [MultipleSelect variant](multiple/index.md).
 
 ## Construction and ownership
 
@@ -16,16 +17,22 @@ Import `Select`, `SelectComponent` and their public family types from
 `Component.create(SelectComponent, config)` create an independent instance with its own Core lifetime.
 The caller owns disposal. The [exports guide](../../exports.md#family-entries) lists the exact exports.
 
-`SelectOptionsType` requires ordered `options` and a borrowed `SelectionAuthority`. Each
-`SelectOption` has a non-empty string `value` and an optional boolean `disabled`. Identity
-uses the exact string. Construction captures the records yielded by the options array in
-iteration order. An empty array, an empty capture, duplicate values and malformed records
-raise `TypeError` before Select reads `authority`. The instance freezes the copied array and
-records and exposes the captured list as readonly `options`.
+`SelectOptionsType` requires ordered `options` and a borrowed `SelectionAuthority`. Select captures
+the option catalogue before reading `authority`.
 
 The authority supplies the initial `selectedValue`, which must belong to the captured options.
 It may be a disabled option. Each instance keeps its own observations and lifetime, including
 when instances borrow the same authority.
+
+## Option catalogue
+
+Both Select members use a fixed catalogue of `SelectOption` records. Each option has a unique,
+non-empty string `value` and an optional boolean `disabled`. Identity uses the exact string.
+Construction captures the records yielded by the options array in iteration order. An empty
+array, an empty capture, duplicate values and malformed records throw `TypeError`. The shared
+catalogue freezes the copied array and records and indexes them for lookup. Each instance exposes
+the captured list as readonly `options`.
+[SelectCatalogue](../../../../../../packages/components/src/families/select/shared/runtime/select-catalogue.ts)
 
 ## Runtime
 
@@ -33,8 +40,8 @@ The [SelectComponent](../../../../../../packages/components/src/families/select/
 The component implements [SelectInstance](../../../../../../packages/components/src/families/select/primary/contracts/select-instance.contract.ts)
 by delegating to its private
 [SelectState](../../../../../../packages/components/src/families/select/primary/runtime/internal/select-state.ts).
-That state captures the option list, connects to the borrowed authority on Core's scope and
-coordinates requests and observations.
+That state uses the shared option capture, connects to the borrowed authority on Core's scope
+and coordinates requests and observations.
 
 ## Selection authority
 

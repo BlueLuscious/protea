@@ -203,6 +203,7 @@ import {
   type SelectResultType as SubpathSelectResultType,
   type SelectionAuthority as SubpathSelectionAuthority,
 } from "@luscious-garden/protea-components/select";
+import * as MultipleSelectEntry from "@luscious-garden/protea-components/select/multiple";
 import {
   TabsComponent as SubpathTabsComponent,
   Tabs as SubpathTabs,
@@ -226,12 +227,12 @@ import {
 } from "@luscious-garden/protea-components/input/text";
 import * as FamiliesAggregate from "@luscious-garden/protea-components/families";
 import * as InputFamily from "@luscious-garden/protea-components/families/input";
+import * as SelectFamily from "@luscious-garden/protea-components/families/select";
 import { AccordionComponent as FamilyAccordion, MultipleAccordionComponent as FamilyMultipleAccordion } from "@luscious-garden/protea-components/families/accordion";
 import { ButtonComponent as FamilyButton, ToggleButtonComponent as FamilyToggleButton } from "@luscious-garden/protea-components/families/button";
 import { CheckboxComponent as FamilyCheckbox } from "@luscious-garden/protea-components/families/checkbox";
 import { ModalComponent as FamilyModal } from "@luscious-garden/protea-components/families/modal";
 import { RadioGroupComponent as FamilyRadioGroup } from "@luscious-garden/protea-components/families/radio-group";
-import { SelectComponent as FamilySelect } from "@luscious-garden/protea-components/families/select";
 import { SidebarComponent as FamilySidebar } from "@luscious-garden/protea-components/families/sidebar";
 import { TabsComponent as FamilyTabs } from "@luscious-garden/protea-components/families/tabs";
 // @ts-expect-error The definitions aggregate is retired.
@@ -968,6 +969,65 @@ function consumeSelect(authority: SelectionAuthority): void {
 
 void consumeSelect;
 
+function consumeMultipleSelect(authority: SelectionAuthority): void {
+  const option: SelectOption = { value: "first", disabled: true };
+  const options: readonly MultipleSelectEntry.SelectOption[] = [option, { value: "second" }];
+  const config: MultipleSelectEntry.MultipleSelectOptionsType = { options, initialSelectedValues: [] };
+  const api: MultipleSelectEntry.MultipleSelectApi = SelectFamily.MultipleSelect;
+
+  const multiple: MultipleSelectEntry.MultipleSelectInstance = api.create(config);
+  const direct = Component.create(MultipleSelectEntry.MultipleSelectComponent, { options });
+  const familyInstance: SelectFamily.MultipleSelectInstance = direct;
+  const captured: readonly SelectOption[] = direct.options;
+  const values: readonly string[] = direct.selectedValues;
+  const status: MultipleSelectEntry.MultipleSelectResultStatusType = MultipleSelectEntry.multipleSelectResultStatuses.rejected;
+  const outcome: MultipleSelectEntry.MultipleSelectResultType = multiple.requestSelection(["second"] as const);
+  const release: CapabilityUnsubscribeType = multiple.subscribeSelectionChange((change) => {
+    const snapshot: MultipleSelectEntry.MultipleSelectChangeType = change;
+    const previous: readonly string[] = change.previous;
+    const current: readonly string[] = change.current;
+
+    // @ts-expect-error Observed selections are immutable.
+    change.current.push("first");
+    void [snapshot, previous, current];
+  });
+
+  if (outcome.status === status) {
+    const reason: CapabilityRejectionReasonType = outcome.reason;
+
+    void reason;
+  } else {
+    // @ts-expect-error Successful results carry no rejection reason.
+    outcome.reason;
+  }
+
+  multiple.requestSelection([]);
+  release();
+  multiple.dispose();
+  direct.dispose();
+  void [familyInstance, captured, values];
+
+  // @ts-expect-error The fixed catalogue is required.
+  api.create({});
+  // @ts-expect-error Core requires the same configuration.
+  Component.create(MultipleSelectEntry.MultipleSelectComponent);
+  // @ts-expect-error Explicit initial values must be an array.
+  api.create({ options, initialSelectedValues: undefined });
+  // @ts-expect-error The multiple variant owns the selection.
+  api.create({ options, authority });
+  // @ts-expect-error Multiple selection requests require an array of values.
+  direct.requestSelection("second");
+  // @ts-expect-error The selected values and their array are readonly.
+  direct.selectedValues.push("second");
+  // @ts-expect-error The multiple variant exposes only the plural selection.
+  direct.selectedValue;
+}
+
+void consumeMultipleSelect;
+
+// @ts-expect-error The single Select entry does not expose the multiple variant's types.
+export type { MultipleSelectInstance as SingleEntryMultipleSelectInstance } from "@luscious-garden/protea-components/select";
+
 function consumeTabs(): void {
   const preview: TabOption = { key: "preview", panelKey: "note-preview" };
   const history: SubpathTabOption = { key: "history", panelKey: "note-history" };
@@ -1371,7 +1431,7 @@ const aggregateComponents: [
   typeof CheckboxComponent, typeof ModalComponent, typeof RadioGroupComponent, typeof SelectComponent, typeof SidebarComponent, typeof TabsComponent,
 ] = [
   FamilyAccordion, FamilyMultipleAccordion, FamilyButton, FamilyToggleButton,
-  FamilyCheckbox, FamilyModal, FamilyRadioGroup, FamilySelect, FamilySidebar, FamilyTabs,
+  FamilyCheckbox, FamilyModal, FamilyRadioGroup, SelectFamily.SelectComponent, FamilySidebar, FamilyTabs,
 ];
 void aggregateComponents;
 

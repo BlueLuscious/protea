@@ -19,6 +19,7 @@ async function checkFamilyDeclarations(consumer) {
     ["modal", "Modal", '{ control: "internal" }'],
     ["radio-group", "RadioGroup", '{ choices: [{ key: "one" }] }'],
     ["select", "Select", '{ options: [{ value: "one" }], authority: { selectedValue: "one", requestSelection: () => true, subscribeSelectionChange: () => () => {} } }'],
+    ["select/multiple", "MultipleSelect", '{ options: [{ value: "one" }] }'],
     ["sidebar", "Sidebar", '{ control: "internal" }'],
     ["tabs", "Tabs", '{ tabs: [{ key: "one", panelKey: "panel" }], initialTabKey: "one" }'],
   ];
@@ -152,6 +153,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     assert.equal(manifest.sideEffects, false);
 
     const multipleAccordionKey = "accordion/multiple";
+    const multipleSelectKey = "select/multiple";
     const toggleButtonKey = "button/toggle";
     const familyMembers = {
       accordion: ["accordion", multipleAccordionKey],
@@ -160,7 +162,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       input: ["input", "input/number", "input/text"],
       modal: ["modal"],
       "radio-group": ["radio-group"],
-      select: ["select"],
+      select: ["select", multipleSelectKey],
       sidebar: ["sidebar"],
       tabs: ["tabs"],
     };
@@ -169,6 +171,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const constructionTargets = constructionKeys.map((key) => `families/${key}/index`);
     const variantClassNames = {
       [multipleAccordionKey]: "multiple-accordion",
+      [multipleSelectKey]: "multiple-select",
       [toggleButtonKey]: "toggle-button",
       "input/number": "number-input",
       "input/text": "text-input",
@@ -195,6 +198,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       `families/${key}/runtime/${variantClassNames[key] ?? key}.model`,
     ]);
     const selectStateModule = "families/select/primary/runtime/internal/select-state";
+    const selectCatalogueModule = "families/select/shared/runtime/select-catalogue";
     const familyAggregateTargets = familyAggregateKeys.map((key) => `families/${key}/family.api`);
     const capabilityContractKeys = {
       activation: "activation",
@@ -242,7 +246,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 32);
+    assert.equal(expectedRoutes.length, 33);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -382,6 +386,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "shared/contracts/component-factory-api.contract",
       "families/input/number/runtime/internal/number-input.validator",
       "families/input/text/runtime/internal/text-input.validator",
+      "families/select/shared/contracts/select-option.contract",
+      selectCatalogueModule,
       selectStateModule,
       "shared/constants/capability-rejection-reasons.constant",
       "shared/constants/operation-result-statuses.constant",
@@ -487,11 +493,13 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "Accordion", "AccordionComponent", "Activation", "Button", "ButtonComponent",
         "Checkbox", "CheckboxComponent", "Checking", "ExclusiveOpening", "Input", "InputComponent",
         "Inputting", "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent", "MultipleOpening",
+        "MultipleSelect", "MultipleSelectComponent",
         "NumberInput", "NumberInputComponent", "Opening", "Progress", "RadioGroup", "RadioGroupComponent",
         "Select", "SelectComponent", "Sidebar", "SidebarComponent", "Tabs", "TabsComponent",
         "TextInput", "TextInputComponent", "ToggleButton", "ToggleButtonComponent",
         "activatableResultStatuses", "capabilityRejectionReasons",
-        "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "inputtableResultStatuses", "openableResultStatuses",
+        "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "inputtableResultStatuses", "multipleSelectResultStatuses",
+        "openableResultStatuses",
         "progressibleResultStatuses", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
       assert.equal(typeof components.Activation.create, "function");
@@ -518,9 +526,11 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.deepEqual(Object.keys(families).sort(), [
         "Accordion", "AccordionComponent", "Button", "ButtonComponent", "Checkbox", "CheckboxComponent",
         "Input", "InputComponent", "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent",
+        "MultipleSelect", "MultipleSelectComponent",
         "NumberInput", "NumberInputComponent", "RadioGroup", "RadioGroupComponent", "Select", "SelectComponent",
         "Sidebar", "SidebarComponent", "Tabs", "TabsComponent", "TextInput", "TextInputComponent",
-        "ToggleButton", "ToggleButtonComponent", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
+        "ToggleButton", "ToggleButtonComponent", "multipleSelectResultStatuses", "radioGroupResultStatuses", "selectResultStatuses",
+        "tabsResultStatuses",
       ]);
       for (const [name, value] of Object.entries(families)) {
         assert.equal(value, components[name]);
@@ -801,6 +811,29 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(directSelect.lifecycle, "active");
       assert.deepEqual(directSelect.requestSelection("system"), { status: "changed" });
       directSelect.dispose();
+
+      const multipleSelectEntry = await import("@luscious-garden/protea-components/select/multiple");
+      assert.deepEqual(Object.keys(multipleSelectEntry), ["MultipleSelect", "MultipleSelectComponent", "multipleSelectResultStatuses"]);
+      const { MultipleSelect, MultipleSelectComponent, multipleSelectResultStatuses } = multipleSelectEntry;
+      assert.equal(MultipleSelect, families.MultipleSelect);
+      assert.equal(MultipleSelectComponent, components.MultipleSelectComponent);
+      assert.equal(multipleSelectResultStatuses, components.multipleSelectResultStatuses);
+      assert.deepEqual(multipleSelectResultStatuses, { changed: "changed", unchanged: "unchanged", rejected: "rejected" });
+      assert.deepEqual(MultipleSelectComponent.identity, { namespace: "protea", name: "multiple-select" });
+
+      const convenientMultipleSelect = createDetached(MultipleSelect, { options: selectOptions });
+      const directMultipleSelect = Component.create(MultipleSelectComponent, {
+        options: selectOptions, initialSelectedValues: ["system", "light"],
+      });
+      assertDirectComponent(convenientMultipleSelect, MultipleSelectComponent, "selectedValues");
+      assertDirectComponent(directMultipleSelect, MultipleSelectComponent, "selectedValues");
+      assert.equal(convenientMultipleSelect.identity, MultipleSelectComponent.identity);
+      assert.equal(directMultipleSelect.identity, convenientMultipleSelect.identity);
+      assert.deepEqual(convenientMultipleSelect.selectedValues, []);
+      assert.deepEqual(directMultipleSelect.selectedValues, ["light", "system"]);
+      assert.deepEqual(convenientMultipleSelect.requestSelection(["system", "dark"]), { status: "changed" });
+      convenientMultipleSelect.dispose();
+      directMultipleSelect.dispose();
 
       const tabsEntry = await import("@luscious-garden/protea-components/tabs");
       assert.deepEqual(Object.keys(tabsEntry), ["Tabs", "TabsComponent", "tabsResultStatuses"]);
@@ -1087,15 +1120,17 @@ test("packed Components borrows the installed Core and exposes only the implemen
       .filter((key) => familyMembers[key].length > 1)
       .map((key) => `families/${key}/family.api`);
     const singletonAggregates = familyAggregateTargets.filter((target) => !multiMemberAggregates.includes(target));
-    const allClasses = [...Object.values(classTargets), selectStateModule];
-    const classModules = (key) => key === "select"
-      ? [classTargets[key], selectStateModule]
-      : [classTargets[key]];
+    const allConstructionModules = [...Object.values(classTargets), selectStateModule, selectCatalogueModule];
+    const supportingModules = {
+      select: [selectStateModule, selectCatalogueModule],
+      [multipleSelectKey]: [selectCatalogueModule],
+    };
+    const constructionModules = (key) => [classTargets[key], ...(supportingModules[key] ?? [])];
     const familyBoundary = [
-      ...constructionTargets, ...allClasses, ...familyAggregateTargets,
+      ...constructionTargets, ...allConstructionModules, ...familyAggregateTargets,
       "families/index", "index", "capabilities/index",
     ];
-    const allFamilyMembers = [...constructionTargets, ...allClasses, ...multiMemberAggregates];
+    const allFamilyMembers = [...constructionTargets, ...allConstructionModules, ...multiMemberAggregates];
     const groupExcluded = singletonAggregates;
     const routeIsolation = [
       [".", ["index", "families/index", "capabilities/index", ...allFamilyMembers, ...capabilityTargets], groupExcluded],
@@ -1105,14 +1140,14 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
     for (const key of constructionKeys) {
       const api = `families/${key}/index`;
-      const construction = [api, ...classModules(key)];
+      const construction = [api, ...constructionModules(key)];
       routeIsolation.push([key, construction, familyBoundary.filter((target) => !construction.includes(target))]);
     }
 
     for (const [key, members] of Object.entries(familyMembers)) {
       const expected = [
         `families/${key}/family.api`,
-        ...members.flatMap((member) => [`families/${member}/index`, ...classModules(member)]),
+        ...members.flatMap((member) => [`families/${member}/index`, ...constructionModules(member)]),
       ];
 
       routeIsolation.push([`families/${key}`, expected, familyBoundary.filter((target) => !expected.includes(target))]);

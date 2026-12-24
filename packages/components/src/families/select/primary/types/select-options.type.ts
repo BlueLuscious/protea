@@ -1,5 +1,5 @@
 import type { SelectionAuthority } from "../contracts/selection-authority.contract.js";
-import type { SelectOption } from "../contracts/select-option.contract.js";
+import type { SelectOption } from "../../shared/contracts/select-option.contract.js";
 
 /** @description Configures a Select with fixed options and one external selection owner. */
 export type SelectOptionsType = {

@@ -4,17 +4,18 @@ import { capabilityRejectionReasons } from "../../../../../shared/constants/capa
 import type { CapabilityRejectionReasonType } from "../../../../../shared/types/capability-rejection-reason.type.js";
 import type { CapabilityUnsubscribeType } from "../../../../../shared/types/capability-unsubscribe.type.js";
 import { ObservationListeners } from "../../../../../shared/runtime/observation-listeners.js";
+import { SelectCatalogue } from "../../../shared/runtime/select-catalogue.js";
+import type { SelectOption } from "../../../shared/contracts/select-option.contract.js";
 import { selectResultStatuses } from "../../constants/select-result-statuses.constant.js";
 import type { SelectionAuthority } from "../../contracts/selection-authority.contract.js";
-import type { SelectOption } from "../../contracts/select-option.contract.js";
 import type { SelectChangeType } from "../../types/select-change.type.js";
 import type { SelectOptionsType } from "../../types/select-options.type.js";
 import type { SelectResultType } from "../../types/select-result.type.js";
 
 /** @description Coordinates the captured options and connection to the borrowed selection authority. */
 export class SelectState {
-  /** @description Ordered option snapshots used to validate and present the selection. */
-  readonly options: readonly SelectOption[];
+  /** @description The captured option catalogue used to validate and present the selection. */
+  readonly #catalogue: SelectCatalogue;
   /** @description The Core scope for lifetime checks and source release registration. */
   readonly #scope: ComponentScope;
   /** @description Ordered observations of effective selection changes. */
@@ -49,7 +50,7 @@ export class SelectState {
     OptionsValidator.requireNonArrayObject(config, "Select configuration must supply options and a selection authority.");
 
     this.#scope = scope;
-    this.options = this.#captureOptions(config.options);
+    this.#catalogue = new SelectCatalogue(config.options);
     this.#listeners = new ObservationListeners(() => this.#isActive());
 
     const authority = config.authority;
@@ -80,6 +81,14 @@ export class SelectState {
   }
 
   /**
+   * @description Reads the captured option catalogue.
+   * @returns Frozen option records in catalogue order.
+   */
+  get options(): readonly SelectOption[] {
+    return this.#catalogue.options;
+  }
+
+  /**
    * @description Reads the effective source value or the retained selection after finalisation.
    * @returns The last valid selection after the read.
    */
@@ -88,7 +97,7 @@ export class SelectState {
     if (connection !== undefined && this.#isActive()) {
       const value = connection.authority.selectedValue;
       if (this.#isActive()) {
-        this.#lastSelection = this.#requireOption(value).value;
+        this.#lastSelection = this.#catalogue.requireOption(value).value;
       }
     }
 
@@ -110,7 +119,7 @@ export class SelectState {
       return this.#reject(capabilityRejectionReasons.busy);
     }
 
-    const target = this.#requireOption(nextValue);
+    const target = this.#catalogue.requireOption(nextValue);
     this.#busy = true;
 
     try {
@@ -173,70 +182,6 @@ export class SelectState {
   }
 
   /**
-   * @description Copies and freezes a non-empty ordered set of unique valid option records.
-   * @param input - The supplied option list.
-   * @returns Frozen options and records owned by this state.
-   * @throws {TypeError} If the list is invalid, yields no records or contains invalid options.
-   */
-  #captureOptions(input: unknown): readonly SelectOption[] {
-    if (!Array.isArray(input) || input.length === 0) {
-      throw new TypeError("Select requires a non-empty list of options.");
-    }
-
-    const records: readonly unknown[] = input;
-    const values = new Set<string>();
-    const options: SelectOption[] = [];
-
-    for (const record of records) {
-      if (record === null || typeof record !== "object" || Array.isArray(record) || !("value" in record)) {
-        throw new TypeError("A Select option must be a record with a value.");
-      }
-
-      const { value } = record;
-      if (typeof value !== "string" || value.length === 0 || values.has(value)) {
-        throw new TypeError("Select option values must be unique non-empty strings.");
-      }
-
-      if ("disabled" in record) {
-        const { disabled } = record;
-        if (typeof disabled !== "boolean") {
-          throw new TypeError("A Select option's disabled flag must be a boolean.");
-        }
-
-        options.push(Object.freeze({ value, disabled }));
-      } else {
-        options.push(Object.freeze({ value }));
-      }
-
-      values.add(value);
-    }
-
-    if (options.length === 0) {
-      throw new TypeError("The Select options array must yield at least one record.");
-    }
-
-    return Object.freeze(options);
-  }
-
-  /**
-   * @description Resolves an exact option key against the captured set.
-   * @param value - A value supplied by a caller or the authority.
-   * @returns The matching captured option record.
-   */
-  #requireOption(value: unknown): SelectOption {
-    if (typeof value !== "string" || value.length === 0) {
-      throw new TypeError("A selection value must be a non-empty string.");
-    }
-
-    const option = this.options.find((choice) => choice.value === value);
-    if (option === undefined) {
-      throw new RangeError("The selection value is outside the Select option set.");
-    }
-
-    return option;
-  }
-
-  /**
    * @description Connects to the source and accounts for changes during registration.
    * @param authority - Receiver of the captured subscription operation.
    * @param subscribe - The captured source subscription operation.
@@ -292,8 +237,8 @@ export class SelectState {
         throw new TypeError("A selection change must describe two distinct option values.");
       }
 
-      const previous = this.#requireOption(change.previous).value;
-      const current = this.#requireOption(change.current).value;
+      const previous = this.#catalogue.requireOption(change.previous).value;
+      const current = this.#catalogue.requireOption(change.current).value;
       if (previous === current) {
         throw new TypeError("A selection change must describe two distinct option values.");
       }
