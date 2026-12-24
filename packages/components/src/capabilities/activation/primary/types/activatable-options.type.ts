@@ -1,6 +1,4 @@
-/**
- * @description Optional synchronous authorisation captured when an activation capability is created.
- */
+/** @description Optional synchronous authorisation captured when an activation capability is created. */
 export type ActivatableOptionsType = {
   /**
    * @description Determines whether an eligible activation request may proceed.

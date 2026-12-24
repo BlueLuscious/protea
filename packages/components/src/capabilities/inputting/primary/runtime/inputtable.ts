@@ -13,9 +13,8 @@ import { ConfirmedValue } from "./internal/confirmed-value.js";
  * @description A confirmed value governed by a caller-supplied synchronous predicate.
  * @typeParam Value - The value domain admitted by the predicate.
  */
-export class Inputtable<
-  Value extends InputtableValueType,
-> extends ConfirmedValue<Value, TInputtableDenial>
+export class Inputtable<Value extends InputtableValueType>
+  extends ConfirmedValue<Value, TInputtableDenial>
   implements InputtableContract<Value> {
   /**
    * @description Captures and validates the initial value and policy within a borrowed scope.

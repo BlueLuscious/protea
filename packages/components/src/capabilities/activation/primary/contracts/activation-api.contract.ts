@@ -2,9 +2,7 @@ import type { ComponentScope } from "@luscious-garden/protea-core";
 import type { Activatable } from "./activatable.contract.js";
 import type { ActivatableOptionsType } from "../types/activatable-options.type.js";
 
-/**
- * @description Creates independent activation capabilities within borrowed component lifetimes.
- */
+/** @description Creates independent activation capabilities within borrowed component lifetimes. */
 export interface ActivationApi {
   /**
    * @description Captures an optional guard and registers capability cleanup with an active scope.

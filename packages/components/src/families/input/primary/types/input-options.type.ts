@@ -5,6 +5,4 @@ import type { InputtableValueType } from "../../../../capabilities/inputting/pri
  * @description Configures the initial value and admission policy of a generic Input instance.
  * @typeParam Value - The value domain admitted by the supplied predicate.
  */
-export type InputOptionsType<
-  Value extends InputtableValueType,
-> = InputtableOptionsType<Value>;
+export type InputOptionsType<Value extends InputtableValueType> = InputtableOptionsType<Value>;

@@ -10,9 +10,7 @@ import type { Activatable as ActivatableContract } from "../contracts/activatabl
 import type { ActivatableOptionsType } from "../types/activatable-options.type.js";
 import type { ActivatableResultType } from "../types/activatable-result.type.js";
 
-/**
- * @description Implements independent activation requests within one borrowed component lifetime.
- */
+/** @description Implements independent activation requests within one borrowed component lifetime. */
 export class Activatable implements ActivatableContract {
   /** @description The capability's eligibility within its borrowed scope. */
   readonly #lifetime: CapabilityLifetime;

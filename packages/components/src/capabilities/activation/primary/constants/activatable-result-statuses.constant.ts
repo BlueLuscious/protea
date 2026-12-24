@@ -1,8 +1,6 @@
 import { operationResultStatuses } from "../../../../shared/constants/operation-result-statuses.constant.js";
 
-/**
- * @description Immutable named outcomes of an activation request.
- */
+/** @description Immutable named outcomes of an activation request. */
 export const activatableResultStatuses = Object.freeze({
   /** @description One activation was accepted. */
   activated: "activated",
