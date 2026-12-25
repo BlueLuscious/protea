@@ -28,6 +28,7 @@
           "@luscious-garden/protea-components/modal": "../../packages/components/dist/families/modal/index.js",
           "@luscious-garden/protea-components/radio-group": "../../packages/components/dist/families/radio-group/index.js",
           "@luscious-garden/protea-components/select": "../../packages/components/dist/families/select/index.js",
+          "@luscious-garden/protea-components/select/multiple": "../../packages/components/dist/families/select/multiple/index.js",
           "@luscious-garden/protea-components/sidebar": "../../packages/components/dist/families/sidebar/index.js",
           "@luscious-garden/protea-components/tabs": "../../packages/components/dist/families/tabs/index.js"
         }
@@ -94,6 +95,83 @@
     </p>
     <p><output id="effective-theme" aria-atomic="true"></output></p>
     <p><label><input id="refuse-theme" type="checkbox"> Refuse theme changes</label></p>
+
+    <section aria-labelledby="release-channels">
+      <h2 id="release-channels">Release channels</h2>
+      <form id="grouped-channel-selection">
+        <p><label for="grouped-channel">Primary channel</label></p>
+        <select id="grouped-channel" name="primary-channel" size="8">
+          <optgroup label="Supported">
+            <option value="stable" selected>Stable</option>
+            <option value="extended-support">Extended support</option>
+          </optgroup>
+          <optgroup label="In development">
+            <option value="preview">Preview</option>
+            <option value="nightly">Nightly</option>
+          </optgroup>
+          <optgroup label="Archived" disabled>
+            <option value="legacy">Legacy</option>
+          </optgroup>
+          <option value="any">Any channel</option>
+        </select>
+        <p><output id="grouped-channel-value" for="grouped-channel" aria-atomic="true"></output></p>
+        <p><label><input id="refuse-channel-changes" type="checkbox"> Refuse primary channel changes</label></p>
+        <p><button id="use-preview-channel" type="button">Use Preview as primary</button></p>
+
+        <p><label for="grouped-channels">Subscribed channels</label></p>
+        <select id="grouped-channels" name="subscribed-channels" multiple size="8">
+          <optgroup label="Supported">
+            <option value="stable" selected>Stable</option>
+            <option value="extended-support">Extended support</option>
+          </optgroup>
+          <optgroup label="In development">
+            <option value="preview">Preview</option>
+            <option value="nightly">Nightly</option>
+          </optgroup>
+          <optgroup label="Archived" disabled>
+            <option value="legacy" selected>Legacy</option>
+          </optgroup>
+          <option value="any">Any channel</option>
+        </select>
+        <p><output id="grouped-channels-value" for="grouped-channels" aria-atomic="true"></output></p>
+        <p><button id="use-recommended-channels" type="button">Use recommended channels</button></p>
+      </form>
+    </section>
+
+    <form id="notification-topics-form">
+      <p>
+        <input id="toggle-all-topics" type="checkbox" aria-controls="notification-topics" disabled>
+        <label for="toggle-all-topics">Select all available topics</label>
+      </p>
+      <fieldset id="notification-topics">
+        <legend>Notification topics</legend>
+        <p>
+          <input id="topic-release" name="notification-topics" type="checkbox" value="release" checked>
+          <label for="topic-release">Release notes</label>
+        </p>
+        <p>
+          <input id="topic-maintenance" name="notification-topics" type="checkbox" value="maintenance">
+          <label for="topic-maintenance">Maintenance windows</label>
+        </p>
+        <p>
+          <input id="topic-security" name="notification-topics" type="checkbox" value="security">
+          <label for="topic-security">Security alerts</label>
+        </p>
+        <p>
+          <input id="topic-legacy" name="notification-topics" type="checkbox" value="legacy" checked disabled>
+          <label for="topic-legacy">Legacy notices</label>
+        </p>
+      </fieldset>
+      <p>
+        <input id="refuse-bulk-topic-changes" type="checkbox">
+        <label for="refuse-bulk-topic-changes">Refuse bulk topic changes</label>
+      </p>
+      <p>
+        <button id="use-recommended-topics" type="button">Use recommended topics</button>
+        <output id="notification-topics-selection"
+          for="topic-release topic-maintenance topic-security topic-legacy" aria-atomic="true"></output>
+      </p>
+    </form>
 
     <section aria-labelledby="note-title">
       <h2 id="note-title">Release notes</h2>

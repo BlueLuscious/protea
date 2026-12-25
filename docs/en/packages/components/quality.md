@@ -25,6 +25,7 @@ distribution measurements and comparison limits.
 | [NumberInput runtime](../../../../tests/runtime/number-input.test.mjs) | Direct and explicit Core creation, independent values, required initial values, safe-integer boundaries, zero normalisation, observation, reentrancy, failure and finalisation. | [NumberInput](families/input/number/index.md). |
 | [RadioGroup runtime](../../../../tests/runtime/radio-group.test.mjs) | Both creation routes, captured choices, initially empty selection, atomic replacement, disabled and invalid keys, observation, reentrancy and finalisation. | [RadioGroup](families/radio-group/index.md). |
 | [Select runtime](../../../../tests/runtime/select.test.mjs) | Both creation routes, captured options, selection authority, request results, change delivery, protocol failures and independent cleanup. | [Select](families/select/index.md). |
+| [MultipleSelect runtime](../../../../tests/runtime/multiple-select.test.mjs) | Both creation routes, immutable ordered snapshots, atomic replacement, disabled additions and removals, input validation, synchronous observation, reentrancy and finalisation. | [MultipleSelect](families/select/multiple/index.md). |
 | [Sidebar runtime](../../../../tests/runtime/sidebar.test.mjs) | Shared class identity and independent instances, changeable logical presence, internal and external opening authority, and ownership and cleanup boundaries. | [Sidebar](families/sidebar/index.md). |
 | [Tabs runtime](../../../../tests/runtime/tabs.test.mjs) | Both creation routes, captured tab-to-panel associations, local selection, disabled and invalid targets, observation, reentrancy and finalisation. | [Tabs](families/tabs/index.md). |
 | [TextInput runtime](../../../../tests/runtime/text-input.test.mjs) | Direct and explicit Core creation, independent values, exact string handling, validation, observation, reentrancy, failure and finalisation. | [TextInput](families/input/text/index.md). |
@@ -45,11 +46,11 @@ inference, typed domain requests and change snapshots.
 The [family fixture](../../../../tests/distribution/family-consumer.test.ts) checks readonly member APIs
 and explicit Core creation for every concrete family and variant. It checks named subpath imports,
 inferred options and instance methods, identity and lifetime contracts, operation results and
-public family contracts, including generic Input domain inference. The distribution suite also
-emits declarations from individual class and family entries and checks their downstream
-consumption under NodeNext and Bundler. Fresh Node imports verify frozen factory objects at
-runtime and exercise all 32 public entries, including each family aggregate, individual variants
-and the three independent Opening capability entries.
+public family contracts, including generic Input domain inference and readonly MultipleSelect
+snapshots. The distribution suite also emits declarations from individual class and family
+entries and checks their downstream consumption under NodeNext and Bundler. Fresh Node imports
+verify frozen factory objects, exercise all 33 public entries and check the independent module
+graphs of `/select` and `/select/multiple`.
 
 The [web example](../../../../examples/web/README.md) owns the native browser cases, including
 interaction and connection teardown. The packed Components consumer typechecks every example

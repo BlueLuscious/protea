@@ -19,7 +19,7 @@ export { SelectComponent } from "./primary/runtime/select.component.js";
 export type { SelectApi } from "./primary/contracts/select-api.contract.js";
 export { selectResultStatuses } from "./primary/constants/select-result-statuses.constant.js";
 export type { SelectInstance } from "./primary/contracts/select-instance.contract.js";
-export type { SelectOption } from "./primary/contracts/select-option.contract.js";
+export type { SelectOption } from "./shared/contracts/select-option.contract.js";
 export type { SelectionAuthority } from "./primary/contracts/selection-authority.contract.js";
 export type { SelectChangeType } from "./primary/types/select-change.type.js";
 export type { SelectOptionsType } from "./primary/types/select-options.type.js";

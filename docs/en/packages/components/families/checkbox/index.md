@@ -54,3 +54,9 @@ and another for a [shared help preference](../../../../../../examples/web/README
 The help control presents the same boolean contract as a switch with `role="switch"`. Its instance
 borrows the application-owned preference that a Button also changes. The page owns each Checkbox
 instance and its disposal.
+
+The [notification topics example](../../../../../../examples/web/README.md#try-the-notification-topics)
+connects labelled checkboxes to one [MultipleSelect](../select/multiple/index.md) for group
+membership. The host maps each native checked value to a member of the group's committed selection.
+Its [group checkbox](../../../../../../examples/web/README.md#try-the-group-checkbox) derives
+native indeterminate presentation from that selection and sends one request for the available members.

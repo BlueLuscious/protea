@@ -1,7 +1,8 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Checkbox, Input, Modal, MultipleAccordion, NumberInput,
-RadioGroup, Select, Sidebar, Tabs, TextInput and ToggleButton to native HTML.
+This local page connects Accordion, Button, Checkbox, Input, Modal, MultipleAccordion,
+MultipleSelect, NumberInput, RadioGroup, Select, Sidebar, Tabs, TextInput and ToggleButton to
+native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
 The page's [import map](index.html) maps each component member API directly to
 `packages/components/dist/families/<key>/index.js`, using the family or variant key
@@ -132,6 +133,73 @@ tracks the latest system theme and reports preference and effective theme change
 The [host connection](theme.mjs) reads the system preference and sets the document root's
 `color-scheme` style from the effective theme. The native output contains the complete
 status message so live updates include its context.
+
+## Try grouped channel selection
+
+1. **Primary channel** starts at **Stable**. Choose **Extended support** and then **Nightly**
+   using the pointer or arrow keys. The groups organise one selection across the control.
+2. Turn on **Refuse primary channel changes** and choose a different channel. The control
+   returns to the committed value. Clear the refusal and activate **Use Preview as primary**
+   to change the preference through the same model.
+3. **Subscribed channels** starts with **Stable** and **Legacy** selected. In Chrome on Windows,
+   use Ctrl-click to add **Extended support**. Use Shift with the pointer or arrow keys to
+   select across enabled groups. A plain click can replace the whole selection and remove
+   the previously selected **Legacy**. The disabled **Archived** group prevents adding
+   **Legacy** through native interaction.
+4. Activate **Use recommended channels** to replace the subscriptions with **Stable** and
+   **Preview** in catalogue order.
+
+The [grouped-select case](grouped-selects.mjs) projects each option's effective disabledness
+into the model's flat catalogue. The native markup owns group labels, membership and focus.
+The [single connection](select.mjs) forwards the chosen value. The
+[multiple connection](multiple-select.mjs) reads the whole `selectedOptions` collection on
+one native `change`. Both restore the effective model selection after the request.
+
+With the initial subscriptions still selected, `selectedOptions` includes **Legacy** and
+the native form data contains only `stable` for `subscribed-channels`. Inspect it with
+`new FormData(document.getElementById("grouped-channel-selection")).getAll("subscribed-channels")`.
+The HTML form entry list includes only selected, enabled options.
+[HTML form entry list](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#constructing-the-entry-list)
+
+## Try the notification topics
+
+1. Find **Notification topics**. **Release notes** and the disabled **Legacy notices** start
+   checked. Click the **Maintenance windows** label or focus its checkbox and press Space.
+   The output includes the three selected values in fieldset order. The other checkboxes
+   keep their values.
+2. Try to activate **Legacy notices**. Its disabled checkbox stays checked. The native form
+   entry list omits it even while the output includes it. Inspect the entries with
+   `new FormData(document.getElementById("notification-topics-form")).getAll("notification-topics")`.
+3. Activate **Use recommended topics**. The model commits **Release notes** and **Security
+   alerts** together, clearing **Legacy notices** and other unselected topics. The disabled
+   checkbox remains disabled.
+
+The [fieldset binding](checkbox-group-control.mjs) projects the committed membership
+from a [MultipleSelect](../../docs/en/packages/components/families/select/multiple/index.md).
+A native change proposes the new checked value for its own enabled member. Reconciliation
+restores the current set when a request is refused. The native fieldset and labels provide
+group semantics and focus.
+
+## Try the group checkbox
+
+1. Reload the page. **Select all available topics** starts mixed because **Release notes** is
+   selected and other available topics are clear. **Legacy notices** is checked and disabled.
+2. Activate the group checkbox by clicking its label or pressing Space while it has focus.
+   All available topics become checked in one change. Activate it again to clear the available
+   topics. **Legacy notices** keeps its previous membership in both cases.
+3. Check one available topic to make the group checkbox mixed. Turn on **Refuse bulk topic
+   changes** and try the group checkbox. It returns to mixed and the individual choices stay
+   as they were. The individual controls remain available.
+4. Turn off the refusal and use **Use recommended topics**. The group checkbox reflects the
+   newly committed partial selection.
+
+The [group checkbox binding](checkbox-group-toggle.mjs) counts only enabled members when
+deriving the aggregate. It projects none as unchecked, some as unchecked and indeterminate,
+and all as checked. With zero enabled members the action is disabled and unchecked. Native
+activation changes the input's draft state, and the binding reconciles both `checked` and
+`indeterminate` from the effective membership. The group checkbox has no submission name,
+so the form data still describes the individual topics.
+[HTML input activation](https://html.spec.whatwg.org/multipage/input.html#the-input-element)
 
 ## Try the note panels
 
@@ -334,6 +402,15 @@ preserves the borrowed instance. Page teardown releases the connections and disp
 The [note order case](radio-group.mjs) owns its RadioGroup and the subscription that updates the
 output. The binding borrows that model and owns the native `change` handling and its projection
 subscription. Ending the case releases those connections and disposes the model.
+
+The [grouped channel case](grouped-selects.mjs) owns the single-choice preference source, both
+models and both output subscriptions. Each binding borrows its model and connects it to a native
+control. Page teardown detaches both bindings and releases output subscriptions before disposing
+the models. The preference source is released last.
+
+The [notification topics case](notification-topics.mjs) owns one membership model. The native
+fieldset and group checkbox bindings borrow that model. Page teardown releases their listeners
+and the output observation before disposing the membership.
 
 The [favourites case](favourites.mjs) owns its ToggleButton, the list projection and the
 availability checkbox's `change` listener. Its native binding borrows the ToggleButton and

@@ -44,6 +44,7 @@ are available from their respective aggregates and the package root.
 | `ModalApi` | `Modal.create(options)` | A fresh `ModalInstance` with an explicit opening authority. |
 | `RadioGroupApi` | `RadioGroup.create(options)` | A fresh `RadioGroupInstance` with fixed choices and an optional local selection. |
 | `SelectApi` | `Select.create(config)` | A fresh `SelectInstance` with fixed options and an application-owned selection authority. |
+| `MultipleSelectApi` | `MultipleSelect.create(options)` | A fresh `MultipleSelectInstance` with fixed options and a component-owned selection set. |
 | `SidebarApi` | `Sidebar.create(options)` | A fresh `SidebarInstance` with an explicit opening authority. |
 | `TabsApi` | `Tabs.create(options)` | A fresh `TabsInstance` with fixed tab-to-panel associations and component-owned selection. |
 
@@ -110,6 +111,8 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `MultipleAccordion`
 - `MultipleAccordionComponent`
 - `MultipleOpening`
+- `MultipleSelect`
+- `MultipleSelectComponent`
 - `NumberInput`
 - `NumberInputComponent`
 - `Opening`
@@ -131,6 +134,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `checkableResultStatuses`
 - `exclusiveOpenableGroupResultStatuses`
 - `inputtableResultStatuses`
+- `multipleSelectResultStatuses`
 - `openableResultStatuses`
 - `progressibleResultStatuses`
 - `radioGroupResultStatuses`
@@ -143,14 +147,15 @@ The root re-exports the public contracts and types from the
 ### Aggregate entries
 
 The exact `/families` entry collects the construction APIs listed below with their public types,
-including `ComponentFactoryApi`. It also exports `radioGroupResultStatuses`,
-`selectResultStatuses` and `tabsResultStatuses`. It resolves to
+including `ComponentFactoryApi`. It also exports `multipleSelectResultStatuses`,
+`radioGroupResultStatuses`, `selectResultStatuses` and `tabsResultStatuses`. It resolves to
 `dist/families/index.js`, with its matching declaration. The root re-exports that same
 aggregate alongside `/capabilities`.
 
 Each `/families/<family>` entry collects the member APIs, component classes and public types
-of that family, including its variants. The general `/families` aggregate re-exports the Accordion, Button and Input
-family aggregates and the individual entries of the other six families.
+of that family, including its variants. The general `/families` aggregate re-exports the
+Accordion, Button, Input and Select family aggregates and the individual entries of the other
+five families.
 
 These aggregates forward the same API objects and component classes as their individual
 entries. Importing them acquires no scope. Instance creation constructs an independent component through Core.
@@ -177,6 +182,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/modal` | `Modal`, `ModalComponent` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
 | `/radio-group` | `RadioGroup`, `RadioGroupComponent`, `radioGroupResultStatuses` | `RadioGroupApi`, `RadioChoice`, `RadioGroupInstance`, `RadioGroupChangeType`, `RadioGroupOptionsType`, `RadioGroupResultStatusType`, `RadioGroupResultType` |
 | `/select` | `Select`, `SelectComponent`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectionAuthority`, `SelectChangeType`, `SelectOptionsType`, `SelectResultStatusType`, `SelectResultType` |
+| `/select/multiple` | `MultipleSelect`, `MultipleSelectComponent`, `multipleSelectResultStatuses` | `MultipleSelectApi`, `MultipleSelectInstance`, `MultipleSelectChangeType`, `MultipleSelectOptionsType`, `MultipleSelectResultStatusType`, `MultipleSelectResultType`, `SelectOption` |
 | `/sidebar` | `Sidebar`, `SidebarComponent` | `SidebarApi`, `SidebarInstance`, `SidebarOptionsType` |
 | `/tabs` | `Tabs`, `TabsComponent`, `tabsResultStatuses` | `TabsApi`, `TabsInstance`, `TabOption`, `TabsChangeType`, `TabsOptionsType`, `TabsResultStatusType`, `TabsResultType` |
 | `/families/accordion` | `Accordion`, `AccordionComponent`, `MultipleAccordion`, `MultipleAccordionComponent` | Public types from `/accordion` and `/accordion/multiple`. |
@@ -185,13 +191,13 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/families/input` | `Input`, `InputComponent`, `NumberInput`, `NumberInputComponent`, `TextInput`, `TextInputComponent` | Public types from `/input`, `/input/text` and `/input/number`. |
 | `/families/modal` | `Modal`, `ModalComponent` | Public types from `/modal`. |
 | `/families/radio-group` | `RadioGroup`, `RadioGroupComponent`, `radioGroupResultStatuses` | Public types from `/radio-group`. |
-| `/families/select` | `Select`, `SelectComponent`, `selectResultStatuses` | Public types from `/select`. |
+| `/families/select` | `Select`, `SelectComponent`, `selectResultStatuses`, `MultipleSelect`, `MultipleSelectComponent`, `multipleSelectResultStatuses` | Public types from `/select` and `/select/multiple`. |
 | `/families/sidebar` | `Sidebar`, `SidebarComponent` | Public types from `/sidebar`. |
 | `/families/tabs` | `Tabs`, `TabsComponent`, `tabsResultStatuses` | Public types from `/tabs`. |
 
 Each API object and component class keeps the same identity across the root, `/families`,
-its family aggregate and its individual entry. Each Button, Accordion and Input variant has its
-own class and immutable identity. The instance contracts expose structural behaviour and lifetime for integrations.
+its family aggregate and its individual entry. Each variant has its own class and immutable
+identity. The instance contracts expose structural behaviour and lifetime for integrations.
 
 ### Capability entries
 

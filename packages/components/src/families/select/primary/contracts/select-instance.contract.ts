@@ -2,7 +2,7 @@ import type { ComponentInstance } from "@luscious-garden/protea-core";
 import type { CapabilityUnsubscribeType } from "../../../../shared/types/capability-unsubscribe.type.js";
 import type { SelectChangeType } from "../types/select-change.type.js";
 import type { SelectResultType } from "../types/select-result.type.js";
-import type { SelectOption } from "./select-option.contract.js";
+import type { SelectOption } from "../../shared/contracts/select-option.contract.js";
 
 /**
  * @description A Select instance with an independent lifetime and a borrowed selection authority.

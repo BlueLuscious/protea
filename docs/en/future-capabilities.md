@@ -145,8 +145,9 @@ and who owns host projection and connection cleanup.
 
 ## Internal state responsibilities
 
-In [Select](packages/components/families/select/index.md#runtime), consider separating option
-validation and capture from the authority connection and request handling in `SelectState`.
+Select and MultipleSelect share option validation and capture. Consider separating the single
+Select's authority connection from its request and observation handling in `SelectState`.
+[Select runtime](packages/components/families/select/index.md#runtime)
 In the `BooleanState` runtime shared by [Checking](packages/components/capabilities/checking/index.md)
 and [Opening](packages/components/capabilities/opening/index.md), consider separating the external
 authority connection from local state and transition handling.

@@ -15,7 +15,7 @@ construction.
 | [Input](input/index.md) | Generic, text and number editors with observable confirmed values. |
 | [Modal](modal/index.md) | Dialogue lifetime and explicit opening authority. |
 | [RadioGroup](radio-group/index.md) | Fixed ordered choices and an optional local selection. |
-| [Select](select/index.md) | Fixed ordered options and application-owned single selection. |
+| [Select](select/index.md) | Fixed ordered options with application-owned single selection or component-owned multiple selection. |
 | [Sidebar](sidebar/index.md) | Changeable logical presence and explicit opening authority. |
 | [Tabs](tabs/index.md) | Fixed local selection and logical tab-to-panel association. |
 
@@ -80,8 +80,8 @@ its live state and bound operations. Exclusive Accordion adapts its section opti
 ExclusiveOpening and exposes the group's members as section keys.
 
 Button and ToggleButton share private availability policy and own their distinct requests.
-RadioGroup and Tabs own local selection in their components, and Select coordinates an external
-selection authority. Multiple Accordion adapts its section options to MultipleOpening and
+RadioGroup, MultipleSelect and Tabs own local selection in their components. Select coordinates
+an external selection authority. Multiple Accordion adapts its section options to MultipleOpening and
 delegates ordered open membership. Input composes Inputting.
 TextInput and NumberInput keep their value rules and share the
 [Input runtime for confirmed values](input/index.md#runtime).

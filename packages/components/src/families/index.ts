@@ -4,7 +4,7 @@ export * from "./checkbox/index.js";
 export * from "./input/family.api.js";
 export * from "./modal/index.js";
 export * from "./radio-group/index.js";
-export * from "./select/index.js";
+export * from "./select/family.api.js";
 export * from "./sidebar/index.js";
 export * from "./tabs/index.js";
 export type { ComponentFactoryApi } from "../shared/contracts/component-factory-api.contract.js";
