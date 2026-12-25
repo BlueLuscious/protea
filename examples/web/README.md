@@ -459,6 +459,12 @@ from each FAQ's committed Accordion state. The Details section also keeps its ow
 
 ## Connection ownership
 
+| Workflow | Logical owner | Host and application responsibilities |
+| --- | --- | --- |
+| Independent disclosure and contextual help | `Opening` borrows a scope owned by the page. | The host projects native visibility and reports effective changes. The application applies the request policy. |
+| Dialogues and draft editor | `Modal` supplies logical opening and an independent lifetime. | The host selects modality and placement. The application owns closing policy, draft data and outcomes such as Save and Discard. |
+| Inline navigation and drawer | One `Sidebar` supplies logical presence and an independent lifetime. | The host places the same navigation content inline or in the drawer. Layout and compactness can vary separately from presence. |
+
 The example's [Button binding](button.mjs) reflects model availability in a native button's
 `disabled` property and forwards activation to the model. The [Sidebar binding](sidebar.mjs)
 connects a native disclosure button and a region, keeping `aria-expanded` and `hidden` in sync

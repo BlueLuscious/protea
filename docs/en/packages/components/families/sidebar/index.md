@@ -108,10 +108,11 @@ export function recordNavigationPresence() {
 [Modal](../modal/index.md) instances can satisfy consumers that require the same shape. The
 concrete classes, their logical identities and their host responsibilities remain distinct.
 
-Future hosts own landmarks, accessible naming, supported input, focus, positioning, responsive
-layout, representation and any modal interaction. Evaluate those behaviours in the chosen host.
-The [integration guide](../../../../project/integration-boundaries.md) keeps DOM/framework
-binding, styling, icons and motion at their explicit optional owners.
+The host owns landmarks, labels, input, focus, positioning, responsive layout and modality.
+The [native navigation example](../../../../../../examples/web/README.md#try-supplementary-navigation)
+uses one Sidebar and moves the same navigation region between inline and drawer presentations.
+Its host choice of presentation is independent of the instance's open state. The
+[integration guide](../../../../project/integration-boundaries.md) describes these boundaries.
 
 The [Components quality guide](../../quality.md) owns the packed runtime and declaration checks
 for creation, opening authority, cleanup and the public instance contract.
