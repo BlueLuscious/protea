@@ -18,6 +18,7 @@ import { mountInventoryAdjustment } from "./inventory-adjustment.mjs";
 import { mountNativeDisclosure } from "./native-disclosure.mjs";
 import { mountNoteFields } from "./note-fields.mjs";
 import { mountNotificationTopics } from "./notification-topics.mjs";
+import { mountPopoverExamples } from "./popover-examples.mjs";
 import { mountNoteOrder } from "./radio-group.mjs";
 import { mountSidebarNavigation } from "./sidebar-navigation.mjs";
 import { bindTabs } from "./tabs.mjs";
@@ -350,6 +351,7 @@ function mountExample() {
     mountHelp(lifetime);
     mountDisclosure(lifetime);
     mountNativeDisclosure(lifetime);
+    mountPopoverExamples(lifetime, listenerOptions);
     mountTheme(lifetime, listenerOptions);
     mountGroupedSelects(lifetime, listenerOptions);
     mountNotificationTopics(lifetime, listenerOptions);

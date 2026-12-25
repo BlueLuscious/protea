@@ -29,6 +29,15 @@
         margin: 0;
       }
 
+      @supports (position-area: block-end span-inline-end) {
+        .native-popover {
+          position-area: block-end span-inline-end;
+          position-try-fallbacks: flip-block;
+          justify-self: start;
+          margin: 0.35rem 0;
+        }
+      }
+
       #note-tablist [role="tab"][aria-selected="true"] {
         text-decoration: underline;
         text-decoration-thickness: 0.15em;
@@ -158,6 +167,35 @@
         <summary>How do I remove a draft?</summary>
         <p>Use Discard in the editor to restore the last saved text.</p>
       </details>
+    </section>
+
+    <section id="native-popovers" aria-labelledby="native-popovers-title">
+      <h2 id="native-popovers-title">Native popovers</h2>
+      <p><label><input id="refuse-popover-changes" type="checkbox"> Refuse popover requests</label></p>
+      <p>
+        <button id="toggle-auto-popover" type="button" popovertarget="auto-popover">Automatic shortcut help</button>
+        <output id="auto-popover-state" aria-label="Automatic popover state">Closed</output>
+      </p>
+      <section id="auto-popover" class="native-popover" popover="auto" aria-labelledby="auto-popover-title">
+        <h3 id="auto-popover-title">Automatic shortcut help</h3>
+        <p>Use Tab to move between controls and Enter to activate a button.</p>
+        <button id="close-auto-popover" type="button" popovertarget="auto-popover" popovertargetaction="hide" autofocus>
+          Close automatic help
+        </button>
+      </section>
+
+      <p>
+        <button id="toggle-manual-popover" type="button" popovertarget="manual-popover">Manual shortcut help</button>
+        <button id="open-manual-popover" type="button">Open manual help from the application</button>
+        <output id="manual-popover-state" aria-label="Manual popover state">Closed</output>
+      </p>
+      <section id="manual-popover" class="native-popover" popover="manual" aria-labelledby="manual-popover-title">
+        <h3 id="manual-popover-title">Manual shortcut help</h3>
+        <p>Use Tab to move between controls and Enter to activate a button.</p>
+        <button id="close-manual-popover" type="button" popovertarget="manual-popover" popovertargetaction="hide" autofocus>
+          Close manual help
+        </button>
+      </section>
     </section>
 
     <p>

@@ -146,6 +146,32 @@ state. Read the full native group after `toggle` if a caller needs the effective
 as related notifications can be delivered separately and rapid changes can coalesce.
 [HTML details grouping](https://html.spec.whatwg.org/multipage/interactive-elements.html#details-name-group)
 
+## Try the native popovers
+
+1. Focus **Automatic shortcut help** and press Enter. The popover appears and **Close automatic
+   help** receives focus. Press Escape to dismiss it. Reopen it and click elsewhere to try
+   native light dismissal. The state output returns to **Closed** in both cases.
+2. Open **Manual shortcut help**. Escape and an outside click leave it open. Use **Close manual
+   help** or the original invoker to close it. **Open manual help from the application**
+   sends an opening request through the same model.
+3. Enable **Refuse popover requests** and try either invoker while closed. Neither opens.
+   Clear the checkbox, open the manual popover, enable refusal again and try **Close manual help**.
+   It stays open until the policy allows the request. An automatic dismissal already performed
+   by the browser is reflected in the model even when application requests are being refused.
+
+The [example](popover-examples.mjs) owns its policy and state. The [connection](popover.mjs)
+forwards cancellable invoker and dismiss actions to Opening before native activation. It
+projects accepted changes using the native invoker as the source. The markup provides the
+labels and the browser supplies autofocus, invoker semantics and the selected dismissal
+behaviour. Where CSS anchor positioning is available, the view is positioned against that
+source. The page leaves the other examples available on browsers without the Popover API.
+[HTML popover](https://html.spec.whatwg.org/multipage/popover.html#the-popover-attribute)
+
+Direct calls to `showPopover()` or `hidePopover()` act on the native view. The connection
+reads the actual `:popover-open` state when `toggle` arrives and reconciles a difference
+through the application-owned state source. It does not replay the event as a request or
+depend on receiving every intermediate transition.
+
 ## Try the shared help preference
 
 1. Start with the help text hidden and **Toggle help** reporting `aria-expanded="false"`.
@@ -498,6 +524,10 @@ routes cancellable requests to the model and tells the caller about already-effe
 It checks the current view before reconciling a queued close, so a reopened dialogue stays open.
 The page owns the closing policies, workflow outcomes and the supplied elements. It detaches
 the binding before closing a view during teardown.
+
+The [popover connection](popover.mjs) borrows the model and leaves its last view in place
+when detached. The example owns both popover elements and hides an open view after releasing
+its connection during page teardown.
 
 The Theme Manager acts as Select's application authority. Detaching the chooser releases its
 DOM listener and model subscription. The page retains the model and manager, and owns their
