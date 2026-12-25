@@ -15,8 +15,11 @@ async function checkFamilyDeclarations(consumer) {
     ["checkbox", "Checkbox", '{ control: "internal" }'],
     ["dialog", "Dialog", ""],
     ["input", "Input", '{ initialValue: 1, accepts: (value: unknown): value is number => typeof value === "number" }'],
+    ["input/date", "DateInput", '{ initialValue: "2028-02-29" }', "TemporalInput"],
+    ["input/local-date-time", "LocalDateTimeInput", '{ initialValue: "2026-03-08T02:15" }', "TemporalInput"],
     ["input/number", "NumberInput", "{ initialValue: 1 }"],
     ["input/text", "TextInput", ""],
+    ["input/time", "TimeInput", "", "TemporalInput"],
     ["modal", "Modal", '{ control: "internal" }'],
     ["radio-group", "RadioGroup", '{ choices: [{ key: "one" }] }'],
     ["select", "Select", '{ options: [{ value: "one" }], authority: { selectedValue: "one", requestSelection: () => true, subscribeSelectionChange: () => () => {} } }'],
@@ -85,8 +88,8 @@ export const directEditor = Component.create(DialogComponent<EditorResult>, unde
       `export type RetiredRootFactoryApi = RootContracts.FamilyFactoryApi<() => ComponentInstance>;`,
     ];
 
-    for (const [key, name] of entries) {
-      const options = `${name}OptionsType`;
+    for (const [key, name, , contract = name] of entries) {
+      const options = `${contract}OptionsType`;
       const typeArguments = name === "Input" ? "<RootContracts.InputtableValueType>" : "";
       const memberTypeArguments = name === "Input" ? "<number>" : "";
 
@@ -97,7 +100,7 @@ export const directEditor = Component.create(DialogComponent<EditorResult>, unde
         `import type * as ${name}Family from "${scope}/families/${key.split("/")[0]}";`,
       );
       checks.push(
-        `${name}Api.${name} satisfies ${name}Api.${name}Api;`,
+        `${name}Api.${name} satisfies ${name}Api.${contract}Api;`,
         `// @ts-expect-error The member API cannot be constructed.`,
         `new ${name}Api.${name}();`,
         `// @ts-expect-error Public creation is readonly.`,
@@ -110,14 +113,14 @@ export const directEditor = Component.create(DialogComponent<EditorResult>, unde
         `export type Retired${name}AggregateFactoryApi = FamilyContracts.${name}FactoryApi;`,
         `// @ts-expect-error The retired contract is absent from the package root.`,
         `export type Retired${name}RootFactoryApi = RootContracts.${name}FactoryApi;`,
-        `${name}Direct satisfies ComponentInstance & ${name}Api.${name}Instance${typeArguments};`,
+        `${name}Direct satisfies ComponentInstance & ${name}Api.${contract}Instance${typeArguments};`,
         `${name}Direct satisfies ${name}Api.${name}Component${typeArguments};`,
-        `${name}ApiInstance satisfies ${name}Api.${name}Instance${memberTypeArguments};`,
+        `${name}ApiInstance satisfies ${name}Api.${contract}Instance${memberTypeArguments};`,
         `${name}ApiInstance satisfies ${name}Api.${name}Component${memberTypeArguments};`,
-        `Families.${name} satisfies FamilyContracts.${name}Instance${memberTypeArguments};`,
-        `Families.${name}Direct satisfies FamilyContracts.${name}Instance${typeArguments};`,
-        `${name}ApiInstance satisfies ${name}Family.${name}Instance${memberTypeArguments};`,
-        `${name}ApiInstance satisfies RootContracts.${name}Instance${memberTypeArguments};`,
+        `Families.${name} satisfies FamilyContracts.${contract}Instance${memberTypeArguments};`,
+        `Families.${name}Direct satisfies FamilyContracts.${contract}Instance${typeArguments};`,
+        `${name}ApiInstance satisfies ${name}Family.${contract}Instance${memberTypeArguments};`,
+        `${name}ApiInstance satisfies RootContracts.${contract}Instance${memberTypeArguments};`,
         `export type ${name}OptionsCheck = [`,
         `  Assert<Equal<${name}Api.${options}${memberTypeArguments}, FamilyContracts.${options}${memberTypeArguments}>>,`,
         `  Assert<Equal<${name}Api.${options}${memberTypeArguments}, ${name}Family.${options}${memberTypeArguments}>>,`,
@@ -188,12 +191,28 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const multipleAccordionKey = "accordion/multiple";
     const multipleSelectKey = "select/multiple";
     const toggleButtonKey = "button/toggle";
+    const temporalMembers = {
+      "input/date": "date-input",
+      "input/local-date-time": "local-date-time-input",
+      "input/time": "time-input",
+    };
+    const temporalKeys = Object.keys(temporalMembers);
+    const temporalRuntime = "families/input/shared/runtime/internal";
+    const temporalBase = `${temporalRuntime}/temporal-input.base`;
+    const dateValidator = `${temporalRuntime}/date-value.validator`;
+    const timeValidator = `${temporalRuntime}/time-value.validator`;
+    const localDateTimeValidator = `${temporalRuntime}/local-date-time-value.validator`;
+    const temporalSupport = {
+      "input/date": [temporalBase, dateValidator],
+      "input/local-date-time": [temporalBase, dateValidator, timeValidator, localDateTimeValidator],
+      "input/time": [temporalBase, timeValidator],
+    };
     const familyMembers = {
       accordion: ["accordion", multipleAccordionKey],
       button: ["button", toggleButtonKey],
       checkbox: ["checkbox"],
       dialog: ["dialog"],
-      input: ["input", "input/number", "input/text"],
+      input: ["input", "input/number", "input/text", ...temporalKeys],
       modal: ["modal"],
       "radio-group": ["radio-group"],
       select: ["select", multipleSelectKey],
@@ -207,6 +226,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       [multipleAccordionKey]: "multiple-accordion",
       [multipleSelectKey]: "multiple-select",
       [toggleButtonKey]: "toggle-button",
+      ...temporalMembers,
       "input/number": "number-input",
       "input/text": "text-input",
     };
@@ -280,7 +300,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 35);
+    assert.equal(expectedRoutes.length, 38);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -389,7 +409,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
     const privateModulePaths = [
       ...Object.entries(capabilityContractKeys).map(([key, name]) => `capabilities/${memberPath(key)}/contracts/${name}-api.contract`),
-      ...constructionKeys.map((key) => `families/${memberPath(key)}/contracts/${variantClassNames[key] ?? key}-api.contract`),
+      ...constructionKeys.filter((key) => !temporalKeys.includes(key))
+        .map((key) => `families/${memberPath(key)}/contracts/${variantClassNames[key] ?? key}-api.contract`),
       exclusiveOpeningRuntime,
       multipleOpeningRuntime,
       "capabilities/activation/primary/runtime/activatable",
@@ -414,6 +435,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "families/button/shared/types/button-disabled-change.type",
       "families/input/primary/contracts/input-instance.contract",
       "families/input/primary/types/input-options.type",
+      "families/input/shared/contracts/temporal-input-api.contract",
+      "families/input/shared/contracts/temporal-input-instance.contract",
+      "families/input/shared/types/temporal-input-options.type",
+      ...temporalSupport["input/local-date-time"],
       ...Object.values(classTargets),
       "capabilities/shared/runtime/boolean-state",
       "shared/runtime/options.validator",
@@ -525,12 +550,13 @@ test("packed Components borrows the installed Core and exposes only the implemen
       );
       assert.deepEqual(Object.keys(components).sort(), [
         "Accordion", "AccordionComponent", "Activation", "Button", "ButtonComponent",
-        "Checkbox", "CheckboxComponent", "Checking", "Dialog", "DialogComponent", "ExclusiveOpening", "Input", "InputComponent",
-        "Inputting", "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent", "MultipleOpening",
+        "Checkbox", "CheckboxComponent", "Checking", "DateInput", "DateInputComponent", "Dialog", "DialogComponent",
+        "ExclusiveOpening", "Input", "InputComponent", "Inputting", "LocalDateTimeInput", "LocalDateTimeInputComponent",
+        "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent", "MultipleOpening",
         "MultipleSelect", "MultipleSelectComponent",
         "NumberInput", "NumberInputComponent", "Opening", "Progress", "RadioGroup", "RadioGroupComponent",
         "Select", "SelectComponent", "Sidebar", "SidebarComponent", "Tabs", "TabsComponent",
-        "TextInput", "TextInputComponent", "ToggleButton", "ToggleButtonComponent",
+        "TextInput", "TextInputComponent", "TimeInput", "TimeInputComponent", "ToggleButton", "ToggleButtonComponent",
         "activatableResultStatuses", "capabilityRejectionReasons",
         "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "inputtableResultStatuses", "multipleSelectResultStatuses",
         "openableResultStatuses",
@@ -558,12 +584,13 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const families = await import("@luscious-garden/protea-components/families");
       assert.deepEqual(Object.keys(families).sort(), [
-        "Accordion", "AccordionComponent", "Button", "ButtonComponent", "Checkbox", "CheckboxComponent", "Dialog", "DialogComponent",
-        "Input", "InputComponent", "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent",
+        "Accordion", "AccordionComponent", "Button", "ButtonComponent", "Checkbox", "CheckboxComponent", "DateInput", "DateInputComponent",
+        "Dialog", "DialogComponent", "Input", "InputComponent", "LocalDateTimeInput", "LocalDateTimeInputComponent",
+        "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent",
         "MultipleSelect", "MultipleSelectComponent",
         "NumberInput", "NumberInputComponent", "RadioGroup", "RadioGroupComponent", "Select", "SelectComponent",
         "Sidebar", "SidebarComponent", "Tabs", "TabsComponent", "TextInput", "TextInputComponent",
-        "ToggleButton", "ToggleButtonComponent", "multipleSelectResultStatuses", "radioGroupResultStatuses", "selectResultStatuses",
+        "TimeInput", "TimeInputComponent", "ToggleButton", "ToggleButtonComponent", "multipleSelectResultStatuses", "radioGroupResultStatuses", "selectResultStatuses",
         "tabsResultStatuses",
       ]);
       for (const [name, value] of Object.entries(families)) {
@@ -968,7 +995,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
       directMultiple.dispose();
 
       const inputFamily = await import("@luscious-garden/protea-components/families/input");
-      assert.deepEqual(Object.keys(inputFamily), ["Input", "InputComponent", "NumberInput", "NumberInputComponent", "TextInput", "TextInputComponent"]);
+      assert.deepEqual(Object.keys(inputFamily), [
+        "DateInput", "DateInputComponent", "Input", "InputComponent", "LocalDateTimeInput", "LocalDateTimeInputComponent",
+        "NumberInput", "NumberInputComponent", "TextInput", "TextInputComponent", "TimeInput", "TimeInputComponent",
+      ]);
 
       const inputEntry = await import("@luscious-garden/protea-components/input");
       assert.deepEqual(Object.keys(inputEntry), ["Input", "InputComponent"]);
@@ -1177,16 +1207,20 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ["input", [inputtingFactory, inputtableRuntime, confirmedValueRuntime], [numberInputClass, textInputClass]],
       ["input/number", [confirmedValueRuntime], [textInputClass, inputtableRuntime, inputClass]],
       ["input/text", [confirmedValueRuntime], [numberInputClass, inputtableRuntime, inputClass]],
+      ...temporalKeys.map((key) => [key, [confirmedValueRuntime], [inputtingFactory, inputtableRuntime]]),
     ].map(([leaf, expected, excluded]) => [leaf, { expected, excluded }]));
 
     const multiMemberAggregates = familyAggregateKeys
       .filter((key) => familyMembers[key].length > 1)
       .map((key) => `families/${key}/family.api`);
     const singletonAggregates = familyAggregateTargets.filter((target) => !multiMemberAggregates.includes(target));
-    const allConstructionModules = [...Object.values(classTargets), selectStateModule, selectCatalogueModule];
+    const allConstructionModules = [
+      ...Object.values(classTargets), selectStateModule, selectCatalogueModule, ...temporalSupport["input/local-date-time"],
+    ];
     const supportingModules = {
       select: [selectStateModule, selectCatalogueModule],
       [multipleSelectKey]: [selectCatalogueModule],
+      ...temporalSupport,
     };
     const constructionModules = (key) => [classTargets[key], ...(supportingModules[key] ?? [])];
     const familyBoundary = [

@@ -43,6 +43,7 @@ Feature result types keep each status as a separate discriminant branch and requ
 only on rejection. Progress, ExclusiveOpening, MultipleOpening, Multiple Accordion, TextInput
 and NumberInput admit `disposed` and `busy` as reasons.
 Activation, Opening, Checking, Inputting, RadioGroup, Select, Tabs and ToggleButton also admit `denied`.
+The [temporal Input members](../families/input/temporal.md) use the same refusal reasons as Inputting.
 
 ## Rejection reasons
 

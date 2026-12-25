@@ -42,6 +42,7 @@ are available from their respective aggregates and the package root.
 | `InputApi` | `Input.create(options)` | A fresh `InputInstance<Value>` with a caller-supplied admission rule. |
 | `TextInputApi` | `TextInput.create(options?)` | A fresh `TextInputInstance` with a component-owned string value. |
 | `NumberInputApi` | `NumberInput.create(options)` | A fresh `NumberInputInstance` with a component-owned safe integer. |
+| `TemporalInputApi` | `DateInput.create(options?)`, `TimeInput.create(options?)`, `LocalDateTimeInput.create(options?)` | A fresh `TemporalInputInstance` with a canonical string in the selected domain. |
 | `ModalApi` | `Modal.create(options)` | A fresh `ModalInstance` with an explicit opening authority. |
 | `RadioGroupApi` | `RadioGroup.create(options)` | A fresh `RadioGroupInstance` with fixed choices and an optional local selection. |
 | `SelectApi` | `Select.create(config)` | A fresh `SelectInstance` with fixed options and an application-owned selection authority. |
@@ -103,12 +104,16 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `Checkbox`
 - `CheckboxComponent`
 - `Checking`
+- `DateInput`
+- `DateInputComponent`
 - `Dialog`
 - `DialogComponent`
 - `ExclusiveOpening`
 - `Input`
 - `InputComponent`
 - `Inputting`
+- `LocalDateTimeInput`
+- `LocalDateTimeInputComponent`
 - `Modal`
 - `ModalComponent`
 - `MultipleAccordion`
@@ -130,6 +135,8 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `TabsComponent`
 - `TextInput`
 - `TextInputComponent`
+- `TimeInput`
+- `TimeInputComponent`
 - `ToggleButton`
 - `ToggleButtonComponent`
 - `activatableResultStatuses`
@@ -181,8 +188,11 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/checkbox` | `Checkbox`, `CheckboxComponent` | `CheckboxApi`, `CheckboxInstance`, `CheckboxOptionsType` |
 | `/dialog` | `Dialog`, `DialogComponent` | `DialogApi`, `DialogInstance`, `DialogOpenChangeType`, `DialogOptionsType`, `DialogOutcomeType` |
 | `/input` | `Input`, `InputComponent` | `InputApi`, `InputInstance`, `InputOptionsType`, `InputtableValueType` |
+| `/input/date` | `DateInput`, `DateInputComponent` | `TemporalInputApi`, `TemporalInputInstance`, `TemporalInputOptionsType` |
+| `/input/local-date-time` | `LocalDateTimeInput`, `LocalDateTimeInputComponent` | `TemporalInputApi`, `TemporalInputInstance`, `TemporalInputOptionsType` |
 | `/input/number` | `NumberInput`, `NumberInputComponent` | `NumberInputApi`, `NumberInputInstance`, `NumberInputOptionsType`, `NumberInputResultType`, `NumberInputValueChangeType`, `ConfirmedValueResultType` |
 | `/input/text` | `TextInput`, `TextInputComponent` | `TextInputApi`, `TextInputInstance`, `TextInputOptionsType`, `TextInputResultType`, `TextInputValueChangeType`, `ConfirmedValueResultType` |
+| `/input/time` | `TimeInput`, `TimeInputComponent` | `TemporalInputApi`, `TemporalInputInstance`, `TemporalInputOptionsType` |
 | `/modal` | `Modal`, `ModalComponent` | `ModalApi`, `ModalInstance`, `ModalOptionsType` |
 | `/radio-group` | `RadioGroup`, `RadioGroupComponent`, `radioGroupResultStatuses` | `RadioGroupApi`, `RadioChoice`, `RadioGroupInstance`, `RadioGroupChangeType`, `RadioGroupOptionsType`, `RadioGroupResultStatusType`, `RadioGroupResultType` |
 | `/select` | `Select`, `SelectComponent`, `selectResultStatuses` | `SelectApi`, `SelectInstance`, `SelectOption`, `SelectionAuthority`, `SelectChangeType`, `SelectOptionsType`, `SelectResultStatusType`, `SelectResultType` |
@@ -193,7 +203,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/families/button` | `Button`, `ButtonComponent`, `ToggleButton`, `ToggleButtonComponent` | Public types from `/button` and `/button/toggle`. |
 | `/families/checkbox` | `Checkbox`, `CheckboxComponent` | Public types from `/checkbox`. |
 | `/families/dialog` | `Dialog`, `DialogComponent` | Public types from `/dialog`. |
-| `/families/input` | `Input`, `InputComponent`, `NumberInput`, `NumberInputComponent`, `TextInput`, `TextInputComponent` | Public types from `/input`, `/input/text` and `/input/number`. |
+| `/families/input` | `Input`, `InputComponent`, `DateInput`, `DateInputComponent`, `LocalDateTimeInput`, `LocalDateTimeInputComponent`, `NumberInput`, `NumberInputComponent`, `TextInput`, `TextInputComponent`, `TimeInput`, `TimeInputComponent` | Public types from `/input` and its member entries. |
 | `/families/modal` | `Modal`, `ModalComponent` | Public types from `/modal`. |
 | `/families/radio-group` | `RadioGroup`, `RadioGroupComponent`, `radioGroupResultStatuses` | Public types from `/radio-group`. |
 | `/families/select` | `Select`, `SelectComponent`, `selectResultStatuses`, `MultipleSelect`, `MultipleSelectComponent`, `multipleSelectResultStatuses` | Public types from `/select` and `/select/multiple`. |

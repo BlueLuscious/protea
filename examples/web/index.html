@@ -57,8 +57,11 @@
           "@luscious-garden/protea-components/checkbox": "../../packages/components/dist/families/checkbox/index.js",
           "@luscious-garden/protea-components/dialog": "../../packages/components/dist/families/dialog/index.js",
           "@luscious-garden/protea-components/input": "../../packages/components/dist/families/input/index.js",
+          "@luscious-garden/protea-components/input/date": "../../packages/components/dist/families/input/date/index.js",
+          "@luscious-garden/protea-components/input/local-date-time": "../../packages/components/dist/families/input/local-date-time/index.js",
           "@luscious-garden/protea-components/input/number": "../../packages/components/dist/families/input/number/index.js",
           "@luscious-garden/protea-components/input/text": "../../packages/components/dist/families/input/text/index.js",
+          "@luscious-garden/protea-components/input/time": "../../packages/components/dist/families/input/time/index.js",
           "@luscious-garden/protea-components/modal": "../../packages/components/dist/families/modal/index.js",
           "@luscious-garden/protea-components/radio-group": "../../packages/components/dist/families/radio-group/index.js",
           "@luscious-garden/protea-components/select": "../../packages/components/dist/families/select/index.js",
@@ -341,6 +344,40 @@
         <textarea id="note-body-input" rows="3"></textarea>
       </p>
       <button id="load-sample-note" type="button">Load sample note</button>
+    </section>
+
+    <section aria-labelledby="temporal-fields-title">
+      <h2 id="temporal-fields-title">Temporal inputs</h2>
+      <fieldset>
+        <legend>Schedule date</legend>
+        <p><label for="schedule-date">Date</label>
+          <input id="schedule-date" type="date" aria-describedby="schedule-date-feedback"></p>
+        <button id="apply-schedule-date" type="button">Apply</button>
+        <button id="cancel-schedule-date" type="button">Cancel</button>
+        <button id="clear-schedule-date" type="button">Clear</button>
+        <p id="schedule-date-feedback" role="status" aria-atomic="true"></p>
+        <p>Confirmed <output id="confirmed-schedule-date" for="schedule-date" aria-label="Confirmed schedule date" aria-atomic="true"></output></p>
+      </fieldset>
+      <fieldset>
+        <legend>Reminder time</legend>
+        <p><label for="schedule-time">Time</label>
+          <input id="schedule-time" type="time" step="any" aria-describedby="schedule-time-feedback"></p>
+        <button id="apply-schedule-time" type="button">Apply</button>
+        <button id="cancel-schedule-time" type="button">Cancel</button>
+        <button id="clear-schedule-time" type="button">Clear</button>
+        <p id="schedule-time-feedback" role="status" aria-atomic="true"></p>
+        <p>Confirmed <output id="confirmed-schedule-time" for="schedule-time" aria-label="Confirmed reminder time" aria-atomic="true"></output></p>
+      </fieldset>
+      <fieldset>
+        <legend>Local appointment</legend>
+        <p><label for="schedule-local-date-time">Local date and time</label>
+          <input id="schedule-local-date-time" type="datetime-local" step="any" aria-describedby="schedule-local-date-time-feedback"></p>
+        <button id="apply-schedule-local-date-time" type="button">Apply</button>
+        <button id="cancel-schedule-local-date-time" type="button">Cancel</button>
+        <button id="clear-schedule-local-date-time" type="button">Clear</button>
+        <p id="schedule-local-date-time-feedback" role="status" aria-atomic="true"></p>
+        <p>Confirmed <output id="confirmed-schedule-local-date-time" for="schedule-local-date-time" aria-label="Confirmed local appointment" aria-atomic="true"></output></p>
+      </fieldset>
     </section>
 
     <section aria-labelledby="inventory-adjustment-title">

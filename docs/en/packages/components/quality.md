@@ -24,6 +24,7 @@ distribution measurements and comparison limits.
 | [Modal runtime](../../../../tests/runtime/modal.test.mjs) | Shared class identity and independent instances, internal and external opening authority, failed setup, terminal projection and application-owned Button collaboration. | [Modal](families/modal/index.md). |
 | [Input runtime](../../../../tests/runtime/input.test.mjs) | Generic member API and explicit Core creation, canonical class identity, independent domains and values, admission, refusal, observation, failures and owned instance finalisation. | [Generic Input](families/input/index.md#generic-editor-construction). |
 | [NumberInput runtime](../../../../tests/runtime/number-input.test.mjs) | Direct and explicit Core creation, independent values, required initial values, safe-integer boundaries, zero normalisation, observation, reentrancy, failure and finalisation. | [NumberInput](families/input/number/index.md). |
+| [Temporal input runtime](../../../../tests/runtime/temporal-input.test.mjs) | Both construction routes, calendar and clock admission, canonical equality, atomic local date-time, explicit clear, observation, refusal and finalisation. | [Temporal Inputs](families/input/temporal.md). |
 | [RadioGroup runtime](../../../../tests/runtime/radio-group.test.mjs) | Both creation routes, captured choices, initially empty selection, atomic replacement, disabled and invalid keys, observation, reentrancy and finalisation. | [RadioGroup](families/radio-group/index.md). |
 | [Select runtime](../../../../tests/runtime/select.test.mjs) | Both creation routes, captured options, selection authority, request results, change delivery, protocol failures and independent cleanup. | [Select](families/select/index.md). |
 | [MultipleSelect runtime](../../../../tests/runtime/multiple-select.test.mjs) | Both creation routes, immutable ordered snapshots, atomic replacement, disabled additions and removals, input validation, synchronous observation, reentrancy and finalisation. | [MultipleSelect](families/select/multiple/index.md). |
@@ -48,11 +49,11 @@ The [family fixture](../../../../tests/distribution/family-consumer.test.ts) che
 and explicit Core creation for every concrete family and variant. It checks named subpath imports,
 inferred options and instance methods, identity and lifetime contracts, operation results and
 public family contracts, including typed Dialog completion and observation, generic Input domain
-inference and readonly MultipleSelect snapshots. The distribution suite also emits declarations
-from individual class and family entries and checks their downstream consumption under NodeNext
-and Bundler. Fresh Node imports verify frozen factory objects, exercise all 35 public entries and
-check independent module graphs, including `/dialog`, `/families/dialog`, `/select` and
-`/select/multiple`.
+inference, shared temporal input types and readonly MultipleSelect snapshots. The distribution
+suite also emits declarations from individual class and family entries and checks their
+downstream consumption under NodeNext and Bundler. Fresh Node imports verify frozen factory
+objects, exercise all 38 public entries and check independent module graphs, including
+`/dialog`, `/families/dialog`, `/select` and `/select/multiple`.
 
 The [web example](../../../../examples/web/README.md) owns the native browser cases, including
 interaction and connection teardown. The packed Components consumer typechecks every example

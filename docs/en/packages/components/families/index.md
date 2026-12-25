@@ -13,7 +13,7 @@ construction.
 | [Button](button/index.md) | Observable availability with discrete activation or retained pressed state. |
 | [Checkbox](checkbox/index.md) | Retained boolean checked state with internal or external authority. |
 | [Dialog](dialog/index.md) | Logical presence for a temporary interaction with typed completion, cancellation and host closure. |
-| [Input](input/index.md) | Generic, text and number editors with observable confirmed values. |
+| [Input](input/index.md) | Generic, text, number and temporal editors with observable confirmed values. |
 | [Modal](modal/index.md) | Dialogue lifetime and explicit opening authority. |
 | [RadioGroup](radio-group/index.md) | Fixed ordered choices and an optional local selection. |
 | [Select](select/index.md) | Fixed ordered options with application-owned single selection or component-owned multiple selection. |
@@ -84,7 +84,7 @@ Button and ToggleButton share private availability policy and own their distinct
 RadioGroup, MultipleSelect and Tabs own local selection in their components. Select coordinates
 an external selection authority. Multiple Accordion adapts its section options to MultipleOpening and
 delegates ordered open membership. Input composes Inputting.
-TextInput and NumberInput keep their value rules and share the
+TextInput, NumberInput and the temporal editors keep their value rules and share the
 [Input runtime for confirmed values](input/index.md#runtime).
 Each family guide owns the details of its composition and public instance contract. Components follow
 [Garden's symbol and role naming](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#symbols-and-files).

@@ -1,8 +1,8 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Checkbox, Dialog, Input, Modal, MultipleAccordion,
-MultipleSelect, NumberInput, RadioGroup, Select, Sidebar, Tabs, TextInput and ToggleButton to
-native HTML.
+This local page connects Accordion, Button, Checkbox, DateInput, Dialog, Input, LocalDateTimeInput,
+Modal, MultipleAccordion, MultipleSelect, NumberInput, RadioGroup, Select, Sidebar, Tabs,
+TextInput, TimeInput and ToggleButton to native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
 The page's [import map](index.html) maps each component member API directly to
 `packages/components/dist/families/<key>/index.js`, using the family or variant key
@@ -395,6 +395,24 @@ For model-driven updates it checks which values the control can represent. The t
 accepts values without CR or LF, and the textarea represents line breaks as LF. The host reports
 an error for an unrepresentable model value and retains the last projection.
 
+## Try the temporal inputs
+
+1. Reload the page and find **Temporal inputs**. The confirmed outputs start at `2024-02-29`
+   for **Schedule date**, `09:30:15.25` for **Reminder time** and `2024-02-29T14:30` for
+   **Local appointment**.
+2. Use the native **Schedule date** control to choose a different complete date. Its confirmed
+   output retains the previous date while you edit. Activate **Apply** to commit the draft.
+3. Edit the **Reminder time** or **Local appointment**. Activate **Cancel** to restore the
+   last confirmed value, then apply another complete value. The appointment confirms the
+   date and time together. The native time and appointment controls allow fractional seconds.
+4. Leave a draft empty or incomplete and activate **Apply**. The previous confirmed value
+   remains available. Activate **Clear** to empty it. The output shows **No confirmed value**.
+
+The page attaches the [temporal Input members](../../docs/en/packages/components/families/input/temporal.md)
+to native date, time and local date-time controls. The connection checks the native draft before
+requesting a value and projects confirmed values the control can represent. The host displays
+editing feedback. Each model owns its confirmed value.
+
 ## Try the inventory adjustment
 
 1. Reload the page. **Inventory adjustment** starts at `4` and the output reads
@@ -515,6 +533,10 @@ connections. The page owns the case scope, whose finalisation also disposes the 
 The [note text case](note-fields.mjs) owns both TextInput instances and the sample-load action.
 Each [text binding](text-input.mjs) borrows its model and owns the native editing listeners and
 the value subscription. Ending the case detaches those connections and disposes the models.
+
+Each [temporal input connection](temporal-input.mjs) borrows its editor and owns the native action
+listeners and confirmed value subscription. Detaching leaves the editor and its last view in
+place. The page detaches its connections and disposes the editors when it ends.
 
 The [inventory adjustment case](inventory-adjustment.mjs) owns its NumberInput and the subscription
 that updates the output. The native connection borrows the model and owns the input and action

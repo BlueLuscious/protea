@@ -23,6 +23,7 @@ import { mountPopoverExamples } from "./popover-examples.mjs";
 import { mountNoteOrder } from "./radio-group.mjs";
 import { mountSidebarNavigation } from "./sidebar-navigation.mjs";
 import { bindTabs } from "./tabs.mjs";
+import { mountTemporalInputs } from "./temporal-fields.mjs";
 import { mountTheme } from "./theme.mjs";
 import { mountVolume } from "./volume.mjs";
 
@@ -361,6 +362,7 @@ function mountExample() {
     mountNoteOrder(lifetime);
     mountFavourites(lifetime);
     mountNoteFields(lifetime);
+    mountTemporalInputs(lifetime);
     mountInventoryAdjustment(lifetime);
     mountVolume(lifetime);
     mountSampleExport(lifetime);
