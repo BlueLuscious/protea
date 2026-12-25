@@ -58,3 +58,5 @@ instance and its disposal.
 The [notification topics example](../../../../../../examples/web/README.md#try-the-notification-topics)
 connects labelled checkboxes to one [MultipleSelect](../select/multiple/index.md) for group
 membership. The host maps each native checked value to a member of the group's committed selection.
+Its [group checkbox](../../../../../../examples/web/README.md#try-the-group-checkbox) derives
+native indeterminate presentation from that selection and sends one request for the available members.

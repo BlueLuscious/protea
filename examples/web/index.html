@@ -139,6 +139,10 @@
     </section>
 
     <form id="notification-topics-form">
+      <p>
+        <input id="toggle-all-topics" type="checkbox" aria-controls="notification-topics" disabled>
+        <label for="toggle-all-topics">Select all available topics</label>
+      </p>
       <fieldset id="notification-topics">
         <legend>Notification topics</legend>
         <p>
@@ -158,6 +162,10 @@
           <label for="topic-legacy">Legacy notices</label>
         </p>
       </fieldset>
+      <p>
+        <input id="refuse-bulk-topic-changes" type="checkbox">
+        <label for="refuse-bulk-topic-changes">Refuse bulk topic changes</label>
+      </p>
       <p>
         <button id="use-recommended-topics" type="button">Use recommended topics</button>
         <output id="notification-topics-selection"

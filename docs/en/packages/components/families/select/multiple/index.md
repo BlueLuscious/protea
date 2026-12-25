@@ -85,6 +85,9 @@ connects MultipleSelect to a native control and reconciles the full selected set
 The [notification topics example](../../../../../../../examples/web/README.md#try-the-notification-topics)
 projects the same membership contract through a native fieldset. Each checkbox requests one
 member change. The group action replaces the entire selection.
+The [group checkbox](../../../../../../../examples/web/README.md#try-the-group-checkbox) derives
+its mixed presentation from the selected enabled members and preserves disabled membership in
+its select and clear requests.
 
 The runtime suite exercises atomic replacement, disabled membership, validation, observation and
 cleanup through packed public artefacts.

@@ -65,6 +65,14 @@ export class SelectionConnection {
   }
 
   /**
+   * @description Reads the lifetime of this binding's own connections.
+   * @returns {import("@luscious-garden/protea-core").ComponentLifecycleType} The connection state.
+   */
+  get lifecycle() {
+    return this.#scope.lifecycle;
+  }
+
+  /**
    * @description Reports whether the binding may still interact with its borrowed model and view.
    * @returns {boolean} Whether the binding and model are both live.
    */

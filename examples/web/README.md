@@ -180,6 +180,27 @@ A native change proposes the new checked value for its own enabled member. Recon
 restores the current set when a request is refused. The native fieldset and labels provide
 group semantics and focus.
 
+## Try the group checkbox
+
+1. Reload the page. **Select all available topics** starts mixed because **Release notes** is
+   selected and other available topics are clear. **Legacy notices** is checked and disabled.
+2. Activate the group checkbox by clicking its label or pressing Space while it has focus.
+   All available topics become checked in one change. Activate it again to clear the available
+   topics. **Legacy notices** keeps its previous membership in both cases.
+3. Check one available topic to make the group checkbox mixed. Turn on **Refuse bulk topic
+   changes** and try the group checkbox. It returns to mixed and the individual choices stay
+   as they were. The individual controls remain available.
+4. Turn off the refusal and use **Use recommended topics**. The group checkbox reflects the
+   newly committed partial selection.
+
+The [group checkbox binding](checkbox-group-toggle.mjs) counts only enabled members when
+deriving the aggregate. It projects none as unchecked, some as unchecked and indeterminate,
+and all as checked. With zero enabled members the action is disabled and unchecked. Native
+activation changes the input's draft state, and the binding reconciles both `checked` and
+`indeterminate` from the effective membership. The group checkbox has no submission name,
+so the form data still describes the individual topics.
+[HTML input activation](https://html.spec.whatwg.org/multipage/input.html#the-input-element)
+
 ## Try the note panels
 
 The **Release notes** detail uses one Tabs model to associate Preview and History with their content.
@@ -388,8 +409,8 @@ control. Page teardown detaches both bindings and releases output subscriptions 
 the models. The preference source is released last.
 
 The [notification topics case](notification-topics.mjs) owns one membership model. The native
-fieldset binding borrows that model. Page teardown detaches the group listener and both
-observations before disposing the membership.
+fieldset and group checkbox bindings borrow that model. Page teardown releases their listeners
+and the output observation before disposing the membership.
 
 The [favourites case](favourites.mjs) owns its ToggleButton, the list projection and the
 availability checkbox's `change` listener. Its native binding borrows the ToggleButton and
