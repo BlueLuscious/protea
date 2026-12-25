@@ -5,22 +5,21 @@ import {
 import { Button } from "@luscious-garden/protea-components/button";
 import { Checkbox } from "@luscious-garden/protea-components/checkbox";
 import { Modal } from "@luscious-garden/protea-components/modal";
-import { Sidebar } from "@luscious-garden/protea-components/sidebar";
 import { Tabs } from "@luscious-garden/protea-components/tabs";
 import { mountFaqs } from "./accordion.mjs";
 import { bindButton } from "./button.mjs";
 import { bindCheckedInput } from "./checked-input.mjs";
+import { bindDialogue } from "./dialogue.mjs";
 import { bindDisclosure } from "./disclosure.mjs";
 import { mountSampleExport } from "./export-progress.mjs";
 import { mountFavourites } from "./favourites.mjs";
 import { mountGroupedSelects } from "./grouped-selects.mjs";
 import { mountInventoryAdjustment } from "./inventory-adjustment.mjs";
-import { bindModal } from "./modal.mjs";
 import { mountNativeDisclosure } from "./native-disclosure.mjs";
 import { mountNoteFields } from "./note-fields.mjs";
 import { mountNotificationTopics } from "./notification-topics.mjs";
 import { mountNoteOrder } from "./radio-group.mjs";
-import { bindSidebar } from "./sidebar.mjs";
+import { mountSidebarNavigation } from "./sidebar-navigation.mjs";
 import { bindTabs } from "./tabs.mjs";
 import { mountTheme } from "./theme.mjs";
 import { mountVolume } from "./volume.mjs";
@@ -30,12 +29,13 @@ import { mountVolume } from "./volume.mjs";
  * @remarks Page teardown detaches the connection before closing the supplied view.
  * @param {import("@luscious-garden/protea-core").ComponentScope} lifetime - The page owner.
  * @param {HTMLDialogElement} dialog - The page's native dialogue.
- * @param {() => boolean} canClose - The application's synchronous closing policy.
- * @returns {import("@luscious-garden/protea-components/modal").ModalInstance} The page-owned model.
+ * @param {{ canClose: () => boolean, isModal?: () => boolean, onNativeClose?: () => void }} options -
+ * The application's closing policy, host mode selector and effective native closure callback.
+ * @returns The page-owned model and the action that opens it after reconciling effective native closure.
  */
-function mountDialogue(lifetime, dialog, canClose) {
+function mountDialogue(lifetime, dialog, { canClose, isModal, onNativeClose }) {
   const opening = Opening.create(lifetime, { control: "internal" });
-  const modal = Modal.create({
+  const model = Modal.create({
     control: "external",
     authority: {
       get isOpen() {
@@ -54,7 +54,7 @@ function mountDialogue(lifetime, dialog, canClose) {
       subscribeOpenChange: opening.subscribeOpenChange.bind(opening),
     },
   });
-  lifetime.addCleanup(modal.dispose);
+  lifetime.addCleanup(model.dispose);
 
   /** @type {(() => void) | undefined} */
   let detach;
@@ -66,11 +66,22 @@ function mountDialogue(lifetime, dialog, canClose) {
     }
   });
 
-  detach = bindModal(dialog, modal, () => {
+  function reconcileNativeClose() {
+    onNativeClose?.();
     opening.close();
-  });
+  }
 
-  return modal;
+  function requestOpen() {
+    if (!dialog.open && model.isOpen) {
+      reconcileNativeClose();
+    }
+
+    model.open();
+  }
+
+  detach = bindDialogue(dialog, model, reconcileNativeClose, isModal);
+
+  return { model, requestOpen };
 }
 
 /**
@@ -88,7 +99,9 @@ function connectAction(lifetime, control, action) {
 }
 
 /**
- * @description Mounts an editor whose draft survives a browser-completed closure.
+ * @description Presents one draft editor across modality and placement settings.
+ * @remarks The application owns the draft, saved value and reported outcome. The host's
+ * effective closure keeps any unsaved draft. Presentation choices apply to the next opening.
  * @param {import("@luscious-garden/protea-core").ComponentScope} lifetime - The page owner.
  * @param {AddEventListenerOptions} listenerOptions - The caller's listener release options.
  * @returns No value.
@@ -97,10 +110,16 @@ function mountEditor(lifetime, listenerOptions) {
   const dialog = document.getElementById("editor-dialog");
   const opener = document.getElementById("open-editor");
   const input = document.getElementById("editor-draft");
+  const modality = document.getElementById("editor-modality");
+  const presentation = document.getElementById("editor-presentation");
+  const outcome = document.getElementById("editor-outcome");
+  const cancel = document.getElementById("cancel-editor");
   const save = document.getElementById("save-draft");
   const discard = document.getElementById("discard-draft");
 
   if (!(dialog instanceof HTMLDialogElement) || !(input instanceof HTMLInputElement) ||
+    !(modality instanceof HTMLSelectElement) || !(presentation instanceof HTMLSelectElement) ||
+    !(outcome instanceof HTMLOutputElement) || !(cancel instanceof HTMLButtonElement) ||
     !(opener instanceof HTMLButtonElement) || !(save instanceof HTMLButtonElement) ||
     !(discard instanceof HTMLButtonElement)) {
     throw new TypeError("The example requires its native editor controls.");
@@ -109,23 +128,65 @@ function mountEditor(lifetime, listenerOptions) {
   let savedValue = input.value;
   let draftValue = savedValue;
 
-  const modal = mountDialogue(lifetime, dialog, () => draftValue === savedValue);
+  /** @type {string | undefined} */
+  let pendingOutcome;
+
+  const { model: editor, requestOpen } = mountDialogue(lifetime, dialog, {
+    canClose: () => draftValue === savedValue,
+    isModal: () => modality.value === "modal",
+    onNativeClose: () => {
+      pendingOutcome = "Closed by the browser";
+    },
+  });
+  lifetime.addCleanup(editor.subscribeOpenChange(({ current }) => {
+    modality.disabled = current;
+    presentation.disabled = current;
+    if (!current) {
+      outcome.value = pendingOutcome ?? "Cancelled";
+      pendingOutcome = undefined;
+    }
+  }));
+
   input.addEventListener("input", () => {
     draftValue = input.value;
   }, listenerOptions);
 
+  /** @param {string} result */
+  function finish(result) {
+    pendingOutcome = result;
+    try {
+      editor.close();
+    } finally {
+      pendingOutcome = undefined;
+    }
+  }
+
   connectAction(lifetime, opener, () => {
+    if (dialog.open) {
+      return;
+    }
+
+    dialog.classList.toggle("editor-sheet", presentation.value === "sheet");
     input.value = draftValue;
-    modal.open();
+    requestOpen();
   });
+  connectAction(lifetime, cancel, editor.close);
   connectAction(lifetime, save, () => {
+    if (!dialog.open) {
+      return;
+    }
+
     savedValue = draftValue;
-    modal.close();
+    finish("Saved");
   });
   connectAction(lifetime, discard, () => {
+    if (!dialog.open) {
+      return;
+    }
+
     draftValue = savedValue;
     input.value = draftValue;
-    modal.close();
+    finish("Discarded");
   });
 }
 
@@ -265,13 +326,10 @@ function mountExample() {
   const closeElement = document.getElementById("close-dialog");
   const dialog = document.getElementById("example-dialog");
   const refuseClose = document.getElementById("refuse-close");
-  const sidebarControl = document.getElementById("toggle-sidebar");
-  const navigation = document.getElementById("example-sidebar");
 
   if (!(openElement instanceof HTMLButtonElement) || !(closeElement instanceof HTMLButtonElement) ||
-    !(dialog instanceof HTMLDialogElement) || !(refuseClose instanceof HTMLInputElement) ||
-    !(sidebarControl instanceof HTMLButtonElement) || !(navigation instanceof HTMLElement)) {
-    throw new TypeError("The example requires its native dialogue and navigation controls.");
+    !(dialog instanceof HTMLDialogElement) || !(refuseClose instanceof HTMLInputElement)) {
+    throw new TypeError("The example requires its native dialogue and controls.");
   }
 
   const lifetime = Scope.create();
@@ -281,13 +339,13 @@ function mountExample() {
     const listenerOptions = { signal: events.signal };
     lifetime.addCleanup(() => events.abort());
 
-    const sidebar = Sidebar.create({ control: "internal" });
-    lifetime.addCleanup(sidebar.dispose);
-    lifetime.addCleanup(bindSidebar(sidebarControl, navigation, sidebar));
+    mountSidebarNavigation(lifetime, listenerOptions);
 
-    const modal = mountDialogue(lifetime, dialog, () => !refuseClose.checked);
-    connectAction(lifetime, openElement, modal.open);
-    connectAction(lifetime, closeElement, modal.close);
+    const { model, requestOpen } = mountDialogue(lifetime, dialog, {
+      canClose: () => !refuseClose.checked,
+    });
+    connectAction(lifetime, openElement, requestOpen);
+    connectAction(lifetime, closeElement, model.close);
     mountEditor(lifetime, listenerOptions);
     mountHelp(lifetime);
     mountDisclosure(lifetime);

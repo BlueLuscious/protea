@@ -57,27 +57,47 @@ connection teardown separately from declaration conformance. See
    opening state. If the dialogue is still open, clear **Refuse close requests** and activate
    **Close dialogue**. [Close watcher infrastructure](https://html.spec.whatwg.org/multipage/interaction.html#close-watcher-infrastructure)
 
-Both dialogues use native focus restoration, which attempts to return focus to the element
-that had it before opening. A pointer click may leave the opening button unfocused on macOS,
-as reported in WebKit. [HTML closing steps](https://html.spec.whatwg.org/multipage/interactive-elements.html#close-the-dialog),
+The browser owns focus restoration. A modal close attempts to return focus to the element
+focused before opening. A non-modal dialogue does the same if focus stayed inside. If focus
+is already outside a non-modal dialogue, closing preserves it. A pointer click may leave
+the opening button unfocused on macOS, as reported in WebKit.
+[HTML closing steps](https://html.spec.whatwg.org/multipage/interactive-elements.html#close-the-dialog),
 [WebKit pointer focus report](https://bugs.webkit.org/show_bug.cgi?id=229895).
 
 ## Try the draft editor
 
-1. Use Tab to focus **Open editor**, then press Enter. Focus starts in **Draft**. Press Escape
-   before editing to close the dialogue and return focus to **Open editor**.
-2. Reopen the editor and change the draft. A cancellable Escape request leaves the editor open.
-   If the browser completes dismissal, reopen the editor to find the unsaved draft intact.
-3. **Save** keeps the current text. **Discard** restores the last saved text. Both actions
-   request closure. The saved value and draft live in memory until the page reloads.
+1. Choose **Modal** and **Centred**, focus **Open editor**, and press Enter. Focus starts in
+   **Draft** and the rest of the page is unavailable. Press Escape before editing to cancel
+   and return focus to **Open editor**.
+2. Choose **Non-modal** and **Bottom sheet** while the editor is closed, then open it.
+   The editor appears against the bottom edge. Activate **Details** outside the sheet to
+   check that the page remains interactive. Both placements work with either interaction mode.
+3. In either mode, edit the draft. **Cancel** and a cancellable Escape request are refused
+   while there are unsaved changes. **Save** commits the text. **Discard** restores the last
+   saved text. The last editor outcome distinguishes those actions from cancellation.
+4. With an unsaved draft, call `document.getElementById("editor-dialog").close()` from the
+   browser console. The last editor outcome reports **Closed by the browser**. Reopen to
+   resume the unsaved draft. The saved value and draft live in memory until the page reloads.
+
+The editor sets `closedby="closerequest"` so both modes can receive browser close requests
+where the setting is supported. The browser can complete a non-cancellable closure on its own.
+The example reconciles that effective state independently of the application's Save and
+Discard actions. [HTML dialogue](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element)
 
 ## Try supplementary navigation
 
-1. Activate **Supplementary navigation** with the mouse or keyboard. The labelled navigation
+1. With **Inline** selected, activate **Supplementary navigation** with the mouse or keyboard. The labelled navigation
    region appears in the normal page flow and the button reports `aria-expanded="true"`.
    With the button focused, press Tab to reach the navigation link.
 2. Activate the button again. The region is hidden and the button reports
    `aria-expanded="false"`. Both attributes follow Sidebar's effective open state.
+3. Select **Modal drawer** while the navigation is closed and activate **Supplementary
+   navigation**. The same region appears on the side, **Close navigation** receives focus,
+   and the rest of the page is unavailable. Use the close button or Escape to close the drawer.
+
+The [navigation case](sidebar-navigation.mjs) keeps one Sidebar instance and one navigation
+element. Its selector changes their presentation. The host takes care of drawer placement,
+focus and modality.
 
 ## Try the independent disclosure
 
@@ -472,9 +492,12 @@ updates. A native control that remains in the page can still respond locally. Th
 still use the model, attach it to another view and dispose it. If setup fails, the binding
 invalidates its callbacks and attempts any releases it acquired.
 
-Both dialogues use the [Modal binding](modal.mjs) for native projection and dismissal. The
-page supplies each opening policy and reconciles completed native closing through that
-dialogue's own authority. It detaches the binding before closing the view during teardown.
+The [dialogue binding](dialogue.mjs) connects the existing Modal and Sidebar models through
+their shared opening operations and lifetimes. It selects `show()` or `showModal()` on opening,
+routes cancellable requests to the model and tells the caller about already-effective closure.
+It checks the current view before reconciling a queued close, so a reopened dialogue stays open.
+The page owns the closing policies, workflow outcomes and the supplied elements. It detaches
+the binding before closing a view during teardown.
 
 The Theme Manager acts as Select's application authority. Detaching the chooser releases its
 DOM listener and model subscription. The page retains the model and manager, and owns their
