@@ -109,10 +109,11 @@ instances retain their respective classes and logical identities, so `instanceof
 `instanceof SidebarComponent` also distinguish the concrete classes. Structural consumers still need
 to account for each instance's application purpose, ownership and host guarantees.
 
-A future host owns accessible naming, dialogue semantics, supported input and dismissal,
-focus movement/return, background interaction, mounting and representation. None follows from
-an open boolean. The [integration boundary](../../../../project/integration-boundaries.md)
-also keeps DOM, frameworks, icons, motion and styling outside this portable instance.
+The host owns accessible naming, focus, modality, native dismissal inputs and placement. The
+[native editor](../../../../../../examples/web/README.md#try-the-draft-editor) presents one
+Modal across modal and non-modal views, centred or in a bottom sheet. The application owns
+the draft and publishes task outcomes separately from logical presence. The
+[integration guide](../../../../project/integration-boundaries.md) describes these boundaries.
 
 ## Evidence
 

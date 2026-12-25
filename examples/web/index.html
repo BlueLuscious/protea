@@ -5,6 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Protea web example</title>
     <style>
+      #editor-dialog {
+        position: fixed;
+        inset: 0;
+        box-sizing: border-box;
+        inline-size: min(24rem, calc(100% - 2rem));
+        margin: auto;
+      }
+
+      #editor-dialog.editor-sheet {
+        inset-block-start: auto;
+        margin-block-end: 0;
+      }
+
+      #sidebar-drawer {
+        position: fixed;
+        inset-block: 0;
+        inset-inline: 0 auto;
+        box-sizing: border-box;
+        inline-size: min(18rem, calc(100% - 2rem));
+        block-size: 100%;
+        max-block-size: none;
+        margin: 0;
+      }
+
+      @supports (position-area: block-end span-inline-end) {
+        .native-popover {
+          position-area: block-end span-inline-end;
+          position-try-fallbacks: flip-block;
+          justify-self: start;
+          margin: 0.35rem 0;
+        }
+      }
+
       #note-tablist [role="tab"][aria-selected="true"] {
         text-decoration: underline;
         text-decoration-thickness: 0.15em;
@@ -39,15 +72,27 @@
   <body>
     <h1>Protea web example</h1>
     <button id="open-dialog" type="button">Open dialogue</button>
+    <label for="sidebar-presentation">Navigation presentation</label>
+    <select id="sidebar-presentation">
+      <option value="inline">Inline</option>
+      <option value="drawer">Modal drawer</option>
+    </select>
     <button id="toggle-sidebar" type="button" aria-controls="example-sidebar" aria-expanded="false">
       Supplementary navigation
     </button>
 
-    <nav id="example-sidebar" aria-label="Supplementary navigation" hidden>
-      <ul>
-        <li><a href="#open-dialog">Dialogue controls</a></li>
-      </ul>
-    </nav>
+    <div id="sidebar-inline">
+      <nav id="example-sidebar" aria-label="Supplementary navigation" hidden>
+        <ul>
+          <li><a href="#open-dialog">Dialogue controls</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <dialog id="sidebar-drawer" aria-labelledby="sidebar-drawer-title">
+      <h2 id="sidebar-drawer-title">Supplementary navigation</h2>
+      <button id="close-sidebar-drawer" type="button" autofocus>Close navigation</button>
+    </dialog>
 
     <dialog id="example-dialog" aria-labelledby="dialog-title">
       <h2 id="dialog-title">Example dialogue</h2>
@@ -57,13 +102,28 @@
       <button id="close-dialog" type="button" autofocus>Close dialogue</button>
     </dialog>
 
-    <button id="open-editor" type="button">Open editor</button>
-    <dialog id="editor-dialog" aria-labelledby="editor-title">
+    <p>
+      <label for="editor-modality">Editor interaction</label>
+      <select id="editor-modality">
+        <option value="modal">Modal</option>
+        <option value="non-modal">Non-modal</option>
+      </select>
+      <label for="editor-presentation">Editor placement</label>
+      <select id="editor-presentation">
+        <option value="centred">Centred</option>
+        <option value="sheet">Bottom sheet</option>
+      </select>
+      <button id="open-editor" type="button">Open editor</button>
+    </p>
+    <p>Last editor outcome <output id="editor-outcome" aria-label="Last editor outcome">No result yet</output></p>
+
+    <dialog id="editor-dialog" aria-labelledby="editor-title" closedby="closerequest">
       <h2 id="editor-title">Draft editor</h2>
       <p>
         <label for="editor-draft">Draft</label>
         <input id="editor-draft" type="text" autofocus>
       </p>
+      <button id="cancel-editor" type="button">Cancel</button>
       <button id="save-draft" type="button">Save</button>
       <button id="discard-draft" type="button">Discard</button>
     </dialog>
@@ -83,6 +143,60 @@
       </button>
     </p>
     <p id="details-content" hidden>The draft editor keeps your changes when a close request is refused.</p>
+
+    <section aria-labelledby="native-disclosure-title">
+      <h2 id="native-disclosure-title">Native disclosure</h2>
+      <details id="native-details" open>
+        <summary id="native-details-summary">Draft recovery</summary>
+        <p id="native-details-content">An unsaved draft is still available when you reopen the editor.</p>
+      </details>
+      <p>
+        <button id="toggle-native-details" type="button">Toggle from the application</button>
+        <label><input id="refuse-native-details" type="checkbox"> Refuse disclosure changes</label>
+      </p>
+      <p>Model state <output id="native-details-state" aria-label="Disclosure state">Open</output></p>
+    </section>
+
+    <section aria-labelledby="native-faq-title">
+      <h2 id="native-faq-title">Browser-managed disclosure group</h2>
+      <details id="native-faq-first" name="native-disclosure-faq" open>
+        <summary>Where are drafts kept?</summary>
+        <p>The example keeps drafts in memory until the page reloads.</p>
+      </details>
+      <details id="native-faq-second" name="native-disclosure-faq">
+        <summary>How do I remove a draft?</summary>
+        <p>Use Discard in the editor to restore the last saved text.</p>
+      </details>
+    </section>
+
+    <section id="native-popovers" aria-labelledby="native-popovers-title">
+      <h2 id="native-popovers-title">Native popovers</h2>
+      <p><label><input id="refuse-popover-changes" type="checkbox"> Refuse popover requests</label></p>
+      <p>
+        <button id="toggle-auto-popover" type="button" popovertarget="auto-popover">Automatic shortcut help</button>
+        <output id="auto-popover-state" aria-label="Automatic popover state">Closed</output>
+      </p>
+      <section id="auto-popover" class="native-popover" popover="auto" aria-labelledby="auto-popover-title">
+        <h3 id="auto-popover-title">Automatic shortcut help</h3>
+        <p>Use Tab to move between controls and Enter to activate a button.</p>
+        <button id="close-auto-popover" type="button" popovertarget="auto-popover" popovertargetaction="hide" autofocus>
+          Close automatic help
+        </button>
+      </section>
+
+      <p>
+        <button id="toggle-manual-popover" type="button" popovertarget="manual-popover">Manual shortcut help</button>
+        <button id="open-manual-popover" type="button">Open manual help from the application</button>
+        <output id="manual-popover-state" aria-label="Manual popover state">Closed</output>
+      </p>
+      <section id="manual-popover" class="native-popover" popover="manual" aria-labelledby="manual-popover-title">
+        <h3 id="manual-popover-title">Manual shortcut help</h3>
+        <p>Use Tab to move between controls and Enter to activate a button.</p>
+        <button id="close-manual-popover" type="button" popovertarget="manual-popover" popovertargetaction="hide" autofocus>
+          Close manual help
+        </button>
+      </section>
+    </section>
 
     <p>
       <label for="theme-preference">Theme preference</label>
