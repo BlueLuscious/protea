@@ -1,6 +1,7 @@
 export * from "./accordion/family.api.js";
 export * from "./button/family.api.js";
 export * from "./checkbox/index.js";
+export * from "./dialog/index.js";
 export * from "./input/family.api.js";
 export * from "./modal/index.js";
 export * from "./radio-group/index.js";

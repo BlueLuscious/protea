@@ -38,6 +38,7 @@ are available from their respective aggregates and the package root.
 | `ButtonApi` | `Button.create(options?)` | A fresh `ButtonInstance` with independent availability. |
 | `ToggleButtonApi` | `ToggleButton.create(options?)` | A fresh `ToggleButtonInstance` with retained pressed state and observable availability. |
 | `CheckboxApi` | `Checkbox.create(options)` | A fresh `CheckboxInstance` with an explicit checked-state authority. |
+| `DialogApi` | `Dialog.create<Value>(options?)` | A fresh `DialogInstance<Value>` with logical opening and a typed outcome. |
 | `InputApi` | `Input.create(options)` | A fresh `InputInstance<Value>` with a caller-supplied admission rule. |
 | `TextInputApi` | `TextInput.create(options?)` | A fresh `TextInputInstance` with a component-owned string value. |
 | `NumberInputApi` | `NumberInput.create(options)` | A fresh `NumberInputInstance` with a component-owned safe integer. |
@@ -102,6 +103,8 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `Checkbox`
 - `CheckboxComponent`
 - `Checking`
+- `Dialog`
+- `DialogComponent`
 - `ExclusiveOpening`
 - `Input`
 - `InputComponent`
@@ -154,8 +157,8 @@ aggregate alongside `/capabilities`.
 
 Each `/families/<family>` entry collects the member APIs, component classes and public types
 of that family, including its variants. The general `/families` aggregate re-exports the
-Accordion, Button, Input and Select family aggregates and the individual entries of the other
-five families.
+Accordion, Button, Input and Select family aggregates and the individual entries of single-member
+families.
 
 These aggregates forward the same API objects and component classes as their individual
 entries. Importing them acquires no scope. Instance creation constructs an independent component through Core.
@@ -176,6 +179,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/button` | `Button`, `ButtonComponent` | `ButtonApi`, `ButtonInstance`, `ButtonDisabledChangeType`, `ButtonOptionsType` |
 | `/button/toggle` | `ToggleButton`, `ToggleButtonComponent` | `ToggleButtonApi`, `ToggleButtonInstance`, `ButtonDisabledChangeType`, `ToggleButtonOptionsType`, `ToggleButtonPressedChangeType`, `ToggleButtonResultType` |
 | `/checkbox` | `Checkbox`, `CheckboxComponent` | `CheckboxApi`, `CheckboxInstance`, `CheckboxOptionsType` |
+| `/dialog` | `Dialog`, `DialogComponent` | `DialogApi`, `DialogInstance`, `DialogOpenChangeType`, `DialogOptionsType`, `DialogOutcomeType` |
 | `/input` | `Input`, `InputComponent` | `InputApi`, `InputInstance`, `InputOptionsType`, `InputtableValueType` |
 | `/input/number` | `NumberInput`, `NumberInputComponent` | `NumberInputApi`, `NumberInputInstance`, `NumberInputOptionsType`, `NumberInputResultType`, `NumberInputValueChangeType`, `ConfirmedValueResultType` |
 | `/input/text` | `TextInput`, `TextInputComponent` | `TextInputApi`, `TextInputInstance`, `TextInputOptionsType`, `TextInputResultType`, `TextInputValueChangeType`, `ConfirmedValueResultType` |
@@ -188,6 +192,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/families/accordion` | `Accordion`, `AccordionComponent`, `MultipleAccordion`, `MultipleAccordionComponent` | Public types from `/accordion` and `/accordion/multiple`. |
 | `/families/button` | `Button`, `ButtonComponent`, `ToggleButton`, `ToggleButtonComponent` | Public types from `/button` and `/button/toggle`. |
 | `/families/checkbox` | `Checkbox`, `CheckboxComponent` | Public types from `/checkbox`. |
+| `/families/dialog` | `Dialog`, `DialogComponent` | Public types from `/dialog`. |
 | `/families/input` | `Input`, `InputComponent`, `NumberInput`, `NumberInputComponent`, `TextInput`, `TextInputComponent` | Public types from `/input`, `/input/text` and `/input/number`. |
 | `/families/modal` | `Modal`, `ModalComponent` | Public types from `/modal`. |
 | `/families/radio-group` | `RadioGroup`, `RadioGroupComponent`, `radioGroupResultStatuses` | Public types from `/radio-group`. |

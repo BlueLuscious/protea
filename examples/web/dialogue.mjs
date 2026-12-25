@@ -3,7 +3,7 @@ import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
 /**
  * @description Connects a native dialogue to borrowed logical opening and chooses the host mode on each open.
  * @remarks Starts with a connected, closed dialogue and a live model. The caller owns both
- * and reconciles a browser-completed closure through its own opening authority. The browser
+ * and supplies the operation that records a browser-completed closure. The browser
  * performs focus handling for the selected mode. Detaching preserves the model and the view.
  * @param {HTMLDialogElement} dialog - The caller's native dialogue.
  * @param {import("@luscious-garden/protea-components/capabilities/opening").Openable & import("@luscious-garden/protea-core").ComponentLifetime} opening - The live opening model.
