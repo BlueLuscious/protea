@@ -138,6 +138,33 @@
       </form>
     </section>
 
+    <form id="notification-topics-form">
+      <fieldset id="notification-topics">
+        <legend>Notification topics</legend>
+        <p>
+          <input id="topic-release" name="notification-topics" type="checkbox" value="release" checked>
+          <label for="topic-release">Release notes</label>
+        </p>
+        <p>
+          <input id="topic-maintenance" name="notification-topics" type="checkbox" value="maintenance">
+          <label for="topic-maintenance">Maintenance windows</label>
+        </p>
+        <p>
+          <input id="topic-security" name="notification-topics" type="checkbox" value="security">
+          <label for="topic-security">Security alerts</label>
+        </p>
+        <p>
+          <input id="topic-legacy" name="notification-topics" type="checkbox" value="legacy" checked disabled>
+          <label for="topic-legacy">Legacy notices</label>
+        </p>
+      </fieldset>
+      <p>
+        <button id="use-recommended-topics" type="button">Use recommended topics</button>
+        <output id="notification-topics-selection"
+          for="topic-release topic-maintenance topic-security topic-legacy" aria-atomic="true"></output>
+      </p>
+    </form>
+
     <section aria-labelledby="note-title">
       <h2 id="note-title">Release notes</h2>
       <div id="note-tablist" role="tablist" aria-label="Note panels">

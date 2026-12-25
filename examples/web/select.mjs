@@ -1,5 +1,5 @@
 import { componentLifecycleStates } from "@luscious-garden/protea-core";
-import { SelectConnection } from "./select-connection.mjs";
+import { SelectionConnection } from "./selection-connection.mjs";
 import { SelectControlOptions } from "./select-control-options.mjs";
 
 /**
@@ -19,7 +19,7 @@ export function bindSelect(control, model) {
   const native = new SelectControlOptions(control);
   native.requireMatch(model.options);
 
-  return new SelectConnection(control, model, {
+  return new SelectionConnection(control, model, {
     read: () => model.selectedValue,
     project: (value) => native.projectValue(value),
     request() {

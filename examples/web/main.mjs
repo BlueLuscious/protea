@@ -17,6 +17,7 @@ import { mountGroupedSelects } from "./grouped-selects.mjs";
 import { mountInventoryAdjustment } from "./inventory-adjustment.mjs";
 import { bindModal } from "./modal.mjs";
 import { mountNoteFields } from "./note-fields.mjs";
+import { mountNotificationTopics } from "./notification-topics.mjs";
 import { mountNoteOrder } from "./radio-group.mjs";
 import { bindSidebar } from "./sidebar.mjs";
 import { bindTabs } from "./tabs.mjs";
@@ -291,6 +292,7 @@ function mountExample() {
     mountDisclosure(lifetime);
     mountTheme(lifetime, listenerOptions);
     mountGroupedSelects(lifetime, listenerOptions);
+    mountNotificationTopics(lifetime, listenerOptions);
     mountNotePanels(lifetime);
     mountNoteReview(lifetime);
     mountNoteOrder(lifetime);

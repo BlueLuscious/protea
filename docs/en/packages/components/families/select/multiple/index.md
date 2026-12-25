@@ -82,6 +82,9 @@ An adapter owns the connections it acquires and leaves a borrowed instance's lif
 
 The [grouped channel example](../../../../../../../examples/web/README.md#try-grouped-channel-selection)
 connects MultipleSelect to a native control and reconciles the full selected set on each change.
+The [notification topics example](../../../../../../../examples/web/README.md#try-the-notification-topics)
+projects the same membership contract through a native fieldset. Each checkbox requests one
+member change. The group action replaces the entire selection.
 
 The runtime suite exercises atomic replacement, disabled membership, validation, observation and
 cleanup through packed public artefacts.

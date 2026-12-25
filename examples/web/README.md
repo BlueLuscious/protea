@@ -161,6 +161,25 @@ the native form data contains only `stable` for `subscribed-channels`. Inspect i
 The HTML form entry list includes only selected, enabled options.
 [HTML form entry list](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#constructing-the-entry-list)
 
+## Try the notification topics
+
+1. Find **Notification topics**. **Release notes** and the disabled **Legacy notices** start
+   checked. Click the **Maintenance windows** label or focus its checkbox and press Space.
+   The output includes the three selected values in fieldset order. The other checkboxes
+   keep their values.
+2. Try to activate **Legacy notices**. Its disabled checkbox stays checked. The native form
+   entry list omits it even while the output includes it. Inspect the entries with
+   `new FormData(document.getElementById("notification-topics-form")).getAll("notification-topics")`.
+3. Activate **Use recommended topics**. The model commits **Release notes** and **Security
+   alerts** together, clearing **Legacy notices** and other unselected topics. The disabled
+   checkbox remains disabled.
+
+The [fieldset binding](checkbox-group-control.mjs) projects the committed membership
+from a [MultipleSelect](../../docs/en/packages/components/families/select/multiple/index.md).
+A native change proposes the new checked value for its own enabled member. Reconciliation
+restores the current set when a request is refused. The native fieldset and labels provide
+group semantics and focus.
+
 ## Try the note panels
 
 The **Release notes** detail uses one Tabs model to associate Preview and History with their content.
@@ -367,6 +386,10 @@ The [grouped channel case](grouped-selects.mjs) owns the single-choice preferenc
 models and both output subscriptions. Each binding borrows its model and connects it to a native
 control. Page teardown detaches both bindings and releases output subscriptions before disposing
 the models. The preference source is released last.
+
+The [notification topics case](notification-topics.mjs) owns one membership model. The native
+fieldset binding borrows that model. Page teardown detaches the group listener and both
+observations before disposing the membership.
 
 The [favourites case](favourites.mjs) owns its ToggleButton, the list projection and the
 availability checkbox's `change` listener. Its native binding borrows the ToggleButton and

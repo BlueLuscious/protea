@@ -1,10 +1,10 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
 
 /**
- * @description Owns a native select binding's change listener and model observation.
+ * @description Owns a native selection binding's change listener and model observation.
  * @template Selection - The scalar or set snapshot projected by the binding.
  */
-export class SelectConnection {
+export class SelectionConnection {
   /** @description The scope for the connections acquired by this binding. */
   #scope = Scope.create();
   /** @description The borrowed model lifetime used to stop requests and projection after disposal. */
@@ -16,13 +16,14 @@ export class SelectConnection {
 
   /**
    * @description Connects one native change event and projects effective model selection.
-   * @param {HTMLSelectElement} control - The native event source.
+   * @param {HTMLElement} control - The native change event source.
    * @param {import("@luscious-garden/protea-core").ComponentLifetime} model - The borrowed live model.
    * @param {{
    *   read: () => Selection,
    *   project: (selection: Selection) => void,
-   *   request: () => void,
+   *   request: (event: Event) => void,
    *   subscribe: (listener: (change: { readonly current: Selection }) => void) => () => void,
+   *   accepts?: (event: Event) => boolean,
    * }} operations - How this variant reads, requests, observes and projects selection.
    */
   constructor(control, model, operations) {
@@ -31,7 +32,7 @@ export class SelectConnection {
 
     try {
       if (!this.#isLive()) {
-        throw new Error("The select binding requires a live model.");
+        throw new Error("The selection binding requires a live model.");
       }
 
       this.#scope.addCleanup(operations.subscribe(({ current }) => this.#project(current)));
@@ -40,7 +41,7 @@ export class SelectConnection {
 
       this.#reconcile();
       if (!this.#isLive()) {
-        throw new Error("The select model ended during binding.");
+        throw new Error("The selection model ended during binding.");
       }
 
       this.#mounted = true;
@@ -48,7 +49,7 @@ export class SelectConnection {
       try {
         this.#scope.dispose();
       } catch (cleanupError) {
-        throw new AggregateError([error, cleanupError], "The select binding failed to connect and release its resources.");
+        throw new AggregateError([error, cleanupError], "The selection binding failed to connect and release its resources.");
       }
 
       throw error;
@@ -95,20 +96,21 @@ export class SelectConnection {
 
   /**
    * @description Forwards one native change and reconciles its effective selection.
+   * @param {Event} event - The native change event.
    * @returns {void} No value.
    */
-  #requestChange = () => {
-    if (!this.#mounted || !this.#isLive()) {
+  #requestChange = (event) => {
+    if (!this.#mounted || !this.#isLive() || this.#operations.accepts?.(event) === false) {
       return;
     }
 
     try {
-      this.#operations.request();
+      this.#operations.request(event);
     } catch (error) {
       try {
         this.#reconcile();
       } catch (projectionError) {
-        throw new AggregateError([error, projectionError], "The select request and state projection failed.");
+        throw new AggregateError([error, projectionError], "The selection request and state projection failed.");
       }
 
       throw error;
