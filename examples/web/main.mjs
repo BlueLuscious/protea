@@ -4,6 +4,7 @@ import {
 } from "@luscious-garden/protea-components/capabilities";
 import { Button } from "@luscious-garden/protea-components/button";
 import { Checkbox } from "@luscious-garden/protea-components/checkbox";
+import { Dialog } from "@luscious-garden/protea-components/dialog";
 import { Modal } from "@luscious-garden/protea-components/modal";
 import { Tabs } from "@luscious-garden/protea-components/tabs";
 import { mountFaqs } from "./accordion.mjs";
@@ -26,15 +27,14 @@ import { mountTheme } from "./theme.mjs";
 import { mountVolume } from "./volume.mjs";
 
 /**
- * @description Owns one dialogue model and its application-controlled opening source.
+ * @description Owns the basic Modal example and its application-controlled opening source.
  * @remarks Page teardown detaches the connection before closing the supplied view.
  * @param {import("@luscious-garden/protea-core").ComponentScope} lifetime - The page owner.
  * @param {HTMLDialogElement} dialog - The page's native dialogue.
- * @param {{ canClose: () => boolean, isModal?: () => boolean, onNativeClose?: () => void }} options -
- * The application's closing policy, host mode selector and effective native closure callback.
+ * @param {() => boolean} canClose - The application's closing policy.
  * @returns The page-owned model and the action that opens it after reconciling effective native closure.
  */
-function mountDialogue(lifetime, dialog, { canClose, isModal, onNativeClose }) {
+function mountModal(lifetime, dialog, canClose) {
   const opening = Opening.create(lifetime, { control: "internal" });
   const model = Modal.create({
     control: "external",
@@ -68,7 +68,6 @@ function mountDialogue(lifetime, dialog, { canClose, isModal, onNativeClose }) {
   });
 
   function reconcileNativeClose() {
-    onNativeClose?.();
     opening.close();
   }
 
@@ -80,7 +79,7 @@ function mountDialogue(lifetime, dialog, { canClose, isModal, onNativeClose }) {
     model.open();
   }
 
-  detach = bindDialogue(dialog, model, reconcileNativeClose, isModal);
+  detach = bindDialogue(dialog, model, reconcileNativeClose);
 
   return { model, requestOpen };
 }
@@ -101,8 +100,9 @@ function connectAction(lifetime, control, action) {
 
 /**
  * @description Presents one draft editor across modality and placement settings.
- * @remarks The application owns the draft, saved value and reported outcome. The host's
- * effective closure keeps any unsaved draft. Presentation choices apply to the next opening.
+ * @remarks The application owns the draft and saved value. Dialog reports each committed
+ * outcome. Effective native closure keeps any unsaved draft, and presentation choices apply
+ * to the next opening.
  * @param {import("@luscious-garden/protea-core").ComponentScope} lifetime - The page owner.
  * @param {AddEventListenerOptions} listenerOptions - The caller's listener release options.
  * @returns No value.
@@ -113,14 +113,14 @@ function mountEditor(lifetime, listenerOptions) {
   const input = document.getElementById("editor-draft");
   const modality = document.getElementById("editor-modality");
   const presentation = document.getElementById("editor-presentation");
-  const outcome = document.getElementById("editor-outcome");
+  const outcomeOutput = document.getElementById("editor-outcome");
   const cancel = document.getElementById("cancel-editor");
   const save = document.getElementById("save-draft");
   const discard = document.getElementById("discard-draft");
 
   if (!(dialog instanceof HTMLDialogElement) || !(input instanceof HTMLInputElement) ||
     !(modality instanceof HTMLSelectElement) || !(presentation instanceof HTMLSelectElement) ||
-    !(outcome instanceof HTMLOutputElement) || !(cancel instanceof HTMLButtonElement) ||
+    !(outcomeOutput instanceof HTMLOutputElement) || !(cancel instanceof HTMLButtonElement) ||
     !(opener instanceof HTMLButtonElement) || !(save instanceof HTMLButtonElement) ||
     !(discard instanceof HTMLButtonElement)) {
     throw new TypeError("The example requires its native editor controls.");
@@ -129,22 +129,31 @@ function mountEditor(lifetime, listenerOptions) {
   let savedValue = input.value;
   let draftValue = savedValue;
 
-  /** @type {string | undefined} */
-  let pendingOutcome;
+  /** @typedef {{ readonly action: "saved", readonly value: string } | { readonly action: "discarded" }} TEditorResult */
+  /** @type {import("@luscious-garden/protea-components/dialog").DialogInstance<TEditorResult>} */
+  const editor = Dialog.create({ canClose: () => draftValue === savedValue });
+  lifetime.addCleanup(editor.dispose);
 
-  const { model: editor, requestOpen } = mountDialogue(lifetime, dialog, {
-    canClose: () => draftValue === savedValue,
-    isModal: () => modality.value === "modal",
-    onNativeClose: () => {
-      pendingOutcome = "Closed by the browser";
-    },
+  const detach = bindDialogue(dialog, editor, editor.reconcileClose, () => modality.value === "modal");
+  lifetime.addCleanup(() => {
+    try {
+      detach();
+    } finally {
+      dialog.close();
+    }
   });
-  lifetime.addCleanup(editor.subscribeOpenChange(({ current }) => {
+
+  lifetime.addCleanup(editor.subscribeOpenChange(({ current, outcome }) => {
     modality.disabled = current;
     presentation.disabled = current;
-    if (!current) {
-      outcome.value = pendingOutcome ?? "Cancelled";
-      pendingOutcome = undefined;
+    if (current) {
+      return;
+    }
+
+    if (outcome.kind === "completed") {
+      outcomeOutput.value = outcome.value.action === "saved" ? "Saved" : "Discarded";
+    } else {
+      outcomeOutput.value = outcome.kind === "cancelled" ? "Cancelled" : "Closed by the browser";
     }
   }));
 
@@ -152,24 +161,18 @@ function mountEditor(lifetime, listenerOptions) {
     draftValue = input.value;
   }, listenerOptions);
 
-  /** @param {string} result */
-  function finish(result) {
-    pendingOutcome = result;
-    try {
-      editor.close();
-    } finally {
-      pendingOutcome = undefined;
-    }
-  }
-
   connectAction(lifetime, opener, () => {
     if (dialog.open) {
       return;
     }
 
+    if (editor.isOpen) {
+      editor.reconcileClose();
+    }
+
     dialog.classList.toggle("editor-sheet", presentation.value === "sheet");
     input.value = draftValue;
-    requestOpen();
+    editor.open();
   });
   connectAction(lifetime, cancel, editor.close);
   connectAction(lifetime, save, () => {
@@ -178,7 +181,7 @@ function mountEditor(lifetime, listenerOptions) {
     }
 
     savedValue = draftValue;
-    finish("Saved");
+    editor.complete({ action: "saved", value: savedValue });
   });
   connectAction(lifetime, discard, () => {
     if (!dialog.open) {
@@ -187,7 +190,7 @@ function mountEditor(lifetime, listenerOptions) {
 
     draftValue = savedValue;
     input.value = draftValue;
-    finish("Discarded");
+    editor.complete({ action: "discarded" });
   });
 }
 
@@ -342,9 +345,7 @@ function mountExample() {
 
     mountSidebarNavigation(lifetime, listenerOptions);
 
-    const { model, requestOpen } = mountDialogue(lifetime, dialog, {
-      canClose: () => !refuseClose.checked,
-    });
+    const { model, requestOpen } = mountModal(lifetime, dialog, () => !refuseClose.checked);
     connectAction(lifetime, openElement, requestOpen);
     connectAction(lifetime, closeElement, model.close);
     mountEditor(lifetime, listenerOptions);

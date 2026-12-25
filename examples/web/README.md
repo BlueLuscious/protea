@@ -1,6 +1,6 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Checkbox, Input, Modal, MultipleAccordion,
+This local page connects Accordion, Button, Checkbox, Dialog, Input, Modal, MultipleAccordion,
 MultipleSelect, NumberInput, RadioGroup, Select, Sidebar, Tabs, TextInput and ToggleButton to
 native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
@@ -68,21 +68,32 @@ the opening button unfocused on macOS, as reported in WebKit.
 
 1. Choose **Modal** and **Centred**, focus **Open editor**, and press Enter. Focus starts in
    **Draft** and the rest of the page is unavailable. Press Escape before editing to cancel
-   and return focus to **Open editor**.
+   and return focus to **Open editor**. **Last editor outcome** reports **Cancelled**.
 2. Choose **Non-modal** and **Bottom sheet** while the editor is closed, then open it.
    The editor appears against the bottom edge. Activate **Details** outside the sheet to
-   check that the page remains interactive. Both placements work with either interaction mode.
-3. In either mode, edit the draft. **Cancel** and a cancellable Escape request are refused
-   while there are unsaved changes. **Save** commits the text. **Discard** restores the last
-   saved text. The last editor outcome distinguishes those actions from cancellation.
-4. With an unsaved draft, call `document.getElementById("editor-dialog").close()` from the
+   check that the page remains interactive. Try **Non-modal** with **Centred** and **Modal**
+   with **Bottom sheet** to verify that placement and interaction mode can vary independently.
+   Use **Cancel** between combinations.
+3. Open the editor and change the draft. Activate **Cancel** and check that the editor stays
+   open with the edited text. A cancellable Escape request is also refused. If the browser
+   closes the editor, reopen it before continuing.
+4. Activate **Save** and check for **Saved**. Reopen to verify the saved text. Edit it again,
+   activate **Discard**, and check for **Discarded**. Reopen to verify that the last saved text
+   was restored.
+5. Edit the draft again, then call `document.getElementById("editor-dialog").close()` from the
    browser console. The last editor outcome reports **Closed by the browser**. Reopen to
    resume the unsaved draft. The saved value and draft live in memory until the page reloads.
 
+One [Dialog instance](../../docs/en/packages/components/families/dialog/index.md) supplies
+logical opening and a typed outcome across all four presentations. The application owns the
+draft and saved value. Its Save and Discard actions update those values before reporting
+completion. The output reads the outcome committed by Dialog and keeps the last closure visible
+while the editor is open again.
+
 The editor sets `closedby="closerequest"` so both modes can receive browser close requests
 where the setting is supported. The browser can complete a non-cancellable closure on its own.
-The example reconciles that effective state independently of the application's Save and
-Discard actions. [HTML dialogue](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element)
+The binding reports effective closure for the application to reconcile.
+[HTML dialogue](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element)
 
 ## Try supplementary navigation
 
@@ -462,7 +473,8 @@ from each FAQ's committed Accordion state. The Details section also keeps its ow
 | Workflow | Logical owner | Host and application responsibilities |
 | --- | --- | --- |
 | Independent disclosure and contextual help | `Opening` borrows a scope owned by the page. | The host projects native visibility and reports effective changes. The application applies the request policy. |
-| Dialogues and draft editor | `Modal` supplies logical opening and an independent lifetime. | The host selects modality and placement. The application owns closing policy, draft data and outcomes such as Save and Discard. |
+| Basic dialogue | `Modal` applies an external authority for logical opening on its own lifetime. | The application supplies the close policy. The host reconciles effective closure and manages focus. |
+| Draft editor | One `Dialog` supplies logical opening, an independent lifetime and the committed outcome. | The application owns the draft, Save and Discard effects and the cancellation policy. The host selects the interaction mode and placement. |
 | Inline navigation and drawer | One `Sidebar` supplies logical presence and an independent lifetime. | The host places the same navigation content inline or in the drawer. Layout and compactness can vary separately from presence. |
 
 The example's [Button binding](button.mjs) reflects model availability in a native button's
@@ -524,12 +536,12 @@ updates. A native control that remains in the page can still respond locally. Th
 still use the model, attach it to another view and dispose it. If setup fails, the binding
 invalidates its callbacks and attempts any releases it acquired.
 
-The [dialogue binding](dialogue.mjs) connects the existing Modal and Sidebar models through
-their shared opening operations and lifetimes. It selects `show()` or `showModal()` on opening,
-routes cancellable requests to the model and tells the caller about already-effective closure.
-It checks the current view before reconciling a queued close, so a reopened dialogue stays open.
-The page owns the closing policies, workflow outcomes and the supplied elements. It detaches
-the binding before closing a view during teardown.
+The [dialogue binding](dialogue.mjs) connects Dialog, Modal and Sidebar through their shared
+opening operations and lifetimes. It selects `show()` or `showModal()` on opening, routes
+cancellable requests to the model and tells the caller about already-effective closure. It
+checks the current view before reconciling a queued close, so a reopened dialogue stays open.
+The page owns the supplied elements and detaches the binding before closing a view during
+teardown.
 
 The [popover connection](popover.mjs) borrows the model and leaves its last view in place
 when detached. The example owns both popover elements and hides an open view after releasing
