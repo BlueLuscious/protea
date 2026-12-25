@@ -95,6 +95,37 @@ Enter, Space and pointer activation use the native button's click path through t
 initial state. The opening observer then updates visibility and `aria-expanded` together.
 `aria-controls` identifies the associated text-only content.
 
+## Try the native disclosure
+
+1. Reload the page. **Draft recovery** is expanded and the model state reports **Open**.
+2. Use Tab to focus **Draft recovery**, then press Enter to close it and Space to reopen it.
+   Focus stays on the summary. Try the same with the pointer or **Toggle from the application**.
+3. Select **Refuse disclosure changes**, then activate either control. The summary and model
+   state stay as they were. Clear the checkbox to allow requests again.
+4. In the browser console, set `document.getElementById("native-details").open = false` while
+   the disclosure is open. With changes allowed, the model adopts the new state. Reopen it,
+   enable refusal and repeat. The binding restores the open view and the model remains open.
+
+The [case](native-disclosure.mjs) owns the opening policy. The [binding](native-details.mjs)
+prevents the cancellable summary action and requests a logical change first. The summary and
+details elements supply the native label, focus and visibility. When the browser or a script
+has already changed `open`, the binding reads the current value on `toggle` and proposes it to
+the model. A projection that already matches the model needs no request. The binding borrows
+the model and releases only its own listeners and subscription when detached.
+[HTML details](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-details-element)
+
+### Try the browser-managed disclosure group
+
+1. Reload the page. **Where are drafts kept?** is expanded.
+2. Activate **How do I remove a draft?**. Its answer appears and the first answer closes.
+3. Activate the second summary again to close it. The browser allows both answers to be closed.
+
+The shared `name` lets the browser own exclusivity for these two disclosures. The
+[FAQ examples](#try-the-faq-accordion) use Protea models when the application owns the section
+state. Read the full native group after `toggle` if a caller needs the effective group state,
+as related notifications can be delivered separately and rapid changes can coalesce.
+[HTML details grouping](https://html.spec.whatwg.org/multipage/interactive-elements.html#details-name-group)
+
 ## Try the shared help preference
 
 1. Start with the help text hidden and **Toggle help** reporting `aria-expanded="false"`.

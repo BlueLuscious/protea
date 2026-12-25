@@ -84,6 +84,31 @@
     </p>
     <p id="details-content" hidden>The draft editor keeps your changes when a close request is refused.</p>
 
+    <section aria-labelledby="native-disclosure-title">
+      <h2 id="native-disclosure-title">Native disclosure</h2>
+      <details id="native-details" open>
+        <summary id="native-details-summary">Draft recovery</summary>
+        <p id="native-details-content">An unsaved draft is still available when you reopen the editor.</p>
+      </details>
+      <p>
+        <button id="toggle-native-details" type="button">Toggle from the application</button>
+        <label><input id="refuse-native-details" type="checkbox"> Refuse disclosure changes</label>
+      </p>
+      <p>Model state <output id="native-details-state" aria-label="Disclosure state">Open</output></p>
+    </section>
+
+    <section aria-labelledby="native-faq-title">
+      <h2 id="native-faq-title">Browser-managed disclosure group</h2>
+      <details id="native-faq-first" name="native-disclosure-faq" open>
+        <summary>Where are drafts kept?</summary>
+        <p>The example keeps drafts in memory until the page reloads.</p>
+      </details>
+      <details id="native-faq-second" name="native-disclosure-faq">
+        <summary>How do I remove a draft?</summary>
+        <p>Use Discard in the editor to restore the last saved text.</p>
+      </details>
+    </section>
+
     <p>
       <label for="theme-preference">Theme preference</label>
       <select id="theme-preference">

@@ -16,6 +16,7 @@ import { mountFavourites } from "./favourites.mjs";
 import { mountGroupedSelects } from "./grouped-selects.mjs";
 import { mountInventoryAdjustment } from "./inventory-adjustment.mjs";
 import { bindModal } from "./modal.mjs";
+import { mountNativeDisclosure } from "./native-disclosure.mjs";
 import { mountNoteFields } from "./note-fields.mjs";
 import { mountNotificationTopics } from "./notification-topics.mjs";
 import { mountNoteOrder } from "./radio-group.mjs";
@@ -290,6 +291,7 @@ function mountExample() {
     mountEditor(lifetime, listenerOptions);
     mountHelp(lifetime);
     mountDisclosure(lifetime);
+    mountNativeDisclosure(lifetime);
     mountTheme(lifetime, listenerOptions);
     mountGroupedSelects(lifetime, listenerOptions);
     mountNotificationTopics(lifetime, listenerOptions);
