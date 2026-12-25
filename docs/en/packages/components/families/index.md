@@ -12,6 +12,7 @@ construction.
 | [Accordion](accordion/index.md) | Exclusive and multiple opening over fixed, collapsible sections. |
 | [Button](button/index.md) | Observable availability with discrete activation or retained pressed state. |
 | [Checkbox](checkbox/index.md) | Retained boolean checked state with internal or external authority. |
+| [Dialog](dialog/index.md) | Logical presence for a temporary interaction with typed completion, cancellation and host closure. |
 | [Input](input/index.md) | Generic, text and number editors with observable confirmed values. |
 | [Modal](modal/index.md) | Dialogue lifetime and explicit opening authority. |
 | [RadioGroup](radio-group/index.md) | Fixed ordered choices and an optional local selection. |
@@ -75,8 +76,8 @@ Write JSDoc in parallel for equivalent roles across families and describe differ
 contracts diverge. Follow
 [Garden's JSDoc requirements](https://github.com/BlueLuscious/garden/blob/master/docs/en/project-rules.md#jsdoc-requirements).
 
-Modal and Sidebar compose Opening in their constructors. Checkbox composes Checking and delegates
-its live state and bound operations. Exclusive Accordion adapts its section options to
+Dialog, Modal and Sidebar compose Opening in their constructors. Checkbox composes Checking and
+delegates its live state and bound operations. Exclusive Accordion adapts its section options to
 ExclusiveOpening and exposes the group's members as section keys.
 
 Button and ToggleButton share private availability policy and own their distinct requests.

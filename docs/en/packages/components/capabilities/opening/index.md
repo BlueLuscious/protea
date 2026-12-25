@@ -13,9 +13,10 @@ Use [ExclusiveOpening](exclusive/index.md) for a fixed group with at most one op
 or [MultipleOpening](multiple/index.md) when several fixed members may be open independently.
 Each mode has an independent capability entry.
 
-The [Modal](../../families/modal/index.md) and [Sidebar](../../families/sidebar/index.md)
-instances compose Opening to expose live reads and opening operations on Core-created instances.
-Each component constructor supplies the scope it receives from Core.
+The [Dialog](../../families/dialog/index.md), [Modal](../../families/modal/index.md) and
+[Sidebar](../../families/sidebar/index.md) instances compose Opening to expose live reads and
+opening operations on Core-created instances. Each constructor supplies the scope it receives
+from Core.
 
 Logical opening is independent of visibility, mounting, animation and focus. This capability
 does not define a Sidebar variant, modal interaction, host representation or style. `toggle`

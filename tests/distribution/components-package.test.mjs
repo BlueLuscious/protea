@@ -13,6 +13,7 @@ async function checkFamilyDeclarations(consumer) {
     ["button", "Button", ""],
     ["button/toggle", "ToggleButton", ""],
     ["checkbox", "Checkbox", '{ control: "internal" }'],
+    ["dialog", "Dialog", ""],
     ["input", "Input", '{ initialValue: 1, accepts: (value: unknown): value is number => typeof value === "number" }'],
     ["input/number", "NumberInput", "{ initialValue: 1 }"],
     ["input/text", "TextInput", ""],
@@ -29,11 +30,12 @@ async function checkFamilyDeclarations(consumer) {
 
   for (const [key, name, options] of entries) {
     const directOptions = options.length > 0 ? options : "undefined";
+    const component = `${name}Component${name === "Dialog" ? "<void>" : ""}`;
 
     sources[`direct-${name}.ts`] = `
 import { Component } from "@luscious-garden/protea-core";
 import { ${name}Component } from "${scope}/${key}";
-export const instance = Component.create(${name}Component, ${directOptions});
+export const instance = Component.create(${component}, ${directOptions});
 `;
     sources[`member-${name}.ts`] = `
 import { ${name} } from "${scope}/${key}";
@@ -41,7 +43,7 @@ const { create } = ${name};
 export const instance = create(${options});
 `;
     memberCreations.push(`export const ${name} = families.${name}.create(${options});`);
-    memberCreations.push(`export const ${name}Direct = Component.create(families.${name}Component, ${directOptions});`);
+    memberCreations.push(`export const ${name}Direct = Component.create(families.${component}, ${directOptions});`);
   }
 
   sources["member-catalogue.ts"] = `
@@ -57,12 +59,22 @@ export const instance = Component.create<InputOptionsType<number>, InputComponen
   accepts: (value: unknown): value is number => typeof value === "number",
 });
 `;
+  sources["dialog-specialisation.ts"] = `
+import { Component } from "@luscious-garden/protea-core";
+import { Dialog, DialogComponent } from "${scope}/dialog";
+export type EditorResult =
+  | { readonly action: "saved"; readonly value: string }
+  | { readonly action: "discarded" };
+export const editor = Dialog.create<EditorResult>({ canClose: () => false });
+export const directEditor = Component.create(DialogComponent<EditorResult>, undefined);
+`;
 
   await checkConsumerDeclarations(consumer, sources, (outDir) => {
     const imports = [
       `import type { ComponentInstance } from "@luscious-garden/protea-core";`,
       `import * as Families from "./${outDir}/member-catalogue.js";`,
       `import { instance as specialisedInput } from "./${outDir}/input-specialisation.js";`,
+      `import { editor, directEditor, type EditorResult } from "./${outDir}/dialog-specialisation.js";`,
       `import type * as FamilyContracts from "${scope}/families";`,
       `import type * as RootContracts from "${scope}";`,
     ];
@@ -123,6 +135,27 @@ export type SharedInputDomain = [
   Assert<Equal<InputApi.InputtableValueType, InputFamily.InputtableValueType>>,
 ];
 ${checks.join("\n")}
+editor satisfies DialogApi.DialogInstance<EditorResult>;
+directEditor satisfies DialogApi.DialogComponent<EditorResult>;
+export type DialogOutcomes = [
+  Assert<Equal<DialogApi.DialogOutcomeType<EditorResult>, FamilyContracts.DialogOutcomeType<EditorResult>>>,
+  Assert<Equal<DialogApi.DialogOutcomeType<EditorResult>, DialogFamily.DialogOutcomeType<EditorResult>>>,
+  Assert<Equal<DialogApi.DialogOutcomeType<EditorResult>, RootContracts.DialogOutcomeType<EditorResult>>>,
+  Assert<Equal<DialogApi.DialogOpenChangeType<EditorResult>, FamilyContracts.DialogOpenChangeType<EditorResult>>>,
+  Assert<Equal<DialogApi.DialogOpenChangeType<EditorResult>, DialogFamily.DialogOpenChangeType<EditorResult>>>,
+  Assert<Equal<DialogApi.DialogOpenChangeType<EditorResult>, RootContracts.DialogOpenChangeType<EditorResult>>>,
+];
+editor.subscribeOpenChange((change: DialogApi.DialogOpenChangeType<EditorResult>) => {
+  if (!change.current && change.outcome.kind === "completed") {
+    directEditor.complete(change.outcome.value);
+  }
+});
+DialogApiInstance.complete();
+DialogDirect.complete();
+// @ts-expect-error The payload-free default cannot receive a string.
+DialogApiInstance.complete("draft");
+// @ts-expect-error The specialised editor retains its required payload.
+editor.complete();
 const value: number = specialisedInput.value;
 const memberValue: number = InputApiInstance.value;
 // @ts-expect-error Generic Core construction retains the union until explicitly specialised.
@@ -159,6 +192,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       accordion: ["accordion", multipleAccordionKey],
       button: ["button", toggleButtonKey],
       checkbox: ["checkbox"],
+      dialog: ["dialog"],
       input: ["input", "input/number", "input/text"],
       modal: ["modal"],
       "radio-group": ["radio-group"],
@@ -246,7 +280,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 33);
+    assert.equal(expectedRoutes.length, 35);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -491,7 +525,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       );
       assert.deepEqual(Object.keys(components).sort(), [
         "Accordion", "AccordionComponent", "Activation", "Button", "ButtonComponent",
-        "Checkbox", "CheckboxComponent", "Checking", "ExclusiveOpening", "Input", "InputComponent",
+        "Checkbox", "CheckboxComponent", "Checking", "Dialog", "DialogComponent", "ExclusiveOpening", "Input", "InputComponent",
         "Inputting", "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent", "MultipleOpening",
         "MultipleSelect", "MultipleSelectComponent",
         "NumberInput", "NumberInputComponent", "Opening", "Progress", "RadioGroup", "RadioGroupComponent",
@@ -524,7 +558,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const families = await import("@luscious-garden/protea-components/families");
       assert.deepEqual(Object.keys(families).sort(), [
-        "Accordion", "AccordionComponent", "Button", "ButtonComponent", "Checkbox", "CheckboxComponent",
+        "Accordion", "AccordionComponent", "Button", "ButtonComponent", "Checkbox", "CheckboxComponent", "Dialog", "DialogComponent",
         "Input", "InputComponent", "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent",
         "MultipleSelect", "MultipleSelectComponent",
         "NumberInput", "NumberInputComponent", "RadioGroup", "RadioGroupComponent", "Select", "SelectComponent",
@@ -747,6 +781,33 @@ test("packed Components borrows the installed Core and exposes only the implemen
         direct.dispose();
         assert.equal(direct.lifecycle, "disposed");
       }
+
+      const dialogEntry = await import("@luscious-garden/protea-components/dialog");
+      const { Dialog, DialogComponent } = dialogEntry;
+      assert.deepEqual(Object.keys(dialogEntry), ["Dialog", "DialogComponent"]);
+      assert.deepEqual(DialogComponent.identity, { namespace: "protea", name: "dialog" });
+      const editor = createDetached(Dialog, { canClose: () => false });
+      const directDialog = Component.create(DialogComponent, undefined);
+      assertDirectComponent(editor, DialogComponent, "outcome");
+      assertDirectComponent(directDialog, DialogComponent, "isOpen");
+      assert.notEqual(editor, directDialog);
+      const dialogChanges = [];
+      editor.subscribeOpenChange((change) => dialogChanges.push(change));
+      assert.deepEqual(editor.open(), { status: "changed" });
+      assert.equal(directDialog.isOpen, false);
+      assert.deepEqual(editor.close(), { status: "rejected", reason: "denied" });
+      assert.deepEqual(editor.complete("draft"), { status: "changed" });
+      assert.deepEqual(dialogChanges, [
+        { previous: false, current: true, outcome: undefined },
+        { previous: true, current: false, outcome: { kind: "completed", value: "draft" } },
+      ]);
+      assert.equal(editor.outcome, dialogChanges[1].outcome);
+      editor.dispose();
+      assert.equal(directDialog.lifecycle, "active");
+      assert.deepEqual(directDialog.open(), { status: "changed" });
+      assert.deepEqual(directDialog.reconcileClose(), { status: "changed" });
+      assert.deepEqual(directDialog.outcome, { kind: "host-closed" });
+      directDialog.dispose();
 
       const toggleEntry = await import("@luscious-garden/protea-components/button/toggle");
       assert.deepEqual(Object.keys(toggleEntry), ["ToggleButton", "ToggleButtonComponent"]);
@@ -1110,6 +1171,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ["capabilities/inputting", [inputtableRuntime, confirmedValueRuntime], [
         ...publicTargets.filter((target) => target !== inputtingFactory), inputClass, numberInputClass, textInputClass,
       ]],
+      ["dialog", [openingRuntime], [exclusiveOpeningRuntime, multipleOpeningRuntime]],
+      ["families/dialog", [openingRuntime], [exclusiveOpeningRuntime, multipleOpeningRuntime]],
       ["families/input", [inputtingFactory, inputtableRuntime, confirmedValueRuntime], []],
       ["input", [inputtingFactory, inputtableRuntime, confirmedValueRuntime], [numberInputClass, textInputClass]],
       ["input/number", [confirmedValueRuntime], [textInputClass, inputtableRuntime, inputClass]],

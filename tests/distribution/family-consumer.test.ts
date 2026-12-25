@@ -7,6 +7,8 @@ import {
   Button,
   CheckboxComponent,
   Checkbox,
+  DialogComponent,
+  Dialog,
   InputComponent,
   Input,
   ModalComponent,
@@ -49,6 +51,11 @@ import type {
   CheckboxInstance,
   CheckboxOptionsType,
   CheckedStateAuthority,
+  DialogApi,
+  DialogInstance,
+  DialogOpenChangeType,
+  DialogOptionsType,
+  DialogOutcomeType,
   ExclusiveOpenableGroupChangeType,
   ExclusiveOpenableGroupResultType,
   ComponentFactoryApi,
@@ -73,6 +80,7 @@ import type {
   NumberInputResultType,
   NumberInputValueChangeType,
   Openable,
+  OpenableChangeType,
   OpenableResultType,
   OpenStateAuthority,
   RadioChoice,
@@ -148,6 +156,7 @@ import {
   type CheckboxInstance as SubpathCheckboxInstance,
   type CheckboxOptionsType as SubpathCheckboxOptionsType,
 } from "@luscious-garden/protea-components/checkbox";
+import * as DialogEntry from "@luscious-garden/protea-components/dialog";
 import {
   InputComponent as SubpathInputComponent,
   Input as SubpathInput,
@@ -231,6 +240,7 @@ import * as SelectFamily from "@luscious-garden/protea-components/families/selec
 import { AccordionComponent as FamilyAccordion, MultipleAccordionComponent as FamilyMultipleAccordion } from "@luscious-garden/protea-components/families/accordion";
 import { ButtonComponent as FamilyButton, ToggleButtonComponent as FamilyToggleButton } from "@luscious-garden/protea-components/families/button";
 import { CheckboxComponent as FamilyCheckbox } from "@luscious-garden/protea-components/families/checkbox";
+import { DialogComponent as FamilyDialog } from "@luscious-garden/protea-components/families/dialog";
 import { ModalComponent as FamilyModal } from "@luscious-garden/protea-components/families/modal";
 import { RadioGroupComponent as FamilyRadioGroup } from "@luscious-garden/protea-components/families/radio-group";
 import { SidebarComponent as FamilySidebar } from "@luscious-garden/protea-components/families/sidebar";
@@ -718,6 +728,58 @@ function consumeCheckbox(authority: CheckedStateAuthority): void {
 }
 
 void consumeCheckbox;
+
+function consumeDialog(): void {
+  const api: DialogApi = DialogEntry.Dialog;
+  const options: DialogOptionsType = { canClose: () => false };
+  const confirmation: DialogInstance = api.create();
+  const editor: DialogInstance<string> = Dialog.create<string>(options);
+  const direct = Component.create(DialogComponent<string>, undefined);
+  const directConfirmation = Component.create(DialogComponent<void>, options);
+  const opening: Openable & ComponentLifetime = editor;
+  const observeOpening = (change: OpenableChangeType): void => { void change; };
+  const release: CapabilityUnsubscribeType = editor.subscribeOpenChange(observeOpening);
+
+  editor.subscribeOpenChange((change: DialogOpenChangeType<string>) => {
+    if (change.current) {
+      const unresolved: undefined = change.outcome;
+      void unresolved;
+    } else {
+      const outcome: DialogOutcomeType<string> = change.outcome;
+      if (outcome.kind === "completed") {
+        const result: OpenableResultType = direct.complete(outcome.value.toUpperCase());
+        void result;
+      } else {
+        // @ts-expect-error Cancellation and host closure carry no completion payload.
+        outcome.value;
+      }
+    }
+  });
+
+  const completion: OpenableResultType = confirmation.complete();
+  const directCompletion: OpenableResultType = directConfirmation.complete();
+  const hostClose: OpenableResultType = editor.reconcileClose();
+  const outcome: DialogOutcomeType<string> | undefined = editor.outcome;
+  void [opening, completion, directCompletion, hostClose, outcome];
+  // @ts-expect-error String completion must supply a payload.
+  editor.complete();
+  // @ts-expect-error Direct creation preserves the specialised payload type.
+  direct.complete(1);
+  // @ts-expect-error The default instance has no payload.
+  confirmation.complete("draft");
+  // @ts-expect-error Close policy must resolve synchronously.
+  Dialog.create({ canClose: async () => true });
+  // @ts-expect-error The outcome is committed by Dialog and is readonly.
+  editor.outcome = { kind: "cancelled" };
+
+  release();
+  editor.dispose();
+  direct.dispose();
+  directConfirmation.dispose();
+  confirmation.dispose();
+}
+
+void consumeDialog;
 
 function consumeSubpaths(opening: OpenStateAuthority, checking: CheckedStateAuthority): void {
   const buttonApi: SubpathButtonApi = Button;
@@ -1428,10 +1490,10 @@ void [
 
 const aggregateComponents: [
   typeof AccordionComponent, typeof MultipleAccordionComponent, typeof ButtonComponent, typeof ToggleButtonComponent,
-  typeof CheckboxComponent, typeof ModalComponent, typeof RadioGroupComponent, typeof SelectComponent, typeof SidebarComponent, typeof TabsComponent,
+  typeof CheckboxComponent, typeof DialogComponent, typeof ModalComponent, typeof RadioGroupComponent, typeof SelectComponent, typeof SidebarComponent, typeof TabsComponent,
 ] = [
   FamilyAccordion, FamilyMultipleAccordion, FamilyButton, FamilyToggleButton,
-  FamilyCheckbox, FamilyModal, FamilyRadioGroup, SelectFamily.SelectComponent, FamilySidebar, FamilyTabs,
+  FamilyCheckbox, FamilyDialog, FamilyModal, FamilyRadioGroup, SelectFamily.SelectComponent, FamilySidebar, FamilyTabs,
 ];
 void aggregateComponents;
 
@@ -1439,6 +1501,7 @@ const independentComponents: [
   typeof AccordionComponent,
   typeof ButtonComponent,
   typeof CheckboxComponent,
+  typeof DialogComponent,
   typeof InputComponent,
   typeof ModalComponent,
   typeof MultipleAccordionComponent,
@@ -1453,6 +1516,7 @@ const independentComponents: [
   SubpathAccordionComponent,
   SubpathButtonComponent,
   SubpathCheckboxComponent,
+  DialogEntry.DialogComponent,
   SubpathInputComponent,
   SubpathModalComponent,
   SubpathMultipleAccordionComponent,
