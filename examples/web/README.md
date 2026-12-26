@@ -1,8 +1,8 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Checkbox, ColourInput, DateInput, Dialog, Input,
-LocalDateTimeInput, Modal, MultipleAccordion, MultipleSelect, NumberInput, RadioGroup, Select,
-Sidebar, Tabs, TextInput, TimeInput and ToggleButton to native HTML.
+This local page connects Accordion, Button, Checkbox, ColourInput, DateInput, Dialog, FileInput,
+Input, LocalDateTimeInput, Modal, MultipleAccordion, MultipleSelect, NumberInput, RadioGroup,
+Select, Sidebar, Tabs, TextInput, TimeInput and ToggleButton to native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
 The page's [import map](index.html) maps each component member API directly to
 `packages/components/dist/families/<key>/index.js`, using the family or variant key
@@ -425,6 +425,20 @@ The [colour binding](colour-input.mjs) borrows a [ColourInput](../../docs/en/pac
 and captures drafts from native editing events. Apply restores the confirmed value when the
 control has no matching draft. The page owns the confirmed output, detaches the binding and
 disposes the editor when the page ends.
+
+## Try the file attachments
+
+1. Under **File attachments**, choose one or more sample files in **General attachments**.
+   The confirmed list shows their names in order. Choose another set to replace the whole list.
+2. Choose sample images in **Image attachments**. The native chooser uses an image hint and the
+   application admits only files with a reported image media type. If the chooser allows you to
+   submit a batch with a non-image file, the page reports the refusal and keeps the previous list.
+3. Reopen either chooser and cancel it. Its confirmed list stays in place. Use **Clear selection**
+   to empty that list. The other selection stays independent.
+
+The [file binding](file-input.mjs) resets the native picker after each selection so the same file
+can be chosen again. The visible list comes from [FileInput](../../docs/en/packages/components/families/input/file/index.md).
+The page owns the attachment models and their connections. It retains only the captured metadata.
 
 ## Try the inventory adjustment
 

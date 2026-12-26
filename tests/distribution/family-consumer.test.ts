@@ -166,6 +166,7 @@ import {
 } from "@luscious-garden/protea-components/input";
 import * as ColourInputEntry from "@luscious-garden/protea-components/input/colour";
 import * as DateInputEntry from "@luscious-garden/protea-components/input/date";
+import * as FileInputEntry from "@luscious-garden/protea-components/input/file";
 import * as LocalDateTimeInputEntry from "@luscious-garden/protea-components/input/local-date-time";
 import * as TimeInputEntry from "@luscious-garden/protea-components/input/time";
 import {
@@ -1440,6 +1441,57 @@ function consumeColourInput(candidate: string): void {
 }
 
 void consumeColourInput;
+
+function consumeFileInput(): void {
+  const image: InputFamily.FileReference = {
+    id: "attachment-1",
+    name: "image.png",
+    type: "image/png",
+    size: 128,
+    lastModified: 0,
+  };
+  const options: FileInputEntry.FileInputOptionsType = {
+    multiple: true,
+    accepts: (file) => file.type.startsWith("image/"),
+  };
+  const api: FileInputEntry.FileInputApi = InputFamily.FileInput;
+  const instance: FileInputEntry.FileInputInstance = api.create(options);
+  const fallback = api.create();
+  const direct = Component.create(FamiliesAggregate.FileInputComponent, undefined);
+  const lifetime: ComponentLifetime = direct;
+  const initial: readonly FileInputEntry.FileReference[] = instance.selection;
+  const { requestSelection, subscribeSelectionChange } = instance;
+  const result: FileInputEntry.FileSelectionResultType = requestSelection([image]);
+  if (result.status === "rejected") {
+    const reason: "busy" | "denied" | "disposed" = result.reason;
+    void reason;
+  }
+
+  const release: CapabilityUnsubscribeType = subscribeSelectionChange((change: FileInputEntry.FileSelectionChangeType) => {
+    direct.requestSelection(change.current);
+    // @ts-expect-error Change snapshots contain readonly collections.
+    change.current.push(image);
+  });
+
+  // @ts-expect-error Selection requests accept arrays of portable references.
+  requestSelection(image);
+  // @ts-expect-error A reference must declare its identity alongside its metadata.
+  requestSelection([{ name: "image.png", type: "image/png", size: 1, lastModified: 0 }]);
+  // @ts-expect-error The portable reference contains no browser file access API.
+  instance.selection[0]?.arrayBuffer();
+  // @ts-expect-error Selection snapshots expose readonly references.
+  image.name = "renamed.png";
+  // @ts-expect-error Admission rules must return a boolean synchronously.
+  api.create({ accepts: async () => true });
+
+  void initial;
+  release();
+  instance.dispose();
+  fallback.dispose();
+  lifetime.dispose();
+}
+
+void consumeFileInput;
 
 function consumeTemporalInputs(candidate: string): void {
   const dateApi: DateInputEntry.TemporalInputApi = DateInputEntry.DateInput;

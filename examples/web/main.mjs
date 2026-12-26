@@ -9,6 +9,7 @@ import { ColourInput } from "@luscious-garden/protea-components/input/colour";
 import { Modal } from "@luscious-garden/protea-components/modal";
 import { Tabs } from "@luscious-garden/protea-components/tabs";
 import { mountFaqs } from "./accordion.mjs";
+import { mountAttachments } from "./attachments.mjs";
 import { bindButton } from "./button.mjs";
 import { bindCheckedInput } from "./checked-input.mjs";
 import { bindColourInput } from "./colour-input.mjs";
@@ -394,6 +395,7 @@ function mountExample() {
     mountNoteFields(lifetime);
     mountTemporalInputs(lifetime);
     mountAccentColour(lifetime);
+    mountAttachments(lifetime);
     mountInventoryAdjustment(lifetime);
     mountVolume(lifetime);
     mountSampleExport(lifetime);

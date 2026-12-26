@@ -17,6 +17,7 @@ async function checkFamilyDeclarations(consumer) {
     ["input", "Input", '{ initialValue: 1, accepts: (value: unknown): value is number => typeof value === "number" }'],
     ["input/colour", "ColourInput", '{ initialValue: "#3A6EA5" }'],
     ["input/date", "DateInput", '{ initialValue: "2028-02-29" }', "TemporalInput"],
+    ["input/file", "FileInput", "{ multiple: true }"],
     ["input/local-date-time", "LocalDateTimeInput", '{ initialValue: "2026-03-08T02:15" }', "TemporalInput"],
     ["input/number", "NumberInput", "{ initialValue: 1 }"],
     ["input/text", "TextInput", ""],
@@ -194,6 +195,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const toggleButtonKey = "button/toggle";
     const colourInputKey = "input/colour";
     const colourValidator = "families/input/colour/runtime/internal/colour-input.validator";
+    const fileInputKey = "input/file";
+    const fileSelectionValidator = "families/input/file/runtime/internal/file-selection.validator";
     const temporalMembers = {
       "input/date": "date-input",
       "input/local-date-time": "local-date-time-input",
@@ -215,7 +218,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       button: ["button", toggleButtonKey],
       checkbox: ["checkbox"],
       dialog: ["dialog"],
-      input: ["input", colourInputKey, "input/number", "input/text", ...temporalKeys],
+      input: ["input", colourInputKey, fileInputKey, "input/number", "input/text", ...temporalKeys],
       modal: ["modal"],
       "radio-group": ["radio-group"],
       select: ["select", multipleSelectKey],
@@ -231,6 +234,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       [toggleButtonKey]: "toggle-button",
       ...temporalMembers,
       [colourInputKey]: "colour-input",
+      [fileInputKey]: "file-input",
       "input/number": "number-input",
       "input/text": "text-input",
     };
@@ -304,7 +308,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 39);
+    assert.equal(expectedRoutes.length, 40);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -448,6 +452,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "shared/runtime/options.validator",
       "shared/contracts/component-factory-api.contract",
       colourValidator,
+      fileSelectionValidator,
       "families/input/number/runtime/internal/number-input.validator",
       "families/input/text/runtime/internal/text-input.validator",
       "families/select/shared/contracts/select-option.contract",
@@ -557,7 +562,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "Accordion", "AccordionComponent", "Activation", "Button", "ButtonComponent",
         "Checkbox", "CheckboxComponent", "Checking", "ColourInput", "ColourInputComponent",
         "DateInput", "DateInputComponent", "Dialog", "DialogComponent",
-        "ExclusiveOpening", "Input", "InputComponent", "Inputting", "LocalDateTimeInput", "LocalDateTimeInputComponent",
+        "ExclusiveOpening", "FileInput", "FileInputComponent", "Input", "InputComponent", "Inputting",
+        "LocalDateTimeInput", "LocalDateTimeInputComponent",
         "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent", "MultipleOpening",
         "MultipleSelect", "MultipleSelectComponent",
         "NumberInput", "NumberInputComponent", "Opening", "Progress", "RadioGroup", "RadioGroupComponent",
@@ -592,7 +598,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.deepEqual(Object.keys(families).sort(), [
         "Accordion", "AccordionComponent", "Button", "ButtonComponent", "Checkbox", "CheckboxComponent",
         "ColourInput", "ColourInputComponent", "DateInput", "DateInputComponent",
-        "Dialog", "DialogComponent", "Input", "InputComponent", "LocalDateTimeInput", "LocalDateTimeInputComponent",
+        "Dialog", "DialogComponent", "FileInput", "FileInputComponent", "Input", "InputComponent",
+        "LocalDateTimeInput", "LocalDateTimeInputComponent",
         "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent",
         "MultipleSelect", "MultipleSelectComponent",
         "NumberInput", "NumberInputComponent", "RadioGroup", "RadioGroupComponent", "Select", "SelectComponent",
@@ -1003,7 +1010,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const inputFamily = await import("@luscious-garden/protea-components/families/input");
       assert.deepEqual(Object.keys(inputFamily), [
-        "ColourInput", "ColourInputComponent", "DateInput", "DateInputComponent", "Input", "InputComponent",
+        "ColourInput", "ColourInputComponent", "DateInput", "DateInputComponent",
+        "FileInput", "FileInputComponent", "Input", "InputComponent",
         "LocalDateTimeInput", "LocalDateTimeInputComponent",
         "NumberInput", "NumberInputComponent", "TextInput", "TextInputComponent", "TimeInput", "TimeInputComponent",
       ]);
@@ -1011,6 +1019,13 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const colourEntry = await import("@luscious-garden/protea-components/input/colour");
       assert.deepEqual(Object.keys(colourEntry), ["ColourInput", "ColourInputComponent"]);
       for (const [name, value] of Object.entries(colourEntry)) {
+        assert.equal(value, inputFamily[name]);
+        assert.equal(value, families[name]);
+      }
+
+      const fileEntry = await import("@luscious-garden/protea-components/input/file");
+      assert.deepEqual(Object.keys(fileEntry), ["FileInput", "FileInputComponent"]);
+      for (const [name, value] of Object.entries(fileEntry)) {
         assert.equal(value, inputFamily[name]);
         assert.equal(value, families[name]);
       }
@@ -1134,7 +1149,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "definitions/multiple-accordion", "accordion/exclusive", "accordion/unknown", "accordion/definitions",
         "instances/button", "button/runtime", "toggle-button", "definitions/toggle-button",
         "text-field", "number-field", "definitions/text-field", "definitions/number-field",
-        "text-input", "number-input", "colour-input", "input/unknown",
+        "text-input", "number-input", "colour-input", "file-input", "input/unknown",
         "unknown", "opening", "checking", "activation",
         "progress", "definitions/progress", "capabilities/progressing",
         "dist/api/capabilities/progress.api.js", "dist/capabilities/progressible/runtime/progressible.js",
@@ -1221,6 +1236,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ["families/input", [inputtingFactory, inputtableRuntime, confirmedValueRuntime], []],
       ["input", [inputtingFactory, inputtableRuntime, confirmedValueRuntime], [numberInputClass, textInputClass]],
       [colourInputKey, [confirmedValueRuntime], [inputtingFactory, inputtableRuntime]],
+      [fileInputKey, [], [inputtingFactory, inputtableRuntime, confirmedValueRuntime]],
       ["input/number", [confirmedValueRuntime], [textInputClass, inputtableRuntime, inputClass]],
       ["input/text", [confirmedValueRuntime], [numberInputClass, inputtableRuntime, inputClass]],
       ...temporalKeys.map((key) => [key, [confirmedValueRuntime], [inputtingFactory, inputtableRuntime]]),
@@ -1231,13 +1247,14 @@ test("packed Components borrows the installed Core and exposes only the implemen
       .map((key) => `families/${key}/family.api`);
     const singletonAggregates = familyAggregateTargets.filter((target) => !multiMemberAggregates.includes(target));
     const allConstructionModules = [
-      ...Object.values(classTargets), selectStateModule, selectCatalogueModule, colourValidator,
+      ...Object.values(classTargets), selectStateModule, selectCatalogueModule, colourValidator, fileSelectionValidator,
       ...temporalSupport["input/local-date-time"],
     ];
     const supportingModules = {
       select: [selectStateModule, selectCatalogueModule],
       [multipleSelectKey]: [selectCatalogueModule],
       [colourInputKey]: [colourValidator],
+      [fileInputKey]: [fileSelectionValidator],
       ...temporalSupport,
     };
     const constructionModules = (key) => [classTargets[key], ...(supportingModules[key] ?? [])];
