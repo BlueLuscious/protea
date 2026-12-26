@@ -15,6 +15,7 @@ async function checkFamilyDeclarations(consumer) {
     ["checkbox", "Checkbox", '{ control: "internal" }'],
     ["dialog", "Dialog", ""],
     ["input", "Input", '{ initialValue: 1, accepts: (value: unknown): value is number => typeof value === "number" }'],
+    ["input/colour", "ColourInput", '{ initialValue: "#3A6EA5" }'],
     ["input/date", "DateInput", '{ initialValue: "2028-02-29" }', "TemporalInput"],
     ["input/local-date-time", "LocalDateTimeInput", '{ initialValue: "2026-03-08T02:15" }', "TemporalInput"],
     ["input/number", "NumberInput", "{ initialValue: 1 }"],
@@ -191,6 +192,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const multipleAccordionKey = "accordion/multiple";
     const multipleSelectKey = "select/multiple";
     const toggleButtonKey = "button/toggle";
+    const colourInputKey = "input/colour";
+    const colourValidator = "families/input/colour/runtime/internal/colour-input.validator";
     const temporalMembers = {
       "input/date": "date-input",
       "input/local-date-time": "local-date-time-input",
@@ -212,7 +215,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       button: ["button", toggleButtonKey],
       checkbox: ["checkbox"],
       dialog: ["dialog"],
-      input: ["input", "input/number", "input/text", ...temporalKeys],
+      input: ["input", colourInputKey, "input/number", "input/text", ...temporalKeys],
       modal: ["modal"],
       "radio-group": ["radio-group"],
       select: ["select", multipleSelectKey],
@@ -227,6 +230,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       [multipleSelectKey]: "multiple-select",
       [toggleButtonKey]: "toggle-button",
       ...temporalMembers,
+      [colourInputKey]: "colour-input",
       "input/number": "number-input",
       "input/text": "text-input",
     };
@@ -300,7 +304,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 38);
+    assert.equal(expectedRoutes.length, 39);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -443,6 +447,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "capabilities/shared/runtime/boolean-state",
       "shared/runtime/options.validator",
       "shared/contracts/component-factory-api.contract",
+      colourValidator,
       "families/input/number/runtime/internal/number-input.validator",
       "families/input/text/runtime/internal/text-input.validator",
       "families/select/shared/contracts/select-option.contract",
@@ -550,7 +555,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       );
       assert.deepEqual(Object.keys(components).sort(), [
         "Accordion", "AccordionComponent", "Activation", "Button", "ButtonComponent",
-        "Checkbox", "CheckboxComponent", "Checking", "DateInput", "DateInputComponent", "Dialog", "DialogComponent",
+        "Checkbox", "CheckboxComponent", "Checking", "ColourInput", "ColourInputComponent",
+        "DateInput", "DateInputComponent", "Dialog", "DialogComponent",
         "ExclusiveOpening", "Input", "InputComponent", "Inputting", "LocalDateTimeInput", "LocalDateTimeInputComponent",
         "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent", "MultipleOpening",
         "MultipleSelect", "MultipleSelectComponent",
@@ -584,7 +590,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const families = await import("@luscious-garden/protea-components/families");
       assert.deepEqual(Object.keys(families).sort(), [
-        "Accordion", "AccordionComponent", "Button", "ButtonComponent", "Checkbox", "CheckboxComponent", "DateInput", "DateInputComponent",
+        "Accordion", "AccordionComponent", "Button", "ButtonComponent", "Checkbox", "CheckboxComponent",
+        "ColourInput", "ColourInputComponent", "DateInput", "DateInputComponent",
         "Dialog", "DialogComponent", "Input", "InputComponent", "LocalDateTimeInput", "LocalDateTimeInputComponent",
         "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent",
         "MultipleSelect", "MultipleSelectComponent",
@@ -996,9 +1003,17 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const inputFamily = await import("@luscious-garden/protea-components/families/input");
       assert.deepEqual(Object.keys(inputFamily), [
-        "DateInput", "DateInputComponent", "Input", "InputComponent", "LocalDateTimeInput", "LocalDateTimeInputComponent",
+        "ColourInput", "ColourInputComponent", "DateInput", "DateInputComponent", "Input", "InputComponent",
+        "LocalDateTimeInput", "LocalDateTimeInputComponent",
         "NumberInput", "NumberInputComponent", "TextInput", "TextInputComponent", "TimeInput", "TimeInputComponent",
       ]);
+
+      const colourEntry = await import("@luscious-garden/protea-components/input/colour");
+      assert.deepEqual(Object.keys(colourEntry), ["ColourInput", "ColourInputComponent"]);
+      for (const [name, value] of Object.entries(colourEntry)) {
+        assert.equal(value, inputFamily[name]);
+        assert.equal(value, families[name]);
+      }
 
       const inputEntry = await import("@luscious-garden/protea-components/input");
       assert.deepEqual(Object.keys(inputEntry), ["Input", "InputComponent"]);
@@ -1119,7 +1134,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
         "definitions/multiple-accordion", "accordion/exclusive", "accordion/unknown", "accordion/definitions",
         "instances/button", "button/runtime", "toggle-button", "definitions/toggle-button",
         "text-field", "number-field", "definitions/text-field", "definitions/number-field",
-        "text-input", "number-input", "input/unknown",
+        "text-input", "number-input", "colour-input", "input/unknown",
         "unknown", "opening", "checking", "activation",
         "progress", "definitions/progress", "capabilities/progressing",
         "dist/api/capabilities/progress.api.js", "dist/capabilities/progressible/runtime/progressible.js",
@@ -1205,6 +1220,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ["families/dialog", [openingRuntime], [exclusiveOpeningRuntime, multipleOpeningRuntime]],
       ["families/input", [inputtingFactory, inputtableRuntime, confirmedValueRuntime], []],
       ["input", [inputtingFactory, inputtableRuntime, confirmedValueRuntime], [numberInputClass, textInputClass]],
+      [colourInputKey, [confirmedValueRuntime], [inputtingFactory, inputtableRuntime]],
       ["input/number", [confirmedValueRuntime], [textInputClass, inputtableRuntime, inputClass]],
       ["input/text", [confirmedValueRuntime], [numberInputClass, inputtableRuntime, inputClass]],
       ...temporalKeys.map((key) => [key, [confirmedValueRuntime], [inputtingFactory, inputtableRuntime]]),
@@ -1215,11 +1231,13 @@ test("packed Components borrows the installed Core and exposes only the implemen
       .map((key) => `families/${key}/family.api`);
     const singletonAggregates = familyAggregateTargets.filter((target) => !multiMemberAggregates.includes(target));
     const allConstructionModules = [
-      ...Object.values(classTargets), selectStateModule, selectCatalogueModule, ...temporalSupport["input/local-date-time"],
+      ...Object.values(classTargets), selectStateModule, selectCatalogueModule, colourValidator,
+      ...temporalSupport["input/local-date-time"],
     ];
     const supportingModules = {
       select: [selectStateModule, selectCatalogueModule],
       [multipleSelectKey]: [selectCatalogueModule],
+      [colourInputKey]: [colourValidator],
       ...temporalSupport,
     };
     const constructionModules = (key) => [classTargets[key], ...(supportingModules[key] ?? [])];

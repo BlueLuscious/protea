@@ -57,6 +57,7 @@
           "@luscious-garden/protea-components/checkbox": "../../packages/components/dist/families/checkbox/index.js",
           "@luscious-garden/protea-components/dialog": "../../packages/components/dist/families/dialog/index.js",
           "@luscious-garden/protea-components/input": "../../packages/components/dist/families/input/index.js",
+          "@luscious-garden/protea-components/input/colour": "../../packages/components/dist/families/input/colour/index.js",
           "@luscious-garden/protea-components/input/date": "../../packages/components/dist/families/input/date/index.js",
           "@luscious-garden/protea-components/input/local-date-time": "../../packages/components/dist/families/input/local-date-time/index.js",
           "@luscious-garden/protea-components/input/number": "../../packages/components/dist/families/input/number/index.js",
@@ -378,6 +379,19 @@
         <p id="schedule-local-date-time-feedback" role="status" aria-atomic="true"></p>
         <p>Confirmed <output id="confirmed-schedule-local-date-time" for="schedule-local-date-time" aria-label="Confirmed local appointment" aria-atomic="true"></output></p>
       </fieldset>
+    </section>
+
+    <section aria-labelledby="accent-colour-title">
+      <h2 id="accent-colour-title">Accent colour</h2>
+      <p>
+        <label for="accent-colour">Accent colour</label>
+        <input id="accent-colour" type="color" aria-describedby="accent-colour-feedback">
+      </p>
+      <button id="apply-accent-colour" type="button">Apply</button>
+      <button id="cancel-accent-colour" type="button">Cancel</button>
+      <p id="accent-colour-feedback" role="status" aria-atomic="true"></p>
+      <p>Confirmed colour: <output id="confirmed-accent-colour" for="accent-colour"
+        aria-label="Confirmed accent colour" aria-atomic="true"></output></p>
     </section>
 
     <section aria-labelledby="inventory-adjustment-title">

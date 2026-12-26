@@ -164,6 +164,7 @@ import {
   type InputInstance as SubpathInputInstance,
   type InputOptionsType as SubpathInputOptionsType,
 } from "@luscious-garden/protea-components/input";
+import * as ColourInputEntry from "@luscious-garden/protea-components/input/colour";
 import * as DateInputEntry from "@luscious-garden/protea-components/input/date";
 import * as LocalDateTimeInputEntry from "@luscious-garden/protea-components/input/local-date-time";
 import * as TimeInputEntry from "@luscious-garden/protea-components/input/time";
@@ -1402,6 +1403,43 @@ function consumeNumberInput(): void {
 }
 
 void consumeNumberInput;
+
+function consumeColourInput(candidate: string): void {
+  const options: InputFamily.ColourInputOptionsType = { initialValue: "#3A6EA5" };
+  const api: ColourInputEntry.ColourInputApi = InputFamily.ColourInput;
+  const field: ColourInputEntry.ColourInputInstance = api.create(options);
+  const direct = Component.create(FamiliesAggregate.ColourInputComponent, options);
+  const surface: Inputtable<string> & ComponentLifetime = direct;
+
+  const value: string = field.value;
+  const result: InputtableResultType = surface.requestValue(candidate);
+  if (result.status === "rejected") {
+    const reason: "busy" | "denied" | "disposed" = result.reason;
+    void reason;
+  }
+
+  const release: CapabilityUnsubscribeType = field.subscribeValueChange((change: InputtableValueChangeType<string>) => {
+    direct.requestValue(change.current);
+  });
+
+  // @ts-expect-error ColourInput requires explicit options.
+  api.create();
+  // @ts-expect-error The initial colour is required.
+  api.create({});
+  // @ts-expect-error Core construction requires a string initial colour.
+  Component.create(ColourInputEntry.ColourInputComponent, { initialValue: 0 });
+  // @ts-expect-error Requests accept primitive strings.
+  direct.requestValue(0);
+  // @ts-expect-error The confirmed value changes only through a request.
+  field.value = candidate;
+
+  void value;
+  release();
+  field.dispose();
+  direct.dispose();
+}
+
+void consumeColourInput;
 
 function consumeTemporalInputs(candidate: string): void {
   const dateApi: DateInputEntry.TemporalInputApi = DateInputEntry.DateInput;

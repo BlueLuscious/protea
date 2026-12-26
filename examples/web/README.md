@@ -1,8 +1,8 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Checkbox, DateInput, Dialog, Input, LocalDateTimeInput,
-Modal, MultipleAccordion, MultipleSelect, NumberInput, RadioGroup, Select, Sidebar, Tabs,
-TextInput, TimeInput and ToggleButton to native HTML.
+This local page connects Accordion, Button, Checkbox, ColourInput, DateInput, Dialog, Input,
+LocalDateTimeInput, Modal, MultipleAccordion, MultipleSelect, NumberInput, RadioGroup, Select,
+Sidebar, Tabs, TextInput, TimeInput and ToggleButton to native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
 The page's [import map](index.html) maps each component member API directly to
 `packages/components/dist/families/<key>/index.js`, using the family or variant key
@@ -412,6 +412,19 @@ The page attaches the [temporal Input members](../../docs/en/packages/components
 to native date, time and local date-time controls. The connection checks the native draft before
 requesting a value and projects confirmed values the control can represent. The host displays
 editing feedback. Each model owns its confirmed value.
+
+## Try the accent colour
+
+1. Find **Accent colour**. The confirmed output starts at `#3566a8`.
+2. Choose a different colour in the native control. The output retains the confirmed colour
+   until you activate **Apply**. The control and output then reflect the confirmed value.
+3. Choose another draft and activate **Cancel**. The control returns to the last confirmed
+   colour.
+
+The [colour binding](colour-input.mjs) borrows a [ColourInput](../../docs/en/packages/components/families/input/colour/index.md)
+and captures drafts from native editing events. Apply restores the confirmed value when the
+control has no matching draft. The page owns the confirmed output, detaches the binding and
+disposes the editor when the page ends.
 
 ## Try the inventory adjustment
 
