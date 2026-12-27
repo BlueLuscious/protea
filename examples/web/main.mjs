@@ -20,6 +20,7 @@ import { mountFavourites } from "./favourites.mjs";
 import { mountGroupedSelects } from "./grouped-selects.mjs";
 import { mountInventoryAdjustment } from "./inventory-adjustment.mjs";
 import { mountNativeDisclosure } from "./native-disclosure.mjs";
+import { mountNativeTextPresentations } from "./native-text-presentations.mjs";
 import { mountNoteFields } from "./note-fields.mjs";
 import { mountNotificationTopics } from "./notification-topics.mjs";
 import { mountPopoverExamples } from "./popover-examples.mjs";
@@ -393,6 +394,7 @@ function mountExample() {
     mountNoteOrder(lifetime);
     mountFavourites(lifetime);
     mountNoteFields(lifetime);
+    mountNativeTextPresentations(lifetime, listenerOptions);
     mountTemporalInputs(lifetime);
     mountAccentColour(lifetime);
     mountAttachments(lifetime);

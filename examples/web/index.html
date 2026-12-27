@@ -348,6 +348,41 @@
       <button id="load-sample-note" type="button">Load sample note</button>
     </section>
 
+    <section aria-labelledby="native-text-presentations-title">
+      <h2 id="native-text-presentations-title">Native text presentations</h2>
+      <form id="native-search-form" role="search">
+        <label for="native-search">Search notes</label>
+        <input id="native-search" type="search">
+        <button id="submit-native-search" type="submit">Search</button>
+        <p>Submitted query: <output id="native-search-submitted" for="native-search"
+          aria-label="Submitted query" aria-atomic="true">No query submitted.</output></p>
+      </form>
+      <p>
+        <label for="native-password">Sample password</label>
+        <input id="native-password" type="password" autocomplete="off" aria-describedby="native-password-help">
+        <button id="clear-native-password" type="button">Clear password</button>
+      </p>
+      <p id="native-password-help">Use a made-up value for this example.</p>
+      <fieldset>
+        <legend>Contact details</legend>
+        <p>
+          <label for="native-email">Email addresses</label>
+          <input id="native-email" type="email" multiple aria-describedby="native-email-help native-email-feedback">
+        </p>
+        <p id="native-email-help">Separate addresses with commas.</p>
+        <p id="native-email-feedback" role="status" aria-atomic="true"></p>
+        <p>
+          <label for="native-url">Website URL</label>
+          <input id="native-url" type="url" aria-describedby="native-url-feedback">
+        </p>
+        <p id="native-url-feedback" role="status" aria-atomic="true"></p>
+        <p>
+          <label for="native-tel">Telephone number</label>
+          <input id="native-tel" type="tel">
+        </p>
+      </fieldset>
+    </section>
+
     <section aria-labelledby="temporal-fields-title">
       <h2 id="temporal-fields-title">Temporal inputs</h2>
       <fieldset>

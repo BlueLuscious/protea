@@ -395,6 +395,24 @@ For model-driven updates it checks which values the control can represent. The t
 accepts values without CR or LF, and the textarea represents line breaks as LF. The host reports
 an error for an unrepresentable model value and retains the last projection.
 
+## Try the native text presentations
+
+1. Under **Native text presentations**, type a query in **Search notes**. Press Enter or
+   activate **Search**. **Submitted query** updates on submission and keeps its value while
+   you edit a new query.
+2. Type a made-up value in **Sample password** and activate **Clear password**. The browser
+   masks the edit. The page also clears the sample when it ends.
+3. Enter `one@example.test, two@example.test` in **Email addresses** and
+   `https://example.test/` in **Website URL**. Replace one address with `missing-at` or enter
+   `example.test` as the URL to see the syntax feedback while the edit remains visible.
+4. Enter a formatted value such as `+1 (202) 555-0100` in **Telephone number**. The control
+   keeps the formatting you enter.
+
+Each control has its own TextInput. The [text binding](text-input.mjs) forwards the native
+value, waiting for any input method composition to complete. The multiple email control
+supplies one comma-separated string. The example uses native syntax validity for feedback and
+reports search submission separately from edits.
+
 ## Try the temporal inputs
 
 1. Reload the page and find **Temporal inputs**. The confirmed outputs start at `2024-02-29`
