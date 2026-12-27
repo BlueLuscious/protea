@@ -21,6 +21,8 @@ captures the value once and emits no initial change.
 active, idle instance. Exact equality returns `unchanged`. `TextInputValueChangeType` carries
 the previous and current strings. See the [common request and observation rules](../index.md#requests-and-observations).
 
-The [note text fields example](../../../../../../../examples/web/README.md#try-the-note-text-fields)
-uses separate instances for a native text input and a textarea. The host owns labels, focus,
-caret, selection, input method composition and the limits of the strings each control can represent.
+The host owns labels, focus, caret, selection, input method composition and the limits of the
+strings each control can represent. See the
+[note text fields](../../../../../../../examples/web/README.md#try-the-note-text-fields) and
+[native search, password and contact presentations](../../../../../../../examples/web/README.md#try-the-native-text-presentations)
+for examples using independent TextInput instances.

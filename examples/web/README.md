@@ -1,8 +1,8 @@
 # Protea Web Example
 
-This local page connects Accordion, Button, Checkbox, Dialog, Input, Modal, MultipleAccordion,
-MultipleSelect, NumberInput, RadioGroup, Select, Sidebar, Tabs, TextInput and ToggleButton to
-native HTML.
+This local page connects Accordion, Button, Checkbox, ColourInput, DateInput, Dialog, FileInput,
+Input, LocalDateTimeInput, Modal, MultipleAccordion, MultipleSelect, NumberInput, RadioGroup,
+Select, Sidebar, Tabs, TextInput, TimeInput and ToggleButton to native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
 The page's [import map](index.html) maps each component member API directly to
 `packages/components/dist/families/<key>/index.js`, using the family or variant key
@@ -395,6 +395,69 @@ For model-driven updates it checks which values the control can represent. The t
 accepts values without CR or LF, and the textarea represents line breaks as LF. The host reports
 an error for an unrepresentable model value and retains the last projection.
 
+## Try the native text presentations
+
+1. Under **Native text presentations**, type a query in **Search notes**. Press Enter or
+   activate **Search**. **Submitted query** updates on submission and keeps its value while
+   you edit a new query.
+2. Type a made-up value in **Sample password** and activate **Clear password**. The browser
+   masks the edit. The page also clears the sample when it ends.
+3. Enter `one@example.test, two@example.test` in **Email addresses** and
+   `https://example.test/` in **Website URL**. Replace one address with `missing-at` or enter
+   `example.test` as the URL to see the syntax feedback while the edit remains visible.
+4. Enter a formatted value such as `+1 (202) 555-0100` in **Telephone number**. The control
+   keeps the formatting you enter.
+
+Each control has its own TextInput. The [text binding](text-input.mjs) forwards the native
+value, waiting for any input method composition to complete. The multiple email control
+supplies one comma-separated string. The example uses native syntax validity for feedback and
+reports search submission separately from edits.
+
+## Try the temporal inputs
+
+1. Reload the page and find **Temporal inputs**. The confirmed outputs start at `2024-02-29`
+   for **Schedule date**, `09:30:15.25` for **Reminder time** and `2024-02-29T14:30` for
+   **Local appointment**.
+2. Use the native **Schedule date** control to choose a different complete date. Its confirmed
+   output retains the previous date while you edit. Activate **Apply** to commit the draft.
+3. Edit the **Reminder time** or **Local appointment**. Activate **Cancel** to restore the
+   last confirmed value, then apply another complete value. The appointment confirms the
+   date and time together. The native time and appointment controls allow fractional seconds.
+4. Leave a draft empty or incomplete and activate **Apply**. The previous confirmed value
+   remains available. Activate **Clear** to empty it. The output shows **No confirmed value**.
+
+The page attaches the [temporal Input members](../../docs/en/packages/components/families/input/temporal.md)
+to native date, time and local date-time controls. The connection checks the native draft before
+requesting a value and projects confirmed values the control can represent. The host displays
+editing feedback. Each model owns its confirmed value.
+
+## Try the accent colour
+
+1. Find **Accent colour**. The confirmed output starts at `#3566a8`.
+2. Choose a different colour in the native control. The output retains the confirmed colour
+   until you activate **Apply**. The control and output then reflect the confirmed value.
+3. Choose another draft and activate **Cancel**. The control returns to the last confirmed
+   colour.
+
+The [colour binding](colour-input.mjs) borrows a [ColourInput](../../docs/en/packages/components/families/input/colour/index.md)
+and captures drafts from native editing events. Apply restores the confirmed value when the
+control has no matching draft. The page owns the confirmed output, detaches the binding and
+disposes the editor when the page ends.
+
+## Try the file attachments
+
+1. Under **File attachments**, choose one or more sample files in **General attachments**.
+   The confirmed list shows their names in order. Choose another set to replace the whole list.
+2. Choose sample images in **Image attachments**. The native chooser uses an image hint and the
+   application admits only files with a reported image media type. If the chooser allows you to
+   submit a batch with a non-image file, the page reports the refusal and keeps the previous list.
+3. Reopen either chooser and cancel it. Its confirmed list stays in place. Use **Clear selection**
+   to empty that list. The other selection stays independent.
+
+The [file binding](file-input.mjs) resets the native picker after each selection so the same file
+can be chosen again. The visible list comes from [FileInput](../../docs/en/packages/components/families/input/file/index.md).
+The page owns the attachment models and their connections. It retains only the captured metadata.
+
 ## Try the inventory adjustment
 
 1. Reload the page. **Inventory adjustment** starts at `4` and the output reads
@@ -515,6 +578,10 @@ connections. The page owns the case scope, whose finalisation also disposes the 
 The [note text case](note-fields.mjs) owns both TextInput instances and the sample-load action.
 Each [text binding](text-input.mjs) borrows its model and owns the native editing listeners and
 the value subscription. Ending the case detaches those connections and disposes the models.
+
+Each [temporal input connection](temporal-input.mjs) borrows its editor and owns the native action
+listeners and confirmed value subscription. Detaching leaves the editor and its last view in
+place. The page detaches its connections and disposes the editors when it ends.
 
 The [inventory adjustment case](inventory-adjustment.mjs) owns its NumberInput and the subscription
 that updates the output. The native connection borrows the model and owns the input and action

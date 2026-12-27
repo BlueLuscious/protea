@@ -5,11 +5,14 @@ import {
 import { Button } from "@luscious-garden/protea-components/button";
 import { Checkbox } from "@luscious-garden/protea-components/checkbox";
 import { Dialog } from "@luscious-garden/protea-components/dialog";
+import { ColourInput } from "@luscious-garden/protea-components/input/colour";
 import { Modal } from "@luscious-garden/protea-components/modal";
 import { Tabs } from "@luscious-garden/protea-components/tabs";
 import { mountFaqs } from "./accordion.mjs";
+import { mountAttachments } from "./attachments.mjs";
 import { bindButton } from "./button.mjs";
 import { bindCheckedInput } from "./checked-input.mjs";
+import { bindColourInput } from "./colour-input.mjs";
 import { bindDialogue } from "./dialogue.mjs";
 import { bindDisclosure } from "./disclosure.mjs";
 import { mountSampleExport } from "./export-progress.mjs";
@@ -17,12 +20,14 @@ import { mountFavourites } from "./favourites.mjs";
 import { mountGroupedSelects } from "./grouped-selects.mjs";
 import { mountInventoryAdjustment } from "./inventory-adjustment.mjs";
 import { mountNativeDisclosure } from "./native-disclosure.mjs";
+import { mountNativeTextPresentations } from "./native-text-presentations.mjs";
 import { mountNoteFields } from "./note-fields.mjs";
 import { mountNotificationTopics } from "./notification-topics.mjs";
 import { mountPopoverExamples } from "./popover-examples.mjs";
 import { mountNoteOrder } from "./radio-group.mjs";
 import { mountSidebarNavigation } from "./sidebar-navigation.mjs";
 import { bindTabs } from "./tabs.mjs";
+import { mountTemporalInputs } from "./temporal-fields.mjs";
 import { mountTheme } from "./theme.mjs";
 import { mountVolume } from "./volume.mjs";
 
@@ -322,6 +327,34 @@ function mountNoteReview(lifetime) {
 }
 
 /**
+ * @description Owns the accent colour model and displays its confirmed value.
+ * @param {import("@luscious-garden/protea-core").ComponentScope} lifetime - The page owner.
+ * @returns No value.
+ */
+function mountAccentColour(lifetime) {
+  const control = document.getElementById("accent-colour");
+  const apply = document.getElementById("apply-accent-colour");
+  const cancel = document.getElementById("cancel-accent-colour");
+  const feedback = document.getElementById("accent-colour-feedback");
+  const confirmed = document.getElementById("confirmed-accent-colour");
+
+  if (!(control instanceof HTMLInputElement) || !(apply instanceof HTMLButtonElement) ||
+    !(cancel instanceof HTMLButtonElement) || !(feedback instanceof HTMLElement) ||
+    !(confirmed instanceof HTMLOutputElement)) {
+    throw new TypeError("The accent colour example requires its native controls and confirmed value output.");
+  }
+
+  const model = ColourInput.create({ initialValue: "#3566a8" });
+  lifetime.addCleanup(model.dispose);
+  lifetime.addCleanup(bindColourInput({ control, apply, cancel, feedback }, model));
+  lifetime.addCleanup(model.subscribeValueChange(({ current }) => {
+    confirmed.value = current;
+  }));
+
+  confirmed.value = model.value;
+}
+
+/**
  * @description Connects the page's native controls to application-owned Protea models.
  * @returns No value.
  */
@@ -361,6 +394,10 @@ function mountExample() {
     mountNoteOrder(lifetime);
     mountFavourites(lifetime);
     mountNoteFields(lifetime);
+    mountNativeTextPresentations(lifetime, listenerOptions);
+    mountTemporalInputs(lifetime);
+    mountAccentColour(lifetime);
+    mountAttachments(lifetime);
     mountInventoryAdjustment(lifetime);
     mountVolume(lifetime);
     mountSampleExport(lifetime);

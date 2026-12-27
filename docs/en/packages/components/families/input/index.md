@@ -1,19 +1,22 @@
 # Input
 
-Status: **Portable editors for confirmed values under generic or specialised rules**
+Status: **Portable editors for confirmed values and file selections**
 
 The Input family provides Input for a caller-supplied admission rule,
-[TextInput](text/index.md) for exact strings and [NumberInput](number/index.md) for safe integers.
-Each editor owns its confirmed value. Its rule determines which new values are admitted. The
+[TextInput](text/index.md) for exact strings, [NumberInput](number/index.md) for safe integers,
+[temporal members](temporal.md) for dates, clock times and local date-times,
+[ColourInput](colour/index.md) for opaque sRGB colours and [FileInput](file/index.md) for ordered
+selections of acquired file references.
+Each editor owns its confirmed state. Its rule determines which proposals are admitted. The
 application decides what to do with accepted changes.
 
 ## Construction and ownership
 
-Use `Input.create(options)` for an application-specific rule,
-`TextInput.create(options?)` for text and `NumberInput.create(options)` for safe
-integers. Import each editor from `/input`, `/input/text` or `/input/number`, or import all
-three component classes and member APIs from `/families/input`. The Components root and
-`/families` re-export those classes, APIs and their public types. For Core
+Use `Input.create(options)` for an application-specific rule. TextInput and the temporal members
+accept optional initial-value options. NumberInput and ColourInput require an explicit initial
+value. FileInput starts with an empty selection and accepts optional selection settings. Use an
+individual entry for one editor or `/families/input` for all Input members. The
+Components root and `/families` re-export the same classes, APIs and public types. For Core
 creation, pass the chosen class with its options to
 [`Component.create`](../../../core/api/index.md). Every creation gives the caller an independent
 instance, registrations and Core lifetime. The caller owns disposal.
@@ -74,26 +77,30 @@ generic editor with a native range input and projects its confirmed value.
 preserving its concrete request result type. The family shares the private
 [`ConfirmedValue`](../../../../../../packages/components/src/capabilities/inputting/primary/runtime/internal/confirmed-value.ts)
 implementation with the [Inputting capability](../../capabilities/inputting/index.md) for
-comparison, commitment, observation and cleanup. TextInput and NumberInput compose
-ConfirmedValue directly with the private lifetime helper. Their dedicated validators own
-initial-value capture and request validation. All three editors
-implement the structural `Inputtable<Value>` contract. The specialised editors narrow
-`requestValue` results to `ConfirmedValueResultType` with disposal and occupation refusals.
+comparison, commitment, observation and cleanup. Each value editor implements the structural
+`Inputtable<Value>` contract. TextInput, NumberInput and ColourInput compose ConfirmedValue
+directly with the private lifetime helper. Their dedicated validators own initial-value capture
+and request validation. The `requestValue` results of TextInput and NumberInput narrow to
+`ConfirmedValueResultType` with disposal and occupation refusals. The [temporal members](temporal.md)
+share a private component base over the same runtime. The temporal editors and ColourInput
+normalise admitted strings before comparison and can report domain refusal. FileInput owns its
+collection protocol over [shared observation](../../shared/index.md#runtime).
 Core finalises the scope if construction fails. See the
 [Core construction protocol](../../../core/component/runtime/index.md#construction-and-failed-preparation).
 
 ## Requests and observations
 
-Read the confirmed value through `value`. Generic Input requests follow the
+For file collections, see [FileInput replacement and observation](file/index.md#replacement-and-observation).
+The other editors expose the confirmed value through `value`. Generic Input requests follow the
 [Inputting request protocol](../../capabilities/inputting/index.md#requests-and-observation),
-including refusal by the supplied guard. TextInput and NumberInput requests check these
+including refusal by the supplied guard. The specialised editors check these
 conditions in order.
 
 | Condition | Result |
 | --- | --- |
 | The instance is disposed. | `rejected` with `disposed`. |
 | A change delivery occupies the instance. | `rejected` with `busy`. |
-| The candidate fails the variant's value rules. | Throw the variant's validation error. |
+| The candidate fails the variant's value rules. | Throw the variant's validation error or return its domain refusal. |
 | The validated value equals the current value. | `unchanged` without notification. |
 | The validated value differs. | Commit the value, deliver the change and return `changed` if delivery completes normally. |
 

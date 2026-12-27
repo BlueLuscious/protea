@@ -164,6 +164,11 @@ import {
   type InputInstance as SubpathInputInstance,
   type InputOptionsType as SubpathInputOptionsType,
 } from "@luscious-garden/protea-components/input";
+import * as ColourInputEntry from "@luscious-garden/protea-components/input/colour";
+import * as DateInputEntry from "@luscious-garden/protea-components/input/date";
+import * as FileInputEntry from "@luscious-garden/protea-components/input/file";
+import * as LocalDateTimeInputEntry from "@luscious-garden/protea-components/input/local-date-time";
+import * as TimeInputEntry from "@luscious-garden/protea-components/input/time";
 import {
   ModalComponent as SubpathModalComponent,
   Modal as SubpathModal,
@@ -1399,6 +1404,134 @@ function consumeNumberInput(): void {
 }
 
 void consumeNumberInput;
+
+function consumeColourInput(candidate: string): void {
+  const options: InputFamily.ColourInputOptionsType = { initialValue: "#3A6EA5" };
+  const api: ColourInputEntry.ColourInputApi = InputFamily.ColourInput;
+  const field: ColourInputEntry.ColourInputInstance = api.create(options);
+  const direct = Component.create(FamiliesAggregate.ColourInputComponent, options);
+  const surface: Inputtable<string> & ComponentLifetime = direct;
+
+  const value: string = field.value;
+  const result: InputtableResultType = surface.requestValue(candidate);
+  if (result.status === "rejected") {
+    const reason: "busy" | "denied" | "disposed" = result.reason;
+    void reason;
+  }
+
+  const release: CapabilityUnsubscribeType = field.subscribeValueChange((change: InputtableValueChangeType<string>) => {
+    direct.requestValue(change.current);
+  });
+
+  // @ts-expect-error ColourInput requires explicit options.
+  api.create();
+  // @ts-expect-error The initial colour is required.
+  api.create({});
+  // @ts-expect-error Core construction requires a string initial colour.
+  Component.create(ColourInputEntry.ColourInputComponent, { initialValue: 0 });
+  // @ts-expect-error Requests accept primitive strings.
+  direct.requestValue(0);
+  // @ts-expect-error The confirmed value changes only through a request.
+  field.value = candidate;
+
+  void value;
+  release();
+  field.dispose();
+  direct.dispose();
+}
+
+void consumeColourInput;
+
+function consumeFileInput(): void {
+  const image: InputFamily.FileReference = {
+    id: "attachment-1",
+    name: "image.png",
+    type: "image/png",
+    size: 128,
+    lastModified: 0,
+  };
+  const options: FileInputEntry.FileInputOptionsType = {
+    multiple: true,
+    accepts: (file) => file.type.startsWith("image/"),
+  };
+  const api: FileInputEntry.FileInputApi = InputFamily.FileInput;
+  const instance: FileInputEntry.FileInputInstance = api.create(options);
+  const fallback = api.create();
+  const direct = Component.create(FamiliesAggregate.FileInputComponent, undefined);
+  const lifetime: ComponentLifetime = direct;
+  const initial: readonly FileInputEntry.FileReference[] = instance.selection;
+  const { requestSelection, subscribeSelectionChange } = instance;
+  const result: FileInputEntry.FileSelectionResultType = requestSelection([image]);
+  if (result.status === "rejected") {
+    const reason: "busy" | "denied" | "disposed" = result.reason;
+    void reason;
+  }
+
+  const release: CapabilityUnsubscribeType = subscribeSelectionChange((change: FileInputEntry.FileSelectionChangeType) => {
+    direct.requestSelection(change.current);
+    // @ts-expect-error Change snapshots contain readonly collections.
+    change.current.push(image);
+  });
+
+  // @ts-expect-error Selection requests accept arrays of portable references.
+  requestSelection(image);
+  // @ts-expect-error A reference must declare its identity alongside its metadata.
+  requestSelection([{ name: "image.png", type: "image/png", size: 1, lastModified: 0 }]);
+  // @ts-expect-error The portable reference contains no browser file access API.
+  instance.selection[0]?.arrayBuffer();
+  // @ts-expect-error Selection snapshots expose readonly references.
+  image.name = "renamed.png";
+  // @ts-expect-error Admission rules must return a boolean synchronously.
+  api.create({ accepts: async () => true });
+
+  void initial;
+  release();
+  instance.dispose();
+  fallback.dispose();
+  lifetime.dispose();
+}
+
+void consumeFileInput;
+
+function consumeTemporalInputs(candidate: string): void {
+  const dateApi: DateInputEntry.TemporalInputApi = DateInputEntry.DateInput;
+  const timeApi: TimeInputEntry.TemporalInputApi = InputFamily.TimeInput;
+  const localApi: LocalDateTimeInputEntry.TemporalInputApi = FamiliesAggregate.LocalDateTimeInput;
+  const date: DateInputEntry.TemporalInputInstance = dateApi.create({ initialValue: "2028-02-29" });
+  const time: InputFamily.TemporalInputInstance = timeApi.create();
+  const local: FamiliesAggregate.TemporalInputInstance = localApi.create({ initialValue: "2026-03-08T02:15" });
+  const directDate = Component.create(DateInputEntry.DateInputComponent, undefined);
+  const directTime = Component.create(TimeInputEntry.TimeInputComponent, { initialValue: "23:59:59.999" });
+  const directLocal = Component.create(LocalDateTimeInputEntry.LocalDateTimeInputComponent, undefined);
+  const reading: string = directLocal.value;
+  const surface: Inputtable<string> & ComponentLifetime = local;
+  const result: InputtableResultType = directTime.requestValue(candidate);
+  const { requestValue, subscribeValueChange } = date;
+  const release: CapabilityUnsubscribeType = subscribeValueChange((change: InputtableValueChangeType<string>) => {
+    time.requestValue(change.current);
+  });
+
+  requestValue(candidate);
+  directDate.requestValue("");
+  // @ts-expect-error Temporal members accept primitive strings, including the cleared string.
+  date.requestValue(new Date());
+  // @ts-expect-error An hour is part of the clock string, not a number request.
+  directTime.requestValue(23);
+  // @ts-expect-error Core retains the shared temporal options contract.
+  Component.create(LocalDateTimeInputEntry.LocalDateTimeInputComponent, { initialValue: 42 });
+  // @ts-expect-error The public value stays readonly.
+  local.value = candidate;
+  // @ts-expect-error A cleared temporal confirmed value is represented by the empty string.
+  surface.requestValue(undefined);
+
+  void [reading, result];
+  release();
+  for (const member of [date, time, local, directDate, directTime, directLocal]) {
+    member.dispose();
+  }
+}
+
+void consumeTemporalInputs;
 
 function consumeRadioGroup(): void {
   const title: RadioChoice = { key: "title" };

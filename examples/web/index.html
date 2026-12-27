@@ -57,8 +57,13 @@
           "@luscious-garden/protea-components/checkbox": "../../packages/components/dist/families/checkbox/index.js",
           "@luscious-garden/protea-components/dialog": "../../packages/components/dist/families/dialog/index.js",
           "@luscious-garden/protea-components/input": "../../packages/components/dist/families/input/index.js",
+          "@luscious-garden/protea-components/input/colour": "../../packages/components/dist/families/input/colour/index.js",
+          "@luscious-garden/protea-components/input/date": "../../packages/components/dist/families/input/date/index.js",
+          "@luscious-garden/protea-components/input/file": "../../packages/components/dist/families/input/file/index.js",
+          "@luscious-garden/protea-components/input/local-date-time": "../../packages/components/dist/families/input/local-date-time/index.js",
           "@luscious-garden/protea-components/input/number": "../../packages/components/dist/families/input/number/index.js",
           "@luscious-garden/protea-components/input/text": "../../packages/components/dist/families/input/text/index.js",
+          "@luscious-garden/protea-components/input/time": "../../packages/components/dist/families/input/time/index.js",
           "@luscious-garden/protea-components/modal": "../../packages/components/dist/families/modal/index.js",
           "@luscious-garden/protea-components/radio-group": "../../packages/components/dist/families/radio-group/index.js",
           "@luscious-garden/protea-components/select": "../../packages/components/dist/families/select/index.js",
@@ -341,6 +346,112 @@
         <textarea id="note-body-input" rows="3"></textarea>
       </p>
       <button id="load-sample-note" type="button">Load sample note</button>
+    </section>
+
+    <section aria-labelledby="native-text-presentations-title">
+      <h2 id="native-text-presentations-title">Native text presentations</h2>
+      <form id="native-search-form" role="search">
+        <label for="native-search">Search notes</label>
+        <input id="native-search" type="search">
+        <button id="submit-native-search" type="submit">Search</button>
+        <p>Submitted query: <output id="native-search-submitted" for="native-search"
+          aria-label="Submitted query" aria-atomic="true">No query submitted.</output></p>
+      </form>
+      <p>
+        <label for="native-password">Sample password</label>
+        <input id="native-password" type="password" autocomplete="off" aria-describedby="native-password-help">
+        <button id="clear-native-password" type="button">Clear password</button>
+      </p>
+      <p id="native-password-help">Use a made-up value for this example.</p>
+      <fieldset>
+        <legend>Contact details</legend>
+        <p>
+          <label for="native-email">Email addresses</label>
+          <input id="native-email" type="email" multiple aria-describedby="native-email-help native-email-feedback">
+        </p>
+        <p id="native-email-help">Separate addresses with commas.</p>
+        <p id="native-email-feedback" role="status" aria-atomic="true"></p>
+        <p>
+          <label for="native-url">Website URL</label>
+          <input id="native-url" type="url" aria-describedby="native-url-feedback">
+        </p>
+        <p id="native-url-feedback" role="status" aria-atomic="true"></p>
+        <p>
+          <label for="native-tel">Telephone number</label>
+          <input id="native-tel" type="tel">
+        </p>
+      </fieldset>
+    </section>
+
+    <section aria-labelledby="temporal-fields-title">
+      <h2 id="temporal-fields-title">Temporal inputs</h2>
+      <fieldset>
+        <legend>Schedule date</legend>
+        <p><label for="schedule-date">Date</label>
+          <input id="schedule-date" type="date" aria-describedby="schedule-date-feedback"></p>
+        <button id="apply-schedule-date" type="button">Apply</button>
+        <button id="cancel-schedule-date" type="button">Cancel</button>
+        <button id="clear-schedule-date" type="button">Clear</button>
+        <p id="schedule-date-feedback" role="status" aria-atomic="true"></p>
+        <p>Confirmed <output id="confirmed-schedule-date" for="schedule-date" aria-label="Confirmed schedule date" aria-atomic="true"></output></p>
+      </fieldset>
+      <fieldset>
+        <legend>Reminder time</legend>
+        <p><label for="schedule-time">Time</label>
+          <input id="schedule-time" type="time" step="any" aria-describedby="schedule-time-feedback"></p>
+        <button id="apply-schedule-time" type="button">Apply</button>
+        <button id="cancel-schedule-time" type="button">Cancel</button>
+        <button id="clear-schedule-time" type="button">Clear</button>
+        <p id="schedule-time-feedback" role="status" aria-atomic="true"></p>
+        <p>Confirmed <output id="confirmed-schedule-time" for="schedule-time" aria-label="Confirmed reminder time" aria-atomic="true"></output></p>
+      </fieldset>
+      <fieldset>
+        <legend>Local appointment</legend>
+        <p><label for="schedule-local-date-time">Local date and time</label>
+          <input id="schedule-local-date-time" type="datetime-local" step="any" aria-describedby="schedule-local-date-time-feedback"></p>
+        <button id="apply-schedule-local-date-time" type="button">Apply</button>
+        <button id="cancel-schedule-local-date-time" type="button">Cancel</button>
+        <button id="clear-schedule-local-date-time" type="button">Clear</button>
+        <p id="schedule-local-date-time-feedback" role="status" aria-atomic="true"></p>
+        <p>Confirmed <output id="confirmed-schedule-local-date-time" for="schedule-local-date-time" aria-label="Confirmed local appointment" aria-atomic="true"></output></p>
+      </fieldset>
+    </section>
+
+    <section aria-labelledby="accent-colour-title">
+      <h2 id="accent-colour-title">Accent colour</h2>
+      <p>
+        <label for="accent-colour">Accent colour</label>
+        <input id="accent-colour" type="color" aria-describedby="accent-colour-feedback">
+      </p>
+      <button id="apply-accent-colour" type="button">Apply</button>
+      <button id="cancel-accent-colour" type="button">Cancel</button>
+      <p id="accent-colour-feedback" role="status" aria-atomic="true"></p>
+      <p>Confirmed colour: <output id="confirmed-accent-colour" for="accent-colour"
+        aria-label="Confirmed accent colour" aria-atomic="true"></output></p>
+    </section>
+
+    <section aria-labelledby="attachments-title">
+      <h2 id="attachments-title">File attachments</h2>
+      <fieldset>
+        <legend>General attachments</legend>
+        <p>
+          <label for="attachment-files">Choose files</label>
+          <input id="attachment-files" type="file" multiple aria-describedby="attachment-files-feedback">
+        </p>
+        <button id="attachment-files-clear" type="button">Clear selection</button>
+        <p id="attachment-files-feedback" role="status" aria-atomic="true"></p>
+        <ol id="attachment-files-selection" aria-label="Confirmed general attachments"></ol>
+      </fieldset>
+      <fieldset>
+        <legend>Image attachments</legend>
+        <p>
+          <label for="attachment-images">Choose images</label>
+          <input id="attachment-images" type="file" multiple accept="image/*" aria-describedby="attachment-images-feedback">
+        </p>
+        <button id="attachment-images-clear" type="button">Clear selection</button>
+        <p id="attachment-images-feedback" role="status" aria-atomic="true"></p>
+        <ol id="attachment-images-selection" aria-label="Confirmed image attachments"></ol>
+      </fieldset>
     </section>
 
     <section aria-labelledby="inventory-adjustment-title">

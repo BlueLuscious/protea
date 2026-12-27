@@ -1,24 +1,46 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
 
+/** @description Native input modes that expose a plain string for editing. */
+const textInputTypes = new Set(["text", "search", "password", "email", "url", "tel"]);
+
 /**
- * @description Projects a borrowed TextInput onto a native text input or textarea and forwards completed edits.
- * @remarks Validates representability before writing the view. Native composition owns intermediate
- * text and selection. The caller owns the model and the supplied element.
+ * @description Connects a borrowed TextInput to a native string editor.
+ * @remarks Checks native readback before writing the view. Native validity is independent of
+ * confirmed text, and composition owns intermediate edits and selection. The caller owns the
+ * model and the supplied element.
  * @param {HTMLInputElement | HTMLTextAreaElement} control - The caller's native text control.
  * @param {import("@luscious-garden/protea-components/input/text").TextInputInstance} model - The live model.
  * @returns {() => void} An idempotent detach of the subscription and native listeners.
+ * @throws {TypeError} If the control or model cannot be bound.
+ * @throws {RangeError} If the control cannot represent the model's confirmed value.
  */
 export function bindTextInput(control, model) {
-  const singleLine = control instanceof HTMLInputElement && control.type === "text";
-  if ((!singleLine && !(control instanceof HTMLTextAreaElement)) ||
-    model.lifecycle !== componentLifecycleStates.active) {
+  const input = control instanceof HTMLInputElement ? control : undefined;
+  const supported = input ? textInputTypes.has(input.type) : control instanceof HTMLTextAreaElement;
+  if (!supported || model.lifecycle !== componentLifecycleStates.active) {
     throw new TypeError("The TextInput binding requires a native text control and a live model.");
   }
 
+  const projection = control.ownerDocument.createElement(input ? "input" : "textarea");
+
   /** @param {string} value */
   function requireRepresentable(value) {
-    if (value.includes("\r") || (singleLine && value.includes("\n"))) {
-      throw new RangeError("The native text control cannot represent the requested line endings.");
+    if (control.value === value) {
+      return;
+    }
+
+    if (input && projection instanceof HTMLInputElement) {
+      projection.type = input.type;
+      projection.multiple = input.multiple;
+    }
+
+    try {
+      projection.value = value;
+      if (projection.value !== value) {
+        throw new RangeError("The native text control cannot represent the confirmed value.");
+      }
+    } finally {
+      projection.value = "";
     }
   }
 
