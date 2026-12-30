@@ -43,6 +43,7 @@ are available from their respective aggregates and the package root.
 | `TextInputApi` | `TextInput.create(options?)` | A fresh `TextInputInstance` with a component-owned string value. |
 | `NumberInputApi` | `NumberInput.create(options)` | A fresh `NumberInputInstance` with a finite number under its selected rules. |
 | `PositiveNumberInputApi` | `PositiveNumberInput.create(options)` | A fresh `NumberInputInstance` with a fixed strictly positive rule. |
+| `DecimalInputApi` | `DecimalInput.create(options)` | A fresh `DecimalInputInstance` retaining an exact decimal string under its selected scale and sign rules. |
 | `TemporalInputApi` | `DateInput.create(options?)`, `TimeInput.create(options?)`, `LocalDateTimeInput.create(options?)` | A fresh `TemporalInputInstance` with a canonical string in the selected domain. |
 | `ColourInputApi` | `ColourInput.create(options)` | A fresh `ColourInputInstance` with a component-owned opaque sRGB colour. |
 | `FileInputApi` | `FileInput.create(options?)` | A fresh `FileInputInstance` with a component-owned ordered selection of file references. |
@@ -111,6 +112,8 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `ColourInputComponent`
 - `DateInput`
 - `DateInputComponent`
+- `DecimalInput`
+- `DecimalInputComponent`
 - `Dialog`
 - `DialogComponent`
 - `ExclusiveOpening`
@@ -199,6 +202,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/input` | `Input`, `InputComponent` | `InputApi`, `InputInstance`, `InputOptionsType`, `InputtableValueType` |
 | `/input/colour` | `ColourInput`, `ColourInputComponent` | `ColourInputApi`, `ColourInputInstance`, `ColourInputOptionsType` |
 | `/input/date` | `DateInput`, `DateInputComponent` | `TemporalInputApi`, `TemporalInputInstance`, `TemporalInputOptionsType` |
+| `/input/decimal` | `DecimalInput`, `DecimalInputComponent` | `DecimalInputApi`, `DecimalInputInstance`, `DecimalInputOptionsType`, `DecimalInputResultType`, `DecimalInputValueChangeType` |
 | `/input/file` | `FileInput`, `FileInputComponent` | `FileInputApi`, `FileInputInstance`, `FileInputOptionsType`, `FileReference`, `FileSelectionChangeType`, `FileSelectionResultType` |
 | `/input/local-date-time` | `LocalDateTimeInput`, `LocalDateTimeInputComponent` | `TemporalInputApi`, `TemporalInputInstance`, `TemporalInputOptionsType` |
 | `/input/number` | `NumberInput`, `NumberInputComponent` | `NumberDomainType`, `NumberSignType`, `NumberInputApi`, `NumberInputInstance`, `NumberInputOptionsType`, `NumberInputResultType`, `NumberInputValueChangeType`, `ConfirmedValueResultType` |
@@ -215,7 +219,7 @@ The available entries use suffixes of `@luscious-garden/protea-components`.
 | `/families/button` | `Button`, `ButtonComponent`, `ToggleButton`, `ToggleButtonComponent` | Public types from `/button` and `/button/toggle`. |
 | `/families/checkbox` | `Checkbox`, `CheckboxComponent` | Public types from `/checkbox`. |
 | `/families/dialog` | `Dialog`, `DialogComponent` | Public types from `/dialog`. |
-| `/families/input` | `Input`, `InputComponent`, `ColourInput`, `ColourInputComponent`, `DateInput`, `DateInputComponent`, `FileInput`, `FileInputComponent`, `LocalDateTimeInput`, `LocalDateTimeInputComponent`, `NumberInput`, `NumberInputComponent`, `PositiveNumberInput`, `PositiveNumberInputComponent`, `TextInput`, `TextInputComponent`, `TimeInput`, `TimeInputComponent` | Public types from `/input` and its member entries. |
+| `/families/input` | `Input`, `InputComponent`, `ColourInput`, `ColourInputComponent`, `DateInput`, `DateInputComponent`, `DecimalInput`, `DecimalInputComponent`, `FileInput`, `FileInputComponent`, `LocalDateTimeInput`, `LocalDateTimeInputComponent`, `NumberInput`, `NumberInputComponent`, `PositiveNumberInput`, `PositiveNumberInputComponent`, `TextInput`, `TextInputComponent`, `TimeInput`, `TimeInputComponent` | Public types from `/input` and its member entries. |
 | `/families/modal` | `Modal`, `ModalComponent` | Public types from `/modal`. |
 | `/families/radio-group` | `RadioGroup`, `RadioGroupComponent`, `radioGroupResultStatuses` | Public types from `/radio-group`. |
 | `/families/select` | `Select`, `SelectComponent`, `selectResultStatuses`, `MultipleSelect`, `MultipleSelectComponent`, `multipleSelectResultStatuses` | Public types from `/select` and `/select/multiple`. |
@@ -226,12 +230,15 @@ Each API object and component class keeps the same identity across the root, `/f
 its family aggregate and its individual entry. Each variant has its own class and immutable
 identity. The instance contracts expose structural behaviour and lifetime for integrations.
 
-### Numeric rule entry
+### Numeric rule entries
 
-The `./*` wildcard also resolves `/input/number/rules` to `dist/families/input/number/rules/index.js`
-with its matching declaration. This is the sole public entry for `NumberRules`. It loads
-independently of Core and family creation APIs. See the
-[standalone numeric rules](families/input/number/index.md#standalone-rules).
+The `./*` wildcard also resolves each standalone rule entry to its own JavaScript and
+declaration files. The rules load independently of Core and family creation APIs.
+
+| Suffix | Named runtime exports | Named type exports |
+| --- | --- | --- |
+| `/input/number/rules` | [`NumberRules`](families/input/number/index.md#standalone-rules) | None. |
+| `/input/decimal/rules` | [`DecimalRules`](families/input/decimal/index.md#standalone-rules) | `DecimalRulesOptionsType` |
 
 ### Capability entries
 

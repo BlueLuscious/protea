@@ -13,6 +13,7 @@ import { mountAttachments } from "./attachments.mjs";
 import { bindButton } from "./button.mjs";
 import { bindCheckedInput } from "./checked-input.mjs";
 import { bindColourInput } from "./colour-input.mjs";
+import { mountDecimalAmount } from "./decimal-amount.mjs";
 import { bindDialogue } from "./dialogue.mjs";
 import { bindDisclosure } from "./disclosure.mjs";
 import { mountSampleExport } from "./export-progress.mjs";
@@ -401,6 +402,7 @@ function mountExample() {
     mountAttachments(lifetime);
     mountInventoryAdjustment(lifetime);
     mountNumericDomains(lifetime);
+    mountDecimalAmount(lifetime);
     mountVolume(lifetime);
     mountSampleExport(lifetime);
     mountFaqs(lifetime);

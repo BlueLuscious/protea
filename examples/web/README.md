@@ -494,6 +494,21 @@ The [numeric examples](numeric-domains.mjs) use `NumberInput` for the calibratio
 and `sign: "non-negative"` for stock. The binding checks native validity before asking the
 model to confirm the number. All three models keep their confirmations independently.
 
+## Try the exact decimal amount
+
+1. Reload the page. **Decimal amount** starts at `9007199254740993.01`. Change the last
+   digit and activate **Apply amount**. The output confirms `9007199254740993.02` exactly.
+2. Apply `2` or `2.5`. The field and output display `2.00` or `2.50` after confirmation.
+3. Try `2.001`, leave a trailing decimal point, or clear the field and apply. The feedback
+   appears and the confirmed amount stays visible. Correct the draft or activate
+   **Cancel amount edit** to restore the confirmed amount.
+
+The [amount case](decimal-amount.mjs) uses a text control with a decimal keyboard hint and a
+[DecimalInput](../../docs/en/packages/components/families/input/decimal/index.md) configured
+for scale two. The host pads complete short drafts on Apply and passes the result as text.
+Extra digits stay in the draft for the model to reject. The confirmed text retains its exact
+digits and scale.
+
 ## Try the volume control
 
 1. Reload the page. **Volume** starts at `50` and the output reads **Confirmed volume: 50%**.
@@ -604,6 +619,9 @@ The [inventory adjustment case](inventory-adjustment.mjs) owns its NumberInput a
 that updates the output. The native connection borrows the model and owns the input and action
 listeners and its value subscription. Ending the case releases both subscriptions, removes the
 native listeners and disposes the model.
+
+The [decimal amount case](decimal-amount.mjs) owns its DecimalInput, value subscription
+and native listeners. Ending the case releases those resources and retains the last view.
 
 The [volume case](volume.mjs) registers its connection and generic Input instance with the page
 scope. The connection owns the native `input` listener and confirmed-value subscription. Ending

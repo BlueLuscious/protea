@@ -45,6 +45,8 @@ stock.dispose();
 
 Use [PositiveNumberInput](../positive-number/index.md) when the editor must have a fixed
 positive rule and its own component identity.
+[DecimalInput](../decimal/index.md) preserves exact decimal digits and fractional scale for
+workflows that depend on both.
 
 ## Requests and observations
 

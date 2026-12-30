@@ -187,6 +187,8 @@ import {
 } from "@luscious-garden/protea-components/input/number";
 import { NumberRules } from "@luscious-garden/protea-components/input/number/rules";
 import * as PositiveNumberInputEntry from "@luscious-garden/protea-components/input/positive-number";
+import * as DecimalInputEntry from "@luscious-garden/protea-components/input/decimal";
+import { DecimalRules, type DecimalRulesOptionsType } from "@luscious-garden/protea-components/input/decimal/rules";
 import {
   RadioGroupComponent as SubpathRadioGroupComponent,
   RadioGroup as SubpathRadioGroup,
@@ -1446,6 +1448,53 @@ function consumePositiveNumberInput(candidate: unknown, value: number | string):
 }
 
 void consumePositiveNumberInput;
+
+function consumeDecimalInput(candidate: unknown, value: number | string): void {
+  const rule: DecimalRulesOptionsType = { scale: 2, sign: "non-negative" };
+  const options: DecimalInputEntry.DecimalInputOptionsType = { ...rule, initialValue: "9007199254740993.01" };
+  const api: InputFamily.DecimalInputApi = DecimalInputEntry.DecimalInput;
+  const field: FamiliesAggregate.DecimalInputInstance = api.create(options);
+  const direct = Component.create(FamiliesAggregate.DecimalInputComponent, options);
+  const editingSurface: Inputtable<string> = direct;
+  const result: DecimalInputEntry.DecimalInputResultType = field.requestValue("9007199254740993.02");
+  const confirmed: string = field.value;
+  const admits: boolean = DecimalRules.accepts(candidate, rule);
+
+  const release: CapabilityUnsubscribeType = editingSurface.subscribeValueChange((change) => {
+    const snapshot: DecimalInputEntry.DecimalInputValueChangeType = change;
+    const current: string = snapshot.current;
+
+    // @ts-expect-error A change snapshot is readonly.
+    snapshot.current = snapshot.previous;
+    void current;
+  });
+
+  // @ts-expect-error Construction requires an explicitly supplied decimal string.
+  api.create({ scale: 2 });
+  // @ts-expect-error Core construction uses the same required options.
+  Component.create(DecimalInputEntry.DecimalInputComponent);
+  // @ts-expect-error A binary number is outside the exact decimal representation.
+  api.create({ initialValue: 2, scale: 2 });
+  // @ts-expect-error A fixed scale is numeric configuration.
+  Component.create(DecimalInputEntry.DecimalInputComponent, { initialValue: "2.00", scale: "2" });
+  // @ts-expect-error Requests use exact decimal strings.
+  direct.requestValue(2);
+  // @ts-expect-error The sign policy uses the shared vocabulary.
+  DecimalRules.accepts(candidate, { sign: "nonnegative" });
+
+  if (!DecimalRules.accepts(value)) {
+    // @ts-expect-error Refusal can still mean a malformed string.
+    const numeric: number = value;
+    void numeric;
+  }
+
+  void [result, confirmed, admits];
+  release();
+  field.dispose();
+  direct.dispose();
+}
+
+void consumeDecimalInput;
 
 function consumeColourInput(candidate: string): void {
   const options: InputFamily.ColourInputOptionsType = { initialValue: "#3A6EA5" };

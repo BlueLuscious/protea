@@ -5,6 +5,7 @@ Status: **Portable editors for confirmed values and file selections**
 The Input family provides Input for a caller-supplied admission rule,
 [TextInput](text/index.md) for exact strings, [NumberInput](number/index.md) for finite numbers
 with configurable rules, [PositiveNumberInput](positive-number/index.md) for strictly positive numbers,
+[DecimalInput](decimal/index.md) for exact decimal strings,
 [temporal members](temporal.md) for dates, clock times and local date-times,
 [ColourInput](colour/index.md) for opaque sRGB colours and [FileInput](file/index.md) for ordered
 selections of acquired file references.
@@ -14,8 +15,9 @@ application decides what to do with accepted changes.
 ## Construction and ownership
 
 Use `Input.create(options)` for an application-specific rule. TextInput and the temporal members
-accept optional initial-value options. The numeric members and ColourInput require an explicit
-initial value. FileInput starts with an empty selection and accepts optional selection settings.
+accept optional initial-value options. NumberInput, PositiveNumberInput, DecimalInput and
+ColourInput require an explicit initial value. FileInput starts with an empty selection and
+accepts optional selection settings.
 Use an individual entry for one editor or `/families/input` for all Input members. The Components
 root and `/families` re-export the same classes, APIs and public types. For Core
 creation, pass the chosen class with its options to
@@ -79,11 +81,12 @@ preserving its concrete request result type. The family shares the private
 [`ConfirmedValue`](../../../../../../packages/components/src/capabilities/inputting/primary/runtime/internal/confirmed-value.ts)
 implementation with the [Inputting capability](../../capabilities/inputting/index.md) for
 comparison, commitment, observation and cleanup. Each value editor implements the structural
-`Inputtable<Value>` contract. TextInput and ColourInput compose ConfirmedValue with the private
-lifetime helper. The numeric and [temporal](temporal.md) members each share a private component base
-over the same runtime. The domain validators own initial-value capture and request validation.
-The `requestValue` results of TextInput and the numeric members narrow to `ConfirmedValueResultType`
-with disposal and occupation refusals. The temporal editors and ColourInput
+`Inputtable<Value>` contract. TextInput, ColourInput and DecimalInput compose ConfirmedValue with
+the private lifetime helper. NumberInput and PositiveNumberInput share a private component base
+over the same runtime, as do the [temporal members](temporal.md). The domain validators own
+initial-value capture and request validation.
+The `requestValue` results of TextInput, NumberInput, PositiveNumberInput and DecimalInput narrow
+to `ConfirmedValueResultType` with disposal and occupation refusals. The temporal editors and ColourInput
 normalise admitted strings before comparison and can report domain refusal. FileInput owns its
 collection protocol over [shared observation](../../shared/index.md#runtime).
 Core finalises the scope if construction fails. See the
