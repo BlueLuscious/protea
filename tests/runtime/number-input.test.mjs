@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { runNode, withComponentsConsumer } from "../shared/core-candidate.mjs";
 
-test("NumberInput confirms safe integers through the packed public API", async (context) => {
+test("numeric inputs confirm configured primitive numbers through the packed public API", async (context) => {
   await withComponentsConsumer("protea-number-input-runtime-test", async ({ consumer }) => {
     function check(source) {
       const result = runNode(["--input-type=module", "--eval", `
         import assert from "node:assert/strict";
         import { Component } from "@luscious-garden/protea-core";
         import { NumberInput, NumberInputComponent } from "@luscious-garden/protea-components/input/number";
+        import { PositiveNumberInput, PositiveNumberInputComponent } from "@luscious-garden/protea-components/input/positive-number";
 
         const changed = { status: "changed" };
         const unchanged = { status: "unchanged" };
@@ -97,7 +98,7 @@ test("NumberInput confirms safe integers through the packed public API", async (
           assert.throws(() => create({ initialValue: invalid }), TypeError);
           assert.throws(() => field.requestValue(invalid), TypeError);
         }
-        for (const invalid of [NaN, Infinity, -Infinity, 1.5, Number.MIN_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER + 1]) {
+        for (const invalid of [NaN, Infinity, -Infinity]) {
           assert.throws(() => create({ initialValue: invalid }), RangeError);
           assert.throws(() => field.requestValue(invalid), RangeError);
         }
@@ -105,6 +106,107 @@ test("NumberInput confirms safe integers through the packed public API", async (
         assert.equal(field.value, 4);
         assert.equal(changes, 0);
         field.dispose();
+      `);
+    });
+
+    await context.test("the finite default admits fractions and finite numbers outside the safe integer range", () => {
+      check(`
+        for (const create of [NumberInput.create, (options) => Component.create(NumberInputComponent, options)]) {
+          const field = create({ initialValue: 1.5 });
+          const changes = [];
+          field.subscribeValueChange((change) => changes.push(change));
+
+          assert.equal(field.value, 1.5);
+          assert.deepEqual(field.requestValue(-0.5), changed);
+          assert.deepEqual(field.requestValue(Number.MAX_VALUE), changed);
+          assert.deepEqual(field.requestValue(Number.MAX_VALUE), unchanged);
+          assert.deepEqual(changes, [
+            { previous: 1.5, current: -0.5 },
+            { previous: -0.5, current: Number.MAX_VALUE },
+          ]);
+          field.dispose();
+        }
+      `);
+    });
+
+    await context.test("domain and sign are independent captured rules for creation and requests", () => {
+      check(`
+        for (const create of [NumberInput.create, (options) => Component.create(NumberInputComponent, options)]) {
+          for (const selector of [{ domain: "integer" }, { domain: null }, { sign: ">=0" }, { sign: 0 }]) {
+            assert.throws(() => create({ initialValue: 1, ...selector }), TypeError);
+          }
+
+          const reads = [];
+          const policy = { domain: "safe-integer", sign: "non-negative" };
+          const stock = create({
+            get domain() { reads.push("domain"); return policy.domain; },
+            get sign() { reads.push("sign"); return policy.sign; },
+            get initialValue() { reads.push("initialValue"); return -0; },
+          });
+          policy.domain = "finite";
+          policy.sign = "any";
+          const changes = [];
+          stock.subscribeValueChange((change) => changes.push(change));
+
+          assert.equal(stock.value, 0);
+          assert.deepEqual(stock.requestValue(-0), unchanged);
+          for (const invalid of [1.5, -1, Number.MAX_SAFE_INTEGER + 1]) {
+            assert.throws(() => create({ initialValue: invalid, domain: "safe-integer", sign: "non-negative" }), RangeError);
+            assert.throws(() => stock.requestValue(invalid), RangeError);
+          }
+          assert.deepEqual(stock.requestValue(2), changed);
+          assert.deepEqual(changes, [{ previous: 0, current: 2 }]);
+          assert.deepEqual(reads.sort(), ["domain", "initialValue", "sign"]);
+          stock.dispose();
+
+          const adjustment = create({ initialValue: -2, domain: "safe-integer" });
+          assert.equal(adjustment.value, -2);
+          assert.throws(() => adjustment.requestValue(Number.MIN_SAFE_INTEGER - 1), RangeError);
+          assert.deepEqual(adjustment.requestValue(0), changed);
+          adjustment.dispose();
+
+          const positive = create({ initialValue: 0.5, sign: "positive" });
+          assert.throws(() => positive.requestValue(0), RangeError);
+          assert.deepEqual(positive.requestValue(1.5), changed);
+          positive.dispose();
+        }
+      `);
+    });
+
+    await context.test("the positive member enforces its fixed sign on both construction paths", () => {
+      check(`
+        for (const create of [PositiveNumberInput.create, (options) => Component.create(PositiveNumberInputComponent, options)]) {
+          for (const sign of ["any", "positive", "non-negative", null]) {
+            assert.throws(() => create({ initialValue: 1, sign }), TypeError);
+          }
+
+          const field = create({ initialValue: 0.5 });
+          assert.ok(field instanceof PositiveNumberInputComponent);
+          assert.equal(field.identity, PositiveNumberInputComponent.identity);
+          assert.equal(field.value, 0.5);
+          for (const invalid of [0, -0, -1, NaN, Infinity, -Infinity]) {
+            assert.throws(() => create({ initialValue: invalid }), RangeError);
+            assert.throws(() => field.requestValue(invalid), RangeError);
+          }
+          assert.throws(() => field.requestValue("1"), TypeError);
+          assert.equal(field.value, 0.5);
+
+          field.subscribeValueChange(() => {
+            assert.deepEqual(field.requestValue(0), rejected("busy"));
+            field.dispose();
+            assert.deepEqual(field.requestValue(0), rejected("disposed"));
+          });
+          assert.deepEqual(field.requestValue(1.5), changed);
+          assert.equal(field.value, 1.5);
+          assert.equal(field.lifecycle, "disposed");
+
+          const count = create({ initialValue: 2, domain: "safe-integer" });
+          assert.throws(() => create({ initialValue: 1.5, domain: "safe-integer" }), RangeError);
+          assert.throws(() => count.requestValue(1.5), RangeError);
+          assert.throws(() => count.requestValue(0), RangeError);
+          assert.deepEqual(count.requestValue(3), changed);
+          count.dispose();
+        }
       `);
     });
 

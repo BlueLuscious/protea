@@ -23,6 +23,7 @@ import { mountNativeDisclosure } from "./native-disclosure.mjs";
 import { mountNativeTextPresentations } from "./native-text-presentations.mjs";
 import { mountNoteFields } from "./note-fields.mjs";
 import { mountNotificationTopics } from "./notification-topics.mjs";
+import { mountNumericDomains } from "./numeric-domains.mjs";
 import { mountPopoverExamples } from "./popover-examples.mjs";
 import { mountNoteOrder } from "./radio-group.mjs";
 import { mountSidebarNavigation } from "./sidebar-navigation.mjs";
@@ -399,6 +400,7 @@ function mountExample() {
     mountAccentColour(lifetime);
     mountAttachments(lifetime);
     mountInventoryAdjustment(lifetime);
+    mountNumericDomains(lifetime);
     mountVolume(lifetime);
     mountSampleExport(lifetime);
     mountFaqs(lifetime);

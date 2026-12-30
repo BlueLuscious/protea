@@ -23,7 +23,7 @@ distribution measurements and comparison limits.
 | [Dialog runtime](../../../../tests/runtime/dialog.test.mjs) | Both construction routes, typed outcomes, refusal, effective host closure, reopening, reentrant requests, observer failure and finalisation. | [Dialog](families/dialog/index.md). |
 | [Modal runtime](../../../../tests/runtime/modal.test.mjs) | Shared class identity and independent instances, internal and external opening authority, failed setup, terminal projection and application-owned Button collaboration. | [Modal](families/modal/index.md). |
 | [Input runtime](../../../../tests/runtime/input.test.mjs) | Generic member API and explicit Core creation, canonical class identity, independent domains and values, admission, refusal, observation, failures and owned instance finalisation. | [Generic Input](families/input/index.md#generic-editor-construction). |
-| [NumberInput runtime](../../../../tests/runtime/number-input.test.mjs) | Direct and explicit Core creation, independent values, required initial values, safe-integer boundaries, zero normalisation, observation, reentrancy, failure and finalisation. | [NumberInput](families/input/number/index.md). |
+| [Numeric input runtime](../../../../tests/runtime/number-input.test.mjs) | Both construction routes, finite and safe-integer domains, configurable and fixed sign rules, independent values, zero normalisation, observation, reentrancy and finalisation. | [NumberInput](families/input/number/index.md) and [PositiveNumberInput](families/input/positive-number/index.md). |
 | [Temporal input runtime](../../../../tests/runtime/temporal-input.test.mjs) | Both construction routes, calendar and clock admission, canonical equality, atomic local date-time, explicit clear, observation, refusal and finalisation. | [Temporal Inputs](families/input/temporal.md). |
 | [ColourInput runtime](../../../../tests/runtime/colour-input.test.mjs) | Both construction routes, explicit initial value and single capture, canonical equality, refusal without a change, observation, reentrancy and finalisation. | [ColourInput](families/input/colour/index.md). |
 | [FileInput runtime](../../../../tests/runtime/file-input.test.mjs) | Both construction routes, portable metadata, immutable ordered replacement, single and multiple admission, clear, observation and finalisation. | [FileInput](families/input/file/index.md). |
@@ -51,12 +51,14 @@ The [family fixture](../../../../tests/distribution/family-consumer.test.ts) che
 and explicit Core creation for every concrete family and variant. It checks named subpath imports,
 inferred options and instance methods, identity and lifetime contracts, operation results and
 public family contracts, including typed Dialog completion and observation, generic Input domain
-inference, shared temporal input types, required ColourInput options and readonly FileInput and
-MultipleSelect snapshots. The distribution suite also emits declarations from individual class
-and family entries and checks their downstream consumption under NodeNext and Bundler. Fresh
-Node imports verify frozen factory objects and exercise all 40 public entries. They check
-independent module graphs, including `/dialog`, `/families/dialog`, `/input/colour`, `/input/file`,
-`/select` and `/select/multiple`.
+inference, numeric option and sign contracts, shared temporal input types, required ColourInput
+options and readonly FileInput and MultipleSelect snapshots. The distribution suite also emits
+declarations from individual class and family entries and checks their downstream consumption
+under NodeNext and Bundler. Fresh Node imports verify frozen factory objects and exercise all 42
+public entries. They check independent module graphs, including `/dialog`, `/families/dialog`,
+the numeric members, `/input/number/rules`, `/input/colour`, `/input/file`, `/select` and
+`/select/multiple`. A standalone Node consumer applies `NumberRules` to decoded form values
+before committing a test effect.
 
 The [web example](../../../../examples/web/README.md) owns the native browser cases, including
 interaction and connection teardown. The packed Components consumer typechecks every example

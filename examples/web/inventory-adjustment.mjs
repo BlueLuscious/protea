@@ -31,9 +31,13 @@ export function mountInventoryAdjustment(lifetime) {
     confirmed.value = `Confirmed adjustment: ${value}`;
   }
 
-  const model = NumberInput.create({ initialValue: 4 });
+  const model = NumberInput.create({ initialValue: 4, domain: "safe-integer" });
   scope.addCleanup(model.dispose);
-  scope.addCleanup(bindNumberInput(control, applyControl, cancelControl, feedback, model));
+  scope.addCleanup(bindNumberInput(control, applyControl, cancelControl, feedback, model, {
+    incomplete: "Finish entering the adjustment as a whole number.",
+    empty: "Enter an adjustment.",
+    outOfDomain: "Enter a safe whole number.",
+  }));
   scope.addCleanup(model.subscribeValueChange(({ current }) => projectConfirmation(current)));
 
   projectConfirmation(model.value);

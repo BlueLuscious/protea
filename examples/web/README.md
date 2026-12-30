@@ -1,8 +1,8 @@
 # Protea Web Example
 
 This local page connects Accordion, Button, Checkbox, ColourInput, DateInput, Dialog, FileInput,
-Input, LocalDateTimeInput, Modal, MultipleAccordion, MultipleSelect, NumberInput, RadioGroup,
-Select, Sidebar, Tabs, TextInput, TimeInput and ToggleButton to native HTML.
+Input, LocalDateTimeInput, Modal, MultipleAccordion, MultipleSelect, NumberInput, PositiveNumberInput,
+RadioGroup, Select, Sidebar, Tabs, TextInput, TimeInput and ToggleButton to native HTML.
 A simulated export projects an application-owned measurement through native progress and text.
 The page's [import map](index.html) maps each component member API directly to
 `packages/components/dist/families/<key>/index.js`, using the family or variant key
@@ -474,8 +474,25 @@ The native number input owns the draft and reports validity for the example's wh
 range of `-20` to `20`. Incomplete input such as `-` can read as empty while native validity
 indicates bad input. The [number binding](number-input.mjs) uses that validity information
 when applying a draft. The [NumberInput model](../../docs/en/packages/components/families/input/number/index.md)
-holds the confirmed integer. The application projects its initial value and observes effective
-changes to update the output.
+holds the confirmed integer using `domain: "safe-integer"`. The application projects its initial
+value and observes effective changes to update the output.
+
+## Try the numeric domains
+
+1. Replace the **Calibration offset** with `-1.25`. The previous value stays visible in the output
+   until you activate **Apply offset**. Try editing the field again and activate **Cancel offset edit**
+   to restore the confirmed value.
+2. Apply `0` or `-1` as the **Sample length**. The field reports that the value must be greater
+   than zero and keeps its previous confirmation. Apply `0.5` to confirm a valid length.
+3. Set **Available stock** to `0` and apply. Try `1.5` or `-1` to check that the field refuses them
+   and retains the confirmed `0`. Restore that value with **Cancel stock edit**.
+4. Clear an input or leave a minus sign, then apply. The feedback distinguishes an empty field
+   from incomplete editing. Correct the draft and apply again to clear the feedback.
+
+The [numeric examples](numeric-domains.mjs) use `NumberInput` for the calibration offset,
+`PositiveNumberInput` for sample length, and `NumberInput` with `domain: "safe-integer"`
+and `sign: "non-negative"` for stock. The binding checks native validity before asking the
+model to confirm the number. All three models keep their confirmations independently.
 
 ## Try the volume control
 

@@ -62,6 +62,7 @@
           "@luscious-garden/protea-components/input/file": "../../packages/components/dist/families/input/file/index.js",
           "@luscious-garden/protea-components/input/local-date-time": "../../packages/components/dist/families/input/local-date-time/index.js",
           "@luscious-garden/protea-components/input/number": "../../packages/components/dist/families/input/number/index.js",
+          "@luscious-garden/protea-components/input/positive-number": "../../packages/components/dist/families/input/positive-number/index.js",
           "@luscious-garden/protea-components/input/text": "../../packages/components/dist/families/input/text/index.js",
           "@luscious-garden/protea-components/input/time": "../../packages/components/dist/families/input/time/index.js",
           "@luscious-garden/protea-components/modal": "../../packages/components/dist/families/modal/index.js",
@@ -466,6 +467,45 @@
       <button id="cancel-adjustment" type="button">Cancel edit</button>
       <p id="inventory-adjustment-feedback" role="status" aria-atomic="true"></p>
       <p><output id="confirmed-adjustment" for="inventory-adjustment" aria-atomic="true"></output></p>
+    </section>
+
+    <section aria-labelledby="numeric-domains-title">
+      <h2 id="numeric-domains-title">Numeric domains</h2>
+      <fieldset>
+        <legend>Instrument calibration</legend>
+        <p>
+          <label for="calibration-offset">Calibration offset</label>
+          <input id="calibration-offset" type="number" step="any" required aria-describedby="calibration-offset-feedback">
+        </p>
+        <button id="apply-calibration-offset" type="button">Apply offset</button>
+        <button id="cancel-calibration-offset" type="button">Cancel offset edit</button>
+        <p id="calibration-offset-feedback" role="status" aria-atomic="true"></p>
+        <p><output id="confirmed-calibration-offset" for="calibration-offset" aria-atomic="true"></output></p>
+      </fieldset>
+      <fieldset>
+        <legend>Sample measurement</legend>
+        <p>
+          <label for="sample-length">Sample length</label>
+          <input id="sample-length" type="number" step="any" required aria-describedby="sample-length-help sample-length-feedback">
+        </p>
+        <p id="sample-length-help">Enter a length greater than zero.</p>
+        <button id="apply-sample-length" type="button">Apply length</button>
+        <button id="cancel-sample-length" type="button">Cancel length edit</button>
+        <p id="sample-length-feedback" role="status" aria-atomic="true"></p>
+        <p><output id="confirmed-sample-length" for="sample-length" aria-atomic="true"></output></p>
+      </fieldset>
+      <fieldset>
+        <legend>Stock count</legend>
+        <p>
+          <label for="available-stock">Available stock</label>
+          <input id="available-stock" type="number" min="0" step="1" required aria-describedby="available-stock-help available-stock-feedback">
+        </p>
+        <p id="available-stock-help">Enter a whole number of zero or more.</p>
+        <button id="apply-available-stock" type="button">Apply stock</button>
+        <button id="cancel-available-stock" type="button">Cancel stock edit</button>
+        <p id="available-stock-feedback" role="status" aria-atomic="true"></p>
+        <p><output id="confirmed-available-stock" for="available-stock" aria-atomic="true"></output></p>
+      </fieldset>
     </section>
 
     <section aria-labelledby="volume-title">
