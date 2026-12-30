@@ -33,15 +33,15 @@ vocabulary supplies immutable literals for these shared meanings.
 
 Opening, ExclusiveOpening, Checking, Inputting, Progress, RadioGroup, Select and Tabs select all three entries
 in feature-specific frozen objects and derive their status types from those objects. Re-exports of
-the same feature retain object identity. Multiple Accordion, ToggleButton, TextInput and NumberInput
-use shared transition-result types directly in their result contracts. MultipleOpening uses
-the same shared result protocol. Activation selects `rejected` and owns
+the same feature retain object identity. Multiple Accordion, ToggleButton, TextInput and the
+numeric Input members use shared transition-result types directly in their result contracts.
+MultipleOpening uses the same shared result protocol. Activation selects `rejected` and owns
 `activated` for acceptance of a discrete action.
 The shared meanings imply neither application-task completion nor rollback.
 An observer failure can follow commitment and is thrown separately from normal results.
 Feature result types keep each status as a separate discriminant branch and require a reason
 only on rejection. Progress, ExclusiveOpening, MultipleOpening, Multiple Accordion, TextInput
-and NumberInput admit `disposed` and `busy` as reasons.
+and the numeric Input members admit `disposed` and `busy` as reasons.
 Activation, Opening, Checking, Inputting, RadioGroup, Select, Tabs and ToggleButton also admit `denied`.
 The [temporal Input members](../families/input/temporal.md),
 [ColourInput](../families/input/colour/index.md) and [FileInput](../families/input/file/index.md)

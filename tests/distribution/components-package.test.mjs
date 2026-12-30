@@ -17,9 +17,11 @@ async function checkFamilyDeclarations(consumer) {
     ["input", "Input", '{ initialValue: 1, accepts: (value: unknown): value is number => typeof value === "number" }'],
     ["input/colour", "ColourInput", '{ initialValue: "#3A6EA5" }'],
     ["input/date", "DateInput", '{ initialValue: "2028-02-29" }', "TemporalInput"],
+    ["input/decimal", "DecimalInput", '{ initialValue: "2.00", scale: 2 }'],
     ["input/file", "FileInput", "{ multiple: true }"],
     ["input/local-date-time", "LocalDateTimeInput", '{ initialValue: "2026-03-08T02:15" }', "TemporalInput"],
-    ["input/number", "NumberInput", "{ initialValue: 1 }"],
+    ["input/number", "NumberInput", "{ initialValue: 1.5 }"],
+    ["input/positive-number", "PositiveNumberInput", "{ initialValue: 0.5 }", "PositiveNumberInput", "NumberInputInstance"],
     ["input/text", "TextInput", ""],
     ["input/time", "TimeInput", "", "TemporalInput"],
     ["modal", "Modal", '{ control: "internal" }'],
@@ -64,6 +66,14 @@ export const instance = Component.create<InputOptionsType<number>, InputComponen
   accepts: (value: unknown): value is number => typeof value === "number",
 });
 `;
+  sources["number-rules.ts"] = `
+import { NumberRules } from "${scope}/input/number/rules";
+export const rules = NumberRules;
+`;
+  sources["decimal-rules.ts"] = `
+import { DecimalRules } from "${scope}/input/decimal/rules";
+export const decimalRules = DecimalRules;
+`;
   sources["dialog-specialisation.ts"] = `
 import { Component } from "@luscious-garden/protea-core";
 import { Dialog, DialogComponent } from "${scope}/dialog";
@@ -79,6 +89,8 @@ export const directEditor = Component.create(DialogComponent<EditorResult>, unde
       `import type { ComponentInstance } from "@luscious-garden/protea-core";`,
       `import * as Families from "./${outDir}/member-catalogue.js";`,
       `import { instance as specialisedInput } from "./${outDir}/input-specialisation.js";`,
+      `import { rules } from "./${outDir}/number-rules.js";`,
+      `import { decimalRules } from "./${outDir}/decimal-rules.js";`,
       `import { editor, directEditor, type EditorResult } from "./${outDir}/dialog-specialisation.js";`,
       `import type * as FamilyContracts from "${scope}/families";`,
       `import type * as RootContracts from "${scope}";`,
@@ -90,7 +102,7 @@ export const directEditor = Component.create(DialogComponent<EditorResult>, unde
       `export type RetiredRootFactoryApi = RootContracts.FamilyFactoryApi<() => ComponentInstance>;`,
     ];
 
-    for (const [key, name, , contract = name] of entries) {
+    for (const [key, name, , contract = name, instance = `${contract}Instance`] of entries) {
       const options = `${contract}OptionsType`;
       const typeArguments = name === "Input" ? "<RootContracts.InputtableValueType>" : "";
       const memberTypeArguments = name === "Input" ? "<number>" : "";
@@ -115,14 +127,14 @@ export const directEditor = Component.create(DialogComponent<EditorResult>, unde
         `export type Retired${name}AggregateFactoryApi = FamilyContracts.${name}FactoryApi;`,
         `// @ts-expect-error The retired contract is absent from the package root.`,
         `export type Retired${name}RootFactoryApi = RootContracts.${name}FactoryApi;`,
-        `${name}Direct satisfies ComponentInstance & ${name}Api.${contract}Instance${typeArguments};`,
+        `${name}Direct satisfies ComponentInstance & ${name}Api.${instance}${typeArguments};`,
         `${name}Direct satisfies ${name}Api.${name}Component${typeArguments};`,
-        `${name}ApiInstance satisfies ${name}Api.${contract}Instance${memberTypeArguments};`,
+        `${name}ApiInstance satisfies ${name}Api.${instance}${memberTypeArguments};`,
         `${name}ApiInstance satisfies ${name}Api.${name}Component${memberTypeArguments};`,
-        `Families.${name} satisfies FamilyContracts.${contract}Instance${memberTypeArguments};`,
-        `Families.${name}Direct satisfies FamilyContracts.${contract}Instance${typeArguments};`,
-        `${name}ApiInstance satisfies ${name}Family.${contract}Instance${memberTypeArguments};`,
-        `${name}ApiInstance satisfies RootContracts.${contract}Instance${memberTypeArguments};`,
+        `Families.${name} satisfies FamilyContracts.${instance}${memberTypeArguments};`,
+        `Families.${name}Direct satisfies FamilyContracts.${instance}${typeArguments};`,
+        `${name}ApiInstance satisfies ${name}Family.${instance}${memberTypeArguments};`,
+        `${name}ApiInstance satisfies RootContracts.${instance}${memberTypeArguments};`,
         `export type ${name}OptionsCheck = [`,
         `  Assert<Equal<${name}Api.${options}${memberTypeArguments}, FamilyContracts.${options}${memberTypeArguments}>>,`,
         `  Assert<Equal<${name}Api.${options}${memberTypeArguments}, ${name}Family.${options}${memberTypeArguments}>>,`,
@@ -142,6 +154,8 @@ export type SharedInputDomain = [
 ${checks.join("\n")}
 editor satisfies DialogApi.DialogInstance<EditorResult>;
 directEditor satisfies DialogApi.DialogComponent<EditorResult>;
+rules.isPositive(0.5) satisfies boolean;
+decimalRules.accepts("2.00", { scale: 2 }) satisfies boolean;
 export type DialogOutcomes = [
   Assert<Equal<DialogApi.DialogOutcomeType<EditorResult>, FamilyContracts.DialogOutcomeType<EditorResult>>>,
   Assert<Equal<DialogApi.DialogOutcomeType<EditorResult>, DialogFamily.DialogOutcomeType<EditorResult>>>,
@@ -195,8 +209,25 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const toggleButtonKey = "button/toggle";
     const colourInputKey = "input/colour";
     const colourValidator = "families/input/colour/runtime/internal/colour-input.validator";
+    const decimalInputKey = "input/decimal";
+    const decimalRulesKey = "input/decimal/rules";
+    const decimalRulesTarget = `families/${decimalRulesKey}/index`;
+    const decimalRulesRuntime = `families/${decimalRulesKey}/runtime/decimal-rules`;
+    const decimalValueValidator = `families/${decimalRulesKey}/runtime/internal/decimal-value.validator`;
+    const numberSigns = "families/input/shared/constants/number-signs.constant";
+    const optionsValidator = "shared/runtime/options.validator";
     const fileInputKey = "input/file";
     const fileSelectionValidator = "families/input/file/runtime/internal/file-selection.validator";
+    const numberInputKey = "input/number";
+    const positiveNumberInputKey = "input/positive-number";
+    const numberRulesKey = "input/number/rules";
+    const numberRulesTarget = `families/${numberRulesKey}/index`;
+    const numberRulesRuntime = `families/${numberRulesKey}/runtime/number-rules`;
+    const numericSupport = [
+      "families/input/shared/runtime/internal/numeric-input.base",
+      "families/input/shared/runtime/internal/numeric-input.validator",
+      numberRulesRuntime,
+    ];
     const temporalMembers = {
       "input/date": "date-input",
       "input/local-date-time": "local-date-time-input",
@@ -218,7 +249,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       button: ["button", toggleButtonKey],
       checkbox: ["checkbox"],
       dialog: ["dialog"],
-      input: ["input", colourInputKey, fileInputKey, "input/number", "input/text", ...temporalKeys],
+      input: ["input", colourInputKey, decimalInputKey, fileInputKey, numberInputKey, positiveNumberInputKey, "input/text", ...temporalKeys],
       modal: ["modal"],
       "radio-group": ["radio-group"],
       select: ["select", multipleSelectKey],
@@ -234,8 +265,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
       [toggleButtonKey]: "toggle-button",
       ...temporalMembers,
       [colourInputKey]: "colour-input",
+      [decimalInputKey]: "decimal-input",
       [fileInputKey]: "file-input",
-      "input/number": "number-input",
+      [numberInputKey]: "number-input",
+      [positiveNumberInputKey]: "positive-number-input",
       "input/text": "text-input",
     };
     const memberPath = (key) => key.includes("/") ? key : `${key}/primary`;
@@ -299,7 +332,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     }
 
     const expectedRoutes = [
-      ".", "./capabilities", "./families",
+      ".", "./capabilities", "./families", `./${numberRulesKey}`, `./${decimalRulesKey}`,
       ...constructionKeys.map((key) => `./${key}`),
       ...familyAggregateKeys.map((key) => `./families/${key}`),
       ...capabilities.map((name) => `./capabilities/${name}`),
@@ -308,7 +341,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 40);
+    assert.equal(expectedRoutes.length, 44);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -337,6 +370,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const publicTargets = [
       ...Object.values(publicEntries).filter((target) => !target.includes("*")),
       ...constructionTargets,
+      numberRulesTarget,
+      decimalRulesTarget,
       ...familyAggregateTargets,
       ...capabilityTargets,
     ];
@@ -449,11 +484,13 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ...temporalSupport["input/local-date-time"],
       ...Object.values(classTargets),
       "capabilities/shared/runtime/boolean-state",
-      "shared/runtime/options.validator",
+      optionsValidator,
       "shared/contracts/component-factory-api.contract",
       colourValidator,
+      decimalRulesRuntime,
+      decimalValueValidator,
       fileSelectionValidator,
-      "families/input/number/runtime/internal/number-input.validator",
+      ...numericSupport,
       "families/input/text/runtime/internal/text-input.validator",
       "families/select/shared/contracts/select-option.contract",
       selectCatalogueModule,
@@ -561,12 +598,13 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.deepEqual(Object.keys(components).sort(), [
         "Accordion", "AccordionComponent", "Activation", "Button", "ButtonComponent",
         "Checkbox", "CheckboxComponent", "Checking", "ColourInput", "ColourInputComponent",
-        "DateInput", "DateInputComponent", "Dialog", "DialogComponent",
+        "DateInput", "DateInputComponent", "DecimalInput", "DecimalInputComponent", "Dialog", "DialogComponent",
         "ExclusiveOpening", "FileInput", "FileInputComponent", "Input", "InputComponent", "Inputting",
         "LocalDateTimeInput", "LocalDateTimeInputComponent",
         "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent", "MultipleOpening",
         "MultipleSelect", "MultipleSelectComponent",
-        "NumberInput", "NumberInputComponent", "Opening", "Progress", "RadioGroup", "RadioGroupComponent",
+        "NumberInput", "NumberInputComponent", "Opening", "PositiveNumberInput", "PositiveNumberInputComponent",
+        "Progress", "RadioGroup", "RadioGroupComponent",
         "Select", "SelectComponent", "Sidebar", "SidebarComponent", "Tabs", "TabsComponent",
         "TextInput", "TextInputComponent", "TimeInput", "TimeInputComponent", "ToggleButton", "ToggleButtonComponent",
         "activatableResultStatuses", "capabilityRejectionReasons",
@@ -597,12 +635,13 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const families = await import("@luscious-garden/protea-components/families");
       assert.deepEqual(Object.keys(families).sort(), [
         "Accordion", "AccordionComponent", "Button", "ButtonComponent", "Checkbox", "CheckboxComponent",
-        "ColourInput", "ColourInputComponent", "DateInput", "DateInputComponent",
+        "ColourInput", "ColourInputComponent", "DateInput", "DateInputComponent", "DecimalInput", "DecimalInputComponent",
         "Dialog", "DialogComponent", "FileInput", "FileInputComponent", "Input", "InputComponent",
         "LocalDateTimeInput", "LocalDateTimeInputComponent",
         "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent",
         "MultipleSelect", "MultipleSelectComponent",
-        "NumberInput", "NumberInputComponent", "RadioGroup", "RadioGroupComponent", "Select", "SelectComponent",
+        "NumberInput", "NumberInputComponent", "PositiveNumberInput", "PositiveNumberInputComponent",
+        "RadioGroup", "RadioGroupComponent", "Select", "SelectComponent",
         "Sidebar", "SidebarComponent", "Tabs", "TabsComponent", "TextInput", "TextInputComponent",
         "TimeInput", "TimeInputComponent", "ToggleButton", "ToggleButtonComponent", "multipleSelectResultStatuses", "radioGroupResultStatuses", "selectResultStatuses",
         "tabsResultStatuses",
@@ -1010,10 +1049,11 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const inputFamily = await import("@luscious-garden/protea-components/families/input");
       assert.deepEqual(Object.keys(inputFamily), [
-        "ColourInput", "ColourInputComponent", "DateInput", "DateInputComponent",
+        "ColourInput", "ColourInputComponent", "DateInput", "DateInputComponent", "DecimalInput", "DecimalInputComponent",
         "FileInput", "FileInputComponent", "Input", "InputComponent",
         "LocalDateTimeInput", "LocalDateTimeInputComponent",
-        "NumberInput", "NumberInputComponent", "TextInput", "TextInputComponent", "TimeInput", "TimeInputComponent",
+        "NumberInput", "NumberInputComponent", "PositiveNumberInput", "PositiveNumberInputComponent",
+        "TextInput", "TextInputComponent", "TimeInput", "TimeInputComponent",
       ]);
 
       const colourEntry = await import("@luscious-garden/protea-components/input/colour");
@@ -1022,6 +1062,18 @@ test("packed Components borrows the installed Core and exposes only the implemen
         assert.equal(value, inputFamily[name]);
         assert.equal(value, families[name]);
       }
+
+      const decimalEntry = await import("@luscious-garden/protea-components/input/decimal");
+      assert.deepEqual(Object.keys(decimalEntry), ["DecimalInput", "DecimalInputComponent"]);
+      for (const [name, value] of Object.entries(decimalEntry)) {
+        assert.equal(value, inputFamily[name]);
+        assert.equal(value, families[name]);
+      }
+      assert.deepEqual(decimalEntry.DecimalInputComponent.identity, { namespace: "protea", name: "decimal-input" });
+      const decimal = createDetached(decimalEntry.DecimalInput, { initialValue: "2.00", scale: 2 });
+      assertDirectComponent(decimal, decimalEntry.DecimalInputComponent, "value");
+      assert.equal(decimal.value, "2.00");
+      decimal.dispose();
 
       const fileEntry = await import("@luscious-garden/protea-components/input/file");
       assert.deepEqual(Object.keys(fileEntry), ["FileInput", "FileInputComponent"]);
@@ -1127,6 +1179,16 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.equal(directNumber.lifecycle, "active");
       directNumber.dispose();
 
+      const positiveNumberEntry = await import("@luscious-garden/protea-components/input/positive-number");
+      assert.deepEqual(Object.keys(positiveNumberEntry), ["PositiveNumberInput", "PositiveNumberInputComponent"]);
+      for (const [name, value] of Object.entries(positiveNumberEntry)) {
+        assert.equal(value, inputFamily[name]);
+        assert.equal(value, families[name]);
+      }
+      assert.deepEqual(positiveNumberEntry.PositiveNumberInputComponent.identity, {
+        namespace: "protea", name: "positive-number-input",
+      });
+
       const radioGroupEntry = await import("@luscious-garden/protea-components/radio-group");
       assert.deepEqual(Object.keys(radioGroupEntry), ["RadioGroup", "RadioGroupComponent", "radioGroupResultStatuses"]);
       assert.equal(radioGroupEntry.RadioGroupComponent, families.RadioGroupComponent);
@@ -1192,7 +1254,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       import assert from "node:assert/strict";
       import { registerHooks } from "node:module";
 
-      const [specifier, expected, excluded] = process.argv.slice(1);
+      const [specifier, expected, excluded, exact] = process.argv.slice(1);
       const loaded = new Set();
       const hooks = registerHooks({
         load(url, context, nextLoad) {
@@ -1213,6 +1275,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       }
       for (const url of JSON.parse(excluded)) {
         assert.equal(loaded.has(url), false, "Unexpected module " + url);
+      }
+      if (exact === "true") {
+        assert.deepEqual(loaded, new Set(JSON.parse(expected)));
       }
     `;
 
@@ -1236,8 +1301,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ["families/input", [inputtingFactory, inputtableRuntime, confirmedValueRuntime], []],
       ["input", [inputtingFactory, inputtableRuntime, confirmedValueRuntime], [numberInputClass, textInputClass]],
       [colourInputKey, [confirmedValueRuntime], [inputtingFactory, inputtableRuntime]],
+      [decimalInputKey, [confirmedValueRuntime], [inputtingFactory, inputtableRuntime]],
       [fileInputKey, [], [inputtingFactory, inputtableRuntime, confirmedValueRuntime]],
       ["input/number", [confirmedValueRuntime], [textInputClass, inputtableRuntime, inputClass]],
+      [positiveNumberInputKey, [confirmedValueRuntime], [textInputClass, inputtableRuntime, inputClass]],
       ["input/text", [confirmedValueRuntime], [numberInputClass, inputtableRuntime, inputClass]],
       ...temporalKeys.map((key) => [key, [confirmedValueRuntime], [inputtingFactory, inputtableRuntime]]),
     ].map(([leaf, expected, excluded]) => [leaf, { expected, excluded }]));
@@ -1247,27 +1314,34 @@ test("packed Components borrows the installed Core and exposes only the implemen
       .map((key) => `families/${key}/family.api`);
     const singletonAggregates = familyAggregateTargets.filter((target) => !multiMemberAggregates.includes(target));
     const allConstructionModules = [
-      ...Object.values(classTargets), selectStateModule, selectCatalogueModule, colourValidator, fileSelectionValidator,
+      ...Object.values(classTargets), selectStateModule, selectCatalogueModule, colourValidator, decimalValueValidator,
+      fileSelectionValidator,
+      ...numericSupport,
       ...temporalSupport["input/local-date-time"],
     ];
     const supportingModules = {
       select: [selectStateModule, selectCatalogueModule],
       [multipleSelectKey]: [selectCatalogueModule],
       [colourInputKey]: [colourValidator],
+      [decimalInputKey]: [decimalValueValidator],
       [fileInputKey]: [fileSelectionValidator],
+      [numberInputKey]: numericSupport,
+      [positiveNumberInputKey]: numericSupport,
       ...temporalSupport,
     };
     const constructionModules = (key) => [classTargets[key], ...(supportingModules[key] ?? [])];
     const familyBoundary = [
-      ...constructionTargets, ...allConstructionModules, ...familyAggregateTargets,
+      ...constructionTargets, ...allConstructionModules, ...familyAggregateTargets, numberRulesTarget, decimalRulesTarget,
       "families/index", "index", "capabilities/index",
     ];
     const allFamilyMembers = [...constructionTargets, ...allConstructionModules, ...multiMemberAggregates];
-    const groupExcluded = singletonAggregates;
+    const groupExcluded = [...singletonAggregates, numberRulesTarget, decimalRulesTarget];
     const routeIsolation = [
       [".", ["index", "families/index", "capabilities/index", ...allFamilyMembers, ...capabilityTargets], groupExcluded],
       ["families", ["families/index", ...allFamilyMembers], ["index", "capabilities/index", ...groupExcluded]],
       ["capabilities", ["capabilities/index", ...capabilityTargets], familyBoundary.filter((target) => target !== "capabilities/index")],
+      [numberRulesKey, [numberRulesTarget, numberRulesRuntime], []],
+      [decimalRulesKey, [decimalRulesTarget, decimalRulesRuntime, decimalValueValidator, numberSigns, optionsValidator], []],
     ];
 
     for (const key of constructionKeys) {
@@ -1302,10 +1376,90 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const isolation = runNode([
         "--input-type=module", "--eval", isolationProbe, specifier,
         JSON.stringify(moduleUrls(requiredModules)), JSON.stringify(moduleUrls(excludedModules)),
+        String(leaf === numberRulesKey || leaf === decimalRulesKey),
       ], consumer);
 
       assert.equal(isolation.status, 0, `${leaf}\n${isolation.stdout}\n${isolation.stderr}`);
     }
+
+    const standaloneRules = runNode(["--input-type=module", "--eval", `
+      import assert from "node:assert/strict";
+      import * as rules from "@luscious-garden/protea-components/input/number/rules";
+
+      assert.deepEqual(Object.keys(rules), ["NumberRules"]);
+      const { NumberRules } = rules;
+      for (const [candidate, expected] of [
+        [-1, [true, true, false, false]],
+        [-0, [true, true, false, true]],
+        [0.5, [true, false, true, true]],
+        [Number.MAX_VALUE, [true, false, true, true]],
+        [Infinity, [false, false, false, false]],
+        [NaN, [false, false, false, false]],
+        ["1", [false, false, false, false]],
+      ]) {
+        assert.deepEqual([
+          NumberRules.isFinite(candidate), NumberRules.isSafeInteger(candidate),
+          NumberRules.isPositive(candidate), NumberRules.isNonNegative(candidate),
+        ], expected);
+      }
+
+      const saved = [];
+      for (const values of [["0"], ["-2"], ["1.5"], ["9007199254740992"], ["2x"], ["0", "1"], []]) {
+        const form = new FormData();
+        for (const value of values) { form.append("quantity", value); }
+
+        const quantities = form.getAll("quantity");
+        const [raw] = quantities;
+        if (quantities.length === 1 && typeof raw === "string" && /^-?[0-9]+$/u.test(raw)) {
+          const quantity = Number(raw);
+          if (NumberRules.isSafeInteger(quantity) && NumberRules.isNonNegative(quantity)) {
+            saved.push(quantity);
+          }
+        }
+      }
+      assert.deepEqual(saved, [0]);
+    `], consumer);
+    assert.equal(standaloneRules.status, 0, `${standaloneRules.stdout}\n${standaloneRules.stderr}`);
+    assert.equal(standaloneRules.stdout, "");
+    assert.equal(standaloneRules.stderr, "");
+
+    const standaloneDecimalRules = runNode(["--input-type=module", "--eval", `
+      import assert from "node:assert/strict";
+      import * as rules from "@luscious-garden/protea-components/input/decimal/rules";
+
+      assert.deepEqual(Object.keys(rules), ["DecimalRules"]);
+      const { DecimalRules } = rules;
+      assert.equal(DecimalRules.accepts("-0.00"), true);
+      assert.equal(DecimalRules.accepts("-0.00", { sign: "positive" }), false);
+      assert.equal(DecimalRules.accepts("-0.00", { sign: "non-negative" }), true);
+      assert.equal(DecimalRules.accepts(2, { scale: 2 }), false);
+      assert.throws(() => DecimalRules.accepts("2.00", { scale: -1 }), TypeError);
+      assert.throws(() => DecimalRules.accepts("2.00", { sign: "> 0" }), TypeError);
+
+      const exact = "9007199254740993.01";
+      const saved = [];
+      const submissions = [
+        [exact], ["9007199254740993.02"], ["0.00"], ["-1.00"],
+        ["2"], ["2.0"], ["2.001"], ["2.00x"], ["2.00", "3.00"], [],
+        [new Blob(["2.00"])],
+      ];
+      for (const values of submissions) {
+        const form = new FormData();
+        for (const value of values) {
+          form.append("amount", value);
+        }
+
+        const amounts = form.getAll("amount");
+        const [raw] = amounts;
+        if (amounts.length === 1 && DecimalRules.accepts(raw, { scale: 2, sign: "non-negative" })) {
+          saved.push(raw);
+        }
+      }
+      assert.deepEqual(saved, [exact, "9007199254740993.02", "0.00"]);
+    `], consumer);
+    assert.equal(standaloneDecimalRules.status, 0, `${standaloneDecimalRules.stdout}\n${standaloneDecimalRules.stderr}`);
+    assert.equal(standaloneDecimalRules.stdout, "");
+    assert.equal(standaloneDecimalRules.stderr, "");
 
     await checkConsumerTypes(consumer, {
       "capability-consumer.ts": await readFile(new URL("./capability-consumer.test.ts", import.meta.url), "utf8"),

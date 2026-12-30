@@ -1,17 +1,18 @@
 import { Scope, componentLifecycleStates } from "@luscious-garden/protea-core";
 
 /**
- * @description Connects a borrowed NumberInput to native draft and confirmation controls.
- * @remarks Apply validates the native draft before requesting a number. Cancel restores the
- * confirmed value. The caller owns the model, native constraints and supplied elements.
+ * @description Connects a borrowed numeric input to native draft and confirmation controls.
+ * @remarks Apply checks native validity before the model applies its domain. Cancel restores
+ * the confirmed value. The caller owns the model, native constraints and supplied elements.
  * @param {HTMLInputElement} control - The native number input that owns editing.
  * @param {HTMLButtonElement} applyControl - The action that confirms the current draft.
  * @param {HTMLButtonElement} cancelControl - The action that discards the current draft.
  * @param {HTMLElement} feedback - The status element for invalid input.
- * @param {import("@luscious-garden/protea-components/input/number").NumberInputInstance} model - The active model.
+ * @param {import("@luscious-garden/protea-components/input/number").NumberInputInstance} model - The active numeric model.
+ * @param {{ incomplete: string, empty: string, outOfDomain: string }} messages - Feedback for this field.
  * @returns {() => void} An idempotent detach of the observation and native listeners.
  */
-export function bindNumberInput(control, applyControl, cancelControl, feedback, model) {
+export function bindNumberInput(control, applyControl, cancelControl, feedback, model, messages) {
   if (!(control instanceof HTMLInputElement) || control.type !== "number" ||
     !(applyControl instanceof HTMLButtonElement) || !(cancelControl instanceof HTMLButtonElement) ||
     !(feedback instanceof HTMLElement) || model.lifecycle !== componentLifecycleStates.active) {
@@ -59,12 +60,12 @@ export function bindNumberInput(control, applyControl, cancelControl, feedback, 
 
     const validity = control.validity;
     if (validity.badInput) {
-      setFeedback("Finish entering the adjustment as a whole number.");
+      setFeedback(messages.incomplete);
       return;
     }
 
     if (validity.valueMissing) {
-      setFeedback("Enter an adjustment.");
+      setFeedback(messages.empty);
       return;
     }
 
@@ -73,13 +74,19 @@ export function bindNumberInput(control, applyControl, cancelControl, feedback, 
       return;
     }
 
-    const next = control.valueAsNumber;
-    if (!Number.isSafeInteger(next)) {
-      setFeedback("Enter a safe whole number.");
+    let result;
+    try {
+      result = model.requestValue(control.valueAsNumber);
+    } catch (error) {
+      if (!(error instanceof RangeError)) {
+        throw error;
+      }
+
+      setFeedback(messages.outOfDomain);
       return;
     }
 
-    if (model.requestValue(next).status === "unchanged") {
+    if (result.status === "unchanged") {
       projectValue(model.value);
     }
   }

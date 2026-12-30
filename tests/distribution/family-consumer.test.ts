@@ -185,6 +185,10 @@ import {
   type NumberInputResultType as SubpathNumberInputResultType,
   type NumberInputValueChangeType as SubpathNumberInputValueChangeType,
 } from "@luscious-garden/protea-components/input/number";
+import { NumberRules } from "@luscious-garden/protea-components/input/number/rules";
+import * as PositiveNumberInputEntry from "@luscious-garden/protea-components/input/positive-number";
+import * as DecimalInputEntry from "@luscious-garden/protea-components/input/decimal";
+import { DecimalRules, type DecimalRulesOptionsType } from "@luscious-garden/protea-components/input/decimal/rules";
 import {
   RadioGroupComponent as SubpathRadioGroupComponent,
   RadioGroup as SubpathRadioGroup,
@@ -1345,8 +1349,8 @@ function consumeNumberInput(): void {
   const aggregateApi: FamiliesAggregate.NumberInputApi = FamiliesAggregate.NumberInput;
   const familyApi: InputFamily.NumberInputApi = InputFamily.NumberInput;
   const component: typeof NumberInputComponent = FamiliesAggregate.NumberInputComponent;
-  const options: NumberInputOptionsType = { initialValue: -7 };
-  const subpathOptions: SubpathNumberInputOptionsType = { initialValue: 0 };
+  const options: NumberInputOptionsType = { initialValue: -7, domain: "safe-integer" };
+  const subpathOptions: SubpathNumberInputOptionsType = { initialValue: 0, domain: "safe-integer", sign: "non-negative" };
   const field: NumberInputInstance = api.create(options);
   const subpathField: SubpathNumberInputInstance = subpathApi.create(subpathOptions);
   const aggregateField: FamiliesAggregate.NumberInputInstance = aggregateApi.create(options);
@@ -1391,6 +1395,10 @@ function consumeNumberInput(): void {
   api.create({});
   // @ts-expect-error The initial value cannot be undefined.
   Component.create(NumberInputComponent, { initialValue: undefined });
+  // @ts-expect-error The domain must be one of the supported selectors.
+  api.create({ initialValue: 1, domain: "integer" });
+  // @ts-expect-error The sign must be one of the supported selectors.
+  Component.create(NumberInputComponent, { initialValue: 1, sign: "> 0" });
   // @ts-expect-error NumberInput only rejects requests for lifetime or reentrancy.
   const denied: NumberInputResultType = { status: "rejected", reason: "denied" };
   void [directIdentity, value, editingSurface, denied];
@@ -1404,6 +1412,89 @@ function consumeNumberInput(): void {
 }
 
 void consumeNumberInput;
+
+function consumePositiveNumberInput(candidate: unknown, value: number | string): void {
+  const options: PositiveNumberInputEntry.PositiveNumberInputOptionsType = { initialValue: 0.5 };
+  const api: PositiveNumberInputEntry.PositiveNumberInputApi = InputFamily.PositiveNumberInput;
+  const field: PositiveNumberInputEntry.NumberInputInstance = api.create(options);
+  const direct = Component.create(PositiveNumberInputEntry.PositiveNumberInputComponent, {
+    initialValue: 2, domain: "safe-integer",
+  });
+  const override: NumberInputOptionsType = { initialValue: 1, sign: "any" };
+
+  // @ts-expect-error An initial value is required by both creation paths.
+  api.create({});
+  // @ts-expect-error The named member always applies the positive sign.
+  api.create({ initialValue: 1, sign: "positive" });
+  // @ts-expect-error A variable with changeable sign cannot configure the named member through Core.
+  Component.create(FamiliesAggregate.PositiveNumberInputComponent, override);
+  // @ts-expect-error The confirmed value domain uses numbers.
+  direct.requestValue("2");
+
+  const finite: boolean = NumberRules.isFinite(candidate);
+  const positive: boolean = NumberRules.isPositive(candidate);
+  const safeInteger: boolean = NumberRules.isSafeInteger(candidate);
+  const nonNegative: boolean = NumberRules.isNonNegative(candidate);
+  void [finite, positive, safeInteger, nonNegative];
+
+  if (!NumberRules.isPositive(value)) {
+    // @ts-expect-error Failure can still mean a number, such as zero.
+    const text: string = value;
+    void text;
+  }
+
+  field.dispose();
+  direct.dispose();
+}
+
+void consumePositiveNumberInput;
+
+function consumeDecimalInput(candidate: unknown, value: number | string): void {
+  const rule: DecimalRulesOptionsType = { scale: 2, sign: "non-negative" };
+  const options: DecimalInputEntry.DecimalInputOptionsType = { ...rule, initialValue: "9007199254740993.01" };
+  const api: InputFamily.DecimalInputApi = DecimalInputEntry.DecimalInput;
+  const field: FamiliesAggregate.DecimalInputInstance = api.create(options);
+  const direct = Component.create(FamiliesAggregate.DecimalInputComponent, options);
+  const editingSurface: Inputtable<string> = direct;
+  const result: DecimalInputEntry.DecimalInputResultType = field.requestValue("9007199254740993.02");
+  const confirmed: string = field.value;
+  const admits: boolean = DecimalRules.accepts(candidate, rule);
+
+  const release: CapabilityUnsubscribeType = editingSurface.subscribeValueChange((change) => {
+    const snapshot: DecimalInputEntry.DecimalInputValueChangeType = change;
+    const current: string = snapshot.current;
+
+    // @ts-expect-error A change snapshot is readonly.
+    snapshot.current = snapshot.previous;
+    void current;
+  });
+
+  // @ts-expect-error Construction requires an explicitly supplied decimal string.
+  api.create({ scale: 2 });
+  // @ts-expect-error Core construction uses the same required options.
+  Component.create(DecimalInputEntry.DecimalInputComponent);
+  // @ts-expect-error A binary number is outside the exact decimal representation.
+  api.create({ initialValue: 2, scale: 2 });
+  // @ts-expect-error A fixed scale is numeric configuration.
+  Component.create(DecimalInputEntry.DecimalInputComponent, { initialValue: "2.00", scale: "2" });
+  // @ts-expect-error Requests use exact decimal strings.
+  direct.requestValue(2);
+  // @ts-expect-error The sign policy uses the shared vocabulary.
+  DecimalRules.accepts(candidate, { sign: "nonnegative" });
+
+  if (!DecimalRules.accepts(value)) {
+    // @ts-expect-error Refusal can still mean a malformed string.
+    const numeric: number = value;
+    void numeric;
+  }
+
+  void [result, confirmed, admits];
+  release();
+  field.dispose();
+  direct.dispose();
+}
+
+void consumeDecimalInput;
 
 function consumeColourInput(candidate: string): void {
   const options: InputFamily.ColourInputOptionsType = { initialValue: "#3A6EA5" };
