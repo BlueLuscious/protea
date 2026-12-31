@@ -2,6 +2,7 @@ import { Component, ComponentBase, Scope, type ComponentLifetime, type Component
 import {
   Activation,
   Checking,
+  DiscoverableProgress,
   ExclusiveOpening,
   Inputting,
   MultipleOpening,
@@ -10,9 +11,11 @@ import {
   activatableResultStatuses,
   capabilityRejectionReasons,
   checkableResultStatuses,
+  discoverableProgressRejectionReasons,
   exclusiveOpenableGroupResultStatuses,
   inputtableResultStatuses,
   openableResultStatuses,
+  progressReadingModes,
   progressibleResultStatuses,
 } from "@luscious-garden/protea-components";
 import * as capabilityEntries from "@luscious-garden/protea-components/capabilities";
@@ -23,6 +26,7 @@ import * as multipleOpeningEntry from "@luscious-garden/protea-components/capabi
 import * as inputtingEntry from "@luscious-garden/protea-components/capabilities/inputting";
 import * as openingEntry from "@luscious-garden/protea-components/capabilities/opening";
 import * as progressEntry from "@luscious-garden/protea-components/capabilities/progress";
+import * as discoverableProgressEntry from "@luscious-garden/protea-components/capabilities/progress/discoverable";
 import type {
   Activatable,
   ActivationApi,
@@ -39,6 +43,9 @@ import type {
   CheckableResultType,
   CheckedStateAuthority,
   CheckingApi,
+  DiscoverableProgressApi,
+  DiscoverableProgressible,
+  DiscoverableProgressResultType,
   ExclusiveOpenableGroup,
   ExclusiveOpenableGroupChangeType,
   ExclusiveOpenableGroupOptionsType,
@@ -66,6 +73,8 @@ import type {
   OpenableResultType,
   OpenStateAuthority,
   ProgressApi,
+  ProgressReadingChangeType,
+  ProgressReadingType,
   Progressible,
   ProgressibleChangeType,
   ProgressibleOptionsType,
@@ -320,6 +329,7 @@ function consumeCapabilityFactoryContracts(): void {
     ExclusiveOpening satisfies CapabilityFactoryApi<ExclusiveOpenableGroup, [options: ExclusiveOpenableGroupOptionsType]>,
     MultipleOpening satisfies CapabilityFactoryApi<MultipleOpenableGroup, [options: MultipleOpenableGroupOptionsType]>,
     Progress satisfies CapabilityFactoryApi<Progressible, [options: ProgressibleOptionsType]>,
+    DiscoverableProgress satisfies CapabilityFactoryApi<DiscoverableProgressible, []>,
   ];
 }
 
@@ -454,6 +464,50 @@ function consumeProgress(): void {
 }
 
 void consumeProgress;
+
+function consumeDiscoverableProgress(): void {
+  const api: DiscoverableProgressApi = discoverableProgressEntry.DiscoverableProgress;
+  api satisfies capabilityEntries.DiscoverableProgressApi;
+  capabilityEntries.DiscoverableProgress satisfies DiscoverableProgressApi;
+
+  const progress = api.create(scope);
+  const release: CapabilityUnsubscribeType = progress.subscribeProgressChange((change) => {
+    const update: ProgressReadingChangeType = change;
+    const reading: ProgressReadingType = update.current;
+
+    if (reading.mode === progressReadingModes.determinate) {
+      reading.value satisfies number;
+      reading.total satisfies number;
+      // @ts-expect-error Committed readings are readonly.
+      reading.total = 8;
+    } else {
+      // @ts-expect-error Unknown totals carry no numeric value.
+      reading.value;
+    }
+  });
+  release();
+
+  const result: DiscoverableProgressResultType = progress.discoverTotal(120, 30);
+
+  if (result.status === "rejected" && result.reason === discoverableProgressRejectionReasons.totalAlreadyKnown) {
+    result.reason satisfies "total-already-known";
+  }
+
+  // @ts-expect-error Discoverable progress always starts with an unknown total.
+  api.create(scope, { total: 120 });
+  // @ts-expect-error Construction requires cleanup registration from the borrowed scope.
+  api.create(minimumComponent);
+  // @ts-expect-error A declared total is numeric.
+  progress.discoverTotal("120");
+  // @ts-expect-error A report accepts a numeric sample.
+  progress.report("30");
+  // @ts-expect-error The fixed-total entry keeps its independent surface.
+  progressEntry.DiscoverableProgress;
+  // @ts-expect-error The discoverable entry keeps its independent surface.
+  discoverableProgressEntry.Progress;
+}
+
+void consumeDiscoverableProgress;
 
 function consumeExclusiveOpening(): void {
   const rootApi: ExclusiveOpeningApi = ExclusiveOpening;

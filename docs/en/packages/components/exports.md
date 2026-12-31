@@ -28,6 +28,7 @@ are available from their respective aggregates and the package root.
 | --- | --- | --- |
 | `ActivationApi` | `Activation.create(scope, options?)` | `Activatable`, bound to the borrowed scope. |
 | `CheckingApi` | `Checking.create(scope, options)` | `Checkable`, bound to the borrowed scope and selected state authority. |
+| `DiscoverableProgressApi` | `DiscoverableProgress.create(scope)` | `DiscoverableProgressible`, bound to the borrowed scope with an initially unknown total. |
 | `ExclusiveOpeningApi` | `ExclusiveOpening.create(scope, options)` | `ExclusiveOpenableGroup`, bound to the borrowed scope over captured member keys. |
 | `InputtingApi` | `Inputting.create(scope, options)` | `Inputtable<Value>`, bound to the borrowed scope with a caller-supplied admission rule. |
 | `MultipleOpeningApi` | `MultipleOpening.create(scope, options)` | `MultipleOpenableGroup`, bound to the borrowed scope over captured member keys. |
@@ -116,6 +117,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `DecimalInputComponent`
 - `Dialog`
 - `DialogComponent`
+- `DiscoverableProgress`
 - `ExclusiveOpening`
 - `FileInput`
 - `FileInputComponent`
@@ -154,10 +156,12 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `activatableResultStatuses`
 - `capabilityRejectionReasons`
 - `checkableResultStatuses`
+- `discoverableProgressRejectionReasons`
 - `exclusiveOpenableGroupResultStatuses`
 - `inputtableResultStatuses`
 - `multipleSelectResultStatuses`
 - `openableResultStatuses`
+- `progressReadingModes`
 - `progressibleResultStatuses`
 - `radioGroupResultStatuses`
 - `selectResultStatuses`
@@ -254,6 +258,7 @@ and their contracts.
 | `/capabilities/opening/exclusive` | `exclusiveOpenableGroupResultStatuses`, `ExclusiveOpening` | `ExclusiveOpeningApi`, `ExclusiveOpenableGroup`, `ExclusiveOpenableGroupChangeType`, `ExclusiveOpenableGroupOptionsType`, `ExclusiveOpenableGroupResultStatusType`, `ExclusiveOpenableGroupResultType` |
 | `/capabilities/opening/multiple` | `MultipleOpening` | `MultipleOpeningApi`, `MultipleOpenableGroup`, `MultipleOpenableGroupChangeType`, `MultipleOpenableGroupOptionsType`, `MultipleOpenableGroupResultType` |
 | `/capabilities/progress` | `progressibleResultStatuses`, `Progress` | `ProgressApi`, `Progressible`, `ProgressibleChangeType`, `ProgressibleOptionsType`, `ProgressibleResultStatusType`, `ProgressibleResultType` |
+| `/capabilities/progress/discoverable` | `DiscoverableProgress`, `discoverableProgressRejectionReasons`, `progressReadingModes` | `DiscoverableProgressApi`, `DiscoverableProgressible`, `DiscoverableProgressResultType`, `ProgressReadingChangeType`, `ProgressReadingType` |
 
 The `/capabilities` entry collects these exports and adds `capabilityRejectionReasons`,
 `CapabilityRejectionReasonType`, `CapabilityUnsubscribeType` and the type-only
@@ -263,6 +268,7 @@ wherever it is exported.
 The aggregate resolves to `dist/capabilities/index.js`, with its matching declaration.
 The `./capabilities/*` pattern resolves each entry directly to
 `dist/capabilities/*/index.js` and its matching declaration. It captures nested keys such as
-`opening/exclusive` and `opening/multiple`, preserving independent entry points for each mode.
+`opening/exclusive`, `opening/multiple` and `progress/discoverable`, preserving independent
+entry points for each mode.
 The [Components shared guide](shared/index.md) describes these contracts and how each
 feature composes its public vocabulary.

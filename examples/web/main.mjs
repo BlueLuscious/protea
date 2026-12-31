@@ -19,6 +19,7 @@ import { bindDisclosure } from "./disclosure.mjs";
 import { mountSampleExport } from "./export-progress.mjs";
 import { mountFavourites } from "./favourites.mjs";
 import { mountGroupedSelects } from "./grouped-selects.mjs";
+import { mountSampleImport } from "./import-progress.mjs";
 import { mountInventoryAdjustment } from "./inventory-adjustment.mjs";
 import { mountNativeDisclosure } from "./native-disclosure.mjs";
 import { mountNativeTextPresentations } from "./native-text-presentations.mjs";
@@ -405,6 +406,7 @@ function mountExample() {
     mountDecimalAmount(lifetime);
     mountVolume(lifetime);
     mountSampleExport(lifetime);
+    mountSampleImport(lifetime);
     mountFaqs(lifetime);
 
     window.addEventListener("pagehide", ({ persisted }) => {

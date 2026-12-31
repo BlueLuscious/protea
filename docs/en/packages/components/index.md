@@ -38,7 +38,7 @@ responsibilities.
 | Page | Owns |
 | --- | --- |
 | [API and Exports](exports.md) | Public package entries, available symbols and usage. |
-| [Capabilities](capabilities/index.md) | Activation, individual, exclusive and multiple opening, checking, confirmed-value editing and determinate progress over a borrowed lifetime. |
+| [Capabilities](capabilities/index.md) | Activation, opening, checking, confirmed-value editing and fixed or discoverable progress over a borrowed lifetime. |
 | [Component Families](families/index.md) | Built-in family behaviour and contracts. |
 | [Shared](shared/index.md) | Result-status composition, rejection and observation-release contracts, and listener delivery. |
 | [Quality](quality.md) | Runtime, declaration and packed-consumer evidence. |
