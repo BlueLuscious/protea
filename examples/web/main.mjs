@@ -29,6 +29,7 @@ import { mountNumericDomains } from "./numeric-domains.mjs";
 import { mountPopoverExamples } from "./popover-examples.mjs";
 import { mountNoteOrder } from "./radio-group.mjs";
 import { mountSidebarNavigation } from "./sidebar-navigation.mjs";
+import { mountStorageMeter } from "./storage-meter.mjs";
 import { bindTabs } from "./tabs.mjs";
 import { mountTemporalInputs } from "./temporal-fields.mjs";
 import { mountTheme } from "./theme.mjs";
@@ -407,6 +408,7 @@ function mountExample() {
     mountVolume(lifetime);
     mountSampleExport(lifetime);
     mountSampleImport(lifetime);
+    mountStorageMeter(lifetime);
     mountFaqs(lifetime);
 
     window.addEventListener("pagehide", ({ persisted }) => {

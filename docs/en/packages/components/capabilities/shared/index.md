@@ -4,7 +4,8 @@ Status: **Implemented in Components**
 
 This feature owns the common creation contract and private lifetime mechanism for [Openable](../opening/index.md),
 [Activatable](../activation/index.md), [Checkable](../checking/index.md),
-[Progressible](../progress/index.md), [Inputtable](../inputting/index.md),
+[Progressible](../progress/index.md), [DiscoverableProgress](../progress/discoverable/index.md),
+[Meter](../meter/index.md), [Inputtable](../inputting/index.md),
 [ExclusiveOpenableGroup](../opening/exclusive/index.md) and
 [MultipleOpenableGroup](../opening/multiple/index.md). Each capability
 owns its state, operation results and rules for accepting a request or report. The

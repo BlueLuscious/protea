@@ -16,6 +16,7 @@ distribution measurements and comparison limits.
 | [Checking and Checkbox runtime](../../../../tests/runtime/checkable.test.mjs) | Direct capability creation and both Checkbox construction routes, internal and external control, checked-state observation, refusal, reentrancy, failed setup and disposal. | [Checking](capabilities/checking/index.md) and [Checkbox](families/checkbox/index.md). |
 | [Progress runtime](../../../../tests/runtime/progressible.test.mjs) | Captured fixed totals, initial values, report validation, fractional and decreasing measurements, repeats, observation, reentrancy, failed setup and disposal. | [Progressible](capabilities/progress/index.md). |
 | [DiscoverableProgress runtime](../../../../tests/runtime/discoverable-progress.test.mjs) | Unknown readings, atomic discovery, validation and refused reports, scoped observation, observer failures and cleanup. | [DiscoverableProgress](capabilities/progress/discoverable/index.md). |
+| [Meter runtime](../../../../tests/runtime/meter.test.mjs) | Captured signed bounds, explicit initial readings, strict report validation, independent observers and borrowed scope cleanup. | [Meter](capabilities/meter/index.md). |
 | [Inputting runtime](../../../../tests/runtime/inputtable.test.mjs) | Direct capability creation and custom Core composition, admission and equality, repeated and nested requests, observation, failures and borrowed lifetime cleanup. | [Inputtable](capabilities/inputting/index.md). |
 | [Exclusive group and Accordion runtime](../../../../tests/runtime/exclusive-openable-group.test.mjs) | Captured keys, initial opening, atomic replacement, repeated and stale close requests, validation, observation, reentrancy, cleanup and family composition through both construction routes. | [ExclusiveOpening](capabilities/opening/exclusive/index.md) and [Accordion](families/accordion/index.md). |
 | [MultipleOpening and Multiple Accordion runtime](../../../../tests/runtime/multiple-accordion.test.mjs) | Direct capability construction and both component construction routes, immutable ordered snapshots, validation, request outcomes, synchronous observation, reentrancy, observer failure and finalisation. | [MultipleOpening](capabilities/opening/multiple/index.md) and [Multiple Accordion](families/accordion/index.md#multiple-requests-and-finalisation). |
@@ -46,9 +47,10 @@ owns the separate consumer that installs only Core.
 The [capability fixture](../../../../tests/distribution/capability-consumer.test.ts) checks
 aggregate and individual imports, authority modes, request results, vocabularies and scope ownership.
 It exercises the [shared factory contract](capabilities/shared/index.md#capability-creation-signatures)
-for all eight factories, including the required scope and each configuration signature. It also
-checks fixed-total progress, narrowing of discoverable progress readings and refusal results, and
-generic Inputting inference, typed domain requests and change snapshots.
+for all nine factories, including the required scope and each configuration signature. It also
+checks Meter range and observation types, fixed-total progress, narrowing of discoverable progress
+readings and refusal results, and generic Inputting inference, typed domain requests and change
+snapshots.
 The [family fixture](../../../../tests/distribution/family-consumer.test.ts) checks readonly member APIs
 and explicit Core creation for every concrete family and variant. It checks named subpath imports,
 inferred options and instance methods, identity and lifetime contracts, operation results and
@@ -56,8 +58,8 @@ public family contracts, including typed Dialog completion and observation, gene
 inference, numeric and decimal option contracts, shared temporal input types, required ColourInput
 options and readonly FileInput and MultipleSelect snapshots. The distribution suite also emits
 declarations from individual class and family entries and checks their downstream consumption
-under NodeNext and Bundler, including an inferred discoverable progress capability and reading.
-Fresh Node imports verify frozen factory objects and exercise all 45
+under NodeNext and Bundler, including inferred Meter and discoverable progress capabilities.
+Fresh Node imports verify frozen factory objects and exercise all 46
 public entries. They check independent module graphs, including `/dialog`, `/families/dialog`,
 the numeric members, `/input/number/rules`, `/input/decimal/rules`, `/input/colour`, `/input/file`,
 `/select` and `/select/multiple`. Standalone Node consumers apply `NumberRules` and

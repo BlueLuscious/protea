@@ -564,6 +564,20 @@ total becomes known, the connection sets `max` and `value` together from the acc
 The [sample import operation](sample-import.mjs) owns the simulated batch size and the separate
 application result.
 
+## Try the storage meter
+
+1. Reload the page. **Storage used** starts at **72% used**.
+2. Enter `80` in **Reported storage percentage** and press Enter, or activate **Report storage
+   usage**. The reading updates and the warning reports that **80% or more** is used. Try `86`
+   to keep the warning active and `64.5` to clear it.
+3. Report `0` and `100` to reach both bounds. Try `133` or `-5`. The field describes the valid
+   range and the meter and warning retain the last accepted reading.
+
+The [storage case](storage-meter.mjs) uses Meter to validate each report before it reaches the
+labelled native `<meter>`. The draft input lets the application demonstrate refused reports.
+The display and the application warning subscribe independently to the accepted reading. The
+application sets the warning threshold, and the host projects the measurement and warning text.
+
 ## Try the FAQ accordion
 
 1. Reload the page. Both FAQs show the same three questions, with every answer closed.
@@ -653,6 +667,9 @@ examples retain their own lifetimes.
 
 The sample import owns an independent scope for its capability and action. Ending the case
 releases the progress subscription and native action connection and retains the last projection.
+
+The storage meter uses its own scope for the form listeners and both reading subscriptions.
+Ending the case detaches the report form and retains the last reading and warning.
 
 Each binding borrows a live model and returns an idempotent detach function. Detach attempts
 to release its DOM listeners and model subscriptions. A detached view stops receiving model

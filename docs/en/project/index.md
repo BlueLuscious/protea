@@ -21,11 +21,10 @@ The private [core package](../packages/core/index.md) provides `ComponentBase`,
 Its [API guide](../packages/core/api/index.md) owns usage and exports. Its
 [component guide](../packages/core/component/index.md) owns the construction contracts and the
 [lifetime guide](../packages/core/lifetime/index.md) owns lifetime and cleanup registration.
-The [Components package](../packages/components/index.md) uses Core for activation,
-individual, exclusive and multiple opening, checking, confirmed-value editing and progress with
-fixed or discoverable totals over borrowed scopes, and to build component instances. The
-[family guides](../packages/components/families/index.md)
-own their state, construction and ownership.
+The [Components package](../packages/components/index.md) uses Core to build component instances
+and scope activation, individual, exclusive and multiple opening, checking, confirmed-value
+editing, progress with fixed or discoverable totals and bounded measurements. The
+[family guides](../packages/components/families/index.md) own their state, construction and ownership.
 [Component direction](component-direction.md) owns independent Sidebar axes and wider composition
 questions.
 The [web example](../../../examples/web/README.md) connects those models to native HTML, including

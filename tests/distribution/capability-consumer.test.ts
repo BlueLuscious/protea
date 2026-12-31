@@ -5,6 +5,7 @@ import {
   DiscoverableProgress,
   ExclusiveOpening,
   Inputting,
+  Meter,
   MultipleOpening,
   Opening,
   Progress,
@@ -24,6 +25,7 @@ import * as checkingEntry from "@luscious-garden/protea-components/capabilities/
 import * as exclusiveOpeningEntry from "@luscious-garden/protea-components/capabilities/opening/exclusive";
 import * as multipleOpeningEntry from "@luscious-garden/protea-components/capabilities/opening/multiple";
 import * as inputtingEntry from "@luscious-garden/protea-components/capabilities/inputting";
+import * as meterEntry from "@luscious-garden/protea-components/capabilities/meter";
 import * as openingEntry from "@luscious-garden/protea-components/capabilities/opening";
 import * as progressEntry from "@luscious-garden/protea-components/capabilities/progress";
 import * as discoverableProgressEntry from "@luscious-garden/protea-components/capabilities/progress/discoverable";
@@ -60,6 +62,11 @@ import type {
   InputtableValueType,
   InputtingApi,
   ConfirmedValueResultType,
+  MeterApi,
+  MeterChangeType,
+  MeterOptionsType,
+  MeterReading,
+  MeterResultType,
   MultipleOpenableGroup,
   MultipleOpenableGroupChangeType,
   MultipleOpenableGroupOptionsType,
@@ -330,6 +337,7 @@ function consumeCapabilityFactoryContracts(): void {
     MultipleOpening satisfies CapabilityFactoryApi<MultipleOpenableGroup, [options: MultipleOpenableGroupOptionsType]>,
     Progress satisfies CapabilityFactoryApi<Progressible, [options: ProgressibleOptionsType]>,
     DiscoverableProgress satisfies CapabilityFactoryApi<DiscoverableProgressible, []>,
+    Meter satisfies CapabilityFactoryApi<MeterReading, [options: MeterOptionsType]>,
   ];
 }
 
@@ -508,6 +516,43 @@ function consumeDiscoverableProgress(): void {
 }
 
 void consumeDiscoverableProgress;
+
+function consumeMeter(): void {
+  const api: MeterApi = meterEntry.Meter;
+  capabilityEntries.Meter satisfies meterEntry.MeterApi;
+
+  const options: MeterOptionsType = { min: -10, max: 10, initialValue: -3.5 };
+  const meter: MeterReading = api.create(scope, options);
+  const release: CapabilityUnsubscribeType = meter.subscribeValueChange((change: MeterChangeType) => {
+    change.previous satisfies number;
+    change.current satisfies number;
+    // @ts-expect-error Observers receive readonly measurements.
+    change.current = 0;
+  });
+  release();
+
+  const result: MeterResultType = meter.report(0);
+  if (result.status === "rejected") {
+    result.reason satisfies "busy" | "disposed";
+  }
+
+  // @ts-expect-error Meter needs an explicit initial value.
+  api.create(scope, { min: 0, max: 10 });
+  // @ts-expect-error Meter requires a scope with cleanup registration.
+  api.create(minimumComponent, options);
+  // @ts-expect-error A bounded reading is numeric.
+  meter.report("5");
+  // @ts-expect-error Captured bounds are readonly.
+  meter.max = 12;
+  // @ts-expect-error Effective measurements change through reports.
+  meter.value = 5;
+  // @ts-expect-error The capability borrows its lifetime.
+  meter.dispose();
+  // @ts-expect-error The reading is a type-only export of the leaf.
+  meterEntry.MeterReading;
+}
+
+void consumeMeter;
 
 function consumeExclusiveOpening(): void {
   const rootApi: ExclusiveOpeningApi = ExclusiveOpening;

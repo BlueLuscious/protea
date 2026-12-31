@@ -1,6 +1,6 @@
 # Reusable Capabilities
 
-Status: **Portable activation, opening, checking, confirmed-value editing and progress runtimes**
+Status: **Portable activation, opening, checking, confirmed-value editing, progress and meter runtimes**
 
 Capabilities supply narrow behaviour to an instance and borrow a [ComponentScope](../../core/lifetime/index.md#contracts)
 for lifetime and release registration. Each capability retains its own state and registrations.
@@ -15,6 +15,7 @@ contracts. The Components root also exposes these values and types.
 | [Activatable](activation/index.md) | Discrete action acceptance, guards and observation. |
 | [Checkable](checking/index.md) | Checked state, authority, changes and request results. |
 | [Inputtable](inputting/index.md) | Confirmed values, caller-supplied admission rules, requests and observation. |
+| [Meter](meter/index.md) | Validated scalar readings within fixed bounds and change observation. |
 | [Openable](opening/index.md) | Logical opening, state authority, changes and request results. |
 | [ExclusiveOpenableGroup](opening/exclusive/index.md) | Fixed member keys, one open member or none, requests and observation. |
 | [MultipleOpenableGroup](opening/multiple/index.md) | Fixed member keys, independent open membership, requests and observation. |
@@ -39,7 +40,7 @@ The aggregate at `src/capabilities/index.ts` re-exports each capability API. The
 
 `Activation.create(scope, options?)`, `Opening.create(scope, options)`,
 `Checking.create(scope, options)`, `Inputting.create(scope, options)`,
-`Progress.create(scope, options)`, `DiscoverableProgress.create(scope)`,
+`Meter.create(scope, options)`, `Progress.create(scope, options)`, `DiscoverableProgress.create(scope)`,
 `ExclusiveOpening.create(scope, options)` and `MultipleOpening.create(scope, options)` require an
 active conforming `ComponentScope`. The caller retains disposal authority. A capability borrows the
 scope for terminal observation and cleanup registration. See the
@@ -102,12 +103,12 @@ capability replacement, reparenting, detach operation or independent capability 
 
 Operation results use the [shared literals](../shared/index.md#operation-result-statuses).
 Most capabilities expose a frozen feature-specific vocabulary and derive their status types
-from it. MultipleOpening directly uses the shared transition result.
+from it. MultipleOpening and Meter use the shared transition result directly.
 Rejected results carry a reason from the [shared vocabulary](../shared/index.md#rejection-reasons)
 or from the capability's own contract, such as reporting before a total is known.
 
-Requests, including exclusive and multiple opening, and progress reports check disposed before
-busy, then their operation-specific conditions.
+Requests and measurement reports check disposed before busy, then their operation-specific
+conditions.
 A satisfied state target is considered after those first checks. Occupation lasts through guard and
 source calls, commitment and notification delivery, including source-driven delivery. A reentrant
 request or report on the same occupied capability returns `rejected` with `busy` without queuing work.
@@ -124,7 +125,8 @@ Opening and checked-change subscribers receive previous/current booleans for one
 Exclusive-group subscribers receive previous/current member keys, with `null` for no open member.
 Multiple-group subscribers receive frozen previous/current arrays of open keys in captured order.
 Progress change subscribers receive numeric previous/current readings. DiscoverableProgress
-subscribers receive snapshots with the measurement mode. Activation subscribers receive
+subscribers receive snapshots with the measurement mode. Meter observers receive numeric
+previous/current measurements within the captured bounds. Activation subscribers receive
 acceptance without a universal payload. Inputting subscribers receive previous/current confirmed
 values of the selected type. Rejected and unchanged operations produce no change
 notification. Their results carry those distinctions.
@@ -152,8 +154,8 @@ successful synchronous release. Repeated disposal does not retry failures.
 
 Opening and Checking preserve their last observed values at finalisation. Finalisation retires
 the capability's source registration while the borrowed source retains its value and unrelated
-registrations. The progress capabilities retain their last accepted reading. Inputting retains its
-last confirmed value. Observers receive effective changes or accepted actions during the active
+registrations. The progress capabilities and Meter retain their last accepted reading. Inputting
+retains its last confirmed value. Observers receive effective changes or accepted actions during the active
 lifetime. Exclusive groups retain
 their captured membership and last open key without a synthetic close. Multiple groups preserve
 their captured membership and last open-key snapshot.

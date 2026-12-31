@@ -31,6 +31,7 @@ are available from their respective aggregates and the package root.
 | `DiscoverableProgressApi` | `DiscoverableProgress.create(scope)` | `DiscoverableProgressible`, bound to the borrowed scope with an initially unknown total. |
 | `ExclusiveOpeningApi` | `ExclusiveOpening.create(scope, options)` | `ExclusiveOpenableGroup`, bound to the borrowed scope over captured member keys. |
 | `InputtingApi` | `Inputting.create(scope, options)` | `Inputtable<Value>`, bound to the borrowed scope with a caller-supplied admission rule. |
+| `MeterApi` | `Meter.create(scope, options)` | `MeterReading`, bound to the borrowed scope with a captured range and accepted value. |
 | `MultipleOpeningApi` | `MultipleOpening.create(scope, options)` | `MultipleOpenableGroup`, bound to the borrowed scope over captured member keys. |
 | `OpeningApi` | `Opening.create(scope, options)` | `Openable`, bound to the borrowed scope and selected authority. |
 | `ProgressApi` | `Progress.create(scope, options)` | `Progressible`, bound to the borrowed scope with a fixed total and accepted value. |
@@ -126,6 +127,7 @@ The public `"."` entry of `@luscious-garden/protea-components` exposes these run
 - `Inputting`
 - `LocalDateTimeInput`
 - `LocalDateTimeInputComponent`
+- `Meter`
 - `Modal`
 - `ModalComponent`
 - `MultipleAccordion`
@@ -254,6 +256,7 @@ and their contracts.
 | `/capabilities/activation` | `activatableResultStatuses`, `Activation` | `ActivationApi`, `Activatable`, `ActivatableOptionsType`, `ActivatableResultStatusType`, `ActivatableResultType` |
 | `/capabilities/checking` | `checkableResultStatuses`, `Checking` | `CheckingApi`, `Checkable`, `CheckedStateAuthority`, `CheckableChangeType`, `CheckableOptionsType`, `CheckableResultStatusType`, `CheckableResultType` |
 | `/capabilities/inputting` | `inputtableResultStatuses`, `Inputting` | `InputtingApi`, `Inputtable`, `InputtableOptionsType`, `InputtableResultStatusType`, `InputtableResultType`, `InputtableValueChangeType`, `InputtableValueType`, `ConfirmedValueResultType` |
+| `/capabilities/meter` | `Meter` | `MeterApi`, `MeterChangeType`, `MeterOptionsType`, `MeterReading`, `MeterResultType` |
 | `/capabilities/opening` | `openableResultStatuses`, `Opening` | `OpeningApi`, `OpenStateAuthority`, `Openable`, `OpenableChangeType`, `OpenableOptionsType`, `OpenableResultStatusType`, `OpenableResultType` |
 | `/capabilities/opening/exclusive` | `exclusiveOpenableGroupResultStatuses`, `ExclusiveOpening` | `ExclusiveOpeningApi`, `ExclusiveOpenableGroup`, `ExclusiveOpenableGroupChangeType`, `ExclusiveOpenableGroupOptionsType`, `ExclusiveOpenableGroupResultStatusType`, `ExclusiveOpenableGroupResultType` |
 | `/capabilities/opening/multiple` | `MultipleOpening` | `MultipleOpeningApi`, `MultipleOpenableGroup`, `MultipleOpenableGroupChangeType`, `MultipleOpenableGroupOptionsType`, `MultipleOpenableGroupResultType` |
