@@ -1,10 +1,12 @@
 export * from "./activation/index.js";
 export * from "./checking/index.js";
 export * from "./inputting/index.js";
+export * from "./meter/index.js";
 export * from "./opening/index.js";
 export * from "./opening/exclusive/index.js";
 export * from "./opening/multiple/index.js";
 export * from "./progress/index.js";
+export * from "./progress/discoverable/index.js";
 export type { CapabilityFactoryApi } from "./shared/contracts/capability-factory-api.contract.js";
 export { capabilityRejectionReasons } from "../shared/constants/capability-rejection-reasons.constant.js";
 export type { CapabilityRejectionReasonType } from "../shared/types/capability-rejection-reason.type.js";

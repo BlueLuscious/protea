@@ -3,7 +3,8 @@
 This local page connects Accordion, Button, Checkbox, ColourInput, DateInput, Dialog, FileInput,
 Input, LocalDateTimeInput, Modal, MultipleAccordion, MultipleSelect, NumberInput, PositiveNumberInput,
 RadioGroup, Select, Sidebar, Tabs, TextInput, TimeInput and ToggleButton to native HTML.
-A simulated export projects an application-owned measurement through native progress and text.
+Simulated export and import operations project known and initially unknown totals through native
+progress and text.
 The page's [import map](index.html) maps each component member API directly to
 `packages/components/dist/families/<key>/index.js`, using the family or variant key
 from its import specifier. It also maps
@@ -545,6 +546,38 @@ The connection reads the initial measurement and projects later notifications in
 `<progress>` and the visible count. Repeated reports produce no update. Reaching the total makes
 **Finish export** available, and a separate Button activation reports the application result.
 
+## Try the sample import
+
+1. Reload the page. **Records imported** shows **Total unknown** and the labelled progress bar
+   is indeterminate.
+2. Focus **Discover import total** and press Enter. The progress bar becomes determinate at
+   **0 of 120**.
+3. Use **Import next batch** four times with Space or the pointer. The count advances through
+   **30 of 120**, **60 of 120**, **90 of 120** and **120 of 120**. At the full count, the output
+   reports **Import status: Ready to finish**.
+4. Activate **Finish import**. The output changes to **Import complete** and the button becomes
+   disabled. The measurement stays at **120 of 120**.
+
+The [native connection](import-progress.mjs) projects a single `DiscoverableProgress` reading
+through one subscription. An indeterminate reading omits the native `value` attribute. When the
+total becomes known, the connection sets `max` and `value` together from the accepted reading.
+The [sample import operation](sample-import.mjs) owns the simulated batch size and the separate
+application result.
+
+## Try the storage meter
+
+1. Reload the page. **Storage used** starts at **72% used**.
+2. Enter `80` in **Reported storage percentage** and press Enter, or activate **Report storage
+   usage**. The reading updates and the warning reports that **80% or more** is used. Try `86`
+   to keep the warning active and `64.5` to clear it.
+3. Report `0` and `100` to reach both bounds. Try `133` or `-5`. The field describes the valid
+   range and the meter and warning retain the last accepted reading.
+
+The [storage case](storage-meter.mjs) uses Meter to validate each report before it reaches the
+labelled native `<meter>`. The draft input lets the application demonstrate refused reports.
+The display and the application warning subscribe independently to the accepted reading. The
+application sets the warning threshold, and the host projects the measurement and warning text.
+
 ## Try the FAQ accordion
 
 1. Reload the page. Both FAQs show the same three questions, with every answer closed.
@@ -631,6 +664,12 @@ The sample export case owns the scope borrowed by its progress capability. It re
 measurement subscription, Button, activation subscription and native connection with that scope.
 Ending the case releases those resources. The host retains the last rendering and the other
 examples retain their own lifetimes.
+
+The sample import owns an independent scope for its capability and action. Ending the case
+releases the progress subscription and native action connection and retains the last projection.
+
+The storage meter uses its own scope for the form listeners and both reading subscriptions.
+Ending the case detaches the report form and retains the last reading and warning.
 
 Each binding borrows a live model and returns an idempotent detach function. Detach attempts
 to release its DOM listeners and model subscriptions. A detached view stops receiving model

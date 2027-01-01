@@ -8,6 +8,8 @@ and its types from `@luscious-garden/protea-components/capabilities/progress`, t
 aggregate or the Components root. The [API guide](../../exports.md#capability-entries) lists
 their matching exports.
 
+Use [DiscoverableProgress](discoverable/index.md) when the work starts before the total is available.
+
 The capability owns the accepted measurement. The application owns the work and reports an
 absolute value in the same unit as the total. It can use the capability directly without a component
 family. The caller supplies an active [ComponentScope](../../../core/lifetime/index.md#contracts) and

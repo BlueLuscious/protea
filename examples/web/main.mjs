@@ -19,6 +19,7 @@ import { bindDisclosure } from "./disclosure.mjs";
 import { mountSampleExport } from "./export-progress.mjs";
 import { mountFavourites } from "./favourites.mjs";
 import { mountGroupedSelects } from "./grouped-selects.mjs";
+import { mountSampleImport } from "./import-progress.mjs";
 import { mountInventoryAdjustment } from "./inventory-adjustment.mjs";
 import { mountNativeDisclosure } from "./native-disclosure.mjs";
 import { mountNativeTextPresentations } from "./native-text-presentations.mjs";
@@ -28,6 +29,7 @@ import { mountNumericDomains } from "./numeric-domains.mjs";
 import { mountPopoverExamples } from "./popover-examples.mjs";
 import { mountNoteOrder } from "./radio-group.mjs";
 import { mountSidebarNavigation } from "./sidebar-navigation.mjs";
+import { mountStorageMeter } from "./storage-meter.mjs";
 import { bindTabs } from "./tabs.mjs";
 import { mountTemporalInputs } from "./temporal-fields.mjs";
 import { mountTheme } from "./theme.mjs";
@@ -405,6 +407,8 @@ function mountExample() {
     mountDecimalAmount(lifetime);
     mountVolume(lifetime);
     mountSampleExport(lifetime);
+    mountSampleImport(lifetime);
+    mountStorageMeter(lifetime);
     mountFaqs(lifetime);
 
     window.addEventListener("pagehide", ({ persisted }) => {

@@ -54,6 +54,8 @@
           "@luscious-garden/protea-components/button": "../../packages/components/dist/families/button/index.js",
           "@luscious-garden/protea-components/button/toggle": "../../packages/components/dist/families/button/toggle/index.js",
           "@luscious-garden/protea-components/capabilities": "../../packages/components/dist/capabilities/index.js",
+          "@luscious-garden/protea-components/capabilities/meter": "../../packages/components/dist/capabilities/meter/index.js",
+          "@luscious-garden/protea-components/capabilities/progress/discoverable": "../../packages/components/dist/capabilities/progress/discoverable/index.js",
           "@luscious-garden/protea-components/checkbox": "../../packages/components/dist/families/checkbox/index.js",
           "@luscious-garden/protea-components/dialog": "../../packages/components/dist/families/dialog/index.js",
           "@luscious-garden/protea-components/input": "../../packages/components/dist/families/input/index.js",
@@ -541,6 +543,33 @@
       </p>
       <p><output id="export-status" aria-atomic="true">Export status: Ready</output></p>
       <button id="export-action" type="button">Process next record</button>
+    </section>
+
+    <section aria-labelledby="import-title">
+      <h2 id="import-title">Sample import</h2>
+      <p>
+        <label for="import-progress">Records imported</label>
+        <progress id="import-progress"></progress>
+        <span id="import-count">Total unknown</span>
+      </p>
+      <p><output id="import-status" aria-atomic="true">Import status: Discovering total</output></p>
+      <button id="import-action" type="button">Discover import total</button>
+    </section>
+
+    <section aria-labelledby="storage-title">
+      <h2 id="storage-title">Storage usage</h2>
+      <p>
+        <label for="storage-meter">Storage used</label>
+        <meter id="storage-meter" min="0" max="100" value="72"></meter>
+        <span id="storage-reading">72% used</span>
+      </p>
+      <p><output id="storage-warning" aria-atomic="true">Storage usage is below 80%.</output></p>
+      <form id="storage-report" novalidate>
+        <label for="storage-draft">Reported storage percentage</label>
+        <input id="storage-draft" type="number" step="any" value="72" aria-describedby="storage-feedback">
+        <button id="storage-apply" type="submit">Report storage usage</button>
+      </form>
+      <p id="storage-feedback" role="status" aria-atomic="true"></p>
     </section>
 
     <section aria-labelledby="faq-title">

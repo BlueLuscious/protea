@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { runNode, withComponentsConsumer } from "../shared/core-candidate.mjs";
 import { checkConsumerDeclarations, checkConsumerTypes } from "../shared/consumer-types.mjs";
 
-async function checkFamilyDeclarations(consumer) {
+async function checkPublicDeclarations(consumer) {
   const entries = [
     ["accordion", "Accordion", '{ sectionKeys: ["one"] }'],
     ["accordion/multiple", "MultipleAccordion", '{ sectionKeys: ["one"] }'],
@@ -74,6 +74,18 @@ export const rules = NumberRules;
 import { DecimalRules } from "${scope}/input/decimal/rules";
 export const decimalRules = DecimalRules;
 `;
+  sources["discoverable-progress.ts"] = `
+import { Scope } from "@luscious-garden/protea-core";
+import { DiscoverableProgress } from "${scope}/capabilities/progress/discoverable";
+export const progress = DiscoverableProgress.create(Scope.create());
+export const reading = progress.reading;
+`;
+  sources["meter.ts"] = `
+import { Scope } from "@luscious-garden/protea-core";
+import { Meter } from "${scope}/capabilities/meter";
+export const meter = Meter.create(Scope.create(), { min: -10, max: 10, initialValue: 0 });
+export const report = () => meter.report(5);
+`;
   sources["dialog-specialisation.ts"] = `
 import { Component } from "@luscious-garden/protea-core";
 import { Dialog, DialogComponent } from "${scope}/dialog";
@@ -91,6 +103,8 @@ export const directEditor = Component.create(DialogComponent<EditorResult>, unde
       `import { instance as specialisedInput } from "./${outDir}/input-specialisation.js";`,
       `import { rules } from "./${outDir}/number-rules.js";`,
       `import { decimalRules } from "./${outDir}/decimal-rules.js";`,
+      `import { progress, reading } from "./${outDir}/discoverable-progress.js";`,
+      `import { meter, report as reportMeter } from "./${outDir}/meter.js";`,
       `import { editor, directEditor, type EditorResult } from "./${outDir}/dialog-specialisation.js";`,
       `import type * as FamilyContracts from "${scope}/families";`,
       `import type * as RootContracts from "${scope}";`,
@@ -156,6 +170,10 @@ editor satisfies DialogApi.DialogInstance<EditorResult>;
 directEditor satisfies DialogApi.DialogComponent<EditorResult>;
 rules.isPositive(0.5) satisfies boolean;
 decimalRules.accepts("2.00", { scale: 2 }) satisfies boolean;
+progress satisfies RootContracts.DiscoverableProgressible;
+reading satisfies RootContracts.ProgressReadingType;
+meter satisfies RootContracts.MeterReading;
+reportMeter() satisfies RootContracts.MeterResultType;
 export type DialogOutcomes = [
   Assert<Equal<DialogApi.DialogOutcomeType<EditorResult>, FamilyContracts.DialogOutcomeType<EditorResult>>>,
   Assert<Equal<DialogApi.DialogOutcomeType<EditorResult>, DialogFamily.DialogOutcomeType<EditorResult>>>,
@@ -299,10 +317,12 @@ test("packed Components borrows the installed Core and exposes only the implemen
       activation: "activation",
       checking: "checking",
       inputting: "inputting",
+      meter: "meter",
       opening: "opening",
       "opening/exclusive": "exclusive-opening",
       "opening/multiple": "multiple-opening",
       progress: "progress",
+      "progress/discoverable": "discoverable-progress",
     };
     const capabilities = Object.keys(capabilityContractKeys);
     const capabilityTargets = capabilities.map((key) => `capabilities/${key}/index`);
@@ -341,7 +361,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
     const installedTargets = new Set(installedOutputs.filter((entry) => entry.isFile()).map((entry) =>
       `./${relative(installed, join(entry.parentPath, entry.name)).split(sep).join("/")}`));
 
-    assert.equal(expectedRoutes.length, 44);
+    assert.equal(expectedRoutes.length, 46);
     for (const condition of ["types", "import"]) {
       const routes = [];
 
@@ -598,19 +618,19 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.deepEqual(Object.keys(components).sort(), [
         "Accordion", "AccordionComponent", "Activation", "Button", "ButtonComponent",
         "Checkbox", "CheckboxComponent", "Checking", "ColourInput", "ColourInputComponent",
-        "DateInput", "DateInputComponent", "DecimalInput", "DecimalInputComponent", "Dialog", "DialogComponent",
+        "DateInput", "DateInputComponent", "DecimalInput", "DecimalInputComponent", "Dialog", "DialogComponent", "DiscoverableProgress",
         "ExclusiveOpening", "FileInput", "FileInputComponent", "Input", "InputComponent", "Inputting",
         "LocalDateTimeInput", "LocalDateTimeInputComponent",
-        "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent", "MultipleOpening",
+        "Meter", "Modal", "ModalComponent", "MultipleAccordion", "MultipleAccordionComponent", "MultipleOpening",
         "MultipleSelect", "MultipleSelectComponent",
         "NumberInput", "NumberInputComponent", "Opening", "PositiveNumberInput", "PositiveNumberInputComponent",
         "Progress", "RadioGroup", "RadioGroupComponent",
         "Select", "SelectComponent", "Sidebar", "SidebarComponent", "Tabs", "TabsComponent",
         "TextInput", "TextInputComponent", "TimeInput", "TimeInputComponent", "ToggleButton", "ToggleButtonComponent",
         "activatableResultStatuses", "capabilityRejectionReasons",
-        "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses", "inputtableResultStatuses", "multipleSelectResultStatuses",
+        "checkableResultStatuses", "discoverableProgressRejectionReasons", "exclusiveOpenableGroupResultStatuses", "inputtableResultStatuses", "multipleSelectResultStatuses",
         "openableResultStatuses",
-        "progressibleResultStatuses", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
+        "progressReadingModes", "progressibleResultStatuses", "radioGroupResultStatuses", "selectResultStatuses", "tabsResultStatuses",
       ]);
       assert.equal(typeof components.Activation.create, "function");
       assert.equal(typeof components.Checkbox.create, "function");
@@ -675,9 +695,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
       const capabilities = await import("@luscious-garden/protea-components/capabilities");
       assert.deepEqual(Object.keys(capabilities).sort(), [
-        "Activation", "Checking", "ExclusiveOpening", "Inputting", "MultipleOpening", "Opening", "Progress", "activatableResultStatuses",
-        "capabilityRejectionReasons", "checkableResultStatuses", "exclusiveOpenableGroupResultStatuses",
-        "inputtableResultStatuses", "openableResultStatuses", "progressibleResultStatuses",
+        "Activation", "Checking", "DiscoverableProgress", "ExclusiveOpening", "Inputting", "Meter", "MultipleOpening", "Opening", "Progress", "activatableResultStatuses",
+        "capabilityRejectionReasons", "checkableResultStatuses", "discoverableProgressRejectionReasons", "exclusiveOpenableGroupResultStatuses",
+        "inputtableResultStatuses", "openableResultStatuses", "progressReadingModes", "progressibleResultStatuses",
       ]);
       for (const name of Object.keys(capabilities)) {
         assert.equal(capabilities[name], components[name]);
@@ -690,8 +710,10 @@ test("packed Components borrows the installed Core and exposes only the implemen
         ["opening/exclusive", ["ExclusiveOpening", "exclusiveOpenableGroupResultStatuses"]],
         ["opening/multiple", ["MultipleOpening"]],
         ["inputting", ["Inputting", "inputtableResultStatuses"]],
+        ["meter", ["Meter"]],
         ["opening", ["Opening", "openableResultStatuses"]],
         ["progress", ["Progress", "progressibleResultStatuses"]],
+        ["progress/discoverable", ["DiscoverableProgress", "discoverableProgressRejectionReasons", "progressReadingModes"]],
       ]) {
         const entry = await import("@luscious-garden/protea-components/capabilities/" + name);
         assert.deepEqual(Object.keys(entry).sort(), expected);
@@ -708,6 +730,8 @@ test("packed Components borrows the installed Core and exposes only the implemen
       const group = capabilityEntries["opening/exclusive"].ExclusiveOpening.create(capabilityScope, { memberKeys: ["details"] });
       const multipleGroup = capabilityEntries["opening/multiple"].MultipleOpening.create(capabilityScope, { memberKeys: ["first", "second"] });
       const progress = capabilityEntries.progress.Progress.create(capabilityScope, { total: 2 });
+      const discovered = capabilityEntries["progress/discoverable"].DiscoverableProgress.create(capabilityScope);
+      const meter = capabilityEntries.meter.Meter.create(capabilityScope, { min: -10, max: 10, initialValue: 0 });
       const volumeOptions = {
         initialValue: 50,
         accepts: (value) => typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 100,
@@ -725,6 +749,11 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.deepEqual(multipleGroup.openKeys, ["first", "second"]);
       assert.deepEqual(progress.report(2), { status: "changed" });
       assert.equal(progress.value, 2);
+      assert.deepEqual(discovered.reading, { mode: "indeterminate" });
+      assert.deepEqual(discovered.discoverTotal(3), { status: "changed" });
+      assert.deepEqual(discovered.reading, { mode: "determinate", value: 0, total: 3 });
+      assert.deepEqual(meter.report(-7.5), { status: "changed" });
+      assert.equal(meter.value, -7.5);
       assert.equal(editable.value, 50);
       assert.deepEqual(editable.requestValue(75), { status: "changed" });
       assert.deepEqual(editable.requestValue(75), { status: "unchanged" });
@@ -737,6 +766,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       assert.deepEqual(multipleGroup.requestOpen("first", false), { status: "rejected", reason: "disposed" });
       assert.deepEqual(multipleGroup.openKeys, ["first", "second"]);
       assert.deepEqual(progress.report(1), { status: "rejected", reason: "disposed" });
+      assert.deepEqual(meter.report(0), { status: "rejected", reason: "disposed" });
       assert.deepEqual(editable.requestValue(25), { status: "rejected", reason: "disposed" });
       assert.equal(editable.value, 75);
 
@@ -1283,6 +1313,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
 
     const inputtingFactory = "capabilities/inputting/index";
     const inputtableRuntime = "capabilities/inputting/primary/runtime/inputtable";
+    const meterRuntime = "capabilities/meter/primary/runtime/meter-reading";
+    const progressRuntime = "capabilities/progress/primary/runtime/progressible";
+    const discoverableProgressRuntime = "capabilities/progress/discoverable/runtime/discoverable-progressible";
     const confirmedValueRuntime = "capabilities/inputting/primary/runtime/internal/confirmed-value";
     const inputClass = classTargets.input;
     const numberInputClass = classTargets["input/number"];
@@ -1293,6 +1326,9 @@ test("packed Components borrows the installed Core and exposes only the implemen
       ["capabilities/opening", [openingRuntime], [exclusiveOpeningRuntime, multipleOpeningRuntime]],
       ["capabilities/opening/exclusive", [exclusiveOpeningRuntime], [openingRuntime, multipleOpeningRuntime]],
       ["capabilities/opening/multiple", [multipleOpeningRuntime], [openingRuntime, exclusiveOpeningRuntime]],
+      ["capabilities/meter", [meterRuntime], [progressRuntime, discoverableProgressRuntime]],
+      ["capabilities/progress", [progressRuntime], [meterRuntime, discoverableProgressRuntime]],
+      ["capabilities/progress/discoverable", [discoverableProgressRuntime], [meterRuntime, progressRuntime]],
       ["capabilities/inputting", [inputtableRuntime, confirmedValueRuntime], [
         ...publicTargets.filter((target) => target !== inputtingFactory), inputClass, numberInputClass, textInputClass,
       ]],
@@ -1465,7 +1501,7 @@ test("packed Components borrows the installed Core and exposes only the implemen
       "capability-consumer.ts": await readFile(new URL("./capability-consumer.test.ts", import.meta.url), "utf8"),
       "family-consumer.ts": await readFile(new URL("./family-consumer.test.ts", import.meta.url), "utf8"),
     });
-    await checkFamilyDeclarations(consumer);
+    await checkPublicDeclarations(consumer);
 
     const exampleDirectory = new URL("../../examples/web/", import.meta.url);
     const exampleFiles = (await readdir(exampleDirectory, { withFileTypes: true }))
